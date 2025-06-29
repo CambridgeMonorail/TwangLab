@@ -41,10 +41,14 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
   }
 
   return (
-    <div className={`bg-white rounded-lg shadow-md p-4 ${className}`}>
+    <div 
+      data-testid="playback-controls"
+      className={`bg-white rounded-lg shadow-md p-4 ${className}`}
+    >
       <div className="flex items-center space-x-4">
         {/* Play/Pause Button */}
         <button
+          data-testid="play-pause-button"
           onClick={handlePlayPauseClick}
           className="flex items-center justify-center w-12 h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           aria-label={state.isPlaying ? 'Pause' : 'Play'}
@@ -63,13 +67,17 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
         </button>
 
         {/* Current Time */}
-        <div className="text-sm text-gray-600 font-mono min-w-[3rem]">
+        <div 
+          data-testid="current-time"
+          className="text-sm text-gray-600 font-mono min-w-[3rem]"
+        >
           {formatTime(state.currentTime)}
         </div>
 
         {/* Seek Bar */}
         <div className="flex-1 px-2">
           <input
+            data-testid="seek-bar"
             type="range"
             min="0"
             max={state.duration || 0}

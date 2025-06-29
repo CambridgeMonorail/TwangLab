@@ -1,6 +1,7 @@
 import { FC } from 'react';
 import { VideoPlayer } from './VideoPlayer';
 import { ChordOverlay } from './ChordOverlay';
+import { useChordMaker } from '../context/ChordMakerContext';
 
 export type VideoContainerProps = {
   className?: string;
@@ -11,10 +12,16 @@ export type VideoContainerProps = {
  * to provide proper positioning and layering of the video and chord overlay.
  */
 export const VideoContainer: FC<VideoContainerProps> = ({ className = '' }) => {
+  const { state } = useChordMaker();
+
   return (
-    <div className={`relative inline-block ${className}`}>
+    <div 
+      data-testid="video-container"
+      className={`relative inline-block bg-black rounded-lg overflow-hidden ${className}`}
+    >
       <VideoPlayer />
-      <ChordOverlay />
+      {/* Only render ChordOverlay when a video is loaded */}
+      {state.videoUrl && <ChordOverlay />}
     </div>
   );
 };

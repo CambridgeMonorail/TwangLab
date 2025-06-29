@@ -166,7 +166,10 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
 
   if (!state.videoUrl) {
     return (
-      <div className={`bg-gray-100 rounded-lg flex items-center justify-center min-h-[300px] ${className}`}>
+      <div 
+        data-testid="video-placeholder"
+        className={`bg-gray-100 rounded-lg flex items-center justify-center min-h-[300px] ${className}`}
+      >
         <div className="text-center text-gray-500">
           <div className="mb-4">
             <svg 
@@ -191,17 +194,16 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
   }
 
   return (
-    <div className={`bg-black rounded-lg overflow-hidden ${className}`}>
-      <video
-        ref={videoRef}
-        className="w-full h-auto"
-        controls={false} // We'll implement custom controls later
-        playsInline
-        preload="metadata"
-        onContextMenu={(e) => e.preventDefault()} // Disable right-click menu
-      >
-        Your browser does not support the video tag.
-      </video>
-    </div>
+    <video
+      data-testid="video-player"
+      ref={videoRef}
+      className={`w-full h-auto block ${className}`}
+      controls={false} // We'll implement custom controls later
+      playsInline
+      preload="metadata"
+      onContextMenu={(e) => e.preventDefault()} // Disable right-click menu
+    >
+      Your browser does not support the video tag.
+    </video>
   );
 };

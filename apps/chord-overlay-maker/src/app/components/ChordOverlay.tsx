@@ -116,18 +116,47 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     animationFrameRef.current = requestAnimationFrame(renderLoop);
   }, [getCurrentChord, renderChord]);
 
-  // Effect to handle canvas sizing based on video dimensions
+  // Effect to handle canvas sizing based on video element's actual display size
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !state.videoDimensions) return;
 
-    // Set canvas size to match video dimensions
-    canvas.width = state.videoDimensions.width;
-    canvas.height = state.videoDimensions.height;
+    // Function to update canvas size to match the video's displayed size
+    const updateCanvasSize = () => {
+      // Get the video element to match its display size
+      const videoElement = document.querySelector('[data-testid="video-player"]') as HTMLVideoElement;
+      if (!videoElement) return;
 
-    // Set display size to match video (for proper scaling)
-    canvas.style.width = `${state.videoDimensions.width}px`;
-    canvas.style.height = `${state.videoDimensions.height}px`;
+      const rect = videoElement.getBoundingClientRect();
+      const displayWidth = Math.floor(rect.width);
+      const displayHeight = Math.floor(rect.height);
+
+      // Set canvas resolution to match display size for crisp rendering
+      canvas.width = displayWidth;
+      canvas.height = displayHeight;
+    };
+
+    // Initial size update
+    updateCanvasSize();
+
+    // Update size when window resizes
+    const handleResize = () => updateCanvasSize();
+    window.addEventListener('resize', handleResize);
+
+    // Use ResizeObserver if available for more precise updates
+    let resizeObserver: ResizeObserver | null = null;
+    const videoElement = document.querySelector('[data-testid="video-player"]') as HTMLVideoElement;
+    if (videoElement && window.ResizeObserver) {
+      resizeObserver = new ResizeObserver(() => updateCanvasSize());
+      resizeObserver.observe(videoElement);
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+    };
   }, [state.videoDimensions]);
 
   // Effect to start/stop the rendering loop based on video playback
@@ -163,17 +192,38 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
   }, [state.isPlaying, state.videoDimensions, renderLoop, getCurrentChord, renderChord]);
 
   if (!state.videoDimensions) {
-    return null; // Don't render anything if video dimensions are not available
+    return (
+      <div 
+        data-testid="chord-overlay-no-dimensions"
+        className="absolute top-0 left-0 text-red-500 text-xs p-2 bg-red-100 border border-red-300 rounded"
+        style={{ zIndex: 50 }}
+      >
+        No video dimensions available
+      </div>
+    );
   }
 
+  const currentChord = getCurrentChord();
+
   return (
-    <canvas
-      ref={canvasRef}
-      className={`absolute top-0 left-0 pointer-events-none z-10 ${className}`}
-      style={{
-        width: state.videoDimensions.width,
-        height: state.videoDimensions.height,
-      }}
-    />
+    <>
+      {/* Debug info */}
+      <div 
+        data-testid="chord-overlay-debug"
+        className="absolute top-2 right-2 text-xs text-white bg-black bg-opacity-75 p-2 rounded z-30"
+      >
+        <div>Chords: {state.chords.length}</div>
+        <div>Current: {state.currentTime.toFixed(1)}s</div>
+        <div>Playing: {state.isPlaying ? 'Yes' : 'No'}</div>
+        <div>Chord: {currentChord?.name || 'None'}</div>
+        <div>Video: {state.videoDimensions.width}x{state.videoDimensions.height}</div>
+      </div>
+      
+      <canvas
+        data-testid="chord-overlay-canvas"
+        ref={canvasRef}
+        className={`absolute top-0 left-0 w-full h-full pointer-events-none z-20 ${className}`}
+      />
+    </>
   );
 };

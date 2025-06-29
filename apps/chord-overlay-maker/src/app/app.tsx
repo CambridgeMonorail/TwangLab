@@ -9,8 +9,10 @@ export function App() {
     <ChordMakerProvider>
       <MainLayout>
         <FileInputs />
-        <VideoContainer className="mt-8" />
-        <PlaybackControls className="mt-4" />
+        <div className="flex flex-col items-center space-y-4 mt-8">
+          <VideoContainer />
+          <PlaybackControls />
+        </div>
       </MainLayout>
     </ChordMakerProvider>
   );

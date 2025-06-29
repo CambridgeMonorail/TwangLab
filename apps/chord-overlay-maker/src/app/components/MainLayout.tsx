@@ -10,12 +10,18 @@ export type MainLayoutProps = {
  */
 export const MainLayout: FC<MainLayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-screen bg-background">
+    <div 
+      data-testid="main-layout"
+      className="min-h-screen bg-background"
+    >
       {/* Matsu theme texture overlay */}
       <div className="texture" />
       
       <div className="container mx-auto px-4 py-12 max-w-6xl relative z-10">
-        <header className="mb-12 text-center">
+        <header 
+          data-testid="app-header"
+          className="mb-12 text-center"
+        >
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
             Chord Overlay Maker
           </h1>
@@ -24,7 +30,10 @@ export const MainLayout: FC<MainLayoutProps> = ({ children }) => {
           </p>
         </header>
         
-        <main className="space-y-12">
+        <main 
+          data-testid="main-content"
+          className="space-y-12"
+        >
           {children}
         </main>
       </div>
