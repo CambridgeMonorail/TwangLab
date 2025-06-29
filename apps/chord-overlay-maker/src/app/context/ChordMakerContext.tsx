@@ -10,6 +10,7 @@ interface ChordMakerContextType {
   setCurrentTime: (time: number) => void;
   setDuration: (duration: number) => void;
   setIsPlaying: (playing: boolean) => void;
+  setVolume: (volume: number) => void;
   setVideoDimensions: (dimensions: { width: number; height: number } | null) => void;
 }
 
@@ -26,6 +27,7 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
   const setCurrentTime = (currentTime: number) => setState(prev => ({ ...prev, currentTime }));
   const setDuration = (duration: number) => setState(prev => ({ ...prev, duration }));
   const setIsPlaying = (isPlaying: boolean) => setState(prev => ({ ...prev, isPlaying }));
+  const setVolume = (volume: number) => setState(prev => ({ ...prev, volume }));
   const setVideoDimensions = (videoDimensions: { width: number; height: number } | null) => setState(prev => ({ ...prev, videoDimensions }));
 
   return (
@@ -36,6 +38,7 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
       setCurrentTime,
       setDuration,
       setIsPlaying,
+      setVolume,
       setVideoDimensions,
     }}>
       {children}

@@ -8,6 +8,7 @@ export interface AppState {
   currentTime: number; // Current video playback time in seconds
   duration: number; // Total video duration in seconds
   isPlaying: boolean; // Whether the video is currently playing
+  volume: number; // Video volume (0-1)
   videoDimensions: {
     width: number;
     height: number;

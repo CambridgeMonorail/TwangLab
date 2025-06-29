@@ -2,8 +2,9 @@
 
 ## Details
 - **Priority**: medium
-- **Status**: To Do
+- **Status**: Completed ✅
 - **Created**: 6/29/2025
+- **Completed Date**: 6/29/2025
 
 ## Description
 **Objective:** Create a user-friendly `PlaybackControls` component for interacting with the video.

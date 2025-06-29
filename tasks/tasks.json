@@ -51,30 +51,33 @@
       "title": "**Task 5: Implement VideoPlayer Component**",
       "description": "**Task 5: Implement VideoPlayer Component**",
       "priority": "high",
-      "status": "todo",
-      "completed": false,
+      "status": "completed",
+      "completed": true,
       "createdAt": "2025-06-29T09:09:36.879Z",
-      "tags": []
+      "tags": [],
+      "completedAt": "2025-06-29T11:14:18.996Z"
     },
     {
       "id": "TASK-006",
       "title": "**Task 6: Implement PlaybackControls Component**",
       "description": "**Task 6: Implement PlaybackControls Component**",
       "priority": "medium",
-      "status": "todo",
-      "completed": false,
+      "status": "completed",
+      "completed": true,
       "createdAt": "2025-06-29T09:09:36.933Z",
-      "tags": []
+      "tags": [],
+      "completedAt": "2025-06-29T12:12:32.049Z"
     },
     {
       "id": "TASK-007",
       "title": "**Task 7: Implement ChordOverlay Component**",
       "description": "**Task 7: Implement ChordOverlay Component**",
       "priority": "high",
-      "status": "todo",
-      "completed": false,
+      "status": "completed",
+      "completed": true,
       "createdAt": "2025-06-29T09:09:36.987Z",
-      "tags": []
+      "tags": [],
+      "completedAt": "2025-06-29T11:18:01.486Z"
     }
   ],
   "metadata": {

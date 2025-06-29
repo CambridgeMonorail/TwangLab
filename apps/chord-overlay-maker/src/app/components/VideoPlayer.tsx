@@ -1,0 +1,177 @@
+import { FC, useRef, useEffect } from 'react';
+import { useChordMaker } from '../context/ChordMakerContext';
+
+export type VideoPlayerProps = {
+  className?: string;
+};
+
+/**
+ * VideoPlayer component handles video playback and synchronizes with the application state.
+ * It uses a native HTML5 video element with React hooks for lifecycle management.
+ */
+export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const { 
+    state, 
+    setIsPlaying, 
+    setCurrentTime, 
+    setDuration,
+    setVideoDimensions,
+    setVolume
+  } = useChordMaker();
+
+  // Effect to control play/pause based on the isPlaying state
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (state.isPlaying) {
+      video.play().catch((error) => {
+        console.error('Failed to play video:', error);
+        setIsPlaying(false);
+      });
+    } else {
+      video.pause();
+    }
+  }, [state.isPlaying, setIsPlaying]);
+
+  // Effect to handle video URL changes and attach event listeners
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !state.videoUrl) return;
+
+    video.src = state.videoUrl;
+    
+    // Event listeners
+    const handleLoadedMetadata = () => {
+      setDuration(video.duration);
+      setCurrentTime(0);
+      
+      // Set video dimensions for the overlay
+      setVideoDimensions({
+        width: video.videoWidth,
+        height: video.videoHeight,
+      });
+      
+      // Set initial volume
+      video.volume = state.volume;
+    };
+
+    const handleTimeUpdate = () => {
+      setCurrentTime(video.currentTime);
+    };
+
+    const handlePlay = () => {
+      setIsPlaying(true);
+    };
+
+    const handlePause = () => {
+      setIsPlaying(false);
+    };
+
+    const handleSeeked = () => {
+      setCurrentTime(video.currentTime);
+    };
+
+    const handleError = (event: Event) => {
+      console.error('Video error:', event);
+      setIsPlaying(false);
+    };
+
+    // Attach event listeners
+    video.addEventListener('loadedmetadata', handleLoadedMetadata);
+    video.addEventListener('timeupdate', handleTimeUpdate);
+    video.addEventListener('play', handlePlay);
+    video.addEventListener('pause', handlePause);
+    video.addEventListener('seeked', handleSeeked);
+    video.addEventListener('error', handleError);
+
+    // Cleanup function
+    return () => {
+      video.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      video.removeEventListener('timeupdate', handleTimeUpdate);
+      video.removeEventListener('play', handlePlay);
+      video.removeEventListener('pause', handlePause);
+      video.removeEventListener('seeked', handleSeeked);
+      video.removeEventListener('error', handleError);
+      
+      // Revoke object URL to prevent memory leaks
+      if (video.src && video.src.startsWith('blob:')) {
+        URL.revokeObjectURL(video.src);
+      }
+    };
+  }, [state.videoUrl, state.volume, setDuration, setCurrentTime, setIsPlaying, setVideoDimensions]);
+
+  // Effect to handle seeking when currentTime changes externally
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !state.videoUrl) return;
+
+    // Only seek if the difference is significant (more than 1 second)
+    // This prevents infinite loops from timeupdate events
+    if (Math.abs(video.currentTime - state.currentTime) > 1) {
+      video.currentTime = state.currentTime;
+    }
+  }, [state.currentTime, state.videoUrl]);
+
+  // Effect to handle volume changes
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.volume = state.volume;
+  }, [state.volume]);
+
+  // Cleanup effect for component unmount
+  useEffect(() => {
+    const currentVideoUrl = state.videoUrl;
+    
+    return () => {
+      // Cleanup object URL on component unmount
+      if (currentVideoUrl && currentVideoUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(currentVideoUrl);
+      }
+    };
+  }, [state.videoUrl]);
+
+  if (!state.videoUrl) {
+    return (
+      <div className={`bg-gray-100 rounded-lg flex items-center justify-center min-h-[300px] ${className}`}>
+        <div className="text-center text-gray-500">
+          <div className="mb-4">
+            <svg 
+              className="mx-auto h-16 w-16 text-gray-400" 
+              fill="none" 
+              viewBox="0 0 24 24" 
+              stroke="currentColor"
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={2} 
+                d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" 
+              />
+            </svg>
+          </div>
+          <p className="text-lg font-medium">No Video Selected</p>
+          <p className="text-sm">Please select a video file to start</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`bg-black rounded-lg overflow-hidden ${className}`}>
+      <video
+        ref={videoRef}
+        className="w-full h-auto"
+        controls={false} // We'll implement custom controls later
+        playsInline
+        preload="metadata"
+        onContextMenu={(e) => e.preventDefault()} // Disable right-click menu
+      >
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  );
+};

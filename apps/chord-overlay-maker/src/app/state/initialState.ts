@@ -8,5 +8,6 @@ export const INITIAL_APP_STATE: AppState = {
   currentTime: 0,
   duration: 0,
   isPlaying: false,
+  volume: 1.0, // Default to full volume
   videoDimensions: null,
 };
