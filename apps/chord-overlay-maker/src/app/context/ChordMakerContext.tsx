@@ -1,0 +1,53 @@
+import { createContext, useState, useContext, ReactNode } from 'react';
+import { AppState, Chord } from '../types'; 
+import { INITIAL_APP_STATE } from '../state/initialState';
+
+// ChordMakerContextType defines the shape of the context value
+interface ChordMakerContextType {
+  state: AppState;
+  setVideoUrl: (url: string | null) => void;
+  setChords: (chords: Chord[]) => void;
+  setCurrentTime: (time: number) => void;
+  setDuration: (duration: number) => void;
+  setIsPlaying: (playing: boolean) => void;
+  setVideoDimensions: (dimensions: { width: number; height: number } | null) => void;
+}
+
+// Create the context with undefined as default value
+const ChordMakerContext = createContext<ChordMakerContextType | undefined>(undefined);
+
+// ChordMakerProvider component provides the state and updater functions
+export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
+  const [state, setState] = useState<AppState>(INITIAL_APP_STATE);
+
+  // Setter functions that update specific parts of the state
+  const setVideoUrl = (videoUrl: string | null) => setState(prev => ({ ...prev, videoUrl }));
+  const setChords = (chords: Chord[]) => setState(prev => ({ ...prev, chords }));
+  const setCurrentTime = (currentTime: number) => setState(prev => ({ ...prev, currentTime }));
+  const setDuration = (duration: number) => setState(prev => ({ ...prev, duration }));
+  const setIsPlaying = (isPlaying: boolean) => setState(prev => ({ ...prev, isPlaying }));
+  const setVideoDimensions = (videoDimensions: { width: number; height: number } | null) => setState(prev => ({ ...prev, videoDimensions }));
+
+  return (
+    <ChordMakerContext.Provider value={{
+      state,
+      setVideoUrl,
+      setChords,
+      setCurrentTime,
+      setDuration,
+      setIsPlaying,
+      setVideoDimensions,
+    }}>
+      {children}
+    </ChordMakerContext.Provider>
+  );
+};
+
+// Custom hook for consuming the ChordMakerContext
+export const useChordMaker = () => {
+  const context = useContext(ChordMakerContext);
+  if (context === undefined) {
+    throw new Error('useChordMaker must be used within a ChordMakerProvider');
+  }
+  return context;
+};

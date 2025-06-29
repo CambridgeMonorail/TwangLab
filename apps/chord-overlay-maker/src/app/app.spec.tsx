@@ -14,15 +14,14 @@ describe('App', () => {
   });
 
   it('should have a greeting as the title', () => {
-    const { getAllByText } = render(
+    const { getByText } = render(
       <BrowserRouter>
         <App />
       </BrowserRouter>
     );
+    expect(getByText('Chord Overlay Maker')).toBeTruthy();
     expect(
-      getAllByText(
-        new RegExp('Welcome @chord-overlay-maker/chord-overlay-maker', 'gi')
-      ).length > 0
+      getByText('Create beautiful chord overlays for your videos')
     ).toBeTruthy();
   });
 });
