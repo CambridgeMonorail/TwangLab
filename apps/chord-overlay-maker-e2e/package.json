@@ -1,0 +1,10 @@
+{
+  "name": "@chord-overlay-maker/chord-overlay-maker-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@chord-overlay-maker/chord-overlay-maker"
+    ]
+  }
+}

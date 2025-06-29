@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./apps/chord-overlay-maker-e2e"
+    },
+    {
+      "path": "./apps/chord-overlay-maker"
+    }
+  ]
+}
