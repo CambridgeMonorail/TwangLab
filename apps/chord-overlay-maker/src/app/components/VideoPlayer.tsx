@@ -11,36 +11,73 @@ export type VideoPlayerProps = {
  */
 export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const previousVideoUrlRef = useRef<string | null>(null);
   const { 
     state, 
     setIsPlaying, 
     setCurrentTime, 
     setDuration,
-    setVideoDimensions,
-    setVolume
+    setVideoDimensions
   } = useChordMaker();
 
   // Effect to control play/pause based on the isPlaying state
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !state.videoUrl) return;
 
     if (state.isPlaying) {
-      video.play().catch((error) => {
-        console.error('Failed to play video:', error);
-        setIsPlaying(false);
-      });
+      // Check if video is ready to play
+      if (video.readyState >= 3) { // HAVE_FUTURE_DATA or higher
+        video.play().catch((error) => {
+          console.error('Failed to play video:', error);
+          setIsPlaying(false);
+        });
+      } else {
+        // Wait for video to be ready
+        const handleCanPlay = () => {
+          if (state.isPlaying) {
+            video.play().catch((error) => {
+              console.error('Failed to play video:', error);
+              setIsPlaying(false);
+            });
+          }
+          video.removeEventListener('canplay', handleCanPlay);
+        };
+        video.addEventListener('canplay', handleCanPlay);
+      }
     } else {
       video.pause();
     }
-  }, [state.isPlaying, setIsPlaying]);
+  }, [state.isPlaying, state.videoUrl, setIsPlaying]);
 
   // Effect to handle video URL changes and attach event listeners
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !state.videoUrl) return;
+    if (!video) return;
 
+    // Clean up previous blob URL if it exists
+    if (previousVideoUrlRef.current && previousVideoUrlRef.current.startsWith('blob:')) {
+      URL.revokeObjectURL(previousVideoUrlRef.current);
+    }
+
+    // If no new video URL, just clean up and return
+    if (!state.videoUrl) {
+      previousVideoUrlRef.current = null;
+      return;
+    }
+
+    // Pause any current playback before loading new video
+    if (!video.paused) {
+      video.pause();
+    }
+
+    // Reset the video element state
+    video.currentTime = 0;
+    setIsPlaying(false);
+    
+    // Set new video source
     video.src = state.videoUrl;
+    previousVideoUrlRef.current = state.videoUrl;
     
     // Event listeners
     const handleLoadedMetadata = () => {
@@ -94,11 +131,6 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
       video.removeEventListener('pause', handlePause);
       video.removeEventListener('seeked', handleSeeked);
       video.removeEventListener('error', handleError);
-      
-      // Revoke object URL to prevent memory leaks
-      if (video.src && video.src.startsWith('blob:')) {
-        URL.revokeObjectURL(video.src);
-      }
     };
   }, [state.videoUrl, state.volume, setDuration, setCurrentTime, setIsPlaying, setVideoDimensions]);
 
@@ -124,15 +156,13 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
 
   // Cleanup effect for component unmount
   useEffect(() => {
-    const currentVideoUrl = state.videoUrl;
-    
     return () => {
-      // Cleanup object URL on component unmount
-      if (currentVideoUrl && currentVideoUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(currentVideoUrl);
+      // Cleanup object URL on component unmount only
+      if (previousVideoUrlRef.current && previousVideoUrlRef.current.startsWith('blob:')) {
+        URL.revokeObjectURL(previousVideoUrlRef.current);
       }
     };
-  }, [state.videoUrl]);
+  }, []); // Empty dependency array - only run on unmount
 
   if (!state.videoUrl) {
     return (

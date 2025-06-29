@@ -1,4 +1,4 @@
-import { createContext, useState, useContext, ReactNode } from 'react';
+import { createContext, useState, useContext, useCallback, ReactNode } from 'react';
 import { AppState, Chord } from '../types'; 
 import { INITIAL_APP_STATE } from '../state/initialState';
 
@@ -22,13 +22,13 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
   const [state, setState] = useState<AppState>(INITIAL_APP_STATE);
 
   // Setter functions that update specific parts of the state
-  const setVideoUrl = (videoUrl: string | null) => setState(prev => ({ ...prev, videoUrl }));
-  const setChords = (chords: Chord[]) => setState(prev => ({ ...prev, chords }));
-  const setCurrentTime = (currentTime: number) => setState(prev => ({ ...prev, currentTime }));
-  const setDuration = (duration: number) => setState(prev => ({ ...prev, duration }));
-  const setIsPlaying = (isPlaying: boolean) => setState(prev => ({ ...prev, isPlaying }));
-  const setVolume = (volume: number) => setState(prev => ({ ...prev, volume }));
-  const setVideoDimensions = (videoDimensions: { width: number; height: number } | null) => setState(prev => ({ ...prev, videoDimensions }));
+  const setVideoUrl = useCallback((videoUrl: string | null) => setState(prev => ({ ...prev, videoUrl })), []);
+  const setChords = useCallback((chords: Chord[]) => setState(prev => ({ ...prev, chords })), []);
+  const setCurrentTime = useCallback((currentTime: number) => setState(prev => ({ ...prev, currentTime })), []);
+  const setDuration = useCallback((duration: number) => setState(prev => ({ ...prev, duration })), []);
+  const setIsPlaying = useCallback((isPlaying: boolean) => setState(prev => ({ ...prev, isPlaying })), []);
+  const setVolume = useCallback((volume: number) => setState(prev => ({ ...prev, volume })), []);
+  const setVideoDimensions = useCallback((videoDimensions: { width: number; height: number } | null) => setState(prev => ({ ...prev, videoDimensions })), []);
 
   return (
     <ChordMakerContext.Provider value={{
