@@ -109,76 +109,156 @@ export const FileInputs: FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 space-y-6">
-      <h2 className="text-xl font-semibold text-gray-900 mb-4">
-        Select Files
-      </h2>
+    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 space-y-8">
+      <div className="text-center mb-6">
+        <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+          Upload Your Files
+        </h2>
+        <p className="text-gray-600">
+          Select your video and chord data to get started
+        </p>
+      </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Video File Input */}
-        <div className="space-y-2">
-          <label 
-            htmlFor="video-input" 
-            className="block text-sm font-medium text-gray-700"
-          >
-            Video File (.mp4)
-          </label>
-          <input
-            id="video-input"
-            type="file"
-            accept="video/*"
-            onChange={handleVideoFileChange}
-            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-          />
+        <div className="space-y-4">
+          <div className="flex items-center space-x-2 mb-3">
+            <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+              <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <label className="text-lg font-medium text-gray-900">
+              Video File
+            </label>
+          </div>
+          
+          <div className="relative group">
+            <input
+              id="video-input"
+              type="file"
+              accept="video/*"
+              onChange={handleVideoFileChange}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+            />
+            <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 group-hover:border-blue-400 group-hover:bg-blue-50">
+              <div className="mb-4">
+                <svg className="mx-auto h-12 w-12 text-gray-400 group-hover:text-blue-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <p className="text-gray-600 font-medium mb-1">
+                {state.videoUrl ? 'Video file selected' : 'Click to upload video'}
+              </p>
+              <p className="text-sm text-gray-500">
+                MP4, WebM, or other video formats
+              </p>
+            </div>
+          </div>
+          
           {state.videoUrl && (
-            <p className="text-sm text-green-600">
-              ✓ Video file selected
-            </p>
+            <div className="flex items-center space-x-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+              <svg className="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              <p className="text-sm font-medium text-green-800">
+                Video file ready
+              </p>
+            </div>
           )}
         </div>
 
         {/* Chord Data File Input */}
-        <div className="space-y-2">
-          <label 
-            htmlFor="chord-input" 
-            className="block text-sm font-medium text-gray-700"
-          >
-            Chord Data File (.txt)
-          </label>
-          <input
-            id="chord-input"
-            type="file"
-            accept=".txt,text/plain"
-            onChange={handleChordDataFileChange}
-            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
-          />
+        <div className="space-y-4">
+          <div className="flex items-center space-x-2 mb-3">
+            <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+              <svg className="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+              </svg>
+            </div>
+            <label className="text-lg font-medium text-gray-900">
+              Chord Data
+            </label>
+          </div>
+          
+          <div className="relative group">
+            <input
+              id="chord-input"
+              type="file"
+              accept=".txt,text/plain"
+              onChange={handleChordDataFileChange}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+            />
+            <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center transition-all duration-200 hover:border-purple-400 hover:bg-purple-50 group-hover:border-purple-400 group-hover:bg-purple-50">
+              <div className="mb-4">
+                <svg className="mx-auto h-12 w-12 text-gray-400 group-hover:text-purple-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <p className="text-gray-600 font-medium mb-1">
+                {state.chords.length > 0 ? `${state.chords.length} chords loaded` : 'Click to upload chord data'}
+              </p>
+              <p className="text-sm text-gray-500">
+                Text file with timestamp:chord format
+              </p>
+            </div>
+          </div>
+          
           {state.chords.length > 0 && (
-            <p className="text-sm text-green-600">
-              ✓ {state.chords.length} chord{state.chords.length !== 1 ? 's' : ''} loaded
-            </p>
+            <div className="flex items-center space-x-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+              <svg className="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              <p className="text-sm font-medium text-green-800">
+                {state.chords.length} chord{state.chords.length !== 1 ? 's' : ''} ready
+              </p>
+            </div>
           )}
         </div>
       </div>
 
       {/* File Format Instructions */}
-      <div className="bg-blue-50 rounded-md p-4">
-        <h3 className="text-sm font-medium text-blue-900 mb-2">
-          Chord Data Format
-        </h3>
-        <p className="text-sm text-blue-700 mb-2">
-          Each line should contain the timestamp and chord name in the format:
-        </p>
-        <code className="block text-sm text-blue-800 bg-blue-100 p-2 rounded">
-          minutes:seconds:chord_name
-        </code>
-        <p className="text-sm text-blue-700 mt-2">
-          Example:
-        </p>
-        <code className="block text-sm text-blue-800 bg-blue-100 p-2 rounded mt-1">
-          0:30:C<br/>
-          1:15:Am<br/>
-          2:00:F
-        </code>
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6">
+        <div className="flex items-start space-x-3">
+          <div className="flex-shrink-0">
+            <svg className="w-6 h-6 text-blue-600 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div className="flex-1">
+            <h3 className="text-lg font-semibold text-blue-900 mb-3">
+              Chord Data Format Guide
+            </h3>
+            <p className="text-blue-800 mb-4">
+              Each line should contain the timestamp and chord name in this format:
+            </p>
+            <div className="bg-white rounded-lg p-4 mb-4 border border-blue-200">
+              <code className="text-sm font-mono text-blue-900">
+                minutes:seconds:chord_name
+              </code>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm font-medium text-blue-800 mb-2">Example format:</p>
+                <div className="bg-white rounded-lg p-3 border border-blue-200">
+                  <code className="text-sm font-mono text-blue-900 space-y-1 block">
+                    0:30:C<br/>
+                    1:15:Am<br/>
+                    2:00:F<br/>
+                    2:45:G7
+                  </code>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-blue-800 mb-2">Supported chords:</p>
+                <p className="text-sm text-blue-700">
+                  Major (C, D, E...), Minor (Am, Dm...), 
+                  Seventh (C7, Am7...), and any custom chord names
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

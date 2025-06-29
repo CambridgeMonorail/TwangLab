@@ -1,0 +1,6 @@
+{
+  "name": "@chord-overlay-maker/utils",
+  "sourceRoot": "libs/utils/src",
+  "projectType": "library",
+  "tags": []
+}

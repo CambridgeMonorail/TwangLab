@@ -14,3 +14,45 @@
 - Projects should use relative imports to import from other files within the same project.
 - Comments in code should be used to explain complex logic or provide context.
 - **ALWAYS run `npm run validate` after making any code changes to ensure linting, type checking, testing, and building all pass for affected projects.**
+
+A modern, responsive web application for creating beautiful chord overlays on videos. Built with React, TypeScript, and Nx monorepo architecture.
+
+## 📁 Project Structure
+
+```text
+chord-overlay-maker/
+├── apps/
+│   ├── chord-overlay-maker/          # Main React application
+│   │   ├── src/
+│   │   │   ├── app/
+│   │   │   │   ├── components/       # React components
+│   │   │   │   │   ├── ChordOverlay.tsx
+│   │   │   │   │   ├── FileInputs.tsx
+│   │   │   │   │   ├── MainLayout.tsx
+│   │   │   │   │   ├── PlaybackControls.tsx
+│   │   │   │   │   ├── VideoContainer.tsx
+│   │   │   │   │   └── VideoPlayer.tsx
+│   │   │   │   ├── context/          # React Context
+│   │   │   │   │   └── ChordMakerContext.tsx
+│   │   │   │   ├── state/            # State management
+│   │   │   │   │   └── initialState.ts
+│   │   │   │   ├── types/            # TypeScript definitions
+│   │   │   │   │   ├── data.ts
+│   │   │   │   │   ├── index.ts
+│   │   │   │   │   └── state.ts
+│   │   │   │   └── utils/            # Utility functions
+│   │   │   │       └── time.ts
+│   │   │   └── main.tsx
+│   │   ├── index.html
+│   │   └── vite.config.ts
+│   └── chord-overlay-maker-e2e/      # End-to-end tests
+├── docs/
+│   └── Requirements.md               # Project requirements
+├── tasks/                           # Task management
+│   ├── TASK-001.md to TASK-007.md   # Individual task files
+│   └── tasks.json                   # Task metadata
+├── package.json
+├── pnpm-workspace.yaml
+├── nx.json
+└── README.md
+```

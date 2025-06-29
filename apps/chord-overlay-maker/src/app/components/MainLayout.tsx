@@ -10,18 +10,18 @@ export type MainLayoutProps = {
  */
 export const MainLayout: FC<MainLayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        <header className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+      <div className="container mx-auto px-4 py-12 max-w-6xl">
+        <header className="mb-12 text-center">
+          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-4">
             Chord Overlay Maker
           </h1>
-          <p className="text-gray-600 mt-2">
-            Create beautiful chord overlays for your videos
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            Create beautiful chord overlays for your videos with professional-grade timing and animations
           </p>
         </header>
         
-        <main className="space-y-8">
+        <main className="space-y-12">
           {children}
         </main>
       </div>

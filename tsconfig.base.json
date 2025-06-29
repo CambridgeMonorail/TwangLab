@@ -16,6 +16,13 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["development"]
+    "customConditions": ["development"],
+    "baseUrl": ".",
+    "paths": {
+      "@chord-overlay-maker/styles/*": ["libs/ui/src/styles/*"],
+      "@chord-overlay-maker/ui": ["libs/ui/src/ui"],
+      "@chord-overlay-maker/ui/*": ["libs/ui/src/ui/*"],
+      "@chord-overlay-maker/utils": ["libs/utils/src/index.ts"]
+    }
   }
 }

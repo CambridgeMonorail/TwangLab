@@ -1,82 +1,235 @@
-# ChordOverlayMaker
+# Chord Overlay Maker
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+A modern, responsive web application for creating beautiful chord overlays on videos. Built with React, TypeScript, and Nx monorepo architecture.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is almost ready ✨.
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7.2-blue)
+![React](https://img.shields.io/badge/React-18.3.1-blue)
+![Nx](https://img.shields.io/badge/Nx-21.2.1-purple)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.16-teal)
+![pnpm](https://img.shields.io/badge/pnpm-9.0.0-orange)
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/tutorials/react-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## 🎯 Features
 
-## Finish your CI setup
+- **Video Upload & Playback**: Support for MP4 video files with HTML5 video player
+- **Chord Data Processing**: Parse text files containing timestamped chord information
+- **Dynamic Chord Overlay**: Real-time chord display over videos using HTML5 Canvas
+- **Smooth Animations**: Fade in/out effects with highlight animations for chord changes
+- **Playback Controls**: Play/pause, seek bar, time display, and volume control
+- **Responsive Design**: Modern UI built with Tailwind CSS
+- **Type-Safe Architecture**: Full TypeScript implementation with strict typing
+- **Performance Optimized**: Canvas rendering with requestAnimationFrame for smooth performance
 
-[Click here to finish setting up your workspace!](https://cloud.nx.app/connect/E4v5Jh97YU)
+## 🚀 Quick Start
 
+### Prerequisites
 
-## Run tasks
+- Node.js 20.18.0 or higher
+- pnpm 9.0.0 or higher
 
-To run the dev server for your app, use:
+### Installation
 
-```sh
-npx nx serve chord-overlay-maker
+1. **Clone the repository**
+
+   ```bash
+   git clone <repository-url>
+   cd chord-overlay-maker
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   pnpm install
+   ```
+
+3. **Start the development server**
+
+   ```bash
+   pnpm serve
+   ```
+
+4. **Open your browser**
+   Navigate to `http://localhost:4200`
+
+## 📁 Project Structure
+
+```text
+chord-overlay-maker/
+├── apps/
+│   ├── chord-overlay-maker/          # Main React application
+│   │   ├── src/
+│   │   │   ├── app/
+│   │   │   │   ├── components/       # React components
+│   │   │   │   │   ├── ChordOverlay.tsx
+│   │   │   │   │   ├── FileInputs.tsx
+│   │   │   │   │   ├── MainLayout.tsx
+│   │   │   │   │   ├── PlaybackControls.tsx
+│   │   │   │   │   ├── VideoContainer.tsx
+│   │   │   │   │   └── VideoPlayer.tsx
+│   │   │   │   ├── context/          # React Context
+│   │   │   │   │   └── ChordMakerContext.tsx
+│   │   │   │   ├── state/            # State management
+│   │   │   │   │   └── initialState.ts
+│   │   │   │   ├── types/            # TypeScript definitions
+│   │   │   │   │   ├── data.ts
+│   │   │   │   │   ├── index.ts
+│   │   │   │   │   └── state.ts
+│   │   │   │   └── utils/            # Utility functions
+│   │   │   │       └── time.ts
+│   │   │   └── main.tsx
+│   │   ├── index.html
+│   │   └── vite.config.ts
+│   └── chord-overlay-maker-e2e/      # End-to-end tests
+├── docs/
+│   └── Requirements.md               # Project requirements
+├── tasks/                           # Task management
+│   ├── TASK-001.md to TASK-007.md   # Individual task files
+│   └── tasks.json                   # Task metadata
+├── package.json
+├── pnpm-workspace.yaml
+├── nx.json
+└── README.md
 ```
 
-To create a production bundle:
+## 🎵 How to Use
 
-```sh
-npx nx build chord-overlay-maker
+### 1. Upload Files
+
+- **Video File**: Select an MP4 video file using the video file input
+- **Chord Data**: Upload a text file with chord information in the format:
+
+  ```text
+  minutes:seconds:chord_name
+  ```
+
+  Example:
+
+  ```text
+  0:30:C
+  1:15:Am
+  2:00:F
+  2:45:G
+  ```
+
+### 2. Playback Controls
+
+- **Play/Pause**: Click the play button to start/stop video playback
+- **Seek**: Use the progress bar to jump to any point in the video
+- **Volume**: Adjust volume using the volume slider
+- **Time Display**: View current time and total duration
+
+### 3. Chord Display
+
+- Chords automatically appear over the video at their specified timestamps
+- Smooth fade-in/fade-out animations
+- Highlight effects for newly displayed chords
+- Responsive text sizing based on video dimensions
+
+## 🛠️ Development
+
+### Available Scripts
+
+```bash
+# Development server
+pnpm serve
+
+# Build for production
+pnpm build
+
+# Run tests
+pnpm test
+
+# Lint code
+pnpm lint
+
+# Type check
+pnpm typecheck
+
+# Run all validations (lint, typecheck, test, build)
+pnpm validate
+
+# Generate dependency graph
+pnpm graph
 ```
 
-To see all available targets to run for a project, run:
+### Code Quality
 
-```sh
-npx nx show project chord-overlay-maker
-```
+The project maintains high code quality with:
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+- **ESLint**: Code linting with strict rules
+- **TypeScript**: Strict type checking
+- **Prettier**: Code formatting
+- **Testing**: Unit tests with Vitest and @testing-library/react
+- **E2E Testing**: End-to-end tests with Playwright
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### Architecture
 
-## Add new projects
+- **Nx Monorepo**: Scalable monorepo structure
+- **React 18**: Modern React with functional components and hooks
+- **TypeScript**: Strict typing for better development experience
+- **Context API**: Global state management
+- **Tailwind CSS**: Utility-first CSS framework
+- **HTML5 Canvas**: High-performance chord overlay rendering
+- **HTML5 Video**: Native video playback capabilities
 
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
+## 🏗️ Technical Implementation
 
-Use the plugin's generator to create new projects.
+### State Management
 
-To generate a new application, use:
+Global application state managed through React Context:
 
-```sh
-npx nx g @nx/react:app demo
-```
+- Video URL and metadata
+- Chord data array
+- Playback state (playing, current time, duration)
+- Volume control
+- Video dimensions for overlay positioning
 
-To generate a new library, use:
+### Canvas Rendering
 
-```sh
-npx nx g @nx/react:lib mylib
-```
+Chord overlays are rendered using HTML5 Canvas with:
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+- Optimized rendering loop using `requestAnimationFrame`
+- Dynamic text sizing based on video dimensions
+- Smooth animations with fade effects
+- Intelligent chord timing based on video playback
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### Performance Optimizations
 
+- Canvas rendering only when video is playing
+- Memory leak prevention with proper cleanup
+- Efficient state updates with minimal re-renders
+- Optimized file parsing and data structures
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## 📋 Task Management
 
-## Install Nx Console
+The project uses Huckleberry Task Manager for development tracking:
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+- 7 completed tasks covering all major features
+- Comprehensive task breakdown from setup to final implementation
+- Documentation of requirements and acceptance criteria
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## 🤝 Contributing
 
-## Useful links
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature-name`
+3. Commit your changes: `git commit -m 'Add feature'`
+4. Push to the branch: `git push origin feature-name`
+5. Open a pull request
 
-Learn more:
+## 📝 License
 
-- [Learn more about this workspace setup](https://nx.dev/getting-started/tutorials/react-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## 🚀 Built With
+
+- [React](https://reactjs.org/) - UI Library
+- [TypeScript](https://www.typescriptlang.org/) - Type Safety
+- [Nx](https://nx.dev/) - Monorepo Management
+- [Tailwind CSS](https://tailwindcss.com/) - Styling
+- [Vite](https://vitejs.dev/) - Build Tool
+- [Vitest](https://vitest.dev/) - Testing Framework
+- [Playwright](https://playwright.dev/) - E2E Testing
+- [pnpm](https://pnpm.io/) - Package Manager
+
+---
+
+Made with ❤️ for musicians and video creators
