@@ -21,7 +21,7 @@ describe('App', () => {
     );
     expect(getByText('Chord Overlay Maker')).toBeTruthy();
     expect(
-      getByText('Create beautiful chord overlays for your videos')
+      getByText('Create beautiful chord overlays for your videos with professional-grade timing and animations')
     ).toBeTruthy();
   });
 });

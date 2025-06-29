@@ -10,13 +10,16 @@ export type MainLayoutProps = {
  */
 export const MainLayout: FC<MainLayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      <div className="container mx-auto px-4 py-12 max-w-6xl">
+    <div className="min-h-screen bg-background">
+      {/* Matsu theme texture overlay */}
+      <div className="texture" />
+      
+      <div className="container mx-auto px-4 py-12 max-w-6xl relative z-10">
         <header className="mb-12 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
             Chord Overlay Maker
           </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             Create beautiful chord overlays for your videos with professional-grade timing and animations
           </p>
         </header>
