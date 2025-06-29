@@ -12,7 +12,6 @@
     ],
     "sharedGlobals": ["{workspaceRoot}/.github/workflows/ci.yml"]
   },
-  "nxCloudId": "6860fb3e127c0f5d14ef2fb7",
   "plugins": [
     {
       "plugin": "@nx/js/typescript",

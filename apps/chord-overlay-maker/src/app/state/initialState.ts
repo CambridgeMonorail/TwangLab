@@ -1,0 +1,12 @@
+import { AppState } from '../types/state';
+
+// INITIAL_APP_STATE provides default values for all properties within the AppState interface,
+// preventing undefined states upon application load
+export const INITIAL_APP_STATE: AppState = {
+  videoUrl: null,
+  chords: [],
+  currentTime: 0,
+  duration: 0,
+  isPlaying: false,
+  videoDimensions: null,
+};

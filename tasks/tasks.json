@@ -7,10 +7,11 @@
       "title": "**Task 1: Project Structure and Type Definitions**",
       "description": "**Task 1: Project Structure and Type Definitions**",
       "priority": "high",
-      "status": "todo",
-      "completed": false,
+      "status": "completed",
+      "completed": true,
       "createdAt": "2025-06-29T09:09:36.654Z",
-      "tags": []
+      "tags": [],
+      "completedAt": "2025-06-29T10:10:06.504Z"
     },
     {
       "id": "TASK-002",

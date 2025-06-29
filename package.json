@@ -2,7 +2,33 @@
   "name": "@chord-overlay-maker/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "serve": "pnpm --filter chord-overlay-maker dev",
+    "serve:nx": "nx serve chord-overlay-maker",
+    "build": "pnpm --filter chord-overlay-maker build",
+    "build:nx": "nx build chord-overlay-maker",
+    "build:all": "nx run-many -t build",
+    "lint": "pnpm --filter chord-overlay-maker lint",
+    "lint:nx": "nx lint chord-overlay-maker",
+    "lint:all": "nx run-many -t lint",
+    "typecheck": "pnpm --filter chord-overlay-maker typecheck",
+    "typecheck:nx": "nx type-check chord-overlay-maker",
+    "typecheck:all": "nx run-many -t type-check",
+    "test": "pnpm --filter chord-overlay-maker test",
+    "test:nx": "nx test chord-overlay-maker",
+    "test:all": "nx run-many -t test",
+    "test:e2e": "nx e2e chord-overlay-maker-e2e",
+    "affected:build": "nx affected -t build",
+    "affected:test": "nx affected -t test",
+    "affected:lint": "nx affected -t lint",
+    "affected:typecheck": "nx affected -t type-check",
+    "affected:all": "nx affected -t lint test build",
+    "affected:parallel": "nx affected -t test --parallel=3",
+    "affected:graph": "nx affected -t build --graph",
+    "validate": "nx affected -t lint type-check test build",
+    "graph": "nx graph"
+  },
   "private": true,
   "dependencies": {
     "react": "19.0.0",
@@ -52,8 +78,5 @@
     "typescript-eslint": "^8.29.0",
     "vite": "^6.0.0",
     "vitest": "^3.0.0"
-  },
-  "workspaces": [
-    "apps/*"
-  ]
+  }
 }

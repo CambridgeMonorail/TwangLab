@@ -1,0 +1,16 @@
+- Write clean code that adheres to best practices for modern, typesafe React components, emphasizing security, robustness, maintainability, readability, separation of concerns, and avoiding repetition (DRY principle).
+- Use React functional components exclusively.
+- Utilize hooks such as useState and useMemo for state management and side effects.
+- Apply Tailwind CSS classes for styling components.
+- Incorporate shadcn/ui components where appropriate for consistent UI elements.
+- Follow the Nx monorepo structure for organizing applications and libraries.
+- Adhere to TypeScript best practices, including strict typing and interfaces.
+- Implement @testing-library/react for unit testing and Playwright for end-to-end testing.
+- Ensure all components are accessible and responsive.
+- shadcn reusable components are defined in @bs-client-ui/common-ui
+- Prefer named (explicit) exports rather than default exports for clarity, maintainability, and better tooling support.
+- Prefer types for defining object shapes, unions, intersections, and lightweight aliases. Use interfaces only when absolutely necessary, such as when extending or merging object definitions.
+- Prefer direct named imports, such as importing FC from React, instead of using React.FC.
+- Projects should use relative imports to import from other files within the same project.
+- Comments in code should be used to explain complex logic or provide context.
+- **ALWAYS run `npm run validate` after making any code changes to ensure linting, type checking, testing, and building all pass for affected projects.**
