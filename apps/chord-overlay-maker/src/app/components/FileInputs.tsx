@@ -32,7 +32,8 @@ export const FileInputs: FC = () => {
 
   /**
    * Handles chord data file selection and parsing.
-   * Reads the text file and parses it into an array of Chord objects.
+   * Reads the file and parses it into an array of Chord objects.
+   * Supports both JSON format and legacy text format.
    */
   const handleChordDataFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -41,8 +42,11 @@ export const FileInputs: FC = () => {
     }
 
     // Validate file type
-    if (!file.type.startsWith('text/') && !file.name.endsWith('.txt')) {
-      alert('Please select a valid text file (.txt).');
+    const isJsonFile = file.name.endsWith('.json') || file.type === 'application/json';
+    const isTextFile = file.type.startsWith('text/') || file.name.endsWith('.txt');
+    
+    if (!isJsonFile && !isTextFile) {
+      alert('Please select a valid JSON (.json) or text (.txt) file.');
       return;
     }
 
@@ -55,11 +59,13 @@ export const FileInputs: FC = () => {
       }
 
       try {
-        const chords = parseChordData(content);
+        const chords = file.name.endsWith('.json') || file.type === 'application/json' 
+          ? parseJsonChordData(content)
+          : parseTextChordData(content);
         setChords(chords);
       } catch (error) {
         console.error('Error parsing chord data:', error);
-        alert('Failed to parse chord data. Please check the file format.');
+        alert(`Failed to parse chord data: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     };
 
@@ -71,11 +77,48 @@ export const FileInputs: FC = () => {
   };
 
   /**
+   * Parses chord data from JSON content.
+   * Expected format: Array of objects with "name" and "time" properties
+   */
+  const parseJsonChordData = (content: string): Chord[] => {
+    try {
+      const jsonData = JSON.parse(content);
+      
+      if (!Array.isArray(jsonData)) {
+        throw new Error('JSON file must contain an array of chord objects');
+      }
+      
+      const chords: Chord[] = jsonData.map((item, index) => {
+        if (typeof item !== 'object' || item === null) {
+          throw new Error(`Invalid chord object at index ${index}`);
+        }
+        
+        if (typeof item.name !== 'string' || typeof item.time !== 'number') {
+          throw new Error(`Invalid chord format at index ${index}. Expected: {name: string, time: number}`);
+        }
+        
+        return {
+          name: item.name,
+          time: item.time
+        };
+      });
+      
+      // Sort chords by time
+      return chords.sort((a, b) => a.time - b.time);
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new Error('Invalid JSON format. Please check your file syntax.');
+      }
+      throw error;
+    }
+  };
+
+  /**
    * Parses chord data from text content.
    * Expected format: Each line should contain "timestamp:chord_name"
    * Example: "0:30:C", "1:15:Am", "2:00:F"
    */
-  const parseChordData = (content: string): Chord[] => {
+  const parseTextChordData = (content: string): Chord[] => {
     const lines = content.trim().split('\n');
     const chords: Chord[] = [];
 
@@ -185,7 +228,7 @@ export const FileInputs: FC = () => {
             <input
               id="chord-input"
               type="file"
-              accept=".txt,text/plain"
+              accept=".txt,.json,text/plain,application/json"
               onChange={handleChordDataFileChange}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
@@ -199,7 +242,7 @@ export const FileInputs: FC = () => {
                 {state.chords.length > 0 ? `${state.chords.length} chords loaded` : 'Click to upload chord data'}
               </p>
               <p className="text-sm text-gray-500">
-                Text file with timestamp:chord format
+                JSON or text file with chord timing data
               </p>
             </div>
           </div>
@@ -230,16 +273,42 @@ export const FileInputs: FC = () => {
               Chord Data Format Guide
             </h3>
             <p className="text-blue-800 mb-4">
-              Each line should contain the timestamp and chord name in this format:
+              Upload chord timing data in JSON or text format:
             </p>
-            <div className="bg-white rounded-lg p-4 mb-4 border border-blue-200">
-              <code className="text-sm font-mono text-blue-900">
-                minutes:seconds:chord_name
-              </code>
+            
+            {/* JSON Format Section */}
+            <div className="mb-6">
+              <h4 className="text-base font-semibold text-blue-900 mb-2">
+                JSON Format (Recommended)
+              </h4>
+              <div className="bg-white rounded-lg p-4 mb-3 border border-blue-200">
+                <code className="text-sm font-mono text-blue-900">
+                  {'[{"name": "Bm", "time": 0.046}, {"name": "D", "time": 4.04}]'}
+                </code>
+              </div>
+              <p className="text-sm text-blue-700 mb-4">
+                Array of objects with "name" (chord) and "time" (seconds) properties.
+              </p>
             </div>
+            
+            {/* Text Format Section */}
+            <div className="mb-4">
+              <h4 className="text-base font-semibold text-blue-900 mb-2">
+                Text Format (Legacy)
+              </h4>
+              <p className="text-blue-800 mb-2 text-sm">
+                Each line should contain the timestamp and chord name:
+              </p>
+              <div className="bg-white rounded-lg p-4 mb-2 border border-blue-200">
+                <code className="text-sm font-mono text-blue-900">
+                  minutes:seconds:chord_name
+                </code>
+              </div>
+            </div>
+            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <p className="text-sm font-medium text-blue-800 mb-2">Example format:</p>
+                <p className="text-sm font-medium text-blue-800 mb-2">Text format example:</p>
                 <div className="bg-white rounded-lg p-3 border border-blue-200">
                   <code className="text-sm font-mono text-blue-900 space-y-1 block">
                     0:30:C<br/>
