@@ -18,30 +18,30 @@ export const SongTitleDisplay: FC = () => {
   // Build the first line: "Key backing track - BPM bpm"
   const buildFirstLine = (): string | null => {
     const parts: string[] = [];
-    
+
     if (metadata.key) {
       parts.push(`${metadata.key} backing track`);
     }
-    
+
     if (metadata.bpm) {
       parts.push(`${metadata.bpm} bpm`);
     }
-    
+
     return parts.length > 0 ? parts.join(' - ') : null;
   };
 
   // Build the second line: "Song Name - Band Name"
   const buildSecondLine = (): string | null => {
     const parts: string[] = [];
-    
+
     if (metadata.songName) {
       parts.push(metadata.songName);
     }
-    
+
     if (metadata.bandName) {
       parts.push(metadata.bandName);
     }
-    
+
     return parts.length > 0 ? parts.join(' - ') : null;
   };
 
@@ -53,21 +53,25 @@ export const SongTitleDisplay: FC = () => {
     return null;
   }
 
+  // Optionally add a guitar emoji for branding
+  const emoji = '🎸';
   return (
-    <div 
+    <div
       data-testid="song-title-display"
-      className="absolute top-2 left-2 z-30 bg-black/70 text-white px-4 py-2 rounded-lg backdrop-blur-sm"
+      className="absolute top-2 left-2 z-30 bg-black bg-opacity-60 text-white px-4 py-2 rounded-lg backdrop-blur-sm font-sans min-w-[260px] max-w-md whitespace-normal break-words"
+      style={{ fontFamily: 'Inter, Roboto, Helvetica, Arial, sans-serif', padding: '10px' }}
     >
       {firstLine && (
-        <div 
+        <div
           data-testid="song-metadata-line"
-          className="text-sm font-medium leading-tight"
+          className="text-sm font-semibold leading-tight flex items-center gap-1"
         >
+          <span aria-hidden="true">{emoji}</span>
           {firstLine}
         </div>
       )}
       {secondLine && (
-        <div 
+        <div
           data-testid="song-info-line"
           className="text-lg font-bold leading-tight"
         >

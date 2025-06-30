@@ -16,7 +16,7 @@ export const VideoContainer: FC<VideoContainerProps> = ({ className = '' }) => {
   const { state } = useChordMaker();
 
   return (
-    <div 
+    <div
       data-testid="video-container"
       className={`relative inline-block bg-black rounded-lg overflow-hidden ${className}`}
     >

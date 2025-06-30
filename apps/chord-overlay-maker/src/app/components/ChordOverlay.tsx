@@ -90,19 +90,19 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
 
-    // Timeline bar dimensions
+    // Timeline bar dimensions (full width, semi-transparent)
     const barHeight = 80;
     const barY = canvas.height - barHeight; // Align to bottom of canvas
-    const barX = 40;
-    const barWidth = canvas.width - 80;
+    const barX = 0;
+    const barWidth = canvas.width;
 
-    // Draw timeline background
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    // Draw timeline background (semi-transparent black)
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
     drawRoundedRect(ctx, barX, barY, barWidth, barHeight, 12);
     ctx.fill();
 
     // Draw timeline border
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
     ctx.lineWidth = 1;
     drawRoundedRect(ctx, barX, barY, barWidth, barHeight, 12);
     ctx.stroke();

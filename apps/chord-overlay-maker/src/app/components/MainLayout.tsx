@@ -11,18 +11,18 @@ export type MainLayoutProps = {
  */
 export const MainLayout: FC<MainLayoutProps> = ({ children }) => {
   return (
-    <div 
+    <div
       data-testid="main-layout"
       className="min-h-screen bg-background"
     >
       {/* Song title display in top left corner */}
       {/* <SongTitleDisplay /> */}
-      
+
       {/* Matsu theme texture overlay */}
       <div className="texture" />
-      
+
       <div className="container mx-auto px-4 py-12 max-w-6xl relative z-10">
-        <header 
+        <header
           data-testid="app-header"
           className="mb-12 text-center"
         >
@@ -33,8 +33,8 @@ export const MainLayout: FC<MainLayoutProps> = ({ children }) => {
             Create beautiful chord overlays for your videos with professional-grade timing and animations
           </p>
         </header>
-        
-        <main 
+
+        <main
           data-testid="main-content"
           className="space-y-12"
         >
