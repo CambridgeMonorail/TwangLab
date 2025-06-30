@@ -57,9 +57,14 @@ export const SongTitleDisplay: FC = () => {
   const emoji = '🎸';
   return (
     <div
-      data-testid="song-title-display"
-      className="absolute top-2 left-2 z-30 bg-black bg-opacity-60 text-white px-4 py-2 rounded-lg backdrop-blur-sm font-sans min-w-[260px] max-w-md whitespace-normal break-words"
-      style={{ fontFamily: 'Inter, Roboto, Helvetica, Arial, sans-serif', padding: '10px' }}
+      data-testid="song-metadata-overlay"
+      className="absolute top-2 left-2 z-30 bg-card text-card-foreground rounded-lg shadow-lg font-sans min-w-[260px] max-w-md whitespace-normal break-words px-4 py-2 backdrop-blur-sm"
+      style={{
+        fontFamily: 'Inter, Roboto, Helvetica, Arial, sans-serif',
+        padding: '10px',
+        background: 'oklch(0.92 0.042 83.6 / 0.95)',
+        color: 'oklch(0.41 0.077 74.3)',
+      }}
     >
       {firstLine && (
         <div

@@ -213,7 +213,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       // Add 2–3px padding inside block for text
       const textPadding = 3;
       ctx.fillStyle = textColor;
-      ctx.font = `${fontWeight} ${fontSize}px Arial, sans-serif`;
+      ctx.font = `${fontWeight} ${fontSize}px Inter, Roboto, Helvetica, Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -228,7 +228,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
 
       // Draw time indicator for upcoming chords
       if (chord.state === 'upcoming' && chord.timeUntil <= 10) {
-        ctx.font = '400 10px Arial, sans-serif';
+        ctx.font = '400 10px Inter, Roboto, Helvetica, Arial, sans-serif';
         ctx.fillStyle = 'rgba(60, 60, 60, 0.8)';
         const timeText = `${Math.max(0, Math.round(chord.timeUntil))}s`;
         ctx.fillText(timeText, chord.x, blockY - 8);

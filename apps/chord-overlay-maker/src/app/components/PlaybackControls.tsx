@@ -41,16 +41,20 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
   }
 
   return (
-    <div 
+    <div
       data-testid="playback-controls"
-      className={`bg-white rounded-lg shadow-md p-4 ${className}`}
+      className={`bg-card text-card-foreground rounded-lg shadow-lg p-4 ${className}`}
+      style={{
+        background: 'oklch(0.92 0.042 83.6 / 0.95)',
+        color: 'oklch(0.41 0.077 74.3)',
+      }}
     >
       <div className="flex items-center space-x-4">
         {/* Play/Pause Button */}
         <button
           data-testid="play-pause-button"
           onClick={handlePlayPauseClick}
-          className="flex items-center justify-center w-12 h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          className="flex items-center justify-center w-12 h-12 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
           aria-label={state.isPlaying ? 'Pause' : 'Play'}
         >
           {state.isPlaying ? (
@@ -67,9 +71,9 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
         </button>
 
         {/* Current Time */}
-        <div 
+        <div
           data-testid="current-time"
-          className="text-sm text-gray-600 font-mono min-w-[3rem]"
+          className="text-sm text-muted-foreground font-mono min-w-[3rem]"
         >
           {formatTime(state.currentTime)}
         </div>
@@ -84,26 +88,26 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
             step="0.1"
             value={state.currentTime}
             onChange={handleSeek}
-            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-2 bg-accent rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/40"
             style={{
-              background: `linear-gradient(to right, #3B82F6 0%, #3B82F6 ${
+              background: `linear-gradient(to right, oklch(0.71 0.097 111.7) 0%, oklch(0.71 0.097 111.7) ${
                 (state.currentTime / (state.duration || 1)) * 100
-              }%, #E5E7EB ${
+              }%, oklch(0.86 0.055 83.6) ${
                 (state.currentTime / (state.duration || 1)) * 100
-              }%, #E5E7EB 100%)`,
+              }%, oklch(0.86 0.055 83.6) 100%)`,
             }}
           />
         </div>
 
         {/* Total Duration */}
-        <div className="text-sm text-gray-600 font-mono min-w-[3rem]">
+        <div className="text-sm text-muted-foreground font-mono min-w-[3rem]">
           {formatTime(state.duration)}
         </div>
 
         {/* Volume Control */}
         <div className="flex items-center space-x-2 min-w-[8rem]">
           {/* Volume Icon */}
-          <div className="text-gray-600">
+          <div className="text-muted-foreground">
             {state.volume === 0 ? (
               // Muted icon
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -130,17 +134,17 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
             step="0.05"
             value={state.volume}
             onChange={handleVolumeChange}
-            className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 h-2 bg-accent rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/40"
             style={{
-              background: `linear-gradient(to right, #3B82F6 0%, #3B82F6 ${
+              background: `linear-gradient(to right, oklch(0.71 0.097 111.7) 0%, oklch(0.71 0.097 111.7) ${
                 state.volume * 100
-              }%, #E5E7EB ${state.volume * 100}%, #E5E7EB 100%)`,
+              }%, oklch(0.86 0.055 83.6) ${state.volume * 100}%, oklch(0.86 0.055 83.6) 100%)`,
             }}
             aria-label="Volume"
           />
 
           {/* Volume Percentage */}
-          <div className="text-xs text-gray-500 min-w-[2.5rem]">
+          <div className="text-xs text-muted-foreground min-w-[2.5rem]">
             {Math.round(state.volume * 100)}%
           </div>
         </div>

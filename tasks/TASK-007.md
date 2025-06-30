@@ -1,9 +1,10 @@
+
 # TASK-007: Add a Subtle Vignette (Optional)
 
 ## Details
 
 - **Priority**: low
-- **Status**: Open
+- **Status**: Closed
 - **Created**: 6/30/2025
 
 ## Description
@@ -12,8 +13,8 @@ Add a subtle dark vignette (slightly dark edges) to the corners of the screen. K
 
 ## Acceptance Criteria
 
-- [ ] Subtle dark vignette added to corners
-- [ ] Vignette is light and does not overpower image
+- [x] Subtle dark vignette added to corners
+- [x] Vignette is light and does not overpower image
 
 ## Notes
 

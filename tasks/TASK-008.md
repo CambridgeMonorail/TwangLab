@@ -1,9 +1,10 @@
+
 # TASK-008: Check Font Consistency
 
 ## Details
 
 - **Priority**: medium
-- **Status**: Open
+- **Status**: Closed
 - **Created**: 6/30/2025
 
 ## Description
@@ -12,8 +13,8 @@ Use the same font everywhere: chord block text, top-left title, top-right info. 
 
 ## Acceptance Criteria
 
-- [ ] Same font used for chord block text, top-left title, and top-right info
-- [ ] Clean sans-serif font (Inter, Roboto, Helvetica, etc.) is used throughout
+- [x] Same font used for chord block text, top-left title, and top-right info
+- [x] Clean sans-serif font (Inter, Roboto, Helvetica, etc.) is used throughout
 
 ## Notes
 

@@ -1,0 +1,16 @@
+/*
+  Vignette overlay for the video area. Use as an absolutely positioned div over the video container.
+  The vignette is a radial gradient from transparent center to a soft dark edge.
+*/
+.vignette-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  border-radius: inherit;
+  /* Soft vignette using oklch for dark edge, transparent center */
+  background: radial-gradient(ellipse at center,
+    transparent 60%,
+    oklch(0.18 0.02 260 / 0.18) 100%
+  );
+}

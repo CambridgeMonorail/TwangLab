@@ -12,10 +12,10 @@ export type VideoPlayerProps = {
 export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const previousVideoUrlRef = useRef<string | null>(null);
-  const { 
-    state, 
-    setIsPlaying, 
-    setCurrentTime, 
+  const {
+    state,
+    setIsPlaying,
+    setCurrentTime,
     setDuration,
     setVideoDimensions
   } = useChordMaker();
@@ -74,22 +74,22 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
     // Reset the video element state
     video.currentTime = 0;
     setIsPlaying(false);
-    
+
     // Set new video source
     video.src = state.videoUrl;
     previousVideoUrlRef.current = state.videoUrl;
-    
+
     // Event listeners
     const handleLoadedMetadata = () => {
       setDuration(video.duration);
       setCurrentTime(0);
-      
+
       // Set video dimensions for the overlay
       setVideoDimensions({
         width: video.videoWidth,
         height: video.videoHeight,
       });
-      
+
       // Set initial volume
       video.volume = state.volume;
     };
@@ -166,23 +166,24 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
 
   if (!state.videoUrl) {
     return (
-      <div 
+      <div
         data-testid="video-placeholder"
-        className={`bg-gray-100 rounded-lg flex items-center justify-center min-h-[300px] ${className}`}
+        className={`absolute inset-0 bg-gray-100 rounded-lg flex items-center justify-center w-full h-full ${className}`}
+        style={{ minHeight: 0 }}
       >
         <div className="text-center text-gray-500">
           <div className="mb-4">
-            <svg 
-              className="mx-auto h-16 w-16 text-gray-400" 
-              fill="none" 
-              viewBox="0 0 24 24" 
+            <svg
+              className="mx-auto h-16 w-16 text-gray-400"
+              fill="none"
+              viewBox="0 0 24 24"
               stroke="currentColor"
             >
-              <path 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-                strokeWidth={2} 
-                d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" 
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
               />
             </svg>
           </div>
