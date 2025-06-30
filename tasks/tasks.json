@@ -78,6 +78,66 @@
       "createdAt": "2025-06-29T09:09:36.987Z",
       "tags": [],
       "completedAt": "2025-06-29T11:18:01.486Z"
+    },
+    {
+      "id": "TASK-008",
+      "title": "Remove text file input functionality from the application - Product management has specified that text file input should be removed as an input option for chord data",
+      "description": "Remove text file input functionality from the application - Product management has specified that text file input should be removed as an input option for chord data",
+      "priority": "high",
+      "status": "todo",
+      "completed": false,
+      "createdAt": "2025-06-30T06:41:45.447Z",
+      "tags": []
+    },
+    {
+      "id": "TASK-009",
+      "title": "Update Chord Data Format Guide documentation to reflect removal of text file input and focus on JSON format only",
+      "description": "Update Chord Data Format Guide documentation to reflect removal of text file input and focus on JSON format only",
+      "priority": "medium",
+      "status": "todo",
+      "completed": false,
+      "createdAt": "2025-06-30T06:41:59.334Z",
+      "tags": []
+    },
+    {
+      "id": "TASK-010",
+      "title": "Enhance JSON input format to optionally include metadata fields: song name, band name, key, and BPM",
+      "description": "Enhance JSON input format to optionally include metadata fields: song name, band name, key, and BPM",
+      "priority": "high",
+      "status": "todo",
+      "completed": false,
+      "createdAt": "2025-06-30T06:42:17.487Z",
+      "tags": []
+    },
+    {
+      "id": "TASK-011",
+      "title": "Implement introductory title display in top left corner of screen with song metadata - First line: 'Key backing track - BPM bpm', Second line: 'Song Name - Band Name'",
+      "description": "Implement introductory title display in top left corner of screen with song metadata - First line: 'Key backing track - BPM bpm', Second line: 'Song Name - Band Name'",
+      "priority": "high",
+      "status": "todo",
+      "completed": false,
+      "createdAt": "2025-06-30T06:42:54.924Z",
+      "tags": []
+    },
+    {
+      "id": "TASK-012",
+      "title": "Update TypeScript type definitions to support new optional metadata fields in chord data structure",
+      "description": "Update TypeScript type definitions to support new optional metadata fields in chord data structure",
+      "priority": "medium",
+      "status": "todo",
+      "completed": false,
+      "createdAt": "2025-06-30T06:43:15.042Z",
+      "tags": []
+    },
+    {
+      "id": "TASK-013",
+      "title": "Improve screen layout and UX with tabbed interface or routing - separate upload controls from playback view to maximize screen real estate during song playback",
+      "description": "Improve screen layout and UX with tabbed interface or routing - separate upload controls from playback view to maximize screen real estate during song playback",
+      "priority": "high",
+      "status": "todo",
+      "completed": false,
+      "createdAt": "2025-06-30T06:58:07.680Z",
+      "tags": []
     }
   ],
   "metadata": {
