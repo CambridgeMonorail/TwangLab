@@ -5,9 +5,18 @@ export type ChordOverlayProps = {
   className?: string;
 };
 
+type TimelineChord = {
+  name: string;
+  time: number;
+  x: number;
+  state: 'past' | 'current' | 'upcoming';
+  timeUntil: number;
+  visible: boolean;
+};
+
 /**
  * ChordOverlay component renders dynamic chord information over the video using HTML5 Canvas.
- * It synchronizes with the video playback to display the current chord at the appropriate time.
+ * It synchronizes with the video playback to display the current chord prominently and upcoming chords as preview.
  */
 export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -15,89 +24,235 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
   const { state } = useChordMaker();
 
   /**
-   * Finds the current chord that should be displayed based on the current video time.
-   * Returns the chord that was most recently passed, or null if no chord should be shown.
+   * Gets all chords with their positions for the timeline bar.
+   * Returns chords with calculated screen positions based on time.
    */
-  const getCurrentChord = useCallback(() => {
-    if (state.chords.length === 0) return null;
+  const getTimelineChords = useCallback((): TimelineChord[] => {
+    if (state.chords.length === 0) return [];
 
-    // Find the most recent chord that has passed the current time
-    let currentChord = null;
-    for (const chord of state.chords) {
+    const canvas = canvasRef.current;
+    if (!canvas) return [];
+
+    // Timeline configuration
+    const timelineWindow = 30; // Show 30 seconds of chords (15s past, 15s future)
+    const playheadX = canvas.width / 2; // Fixed playhead position at center
+    const pixelsPerSecond = canvas.width / timelineWindow; // Scale factor
+
+    // Calculate positions for all chords relative to current time
+    return state.chords.map(chord => {
+      const timeDiff = chord.time - state.currentTime;
+      const x = playheadX + (timeDiff * pixelsPerSecond);
+      
+      // Determine chord state
+      let chordState: 'past' | 'current' | 'upcoming';
       if (chord.time <= state.currentTime) {
-        currentChord = chord;
+        // Check if this is the most recent chord that has passed
+        const isCurrentChord = state.chords
+          .filter(c => c.time <= state.currentTime)
+          .sort((a, b) => b.time - a.time)[0] === chord;
+        chordState = isCurrentChord ? 'current' : 'past';
       } else {
-        break; // Chords are sorted by time, so we can break early
+        chordState = 'upcoming';
       }
-    }
 
-    return currentChord;
+      return {
+        name: chord.name,
+        time: chord.time,
+        x,
+        state: chordState,
+        timeUntil: chord.time - state.currentTime,
+        visible: x > -100 && x < canvas.width + 100 // Include slight buffer for smooth transitions
+      };
+    }).filter(chord => chord.visible);
   }, [state.chords, state.currentTime]);
 
   /**
-   * Renders the chord information on the canvas with styling and animations.
+   * Helper function to draw rounded rectangles (for browser compatibility)
    */
-  const renderChord = useCallback((ctx: CanvasRenderingContext2D, chord: { name: string; time: number } | null) => {
+  const drawRoundedRect = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  };
+
+  /**
+   * Renders the timeline bar background and structure.
+   */
+  const renderTimelineBar = useCallback((ctx: CanvasRenderingContext2D) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+
+    // Timeline bar dimensions
+    const barHeight = 80;
+    const barY = canvas.height - barHeight; // Align to bottom of canvas
+    const barX = 40;
+    const barWidth = canvas.width - 80;
+
+    // Draw timeline background
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    drawRoundedRect(ctx, barX, barY, barWidth, barHeight, 12);
+    ctx.fill();
+
+    // Draw timeline border
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.lineWidth = 1;
+    drawRoundedRect(ctx, barX, barY, barWidth, barHeight, 12);
+    ctx.stroke();
+
+    return { barX, barY, barWidth, barHeight };
+  }, []);
+
+  /**
+   * Renders the fixed playhead indicator.
+   */
+  const renderPlayhead = useCallback((ctx: CanvasRenderingContext2D, timelineBar: { barY: number; barHeight: number }) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const playheadX = canvas.width / 2;
+    
+    // Draw playhead line
+    ctx.strokeStyle = '#FFD700'; // Gold color
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(playheadX, timelineBar.barY);
+    ctx.lineTo(playheadX, timelineBar.barY + timelineBar.barHeight);
+    ctx.stroke();
+
+    // Draw playhead indicator triangle at top
+    ctx.fillStyle = '#FFD700';
+    ctx.beginPath();
+    ctx.moveTo(playheadX, timelineBar.barY - 5);
+    ctx.lineTo(playheadX - 8, timelineBar.barY - 20);
+    ctx.lineTo(playheadX + 8, timelineBar.barY - 20);
+    ctx.closePath();
+    ctx.fill();
+  }, []);
+
+  /**
+   * Renders individual chord blocks on the timeline.
+   */
+  const renderTimelineChords = useCallback((ctx: CanvasRenderingContext2D, timelineChords: TimelineChord[], timelineBar: { barX: number; barY: number; barWidth: number; barHeight: number }) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    timelineChords.forEach(chord => {
+      // Skip if chord is outside visible area
+      if (chord.x < timelineBar.barX - 50 || chord.x > timelineBar.barX + timelineBar.barWidth + 50) {
+        return;
+      }
+
+      // Chord block dimensions
+      const blockWidth = 60;
+      const blockHeight = timelineBar.barHeight - 20;
+      const blockX = chord.x - blockWidth / 2;
+      const blockY = timelineBar.barY + 10;
+
+      // Styling based on chord state
+      let backgroundColor: string;
+      let textColor: string;
+      let fontSize: number;
+      let fontWeight: string;
+
+      switch (chord.state) {
+        case 'current': {
+          backgroundColor = 'rgba(255, 215, 0, 0.9)'; // Gold
+          textColor = '#000000';
+          fontSize = 20;
+          fontWeight = 'bold';
+          break;
+        }
+        case 'upcoming': {
+          const urgency = Math.max(0, Math.min(1, (10 - chord.timeUntil) / 10));
+          const red = Math.floor(255 * urgency);
+          const green = Math.floor(255 * (1 - urgency * 0.3));
+          backgroundColor = `rgba(${red}, ${green}, 255, 0.7)`;
+          textColor = '#FFFFFF';
+          fontSize = 16;
+          fontWeight = '600';
+          break;
+        }
+        case 'past': {
+          backgroundColor = 'rgba(128, 128, 128, 0.4)';
+          textColor = 'rgba(255, 255, 255, 0.6)';
+          fontSize = 14;
+          fontWeight = 'normal';
+          break;
+        }
+      }
+
+      // Draw chord block background
+      ctx.fillStyle = backgroundColor;
+      drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 8);
+      ctx.fill();
+
+      // Draw chord block border
+      if (chord.state === 'current') {
+        ctx.strokeStyle = '#FFD700';
+        ctx.lineWidth = 2;
+        drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 8);
+        ctx.stroke();
+      }
+
+      // Draw chord name
+      ctx.fillStyle = textColor;
+      ctx.font = `${fontWeight} ${fontSize}px Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      
+      // Add text shadow for better readability
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+      ctx.shadowBlur = 3;
+      ctx.shadowOffsetX = 1;
+      ctx.shadowOffsetY = 1;
+
+      const textY = blockY + blockHeight / 2;
+      ctx.fillText(chord.name, chord.x, textY);
+
+      // Draw time indicator for upcoming chords
+      if (chord.state === 'upcoming' && chord.timeUntil <= 10) {
+        ctx.font = '400 10px Arial, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        const timeText = `${Math.max(0, Math.round(chord.timeUntil))}s`;
+        ctx.fillText(timeText, chord.x, blockY - 8);
+      }
+
+      // Reset shadow
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+    });
+  }, []);
+
+  /**
+   * Main timeline rendering function that combines all timeline elements.
+   */
+  const renderTimeline = useCallback((ctx: CanvasRenderingContext2D) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     // Clear the canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (!chord) return;
+    // Get timeline data
+    const timelineChords = getTimelineChords();
 
-    // Calculate fade effect based on time since chord started
-    const timeSinceChordStart = state.currentTime - chord.time;
-    const fadeInDuration = 0.3; // 0.3 seconds
-    const displayDuration = 2.0; // Display for 2 seconds after fade in
-    const fadeOutDuration = 0.5; // 0.5 seconds fade out
-
-    let opacity = 1;
-    if (timeSinceChordStart < fadeInDuration) {
-      // Fade in
-      opacity = timeSinceChordStart / fadeInDuration;
-    } else if (timeSinceChordStart > displayDuration) {
-      // Fade out
-      const fadeOutProgress = (timeSinceChordStart - displayDuration) / fadeOutDuration;
-      opacity = Math.max(0, 1 - fadeOutProgress);
+    // Render timeline components
+    const timelineBar = renderTimelineBar(ctx);
+    if (timelineBar) {
+      renderTimelineChords(ctx, timelineChords, timelineBar);
+      renderPlayhead(ctx, timelineBar);
     }
-
-    if (opacity <= 0) return;
-
-    // Set up text styling
-    const fontSize = Math.min(canvas.width / 15, 48); // Responsive font size
-    ctx.font = `bold ${fontSize}px Arial, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    // Position the text in the bottom third of the canvas
-    const x = canvas.width / 2;
-    const y = (canvas.height * 3) / 4;
-
-    // Draw text shadow for better visibility
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetX = 2;
-    ctx.shadowOffsetY = 2;
-
-    // Draw the chord name with fade effect
-    ctx.fillStyle = `rgba(255, 255, 255, ${opacity})`;
-    ctx.fillText(chord.name, x, y);
-
-    // Add a highlight effect for recently changed chords
-    if (timeSinceChordStart < 0.5) {
-      ctx.shadowColor = 'rgba(255, 255, 0, 0.6)';
-      ctx.shadowBlur = 15;
-      ctx.fillStyle = `rgba(255, 255, 0, ${opacity * 0.3})`;
-      ctx.fillText(chord.name, x, y);
-    }
-
-    // Reset shadow
-    ctx.shadowColor = 'transparent';
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 0;
-  }, [state.currentTime]);
+  }, [getTimelineChords, renderTimelineBar, renderTimelineChords, renderPlayhead]);
 
   /**
    * Main rendering loop that runs on each animation frame.
@@ -109,12 +264,11 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const currentChord = getCurrentChord();
-    renderChord(ctx, currentChord);
+    renderTimeline(ctx);
 
     // Continue the animation loop
     animationFrameRef.current = requestAnimationFrame(renderLoop);
-  }, [getCurrentChord, renderChord]);
+  }, [renderTimeline]);
 
   // Effect to handle canvas sizing based on video element's actual display size
   useEffect(() => {
@@ -176,8 +330,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext('2d');
         if (canvas && ctx) {
-          const currentChord = getCurrentChord();
-          renderChord(ctx, currentChord);
+          renderTimeline(ctx);
         }
       }
     }
@@ -189,7 +342,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
         animationFrameRef.current = null;
       }
     };
-  }, [state.isPlaying, state.videoDimensions, renderLoop, getCurrentChord, renderChord]);
+  }, [state.isPlaying, state.videoDimensions, renderLoop, renderTimeline]);
 
   if (!state.videoDimensions) {
     return (
@@ -202,6 +355,13 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       </div>
     );
   }
+
+  // Get current chord for debug display
+  const getCurrentChord = () => {
+    return state.chords
+      .filter(chord => chord.time <= state.currentTime)
+      .sort((a, b) => b.time - a.time)[0];
+  };
 
   const currentChord = getCurrentChord();
 
