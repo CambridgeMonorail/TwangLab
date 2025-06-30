@@ -56,7 +56,7 @@ export const SongTitleDisplay: FC = () => {
   return (
     <div 
       data-testid="song-title-display"
-      className="fixed top-4 left-4 z-50 bg-black/70 text-white px-4 py-2 rounded-lg backdrop-blur-sm"
+      className="absolute top-2 left-2 z-30 bg-black/70 text-white px-4 py-2 rounded-lg backdrop-blur-sm"
     >
       {firstLine && (
         <div 

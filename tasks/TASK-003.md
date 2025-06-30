@@ -1,29 +1,21 @@
-# TASK-003: Integrate Provider and Main Layout
+# TASK-003: Add Margins to the Chord Bar
 
 ## Details
 
 - **Priority**: medium
-- **Status**: Completed ✅
-- **Created**: 6/29/2025
-- **Completed Date**: 6/29/2025
+- **Status**: Open
+- **Created**: 6/30/2025
 
 ## Description
 
-**Objective:** Integrate the `ChordMakerProvider` into the application's root component and set up the main layout structure.
+Add 10–20 pixels of margin to the bottom, left, and right of the chord bar. Ensure the chord bar is not touching the edges of the screen.
 
-**Key Deliverables:**
+## Acceptance Criteria
 
-1. Modify `apps/chord-overlay-maker/src/app/app.tsx` to wrap the main application component with `ChordMakerProvider`.
-2. Create a new `MainLayout` component in `apps/chord-overlay-maker/src/app/components/MainLayout.tsx`.
-3. The `MainLayout` component will serve as the primary container for the UI components (`FileInputs`, `VideoPlayer`, etc.). For this task, it can be a simple placeholder.
-
-**Acceptance Criteria:**
-
-- `ChordMakerProvider` is correctly implemented at the root of the application in `app.tsx`.
-- The `MainLayout` component is created and rendered within the provider.
-- The application runs without errors after these changes.
-- The project structure for components is established at `apps/chord-overlay-maker/src/app/components`.
+- [ ] 10–20px margin on bottom, left, and right of chord bar
+- [ ] Chord bar does not touch screen edges
 
 ## Notes
 
-- Created via Huckleberry Task Manager
+- Prevents cramped look
+- Easier to tap on touch screens

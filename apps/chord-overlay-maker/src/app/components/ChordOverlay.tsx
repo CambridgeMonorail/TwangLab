@@ -42,7 +42,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     return state.chords.map(chord => {
       const timeDiff = chord.time - state.currentTime;
       const x = playheadX + (timeDiff * pixelsPerSecond);
-      
+
       // Determine chord state
       let chordState: 'past' | 'current' | 'upcoming';
       if (chord.time <= state.currentTime) {
@@ -118,7 +118,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     if (!canvas) return;
 
     const playheadX = canvas.width / 2;
-    
+
     // Draw playhead line
     ctx.strokeStyle = '#FFD700'; // Gold color
     ctx.lineWidth = 3;
@@ -144,8 +144,16 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    timelineChords.forEach(chord => {
-      // Skip if chord is outside visible area
+    // Pastel color palette (consistent saturation, no neon)
+    const pastelColors = [
+      { bg: '#B3C7F7', text: '#222222' }, // light blue
+      { bg: '#E6C7F7', text: '#222222' }, // soft purple
+      { bg: '#B3F7D8', text: '#222222' }, // light green
+      { bg: '#FFF7B3', text: '#222222' }, // pale yellow
+      { bg: '#F7B3C7', text: '#222222' }, // soft pink
+    ];
+
+    timelineChords.forEach((chord, i) => {
       if (chord.x < timelineBar.barX - 50 || chord.x > timelineBar.barX + timelineBar.barWidth + 50) {
         return;
       }
@@ -156,71 +164,72 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       const blockX = chord.x - blockWidth / 2;
       const blockY = timelineBar.barY + 10;
 
-      // Styling based on chord state
-      let backgroundColor: string;
-      let textColor: string;
-      let fontSize: number;
-      let fontWeight: string;
+      // Assign pastel color by chord index (stable, but could use hash for name)
+      const colorIdx = i % pastelColors.length;
+      let backgroundColor = pastelColors[colorIdx].bg;
+      let textColor = pastelColors[colorIdx].text;
+      let fontSize = 16;
+      let fontWeight = '600';
 
-      switch (chord.state) {
-        case 'current': {
-          backgroundColor = 'rgba(255, 215, 0, 0.9)'; // Gold
-          textColor = '#000000';
-          fontSize = 20;
-          fontWeight = 'bold';
-          break;
-        }
-        case 'upcoming': {
-          const urgency = Math.max(0, Math.min(1, (10 - chord.timeUntil) / 10));
-          const red = Math.floor(255 * urgency);
-          const green = Math.floor(255 * (1 - urgency * 0.3));
-          backgroundColor = `rgba(${red}, ${green}, 255, 0.7)`;
-          textColor = '#FFFFFF';
-          fontSize = 16;
-          fontWeight = '600';
-          break;
-        }
-        case 'past': {
-          backgroundColor = 'rgba(128, 128, 128, 0.4)';
-          textColor = 'rgba(255, 255, 255, 0.6)';
-          fontSize = 14;
-          fontWeight = 'normal';
-          break;
-        }
+      // High-contrast text: use white on dark, black on light
+      // (For these pastels, black text is always readable, but check for future-proofing)
+      const isLight = (bg: string) => {
+        // Simple luminance check for hex colors
+        const hex = bg.replace('#', '');
+        const r = parseInt(hex.substring(0, 2), 16);
+        const g = parseInt(hex.substring(2, 4), 16);
+        const b = parseInt(hex.substring(4, 6), 16);
+        // Perceptual luminance
+        return (0.299 * r + 0.587 * g + 0.114 * b) > 180;
+      };
+      textColor = isLight(backgroundColor) ? '#222222' : '#FFFFFF';
+
+      // Highlight current chord
+      if (chord.state === 'current') {
+        backgroundColor = '#FFD700'; // Gold for current
+        textColor = '#222222';
+        fontSize = 20;
+        fontWeight = 'bold';
+      } else if (chord.state === 'past') {
+        backgroundColor = '#E0E0E0';
+        textColor = '#B0B0B0';
+        fontSize = 14;
+        fontWeight = 'normal';
       }
 
-      // Draw chord block background
+      // Draw chord block background with 4px border radius
       ctx.fillStyle = backgroundColor;
-      drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 8);
+      drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 4);
       ctx.fill();
 
-      // Draw chord block border
+      // Draw chord block border for current chord
       if (chord.state === 'current') {
         ctx.strokeStyle = '#FFD700';
         ctx.lineWidth = 2;
-        drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 8);
+        drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 4);
         ctx.stroke();
       }
 
-      // Draw chord name
+      // Add 2–3px padding inside block for text
+      const textPadding = 3;
       ctx.fillStyle = textColor;
       ctx.font = `${fontWeight} ${fontSize}px Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      
+
       // Add text shadow for better readability
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-      ctx.shadowBlur = 3;
-      ctx.shadowOffsetX = 1;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.08)';
+      ctx.shadowBlur = 1;
+      ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = 1;
 
       const textY = blockY + blockHeight / 2;
-      ctx.fillText(chord.name, chord.x, textY);
+      ctx.fillText(chord.name, chord.x, textY + textPadding);
 
       // Draw time indicator for upcoming chords
       if (chord.state === 'upcoming' && chord.timeUntil <= 10) {
         ctx.font = '400 10px Arial, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.fillStyle = 'rgba(60, 60, 60, 0.8)';
         const timeText = `${Math.max(0, Math.round(chord.timeUntil))}s`;
         ctx.fillText(timeText, chord.x, blockY - 8);
       }
@@ -324,7 +333,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
         cancelAnimationFrame(animationFrameRef.current);
         animationFrameRef.current = null;
       }
-      
+
       // Render one last frame to show current state
       if (state.videoDimensions) {
         const canvas = canvasRef.current;
@@ -346,7 +355,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
 
   if (!state.videoDimensions) {
     return (
-      <div 
+      <div
         data-testid="chord-overlay-no-dimensions"
         className="absolute top-0 left-0 text-red-500 text-xs p-2 bg-red-100 border border-red-300 rounded"
         style={{ zIndex: 50 }}
@@ -356,34 +365,13 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     );
   }
 
-  // Get current chord for debug display
-  const getCurrentChord = () => {
-    return state.chords
-      .filter(chord => chord.time <= state.currentTime)
-      .sort((a, b) => b.time - a.time)[0];
-  };
-
-  const currentChord = getCurrentChord();
+  // ...existing code...
 
   return (
-    <>
-      {/* Debug info */}
-      <div 
-        data-testid="chord-overlay-debug"
-        className="absolute top-2 right-2 text-xs text-white bg-black bg-opacity-75 p-2 rounded z-30"
-      >
-        <div>Chords: {state.chords.length}</div>
-        <div>Current: {state.currentTime.toFixed(1)}s</div>
-        <div>Playing: {state.isPlaying ? 'Yes' : 'No'}</div>
-        <div>Chord: {currentChord?.name || 'None'}</div>
-        <div>Video: {state.videoDimensions.width}x{state.videoDimensions.height}</div>
-      </div>
-      
-      <canvas
-        data-testid="chord-overlay-canvas"
-        ref={canvasRef}
-        className={`absolute top-0 left-0 w-full h-full pointer-events-none z-20 ${className}`}
-      />
-    </>
+    <canvas
+      data-testid="chord-overlay-canvas"
+      ref={canvasRef}
+      className={`absolute top-0 left-0 w-full h-full pointer-events-none z-20 ${className}`}
+    />
   );
 };

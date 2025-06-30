@@ -1,5 +1,5 @@
 import { FC, ReactNode } from 'react';
-import { SongTitleDisplay } from './SongTitleDisplay';
+// import { SongTitleDisplay } from './SongTitleDisplay';
 
 export type MainLayoutProps = {
   children?: ReactNode;
@@ -16,7 +16,7 @@ export const MainLayout: FC<MainLayoutProps> = ({ children }) => {
       className="min-h-screen bg-background"
     >
       {/* Song title display in top left corner */}
-      <SongTitleDisplay />
+      {/* <SongTitleDisplay /> */}
       
       {/* Matsu theme texture overlay */}
       <div className="texture" />
