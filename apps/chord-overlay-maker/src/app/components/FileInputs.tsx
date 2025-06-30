@@ -1,13 +1,13 @@
 import { FC, ChangeEvent } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
-import { Chord } from '../types';
+import { Chord, SongMetadata } from '../types';
 
 /**
  * FileInputs component allows users to select local video and chord data files.
  * It handles file selection and updates the global application state accordingly.
  */
 export const FileInputs: FC = () => {
-  const { state, setVideoUrl, setChords } = useChordMaker();
+  const { state, setVideoUrl, setChords, setMetadata } = useChordMaker();
 
   /**
    * Handles video file selection and creates an object URL for the video.
@@ -58,8 +58,9 @@ export const FileInputs: FC = () => {
       }
 
       try {
-        const chords = parseJsonChordData(content);
-        setChords(chords);
+        const result = parseJsonChordData(content);
+        setChords(result.chords);
+        setMetadata(result.metadata || null);
       } catch (error) {
         console.error('Error parsing chord data:', error);
         alert(`Failed to parse chord data: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -74,33 +75,111 @@ export const FileInputs: FC = () => {
   };
 
   /**
-   * Parses chord data from JSON content.
-   * Supports both simple array format and enhanced format with metadata.
-   * Simple format: [{"name": "C", "time": 0.5}, ...]
-   * Enhanced format: {"metadata": {...}, "chords": [...]}
+   * Validates song metadata fields according to specifications
    */
-  const parseJsonChordData = (content: string): Chord[] => {
+   const validateMetadata = (metadata: unknown): SongMetadata => {
+    if (!metadata || typeof metadata !== 'object') {
+      throw new Error('Metadata must be an object');
+    }
+
+    const meta = metadata as Record<string, unknown>;
+    const validated: SongMetadata = {};
+
+    // Validate songName
+    if (meta.songName !== undefined) {
+      if (typeof meta.songName !== 'string') {
+        throw new Error('songName must be a string');
+      }
+      if (meta.songName.length > 100) {
+        throw new Error('songName must be 100 characters or less');
+      }
+      validated.songName = meta.songName;
+    }
+
+    // Validate bandName
+    if (meta.bandName !== undefined) {
+      if (typeof meta.bandName !== 'string') {
+        throw new Error('bandName must be a string');
+      }
+      if (meta.bandName.length > 100) {
+        throw new Error('bandName must be 100 characters or less');
+      }
+      validated.bandName = meta.bandName;
+    }
+
+    // Validate key
+    if (meta.key !== undefined) {
+      if (typeof meta.key !== 'string') {
+        throw new Error('key must be a string');
+      }
+      // Basic validation for musical key format
+      const keyPattern = /^[A-G][#b]?\s*(major|minor|m)?$/i;
+      if (!keyPattern.test(meta.key.trim())) {
+        throw new Error('key must be a valid musical key (e.g., "C", "Am", "G major")');
+      }
+      validated.key = meta.key;
+    }
+
+    // Validate bpm
+    if (meta.bpm !== undefined) {
+      if (typeof meta.bpm !== 'number') {
+        throw new Error('bpm must be a number');
+      }
+      if (meta.bpm < 60 || meta.bpm > 200) {
+        throw new Error('bpm must be between 60 and 200');
+      }
+      validated.bpm = meta.bpm;
+    }
+
+    return validated;
+  };
+
+  /**
+   * Parses chord data from JSON content.
+   * Supports both formats:
+   * 1. Legacy format: [{"name": "C", "time": 0.5}, ...]
+   * 2. Enhanced format: {"songName": "...", "chords": [...]} or {"metadata": {...}, "chords": [...]}
+   */
+  const parseJsonChordData = (content: string): { chords: Chord[]; metadata?: SongMetadata } => {
     try {
       const jsonData = JSON.parse(content);
       
-      // Handle enhanced format with metadata
-      if (jsonData && typeof jsonData === 'object' && !Array.isArray(jsonData) && jsonData.chords) {
-        if (!Array.isArray(jsonData.chords)) {
-          throw new Error('Enhanced format must contain a "chords" array');
-        }
-        
-        // Validate metadata if present
-        if (jsonData.metadata && typeof jsonData.metadata !== 'object') {
-          throw new Error('Metadata must be an object');
-        }
-        
-        // For now, we only extract chords. Metadata will be handled in future tasks
-        return parseChordArray(jsonData.chords);
+      // Handle legacy array format
+      if (Array.isArray(jsonData)) {
+        return { chords: parseChordArray(jsonData) };
       }
       
-      // Handle simple array format
-      if (Array.isArray(jsonData)) {
-        return parseChordArray(jsonData);
+      // Handle object format
+      if (jsonData && typeof jsonData === 'object') {
+        let chords: Chord[];
+        let metadata: SongMetadata | undefined;
+
+        // Check for enhanced format with nested metadata
+        if (jsonData.metadata && jsonData.chords) {
+          if (!Array.isArray(jsonData.chords)) {
+            throw new Error('Enhanced format with metadata must contain a "chords" array');
+          }
+          metadata = validateMetadata(jsonData.metadata);
+          chords = parseChordArray(jsonData.chords);
+        }
+        // Check for direct metadata fields at root level
+        else if (jsonData.chords) {
+          if (!Array.isArray(jsonData.chords)) {
+            throw new Error('Enhanced format must contain a "chords" array');
+          }
+          
+          // Extract metadata from root level
+          const { chords: chordsArray, ...rootMetadata } = jsonData;
+          if (Object.keys(rootMetadata).length > 0) {
+            metadata = validateMetadata(rootMetadata);
+          }
+          chords = parseChordArray(chordsArray);
+        }
+        else {
+          throw new Error('Object format must contain a "chords" property');
+        }
+
+        return { chords, metadata };
       }
       
       throw new Error('JSON file must contain either an array of chord objects or an object with "chords" property');
@@ -283,7 +362,7 @@ export const FileInputs: FC = () => {
             {/* Enhanced Format Section */}
             <div className="mb-4">
               <h4 className="text-base font-semibold text-blue-900 mb-2">
-                Enhanced Format with Metadata
+                Enhanced Format with Metadata (Option 1)
               </h4>
               <div className="bg-white rounded-lg p-4 mb-3 border border-blue-200">
                 <code className="text-sm font-mono text-blue-900 whitespace-pre-wrap">
@@ -302,7 +381,31 @@ export const FileInputs: FC = () => {
                 </code>
               </div>
               <p className="text-sm text-blue-700 mb-4">
-                Enhanced format with optional metadata and chord array.
+                Enhanced format with nested metadata object and chord array.
+              </p>
+            </div>
+
+            {/* Alternative Enhanced Format Section */}
+            <div className="mb-4">
+              <h4 className="text-base font-semibold text-blue-900 mb-2">
+                Enhanced Format with Metadata (Option 2)
+              </h4>
+              <div className="bg-white rounded-lg p-4 mb-3 border border-blue-200">
+                <code className="text-sm font-mono text-blue-900 whitespace-pre-wrap">
+{`{
+  "songName": "My Song",
+  "bandName": "The Artist",
+  "key": "C major",
+  "bpm": 120,
+  "chords": [
+    {"name": "C", "time": 0.5},
+    {"name": "Am", "time": 4.2}
+  ]
+}`}
+                </code>
+              </div>
+              <p className="text-sm text-blue-700 mb-4">
+                Enhanced format with metadata fields at root level.
               </p>
             </div>
             
@@ -310,10 +413,10 @@ export const FileInputs: FC = () => {
               <div>
                 <p className="text-sm font-medium text-blue-800 mb-2">Metadata Fields (all optional):</p>
                 <ul className="text-sm text-blue-700 space-y-1">
-                  <li>• <strong>songName</strong>: Name of the song</li>
-                  <li>• <strong>bandName</strong>: Artist or band name</li>
-                  <li>• <strong>key</strong>: Musical key (e.g., "C major")</li>
-                  <li>• <strong>bpm</strong>: Beats per minute</li>
+                  <li>• <strong>songName</strong>: Song title (max 100 chars)</li>
+                  <li>• <strong>bandName</strong>: Artist/band (max 100 chars)</li>
+                  <li>• <strong>key</strong>: Musical key (e.g., "C", "Am", "G major")</li>
+                  <li>• <strong>bpm</strong>: Beats per minute (60-200)</li>
                 </ul>
               </div>
               <div>

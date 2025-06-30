@@ -1,10 +1,11 @@
-import { Chord } from './data';
+import { Chord, SongMetadata } from './data';
 
 // AppState interface provides a comprehensive blueprint for the entire global state
 // of the Chord Overlay Maker application
 export interface AppState {
   videoUrl: string | null; // URL of the selected video file or null if none selected
   chords: Chord[]; // Array of chord data parsed from the input file
+  metadata: SongMetadata | null; // Optional song metadata
   currentTime: number; // Current video playback time in seconds
   duration: number; // Total video duration in seconds
   isPlaying: boolean; // Whether the video is currently playing

@@ -1,8 +1,15 @@
-[
-  {
-    "name": "Bm",
-    "time": 0.046439909
+{
+  "metadata": {
+    "songName": "Talking Our Loud",
+    "bandName": "Something Like Grace",
+    "key": "Bb major",
+    "bpm": 106
   },
+  "chords": [
+    {
+      "name": "Bm",
+      "time": 0.046439909
+    },
   {
     "name": "D",
     "time": 4.0402720830000005
@@ -507,4 +514,5 @@
     "name": "Bm",
     "time": 193.5615407
   }
-]
+  ]
+}

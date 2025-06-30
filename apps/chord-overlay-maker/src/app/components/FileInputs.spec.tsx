@@ -37,7 +37,15 @@ describe('FileInputs', () => {
     
     expect(getByText('JSON Chord Data Format Guide')).toBeTruthy();
     expect(getByText('Simple Format')).toBeTruthy();
-    expect(getByText('Enhanced Format with Metadata')).toBeTruthy();
+    expect(getByText('Enhanced Format with Metadata (Option 1)')).toBeTruthy();
+    expect(getByText('Enhanced Format with Metadata (Option 2)')).toBeTruthy();
     expect(getByText('JSON file with chord timing data and optional metadata')).toBeTruthy();
   });
+
+  // Note: Detailed parsing tests should be added to test the new metadata functionality
+  // These would test the parseJsonChordData function with various JSON formats:
+  // 1. Legacy array format: [{"name": "C", "time": 0.5}]
+  // 2. Enhanced format with nested metadata: {"metadata": {...}, "chords": [...]}
+  // 3. Enhanced format with root-level metadata: {"songName": "...", "chords": [...]}
+  // 4. Validation of metadata fields (string length, BPM range, musical key format)
 });

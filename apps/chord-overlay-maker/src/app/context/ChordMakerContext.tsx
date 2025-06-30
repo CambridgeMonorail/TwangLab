@@ -1,5 +1,5 @@
 import { createContext, useState, useContext, useCallback, ReactNode } from 'react';
-import { AppState, Chord } from '../types'; 
+import { AppState, Chord, SongMetadata } from '../types'; 
 import { INITIAL_APP_STATE } from '../state/initialState';
 
 // ChordMakerContextType defines the shape of the context value
@@ -7,6 +7,7 @@ interface ChordMakerContextType {
   state: AppState;
   setVideoUrl: (url: string | null) => void;
   setChords: (chords: Chord[]) => void;
+  setMetadata: (metadata: SongMetadata | null) => void;
   setCurrentTime: (time: number) => void;
   setDuration: (duration: number) => void;
   setIsPlaying: (playing: boolean) => void;
@@ -24,6 +25,7 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
   // Setter functions that update specific parts of the state
   const setVideoUrl = useCallback((videoUrl: string | null) => setState(prev => ({ ...prev, videoUrl })), []);
   const setChords = useCallback((chords: Chord[]) => setState(prev => ({ ...prev, chords })), []);
+  const setMetadata = useCallback((metadata: SongMetadata | null) => setState(prev => ({ ...prev, metadata })), []);
   const setCurrentTime = useCallback((currentTime: number) => setState(prev => ({ ...prev, currentTime })), []);
   const setDuration = useCallback((duration: number) => setState(prev => ({ ...prev, duration })), []);
   const setIsPlaying = useCallback((isPlaying: boolean) => setState(prev => ({ ...prev, isPlaying })), []);
@@ -35,6 +37,7 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
       state,
       setVideoUrl,
       setChords,
+      setMetadata,
       setCurrentTime,
       setDuration,
       setIsPlaying,

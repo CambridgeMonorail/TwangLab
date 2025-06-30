@@ -5,6 +5,7 @@ import { AppState } from '../types/state';
 export const INITIAL_APP_STATE: AppState = {
   videoUrl: null,
   chords: [],
+  metadata: null,
   currentTime: 0,
   duration: 0,
   isPlaying: false,

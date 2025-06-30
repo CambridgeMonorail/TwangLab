@@ -84,10 +84,11 @@
       "title": "Remove text file input functionality from the application - Product management has specified that text file input should be removed as an input option for chord data",
       "description": "Remove text file input functionality from the application - Product management has specified that text file input should be removed as an input option for chord data",
       "priority": "high",
-      "status": "todo",
-      "completed": false,
+      "status": "completed",
+      "completed": true,
       "createdAt": "2025-06-30T06:41:45.447Z",
-      "tags": []
+      "tags": [],
+      "completedAt": "2025-06-30T10:51:15.426Z"
     },
     {
       "id": "TASK-009",
@@ -105,10 +106,11 @@
       "title": "Enhance JSON input format to optionally include metadata fields: song name, band name, key, and BPM",
       "description": "Enhance JSON input format to optionally include metadata fields: song name, band name, key, and BPM",
       "priority": "high",
-      "status": "todo",
-      "completed": false,
+      "status": "completed",
+      "completed": true,
       "createdAt": "2025-06-30T06:42:17.487Z",
-      "tags": []
+      "tags": [],
+      "completedAt": "2025-06-30T11:00:06.862Z"
     },
     {
       "id": "TASK-011",
