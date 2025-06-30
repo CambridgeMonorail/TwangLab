@@ -1,0 +1,79 @@
+import { FC } from 'react';
+import { useChordMaker } from '../context/ChordMakerContext';
+
+/**
+ * SongTitleDisplay component renders song metadata in the top left corner of the screen.
+ * Displays key/BPM information on the first line and song/band names on the second line.
+ * Only renders when metadata is available and contains displayable information.
+ */
+export const SongTitleDisplay: FC = () => {
+  const { state } = useChordMaker();
+  const { metadata } = state;
+
+  // Don't render if no metadata or no displayable fields
+  if (!metadata || (!metadata.key && !metadata.bpm && !metadata.songName && !metadata.bandName)) {
+    return null;
+  }
+
+  // Build the first line: "Key backing track - BPM bpm"
+  const buildFirstLine = (): string | null => {
+    const parts: string[] = [];
+    
+    if (metadata.key) {
+      parts.push(`${metadata.key} backing track`);
+    }
+    
+    if (metadata.bpm) {
+      parts.push(`${metadata.bpm} bpm`);
+    }
+    
+    return parts.length > 0 ? parts.join(' - ') : null;
+  };
+
+  // Build the second line: "Song Name - Band Name"
+  const buildSecondLine = (): string | null => {
+    const parts: string[] = [];
+    
+    if (metadata.songName) {
+      parts.push(metadata.songName);
+    }
+    
+    if (metadata.bandName) {
+      parts.push(metadata.bandName);
+    }
+    
+    return parts.length > 0 ? parts.join(' - ') : null;
+  };
+
+  const firstLine = buildFirstLine();
+  const secondLine = buildSecondLine();
+
+  // Don't render if no content to display
+  if (!firstLine && !secondLine) {
+    return null;
+  }
+
+  return (
+    <div 
+      data-testid="song-title-display"
+      className="fixed top-4 left-4 z-50 bg-black/70 text-white px-4 py-2 rounded-lg backdrop-blur-sm"
+    >
+      {firstLine && (
+        <div 
+          data-testid="song-metadata-line"
+          className="text-sm font-medium leading-tight"
+        >
+          {firstLine}
+        </div>
+      )}
+      {secondLine && (
+        <div 
+          data-testid="song-info-line"
+          className="text-lg font-bold leading-tight"
+        >
+          {secondLine}
+        </div>
+      )}
+    </div>
+  );
+};

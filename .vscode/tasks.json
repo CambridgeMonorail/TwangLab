@@ -1,0 +1,11 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "shell",
+			"label": "Validate test configuration (no watch mode)",
+			"command": "pnpm exec vitest run --dir=apps/chord-overlay-maker --reporter=verbose --no-watch",
+			"group": "test"
+		}
+	]
+}

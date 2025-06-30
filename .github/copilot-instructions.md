@@ -7,7 +7,7 @@
 - Adhere to TypeScript best practices, including strict typing and interfaces.
 - Implement @testing-library/react for unit testing and Playwright for end-to-end testing.
 - Ensure all components are accessible and responsive.
-- shadcn reusable components are defined in @bs-client-ui/common-ui
+- shadcn reusable components are defined in @chord-overlay-maker/ui
 - Prefer named (explicit) exports rather than default exports for clarity, maintainability, and better tooling support.
 - Prefer types for defining object shapes, unions, intersections, and lightweight aliases. Use interfaces only when absolutely necessary, such as when extending or merging object definitions.
 - Prefer direct named imports, such as importing FC from React, instead of using React.FC.

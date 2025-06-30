@@ -57,3 +57,5 @@ export const useChordMaker = () => {
   }
   return context;
 };
+
+export { ChordMakerContext };
