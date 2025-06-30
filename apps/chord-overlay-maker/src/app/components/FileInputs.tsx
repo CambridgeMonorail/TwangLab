@@ -33,7 +33,7 @@ export const FileInputs: FC = () => {
   /**
    * Handles chord data file selection and parsing.
    * Reads the file and parses it into an array of Chord objects.
-   * Supports both JSON format and legacy text format.
+   * Supports JSON format with optional metadata.
    */
   const handleChordDataFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -41,12 +41,11 @@ export const FileInputs: FC = () => {
       return;
     }
 
-    // Validate file type
+    // Validate file type - only JSON files accepted
     const isJsonFile = file.name.endsWith('.json') || file.type === 'application/json';
-    const isTextFile = file.type.startsWith('text/') || file.name.endsWith('.txt');
     
-    if (!isJsonFile && !isTextFile) {
-      alert('Please select a valid JSON (.json) or text (.txt) file.');
+    if (!isJsonFile) {
+      alert('Please select a valid JSON (.json) file.');
       return;
     }
 
@@ -59,9 +58,7 @@ export const FileInputs: FC = () => {
       }
 
       try {
-        const chords = file.name.endsWith('.json') || file.type === 'application/json' 
-          ? parseJsonChordData(content)
-          : parseTextChordData(content);
+        const chords = parseJsonChordData(content);
         setChords(chords);
       } catch (error) {
         console.error('Error parsing chord data:', error);
@@ -78,33 +75,35 @@ export const FileInputs: FC = () => {
 
   /**
    * Parses chord data from JSON content.
-   * Expected format: Array of objects with "name" and "time" properties
+   * Supports both simple array format and enhanced format with metadata.
+   * Simple format: [{"name": "C", "time": 0.5}, ...]
+   * Enhanced format: {"metadata": {...}, "chords": [...]}
    */
   const parseJsonChordData = (content: string): Chord[] => {
     try {
       const jsonData = JSON.parse(content);
       
-      if (!Array.isArray(jsonData)) {
-        throw new Error('JSON file must contain an array of chord objects');
+      // Handle enhanced format with metadata
+      if (jsonData && typeof jsonData === 'object' && !Array.isArray(jsonData) && jsonData.chords) {
+        if (!Array.isArray(jsonData.chords)) {
+          throw new Error('Enhanced format must contain a "chords" array');
+        }
+        
+        // Validate metadata if present
+        if (jsonData.metadata && typeof jsonData.metadata !== 'object') {
+          throw new Error('Metadata must be an object');
+        }
+        
+        // For now, we only extract chords. Metadata will be handled in future tasks
+        return parseChordArray(jsonData.chords);
       }
       
-      const chords: Chord[] = jsonData.map((item, index) => {
-        if (typeof item !== 'object' || item === null) {
-          throw new Error(`Invalid chord object at index ${index}`);
-        }
-        
-        if (typeof item.name !== 'string' || typeof item.time !== 'number') {
-          throw new Error(`Invalid chord format at index ${index}. Expected: {name: string, time: number}`);
-        }
-        
-        return {
-          name: item.name,
-          time: item.time
-        };
-      });
+      // Handle simple array format
+      if (Array.isArray(jsonData)) {
+        return parseChordArray(jsonData);
+      }
       
-      // Sort chords by time
-      return chords.sort((a, b) => a.time - b.time);
+      throw new Error('JSON file must contain either an array of chord objects or an object with "chords" property');
     } catch (error) {
       if (error instanceof SyntaxError) {
         throw new Error('Invalid JSON format. Please check your file syntax.');
@@ -114,39 +113,26 @@ export const FileInputs: FC = () => {
   };
 
   /**
-   * Parses chord data from text content.
-   * Expected format: Each line should contain "timestamp:chord_name"
-   * Example: "0:30:C", "1:15:Am", "2:00:F"
+   * Helper function to parse and validate chord array
    */
-  const parseTextChordData = (content: string): Chord[] => {
-    const lines = content.trim().split('\n');
-    const chords: Chord[] = [];
-
-    for (const line of lines) {
-      const trimmedLine = line.trim();
-      if (!trimmedLine) continue;
-
-      const parts = trimmedLine.split(':');
-      if (parts.length < 3) {
-        throw new Error(`Invalid format in line: "${trimmedLine}". Expected format: "minutes:seconds:chord"`);
+  const parseChordArray = (chordArray: unknown[]): Chord[] => {
+    const chords: Chord[] = chordArray.map((item, index) => {
+      if (typeof item !== 'object' || item === null) {
+        throw new Error(`Invalid chord object at index ${index}`);
       }
-
-      const minutes = parseInt(parts[0], 10);
-      const seconds = parseInt(parts[1], 10);
-      const chordName = parts.slice(2).join(':'); // Handle chord names with colons
-
-      if (isNaN(minutes) || isNaN(seconds)) {
-        throw new Error(`Invalid time format in line: "${trimmedLine}"`);
+      
+      const chordItem = item as Record<string, unknown>;
+      
+      if (typeof chordItem.name !== 'string' || typeof chordItem.time !== 'number') {
+        throw new Error(`Invalid chord format at index ${index}. Expected: {name: string, time: number}`);
       }
-
-      const timestamp = minutes * 60 + seconds;
-
-      chords.push({
-        time: timestamp,
-        name: chordName.trim(),
-      });
-    }
-
+      
+      return {
+        name: chordItem.name,
+        time: chordItem.time
+      };
+    });
+    
     // Sort chords by time
     return chords.sort((a, b) => a.time - b.time);
   };
@@ -231,7 +217,7 @@ export const FileInputs: FC = () => {
             <input
               id="chord-input"
               type="file"
-              accept=".txt,.json,text/plain,application/json"
+              accept=".json,application/json"
               onChange={handleChordDataFileChange}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
@@ -245,7 +231,7 @@ export const FileInputs: FC = () => {
                 {state.chords.length > 0 ? `${state.chords.length} chords loaded` : 'Click to upload chord data'}
               </p>
               <p className="text-sm text-gray-500">
-                JSON or text file with chord timing data
+                JSON file with chord timing data and optional metadata
               </p>
             </div>
           </div>
@@ -273,20 +259,20 @@ export const FileInputs: FC = () => {
           </div>
           <div className="flex-1">
             <h3 className="text-lg font-semibold text-blue-900 mb-3">
-              Chord Data Format Guide
+              JSON Chord Data Format Guide
             </h3>
             <p className="text-blue-800 mb-4">
-              Upload chord timing data in JSON or text format:
+              Upload chord timing data in JSON format with optional song metadata:
             </p>
             
-            {/* JSON Format Section */}
+            {/* Simple JSON Format Section */}
             <div className="mb-6">
               <h4 className="text-base font-semibold text-blue-900 mb-2">
-                JSON Format (Recommended)
+                Simple Format
               </h4>
               <div className="bg-white rounded-lg p-4 mb-3 border border-blue-200">
                 <code className="text-sm font-mono text-blue-900">
-                  {'[{"name": "Bm", "time": 0.046}, {"name": "D", "time": 4.04}]'}
+                  {'[{"name": "C", "time": 0.5}, {"name": "Am", "time": 4.2}]'}
                 </code>
               </div>
               <p className="text-sm text-blue-700 mb-4">
@@ -294,32 +280,41 @@ export const FileInputs: FC = () => {
               </p>
             </div>
             
-            {/* Text Format Section */}
+            {/* Enhanced Format Section */}
             <div className="mb-4">
               <h4 className="text-base font-semibold text-blue-900 mb-2">
-                Text Format (Legacy)
+                Enhanced Format with Metadata
               </h4>
-              <p className="text-blue-800 mb-2 text-sm">
-                Each line should contain the timestamp and chord name:
-              </p>
-              <div className="bg-white rounded-lg p-4 mb-2 border border-blue-200">
-                <code className="text-sm font-mono text-blue-900">
-                  minutes:seconds:chord_name
+              <div className="bg-white rounded-lg p-4 mb-3 border border-blue-200">
+                <code className="text-sm font-mono text-blue-900 whitespace-pre-wrap">
+{`{
+  "metadata": {
+    "songName": "My Song",
+    "bandName": "The Artist",
+    "key": "C major",
+    "bpm": 120
+  },
+  "chords": [
+    {"name": "C", "time": 0.5},
+    {"name": "Am", "time": 4.2}
+  ]
+}`}
                 </code>
               </div>
+              <p className="text-sm text-blue-700 mb-4">
+                Enhanced format with optional metadata and chord array.
+              </p>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <p className="text-sm font-medium text-blue-800 mb-2">Text format example:</p>
-                <div className="bg-white rounded-lg p-3 border border-blue-200">
-                  <code className="text-sm font-mono text-blue-900 space-y-1 block">
-                    0:30:C<br/>
-                    1:15:Am<br/>
-                    2:00:F<br/>
-                    2:45:G7
-                  </code>
-                </div>
+                <p className="text-sm font-medium text-blue-800 mb-2">Metadata Fields (all optional):</p>
+                <ul className="text-sm text-blue-700 space-y-1">
+                  <li>• <strong>songName</strong>: Name of the song</li>
+                  <li>• <strong>bandName</strong>: Artist or band name</li>
+                  <li>• <strong>key</strong>: Musical key (e.g., "C major")</li>
+                  <li>• <strong>bpm</strong>: Beats per minute</li>
+                </ul>
               </div>
               <div>
                 <p className="text-sm font-medium text-blue-800 mb-2">Supported chords:</p>

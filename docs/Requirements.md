@@ -221,11 +221,11 @@ Am 5.0" -> [{name: "C", time: 1.5},...]
         />
       </div>
       <div>
-        <label htmlFor="chord-data-file" className="block text-sm font-medium mb-1">Select Chord Data File (.txt)</label>
+        <label htmlFor="chord-data-file" className="block text-sm font-medium mb-1">Select Chord Data File (.json)</label>
         <input
           id="chord-data-file"
           type="file"
-          accept=".txt" // Accept only text files
+          accept=".json" // Accept only JSON files
           onChange={handleCombinedChordData}
           className="block w-full text-sm text-gray-400
             file:mr-4 file:py-2 file:px-4
@@ -235,7 +235,7 @@ Am 5.0" -> [{name: "C", time: 1.5},...]
             hover:file:bg-violet-100"
         />
         <p className="mt-1 text-xs text-gray-500">
-          Expected format: Each line "CHORD_NAME TIMESTAMP_SECONDS" (e.g., "C 0.5", "G 2.1").
+          Expected format: JSON array of chord objects or enhanced format with metadata (e.g., [{"name": "C", "time": 0.5}]).
         </p>
       </div>
     </div>
@@ -245,14 +245,14 @@ Am 5.0" -> [{name: "C", time: 1.5},...]
 
 The file handling logic differentiates between video and text files to optimize performance and data processing. For video files, when a user selects a video, `URL.createObjectURL()` is invoked. This method generates a temporary, local URL that directly references the selected file data in memory. This URL can then be assigned to the `<video>` element's `src` attribute. This approach is highly performant for handling large media files client-side, as it avoids the overhead of reading the entire file content into memory as a base64 string, which would consume significant memory and processing power. This directly supports the application's vision of "client-side processing" without introducing unnecessary performance bottlenecks.
 
-For text files, specifically the chord data, the `FileReader` API's `readAsText()` method is utilized to asynchronously read the file's content as a plain text string. Upon completion of the read operation, the `onload` event of the `FileReader` provides access to the parsed text. This text content is then processed and transformed into the `Chord` array structure, which is subsequently stored in the application's global state. While the initial specification hinted at two separate files for chord names and times, for simplicity and adherence to common development practices, the provided example assumes a single combined file format (e.g., "ChordName Timestamp") for V1. This streamlines the parsing logic and enhances the user experience by reducing the number of files required.
+For JSON files, specifically the chord data, the `FileReader` API's `readAsText()` method is utilized to asynchronously read the file's content as a plain text string. Upon completion of the read operation, the `onload` event of the `FileReader` provides access to the JSON content. This JSON content is then parsed using `JSON.parse()` and transformed into the `Chord` array structure, which is subsequently stored in the application's global state. The JSON format supports both simple chord arrays and enhanced objects with song metadata including song name, band name, musical key, and BPM information for improved user experience and display features.
 
 The following table summarizes the file input types and their corresponding handling mechanisms:
 
 | File Type | HTML Input accept Attribute | API for Reading/Processing | Purpose |
 | :--- | :--- | :--- | :--- |
 | Video (.mp4) | `video/mp4` | `URL.createObjectURL()` | Generates a temporary URL for direct video playback without full memory load. |
-| Chord Data (.txt)| `.txt` | `FileReader.readAsText()` | Reads text file content for parsing into structured chord data. |
+| Chord Data (.json)| `.json` | `FileReader.readAsText()` + `JSON.parse()` | Reads JSON file content for parsing into structured chord data with optional metadata. |
 
 ### 2.2. VideoPlayer.tsx: Building the HTML5 Video Playback Component
 

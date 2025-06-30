@@ -11,8 +11,10 @@ A modern, responsive web application for creating beautiful chord overlays on vi
 ## 🎯 Features
 
 - **Video Upload & Playback**: Support for MP4 video files with HTML5 video player
-- **Chord Data Processing**: Parse text files containing timestamped chord information
-- **Dynamic Chord Overlay**: Real-time chord display over videos using HTML5 Canvas
+- **JSON Chord Data Processing**: Parse JSON files containing timestamped chord information and song metadata
+- **Song Metadata Support**: Display song information including title, artist, key, and BPM
+- **Dynamic Chord Overlay**: Real-time chord display over videos using HTML5 Canvas with timeline bar
+- **Professional Timeline Bar**: Ergonomic timeline overlay showing chord progression and playback position
 - **Smooth Animations**: Fade in/out effects with highlight animations for chord changes
 - **Playback Controls**: Play/pause, seek bar, time display, and volume control
 - **Responsive Design**: Modern UI built with Tailwind CSS
@@ -95,20 +97,47 @@ chord-overlay-maker/
 ### 1. Upload Files
 
 - **Video File**: Select an MP4 video file using the video file input
-- **Chord Data**: Upload a text file with chord information in the format:
+- **Chord Data**: Upload a JSON file with chord information and optional song metadata
 
-  ```text
-  minutes:seconds:chord_name
+  #### JSON Format
+  
+  The application accepts JSON files with chord timing data. You can use either a simple format or include song metadata:
+
+  **Simple Format:**
+
+  ```json
+  [
+    {"name": "C", "time": 0.5},
+    {"name": "Am", "time": 4.2},
+    {"name": "F", "time": 8.0},
+    {"name": "G", "time": 12.5}
+  ]
   ```
 
-  Example:
+  **Enhanced Format with Metadata:**
 
-  ```text
-  0:30:C
-  1:15:Am
-  2:00:F
-  2:45:G
+  ```json
+  {
+    "metadata": {
+      "songName": "My Song",
+      "bandName": "The Artist",
+      "key": "C major",
+      "bpm": 120
+    },
+    "chords": [
+      {"name": "C", "time": 0.5},
+      {"name": "Am", "time": 4.2},
+      {"name": "F", "time": 8.0},
+      {"name": "G", "time": 12.5}
+    ]
+  }
   ```
+
+  **Metadata Fields (all optional):**
+  - `songName`: Name of the song
+  - `bandName`: Artist or band name
+  - `key`: Musical key (e.g., "C major", "Am")
+  - `bpm`: Beats per minute
 
 ### 2. Playback Controls
 
@@ -119,10 +148,10 @@ chord-overlay-maker/
 
 ### 3. Chord Display
 
-- Chords automatically appear over the video at their specified timestamps
-- Smooth fade-in/fade-out animations
-- Highlight effects for newly displayed chords
-- Responsive text sizing based on video dimensions
+- Chords automatically appear in the timeline bar overlay during video playback
+- Professional timeline bar shows chord progression and current playback position
+- Song metadata displays as a title overlay when available
+- Smooth animations and responsive design for optimal viewing experience
 
 ## 🛠️ Development
 

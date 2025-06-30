@@ -29,15 +29,15 @@ describe('FileInputs', () => {
     const input = getByLabelText('Chord Data') as HTMLInputElement;
     expect(input).toBeTruthy();
     expect(input.type).toBe('file');
-    expect(input.accept).toContain('.txt');
-    expect(input.accept).toContain('.json');
+    expect(input.accept).toBe('.json,application/json');
   });
 
-  it('should display format guide for both JSON and text formats', () => {
+  it('should display JSON format guide', () => {
     const { getByText } = renderFileInputs();
     
-    expect(getByText('JSON Format (Recommended)')).toBeTruthy();
-    expect(getByText('Text Format (Legacy)')).toBeTruthy();
-    expect(getByText('JSON or text file with chord timing data')).toBeTruthy();
+    expect(getByText('JSON Chord Data Format Guide')).toBeTruthy();
+    expect(getByText('Simple Format')).toBeTruthy();
+    expect(getByText('Enhanced Format with Metadata')).toBeTruthy();
+    expect(getByText('JSON file with chord timing data and optional metadata')).toBeTruthy();
   });
 });

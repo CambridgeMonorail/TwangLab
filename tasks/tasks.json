@@ -94,10 +94,11 @@
       "title": "Update Chord Data Format Guide documentation to reflect removal of text file input and focus on JSON format only",
       "description": "Update Chord Data Format Guide documentation to reflect removal of text file input and focus on JSON format only",
       "priority": "medium",
-      "status": "todo",
-      "completed": false,
+      "status": "completed",
+      "completed": true,
       "createdAt": "2025-06-30T06:41:59.334Z",
-      "tags": []
+      "tags": [],
+      "completedAt": "2025-06-30T10:48:01.793Z"
     },
     {
       "id": "TASK-010",
