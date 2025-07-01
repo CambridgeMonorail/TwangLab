@@ -55,8 +55,10 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
     const video = videoRef.current;
     if (!video) return;
 
-    // Clean up previous blob URL if it exists
-    if (previousVideoUrlRef.current && previousVideoUrlRef.current.startsWith('blob:')) {
+    // Clean up previous blob URL only if it's different from the current one
+    if (previousVideoUrlRef.current &&
+        previousVideoUrlRef.current.startsWith('blob:') &&
+        previousVideoUrlRef.current !== state.videoUrl) {
       URL.revokeObjectURL(previousVideoUrlRef.current);
     }
 
@@ -81,14 +83,31 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
 
     // Event listeners
     const handleLoadedMetadata = () => {
+      console.log('Video loaded metadata successfully:', state.videoUrl);
       setDuration(video.duration);
       setCurrentTime(0);
 
       // Set video dimensions for the overlay
-      setVideoDimensions({
-        width: video.videoWidth,
-        height: video.videoHeight,
-      });
+      if (video.videoWidth > 0 && video.videoHeight > 0) {
+        console.log('Video dimensions set:', video.videoWidth, 'x', video.videoHeight);
+        setVideoDimensions({
+          width: video.videoWidth,
+          height: video.videoHeight,
+        });
+      } else {
+        // If dimensions aren't available yet, wait for loadeddata event
+        const handleLoadedData = () => {
+          if (video.videoWidth > 0 && video.videoHeight > 0) {
+            console.log('Video dimensions set (delayed):', video.videoWidth, 'x', video.videoHeight);
+            setVideoDimensions({
+              width: video.videoWidth,
+              height: video.videoHeight,
+            });
+          }
+          video.removeEventListener('loadeddata', handleLoadedData);
+        };
+        video.addEventListener('loadeddata', handleLoadedData);
+      }
 
       // Set initial volume
       video.volume = state.volume;
@@ -157,10 +176,9 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
   // Cleanup effect for component unmount
   useEffect(() => {
     return () => {
-      // Cleanup object URL on component unmount only
-      if (previousVideoUrlRef.current && previousVideoUrlRef.current.startsWith('blob:')) {
-        URL.revokeObjectURL(previousVideoUrlRef.current);
-      }
+      // Don't cleanup the current blob URL on unmount - it might be needed when remounting
+      // Only cleanup if we're actually changing to a different video
+      // The cleanup will happen in the next effect when a new video is loaded
     };
   }, []); // Empty dependency array - only run on unmount
 

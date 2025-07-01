@@ -1,10 +1,11 @@
-import { createContext, useState, useContext, useCallback, ReactNode } from 'react';
-import { AppState, Chord, SongMetadata } from '../types'; 
+import { createContext, useState, useContext, useCallback, ReactNode, useEffect } from 'react';
+import { AppState, Chord, SongMetadata, TabValue } from '../types';
 import { INITIAL_APP_STATE } from '../state/initialState';
 
 // ChordMakerContextType defines the shape of the context value
 interface ChordMakerContextType {
   state: AppState;
+  setActiveTab: (tab: TabValue) => void;
   setVideoUrl: (url: string | null) => void;
   setChords: (chords: Chord[]) => void;
   setMetadata: (metadata: SongMetadata | null) => void;
@@ -22,7 +23,17 @@ const ChordMakerContext = createContext<ChordMakerContextType | undefined>(undef
 export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
   const [state, setState] = useState<AppState>(INITIAL_APP_STATE);
 
+  // Cleanup blob URLs when the app unmounts
+  useEffect(() => {
+    return () => {
+      if (state.videoUrl && state.videoUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(state.videoUrl);
+      }
+    };
+  }, [state.videoUrl]);
+
   // Setter functions that update specific parts of the state
+  const setActiveTab = useCallback((activeTab: TabValue) => setState(prev => ({ ...prev, activeTab })), []);
   const setVideoUrl = useCallback((videoUrl: string | null) => setState(prev => ({ ...prev, videoUrl })), []);
   const setChords = useCallback((chords: Chord[]) => setState(prev => ({ ...prev, chords })), []);
   const setMetadata = useCallback((metadata: SongMetadata | null) => setState(prev => ({ ...prev, metadata })), []);
@@ -35,6 +46,7 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ChordMakerContext.Provider value={{
       state,
+      setActiveTab,
       setVideoUrl,
       setChords,
       setMetadata,

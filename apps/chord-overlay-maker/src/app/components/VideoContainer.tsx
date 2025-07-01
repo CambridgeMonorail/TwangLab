@@ -29,7 +29,7 @@ export const VideoContainer: FC<VideoContainerProps> = ({ className = '' }) => {
       <InfoBox />
       {/* Video and placeholder fill the container absolutely */}
       <div className="absolute inset-0 w-full h-full">
-        <VideoPlayer />
+        <VideoPlayer key={state.videoUrl} />
         {/* Only render ChordOverlay when a video is loaded */}
         {state.videoUrl && <ChordOverlay />}
         {/* Subtle vignette overlay (topmost) */}

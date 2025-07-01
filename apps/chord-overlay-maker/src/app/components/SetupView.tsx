@@ -1,54 +1,53 @@
-import { FC, ChangeEvent } from 'react';
+import { FC, ChangeEvent, useEffect } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { Chord, SongMetadata } from '../types';
 
-/**
- * FileInputs component allows users to select local video and chord data files.
- * It handles file selection and updates the global application state accordingly.
- */
-export const FileInputs: FC = () => {
-  const { state, setVideoUrl, setChords, setMetadata } = useChordMaker();
+export const SetupView: FC = () => {
+  const { state, setVideoUrl, setChords, setMetadata, setActiveTab } = useChordMaker();
 
-  /**
-   * Handles video file selection and creates an object URL for the video.
-   * Updates the global state with the video URL.
-   */
+  // Auto-switch to playback tab when both files are loaded
+  useEffect(() => {
+    if (state.videoUrl && state.chords.length > 0) {
+      // Add a small delay to ensure the files are properly processed
+      const timer = setTimeout(() => {
+        setActiveTab('playback');
+      }, 500);
+
+      return () => clearTimeout(timer);
+    }
+
+    return undefined;
+  }, [state.videoUrl, state.chords.length, setActiveTab]);
+
   const handleVideoFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) {
       return;
     }
-
-    // Validate file type
     if (!file.type.startsWith('video/')) {
       alert('Please select a valid video file.');
       return;
     }
 
-    // Create object URL and update state
+    // Clean up previous blob URL if it exists
+    if (state.videoUrl && state.videoUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(state.videoUrl);
+    }
+
     const videoUrl = URL.createObjectURL(file);
     setVideoUrl(videoUrl);
   };
 
-  /**
-   * Handles chord data file selection and parsing.
-   * Reads the file and parses it into an array of Chord objects.
-   * Supports JSON format with optional metadata.
-   */
   const handleChordDataFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) {
       return;
     }
-
-    // Validate file type - only JSON files accepted
     const isJsonFile = file.name.endsWith('.json') || file.type === 'application/json';
-
     if (!isJsonFile) {
       alert('Please select a valid JSON (.json) file.');
       return;
     }
-
     const reader = new FileReader();
     reader.onload = (e) => {
       const content = e.target?.result as string;
@@ -56,7 +55,6 @@ export const FileInputs: FC = () => {
         alert('Failed to read file content.');
         return;
       }
-
       try {
         const result = parseJsonChordData(content);
         setChords(result.chords);
@@ -66,26 +64,18 @@ export const FileInputs: FC = () => {
         alert(`Failed to parse chord data: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     };
-
     reader.onerror = () => {
       alert('Failed to read the file.');
     };
-
     reader.readAsText(file);
   };
 
-  /**
-   * Validates song metadata fields according to specifications
-   */
-   const validateMetadata = (metadata: unknown): SongMetadata => {
+  const validateMetadata = (metadata: unknown): SongMetadata => {
     if (!metadata || typeof metadata !== 'object') {
       throw new Error('Metadata must be an object');
     }
-
     const meta = metadata as Record<string, unknown>;
     const validated: SongMetadata = {};
-
-    // Validate songName
     if (meta.songName !== undefined) {
       if (typeof meta.songName !== 'string') {
         throw new Error('songName must be a string');
@@ -95,8 +85,6 @@ export const FileInputs: FC = () => {
       }
       validated.songName = meta.songName;
     }
-
-    // Validate bandName
     if (meta.bandName !== undefined) {
       if (typeof meta.bandName !== 'string') {
         throw new Error('bandName must be a string');
@@ -106,21 +94,16 @@ export const FileInputs: FC = () => {
       }
       validated.bandName = meta.bandName;
     }
-
-    // Validate key
     if (meta.key !== undefined) {
       if (typeof meta.key !== 'string') {
         throw new Error('key must be a string');
       }
-      // Basic validation for musical key format
       const keyPattern = /^[A-G][#b]?\s*(major|minor|m)?$/i;
       if (!keyPattern.test(meta.key.trim())) {
         throw new Error('key must be a valid musical key (e.g., "C", "Am", "G major")');
       }
       validated.key = meta.key;
     }
-
-    // Validate bpm
     if (meta.bpm !== undefined) {
       if (typeof meta.bpm !== 'number') {
         throw new Error('bpm must be a number');
@@ -130,31 +113,18 @@ export const FileInputs: FC = () => {
       }
       validated.bpm = meta.bpm;
     }
-
     return validated;
   };
 
-  /**
-   * Parses chord data from JSON content.
-   * Supports both formats:
-   * 1. Legacy format: [{"name": "C", "time": 0.5}, ...]
-   * 2. Enhanced format: {"songName": "...", "chords": [...]} or {"metadata": {...}, "chords": [...]}
-   */
   const parseJsonChordData = (content: string): { chords: Chord[]; metadata?: SongMetadata } => {
     try {
       const jsonData = JSON.parse(content);
-
-      // Handle legacy array format
       if (Array.isArray(jsonData)) {
         return { chords: parseChordArray(jsonData) };
       }
-
-      // Handle object format
       if (jsonData && typeof jsonData === 'object') {
         let chords: Chord[];
         let metadata: SongMetadata | undefined;
-
-        // Check for enhanced format with nested metadata
         if (jsonData.metadata && jsonData.chords) {
           if (!Array.isArray(jsonData.chords)) {
             throw new Error('Enhanced format with metadata must contain a "chords" array');
@@ -162,13 +132,10 @@ export const FileInputs: FC = () => {
           metadata = validateMetadata(jsonData.metadata);
           chords = parseChordArray(jsonData.chords);
         }
-        // Check for direct metadata fields at root level
         else if (jsonData.chords) {
           if (!Array.isArray(jsonData.chords)) {
             throw new Error('Enhanced format must contain a "chords" array');
           }
-
-          // Extract metadata from root level
           const { chords: chordsArray, ...rootMetadata } = jsonData;
           if (Object.keys(rootMetadata).length > 0) {
             metadata = validateMetadata(rootMetadata);
@@ -178,10 +145,8 @@ export const FileInputs: FC = () => {
         else {
           throw new Error('Object format must contain a "chords" property');
         }
-
         return { chords, metadata };
       }
-
       throw new Error('JSON file must contain either an array of chord objects or an object with "chords" property');
     } catch (error) {
       if (error instanceof SyntaxError) {
@@ -191,28 +156,20 @@ export const FileInputs: FC = () => {
     }
   };
 
-  /**
-   * Helper function to parse and validate chord array
-   */
   const parseChordArray = (chordArray: unknown[]): Chord[] => {
     const chords: Chord[] = chordArray.map((item, index) => {
       if (typeof item !== 'object' || item === null) {
         throw new Error(`Invalid chord object at index ${index}`);
       }
-
       const chordItem = item as Record<string, unknown>;
-
       if (typeof chordItem.name !== 'string' || typeof chordItem.time !== 'number') {
         throw new Error(`Invalid chord format at index ${index}. Expected: {name: string, time: number}`);
       }
-
       return {
         name: chordItem.name,
         time: chordItem.time
       };
     });
-
-    // Sort chords by time
     return chords.sort((a, b) => a.time - b.time);
   };
 
@@ -235,7 +192,6 @@ export const FileInputs: FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Video File Input */}
         <div className="space-y-4">
           <div className="flex items-center space-x-2 mb-3">
             <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
@@ -283,7 +239,6 @@ export const FileInputs: FC = () => {
           )}
         </div>
 
-        {/* Chord Data File Input */}
         <div className="space-y-4">
           <div className="flex items-center space-x-2 mb-3">
             <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
@@ -332,108 +287,20 @@ export const FileInputs: FC = () => {
         </div>
       </div>
 
-      {/* File Format Instructions */}
-      <div className="bg-gradient-to-r from-accent/10 to-accent/30 border border-accent rounded-xl p-6">
-        <div className="flex items-start space-x-3">
-          <div className="flex-shrink-0">
-            <svg className="w-6 h-6 text-accent-foreground mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <div className="flex-1">
-            <h3 className="text-lg font-semibold text-accent-foreground mb-3">
-              JSON Chord Data Format Guide
-            </h3>
-            <p className="text-accent-foreground mb-4">
-              Upload chord timing data in JSON format with optional song metadata:
-            </p>
-
-            {/* Simple JSON Format Section */}
-            <div className="mb-6">
-              <h4 className="text-base font-semibold text-accent-foreground mb-2">
-                Simple Format
-              </h4>
-              <div className="bg-card rounded-lg p-4 mb-3 border border-accent">
-                <code className="text-sm font-mono text-accent-foreground">
-                  {'[{"name": "C", "time": 0.5}, {"name": "Am", "time": 4.2}]'}
-                </code>
-              </div>
-              <p className="text-sm text-accent-foreground mb-4">
-                Array of objects with "name" (chord) and "time" (seconds) properties.
-              </p>
-            </div>
-
-            {/* Enhanced Format Section */}
-            <div className="mb-4">
-              <h4 className="text-base font-semibold text-accent-foreground mb-2">
-                Enhanced Format with Metadata (Option 1)
-              </h4>
-              <div className="bg-card rounded-lg p-4 mb-3 border border-accent">
-                <code className="text-sm font-mono text-accent-foreground whitespace-pre-wrap">
-{`{
-  "metadata": {
-    "songName": "My Song",
-    "bandName": "The Artist",
-    "key": "C major",
-    "bpm": 120
-  },
-  "chords": [
-    {"name": "C", "time": 0.5},
-    {"name": "Am", "time": 4.2}
-  ]
-}`}
-                </code>
-              </div>
-              <p className="text-sm text-accent-foreground mb-4">
-                Enhanced format with nested metadata object and chord array.
-              </p>
-            </div>
-
-            {/* Alternative Enhanced Format Section */}
-            <div className="mb-4">
-              <h4 className="text-base font-semibold text-blue-900 mb-2">
-                Enhanced Format with Metadata (Option 2)
-              </h4>
-              <div className="bg-white rounded-lg p-4 mb-3 border border-blue-200">
-                <code className="text-sm font-mono text-blue-900 whitespace-pre-wrap">
-{`{
-  "songName": "My Song",
-  "bandName": "The Artist",
-  "key": "C major",
-  "bpm": 120,
-  "chords": [
-    {"name": "C", "time": 0.5},
-    {"name": "Am", "time": 4.2}
-  ]
-}`}
-                </code>
-              </div>
-              <p className="text-sm text-blue-700 mb-4">
-                Enhanced format with metadata fields at root level.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm font-medium text-accent-foreground mb-2">Metadata Fields (all optional):</p>
-                <ul className="text-sm text-accent-foreground space-y-1">
-                  <li>• <strong>songName</strong>: Song title (max 100 chars)</li>
-                  <li>• <strong>bandName</strong>: Artist/band (max 100 chars)</li>
-                  <li>• <strong>key</strong>: Musical key (e.g., "C", "Am", "G major")</li>
-                  <li>• <strong>bpm</strong>: Beats per minute (60-200)</li>
-                </ul>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-accent-foreground mb-2">Supported chords:</p>
-                <p className="text-sm text-accent-foreground">
-                  Major (C, D, E...), Minor (Am, Dm...),
-                  Seventh (C7, Am7...), and any custom chord names
-                </p>
-              </div>
-            </div>
-          </div>
+      {/* Start Playing Button - shown when both files are loaded */}
+      {state.videoUrl && state.chords.length > 0 && (
+        <div className="text-center">
+          <button
+            onClick={() => setActiveTab('playback')}
+            className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold py-3 px-8 rounded-lg text-lg transition-colors duration-200 shadow-lg"
+          >
+            Start Playing
+          </button>
+          <p className="text-sm text-muted-foreground mt-2">
+            Both files loaded successfully. Ready to play!
+          </p>
         </div>
-      </div>
+      )}
     </div>
   );
 };

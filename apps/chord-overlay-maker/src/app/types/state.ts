@@ -1,8 +1,11 @@
 import { Chord, SongMetadata } from './data';
 
+export type TabValue = 'setup' | 'playback' | 'help';
+
 // AppState interface provides a comprehensive blueprint for the entire global state
 // of the Chord Overlay Maker application
 export interface AppState {
+  activeTab: TabValue;
   videoUrl: string | null; // URL of the selected video file or null if none selected
   chords: Chord[]; // Array of chord data parsed from the input file
   metadata: SongMetadata | null; // Optional song metadata

@@ -1,15 +1,19 @@
 import { FC, ReactNode } from 'react';
-// import { SongTitleDisplay } from './SongTitleDisplay';
+import { TabNavigation } from './TabNavigation';
+import { TabValue } from '../types';
 
 export type MainLayoutProps = {
   children?: ReactNode;
+  activeTab: TabValue;
+  onTabChange: (tab: TabValue) => void;
+  hasFiles: boolean;
 };
 
 /**
  * MainLayout component serves as the primary container for the application UI.
  * This component provides the main structural layout for the chord overlay maker.
  */
-export const MainLayout: FC<MainLayoutProps> = ({ children }) => {
+export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChange, hasFiles }) => {
   return (
     <div
       data-testid="main-layout"
@@ -34,9 +38,11 @@ export const MainLayout: FC<MainLayoutProps> = ({ children }) => {
           </p>
         </header>
 
+        <TabNavigation activeTab={activeTab} onTabChange={onTabChange} hasFiles={hasFiles} />
+
         <main
           data-testid="main-content"
-          className="space-y-12"
+          className="space-y-12 mt-8"
         >
           {children}
         </main>
