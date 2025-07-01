@@ -3,7 +3,7 @@
 ## Details
 
 - **Priority**: medium
-- **Status**: To Do
+- **Status**: Closed
 - **Created**: 6/30/2025
 
 ## Description
@@ -12,11 +12,11 @@ Update TypeScript type definitions to support new optional metadata fields in ch
 
 ## Acceptance Criteria
 
-- [ ] Add new metadata interface for song information
-- [ ] Update chord data type to support both old and new formats
-- [ ] Update context state types to include metadata
-- [ ] Ensure type safety for all metadata fields
-- [ ] Update existing type exports
+- [x] Add new metadata interface for song information
+- [x] Update chord data type to support both old and new formats
+- [x] Update context state types to include metadata
+- [x] Ensure type safety for all metadata fields
+- [x] Update existing type exports
 
 ## Type Definitions to Add
 

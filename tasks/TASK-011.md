@@ -3,7 +3,7 @@
 ## Details
 
 - **Priority**: high
-- **Status**: To Do
+- **Status**: Closed
 - **Created**: 6/30/2025
 
 ## Description
@@ -12,13 +12,13 @@ Implement introductory title display in top left corner of screen with song meta
 
 ## Acceptance Criteria
 
-- [ ] Create new component for metadata title display  
-- [ ] Position in top left corner of video overlay area
-- [ ] Display two-line format as specified
-- [ ] Handle missing metadata gracefully
-- [ ] Only show when metadata is available
-- [ ] Ensure text is readable over video content
-- [ ] Make it responsive to different screen sizes
+- [x] Create new component for metadata title display  
+- [x] Position in top left corner of video overlay area
+- [x] Display two-line format as specified
+- [x] Handle missing metadata gracefully
+- [x] Only show when metadata is available
+- [x] Ensure text is readable over video content
+- [x] Make it responsive to different screen sizes
 
 ## Display Format
 
