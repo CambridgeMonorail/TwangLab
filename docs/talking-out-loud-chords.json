@@ -4,7 +4,7 @@
     "bandName": "Something Like Grace",
     "key": "Bb major",
     "bpm": 106,
-    "genre": "folk rock"
+    "genre": "Folk Rock"
   },
   "chords": [
     {
@@ -21,23 +21,23 @@
     },
     {
       "name": "D",
-      "time": 4.318911537
+      "time": 7.0
     },
     {
       "name": "Bm",
-      "time": 4.551111082
+      "time": 9.0
     },
     {
       "name": "G",
-      "time": 10.54185934
+      "time": 10.0
     },
     {
       "name": "D",
-      "time": 11.93505661
+      "time": 11.0
     },
     {
       "name": "A",
-      "time": 12.9102947
+      "time": 12.0
     },
     {
       "name": "Bm",

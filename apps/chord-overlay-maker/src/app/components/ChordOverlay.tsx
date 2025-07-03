@@ -37,15 +37,19 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
    * Returns chords with calculated screen positions based on time.
    */
   const getTimelineChords = useCallback((): TimelineChord[] => {
-    if (state.chords.length === 0 || !timelineConfig) return [];
+    if (state.chords.length === 0 || !timelineConfig) {
+      return [];
+    }
 
     const canvas = canvasRef.current;
-    if (!canvas) return [];
+    if (!canvas) {
+      return [];
+    }
 
     const playheadX = canvas.width / 2; // Fixed playhead position at center
 
     // Calculate positions for all chords relative to current time
-    return state.chords.map(chord => {
+    const timelineChords = state.chords.map(chord => {
       const timeDiff = chord.time - state.currentTime;
       const x = playheadX + (timeDiff * timelineConfig.pixelsPerSecond);
 
@@ -70,6 +74,8 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
         visible: x > -100 && x < canvas.width + 100 // Include slight buffer for smooth transitions
       };
     }).filter(chord => chord.visible);
+    
+    return timelineChords;
   }, [state.chords, state.currentTime, timelineConfig]);
 
   /**
@@ -294,7 +300,9 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     const updateCanvasSize = () => {
       // Get the video element to match its display size
       const videoElement = document.querySelector('[data-testid="video-player"]') as HTMLVideoElement;
-      if (!videoElement) return;
+      if (!videoElement) {
+        return;
+      }
 
       const rect = videoElement.getBoundingClientRect();
       const displayWidth = Math.floor(rect.width);
@@ -370,8 +378,6 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       </div>
     );
   }
-
-  // ...existing code...
 
   return (
     <canvas
