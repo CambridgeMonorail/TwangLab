@@ -1,5 +1,6 @@
-import { FC, useRef, useEffect, useCallback } from 'react';
+import { FC, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
+import { createTimelineConfig, type TimelineConfig } from '../utils/timeline';
 
 export type ChordOverlayProps = {
   className?: string;
@@ -23,25 +24,30 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
   const animationFrameRef = useRef<number | null>(null);
   const { state } = useChordMaker();
 
+  // Calculate adaptive timeline configuration
+  const timelineConfig = useMemo((): TimelineConfig | null => {
+    const canvas = canvasRef.current;
+    if (!canvas || state.chords.length === 0) return null;
+
+    return createTimelineConfig(canvas.width, state.chords, state.metadata || undefined);
+  }, [state.chords, state.metadata]);
+
   /**
-   * Gets all chords with their positions for the timeline bar.
+   * Gets all chords with their positions using adaptive timeline scaling.
    * Returns chords with calculated screen positions based on time.
    */
   const getTimelineChords = useCallback((): TimelineChord[] => {
-    if (state.chords.length === 0) return [];
+    if (state.chords.length === 0 || !timelineConfig) return [];
 
     const canvas = canvasRef.current;
     if (!canvas) return [];
 
-    // Timeline configuration
-    const timelineWindow = 30; // Show 30 seconds of chords (15s past, 15s future)
     const playheadX = canvas.width / 2; // Fixed playhead position at center
-    const pixelsPerSecond = canvas.width / timelineWindow; // Scale factor
 
     // Calculate positions for all chords relative to current time
     return state.chords.map(chord => {
       const timeDiff = chord.time - state.currentTime;
-      const x = playheadX + (timeDiff * pixelsPerSecond);
+      const x = playheadX + (timeDiff * timelineConfig.pixelsPerSecond);
 
       // Determine chord state
       let chordState: 'past' | 'current' | 'upcoming';
@@ -64,7 +70,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
         visible: x > -100 && x < canvas.width + 100 // Include slight buffer for smooth transitions
       };
     }).filter(chord => chord.visible);
-  }, [state.chords, state.currentTime]);
+  }, [state.chords, state.currentTime, timelineConfig]);
 
   /**
    * Helper function to draw rounded rectangles (for browser compatibility)
@@ -138,11 +144,11 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
   }, []);
 
   /**
-   * Renders individual chord blocks on the timeline.
+   * Renders individual chord blocks on the timeline with adaptive sizing.
    */
   const renderTimelineChords = useCallback((ctx: CanvasRenderingContext2D, timelineChords: TimelineChord[], timelineBar: { barX: number; barY: number; barWidth: number; barHeight: number }) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !timelineConfig) return;
 
     // Pastel color palette (consistent saturation, no neon)
     const pastelColors = [
@@ -158,8 +164,8 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
         return;
       }
 
-      // Chord block dimensions
-      const blockWidth = 60;
+      // Use adaptive block width from timeline configuration
+      const blockWidth = timelineConfig.blockWidth;
       const blockHeight = timelineBar.barHeight - 20;
       const blockX = chord.x - blockWidth / 2;
       const blockY = timelineBar.barY + 10;
@@ -240,7 +246,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = 0;
     });
-  }, []);
+  }, [timelineConfig]);
 
   /**
    * Main timeline rendering function that combines all timeline elements.
