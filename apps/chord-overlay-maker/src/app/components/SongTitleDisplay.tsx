@@ -10,8 +10,11 @@ export const SongTitleDisplay: FC = () => {
   const { state } = useChordMaker();
   const { metadata } = state;
 
+  console.log('🎸 SongTitleDisplay received metadata:', metadata);
+
   // Don't render if no metadata or no displayable fields
   if (!metadata || (!metadata.genre && !metadata.key && !metadata.bpm && !metadata.songName && !metadata.bandName)) {
+    console.log('❌ SongTitleDisplay not rendering - no metadata or no displayable fields');
     return null;
   }
 

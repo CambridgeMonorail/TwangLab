@@ -117,7 +117,9 @@ export const SetupView: FC = () => {
       }
       try {
         const result = parseJsonChordData(content);
+        console.log('🎵 Parsed result:', result);
         setChords(result.chords);
+        console.log('📊 Setting metadata to context:', result.metadata);
         setMetadata(result.metadata || null);
       } catch (error) {
         console.error('Error parsing chord data:', error);
@@ -187,6 +189,7 @@ export const SetupView: FC = () => {
 
   const parseJsonChordData = (content: string): { chords: Chord[]; metadata?: SongMetadata } => {
     try {
+      console.log('🔍 Raw file content (first 500 chars):', content.substring(0, 500));
       const jsonData = JSON.parse(content);
       if (Array.isArray(jsonData)) {
         return { chords: parseChordArray(jsonData) };
@@ -198,7 +201,9 @@ export const SetupView: FC = () => {
           if (!Array.isArray(jsonData.chords)) {
             throw new Error('Enhanced format with metadata must contain a "chords" array');
           }
+          console.log('🔍 Raw metadata from JSON:', jsonData.metadata);
           metadata = validateMetadata(jsonData.metadata);
+          console.log('✅ Validated metadata:', metadata);
           chords = parseChordArray(jsonData.chords);
         }
         else if (jsonData.chords) {

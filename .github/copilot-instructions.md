@@ -13,9 +13,22 @@
 - Prefer direct named imports, such as importing FC from React, instead of using React.FC.
 - Projects should use relative imports to import from other files within the same project.
 - Comments in code should be used to explain complex logic or provide context.
-- **ALWAYS run `npm run validate` after making any code changes to ensure linting, type checking, testing, and building all pass for affected projects.**
+- **ALWAYS run `pnpm run validate` after making any code changes to ensure linting, type checking, testing, and building all pass for affected projects.**
 
 A modern, responsive web application for creating beautiful chord overlays on videos. Built with React, TypeScript, and Nx monorepo architecture.
+
+## 🏗️ Monorepo Architecture
+
+This is a **pnpm Nx monorepo** with the following characteristics:
+- Package manager: **pnpm** (use `pnpm install`, not `npm install`)
+- Build system: **Nx 21.2.1** for task orchestration and caching
+- Scripts are defined in the root `package.json` and include:
+  - `pnpm run validate` - Runs linting, type checking, testing, and building for affected projects
+  - `pnpm run lint` - Lints all projects
+  - `pnpm run test` - Runs tests across the monorepo
+  - `pnpm run build` - Builds all applications
+  - Use `npx nx` commands for more granular control (e.g., `npx nx test chord-overlay-maker`)
+- Nx handles dependency management between projects and only rebuilds what's affected by changes
 
 ## 📁 Project Structure
 
