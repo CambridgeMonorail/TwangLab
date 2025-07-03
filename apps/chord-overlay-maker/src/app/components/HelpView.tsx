@@ -45,7 +45,8 @@ export const HelpView: FC = () => {
     "songName": "My Song",
     "bandName": "The Artist",
     "key": "C major",
-    "bpm": 120
+    "bpm": 120,
+    "genre": "folk rock"
   },
   "chords": [
     {"name": "C", "time": 0.5},
@@ -71,6 +72,7 @@ export const HelpView: FC = () => {
   "bandName": "The Artist",
   "key": "C major",
   "bpm": 120,
+  "genre": "folk rock",
   "chords": [
     {"name": "C", "time": 0.5},
     {"name": "Am", "time": 4.2}
@@ -91,6 +93,7 @@ export const HelpView: FC = () => {
                   <li>• <strong>bandName</strong>: Artist/band (max 100 chars)</li>
                   <li>• <strong>key</strong>: Musical key (e.g., "C", "Am", "G major")</li>
                   <li>• <strong>bpm</strong>: Beats per minute (60-200)</li>
+                  <li>• <strong>genre</strong>: Musical genre (max 50 chars)</li>
                 </ul>
               </div>
               <div>

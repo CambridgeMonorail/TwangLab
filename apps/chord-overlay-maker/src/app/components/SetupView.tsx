@@ -143,6 +143,15 @@ export const SetupView: FC = () => {
       }
       validated.bpm = meta.bpm;
     }
+    if (meta.genre !== undefined) {
+      if (typeof meta.genre !== 'string') {
+        throw new Error('genre must be a string');
+      }
+      if (meta.genre.length > 50) {
+        throw new Error('genre must be 50 characters or less');
+      }
+      validated.genre = meta.genre;
+    }
     return validated;
   };
 
