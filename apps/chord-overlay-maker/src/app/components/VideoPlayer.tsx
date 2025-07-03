@@ -11,7 +11,6 @@ export type VideoPlayerProps = {
  */
 export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const previousVideoUrlRef = useRef<string | null>(null);
   const {
     state,
     setIsPlaying,
@@ -53,59 +52,64 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
   // Effect to handle video URL changes and attach event listeners
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !state.videoUrl) return;
 
-    // Clean up previous blob URL if it exists
-    if (previousVideoUrlRef.current && previousVideoUrlRef.current.startsWith('blob:')) {
-      URL.revokeObjectURL(previousVideoUrlRef.current);
-    }
-
-    // If no new video URL, just clean up and return
-    if (!state.videoUrl) {
-      previousVideoUrlRef.current = null;
-      return;
-    }
-
-    // Pause any current playback before loading new video
-    if (!video.paused) {
-      video.pause();
-    }
-
-    // Reset the video element state
-    video.currentTime = 0;
-    setIsPlaying(false);
-
+    console.log('🎬 Loading video source:', state.videoUrl);
+    
     // Set new video source
     video.src = state.videoUrl;
-    previousVideoUrlRef.current = state.videoUrl;
+    
+    // Load the video explicitly
+    video.load();
 
     // Event listeners
     const handleLoadedMetadata = () => {
+      console.log('Video metadata loaded:', {
+        duration: video.duration,
+        videoWidth: video.videoWidth,
+        videoHeight: video.videoHeight,
+        readyState: video.readyState,
+        networkState: video.networkState
+      });
+      
       setDuration(video.duration);
       setCurrentTime(0);
 
       // Set video dimensions for the overlay
       if (video.videoWidth > 0 && video.videoHeight > 0) {
+        console.log('✅ Setting video dimensions:', { width: video.videoWidth, height: video.videoHeight });
         setVideoDimensions({
           width: video.videoWidth,
           height: video.videoHeight,
         });
       } else {
-        // If dimensions aren't available yet, wait for loadeddata event
-        const handleLoadedData = () => {
-          if (video.videoWidth > 0 && video.videoHeight > 0) {
-            setVideoDimensions({
-              width: video.videoWidth,
-              height: video.videoHeight,
-            });
-          }
-          video.removeEventListener('loadeddata', handleLoadedData);
-        };
-        video.addEventListener('loadeddata', handleLoadedData);
+        console.warn('⚠️ Video dimensions not available in loadedmetadata, waiting for loadeddata...');
       }
 
       // Set initial volume
       video.volume = state.volume;
+    };
+
+    const handleLoadedData = () => {
+      console.log('Video data loaded:', {
+        videoWidth: video.videoWidth,
+        videoHeight: video.videoHeight,
+        readyState: video.readyState
+      });
+      
+      // Set dimensions if they weren't set in loadedmetadata
+      if (video.videoWidth > 0 && video.videoHeight > 0) {
+        console.log('✅ Setting video dimensions from loadeddata:', { width: video.videoWidth, height: video.videoHeight });
+        setVideoDimensions({
+          width: video.videoWidth,
+          height: video.videoHeight,
+        });
+      } else {
+        console.error('❌ Video dimensions still not available after loadeddata event');
+        // Fallback: set default dimensions
+        console.log('Setting fallback dimensions');
+        setVideoDimensions({ width: 1920, height: 1080 });
+      }
     };
 
     const handleTimeUpdate = () => {
@@ -125,26 +129,60 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
     };
 
     const handleError = (event: Event) => {
-      console.error('Video error:', event);
+      const videoElement = event.target as HTMLVideoElement;
+      console.error('❌ Video error occurred:', {
+        error: videoElement.error,
+        networkState: videoElement.networkState,
+        readyState: videoElement.readyState,
+        src: videoElement.src,
+        errorCode: videoElement.error?.code,
+        errorMessage: videoElement.error?.message
+      });
+      
+      // Reset states on error
       setIsPlaying(false);
+      setVideoDimensions(null);
+      setDuration(0);
+      setCurrentTime(0);
+      
+      // Show user-friendly error message
+      alert(`Video loading failed. Error: ${videoElement.error?.message || 'Unknown error'}. Please try a different video file.`);
     };
 
     // Attach event listeners
     video.addEventListener('loadedmetadata', handleLoadedMetadata);
+    video.addEventListener('loadeddata', handleLoadedData);
     video.addEventListener('timeupdate', handleTimeUpdate);
     video.addEventListener('play', handlePlay);
     video.addEventListener('pause', handlePause);
     video.addEventListener('seeked', handleSeeked);
     video.addEventListener('error', handleError);
+    
+    // Additional debugging events
+    video.addEventListener('loadstart', () => console.log('🔄 Video load started'));
+    video.addEventListener('canplay', () => console.log('✅ Video can start playing'));
+    video.addEventListener('canplaythrough', () => console.log('✅ Video can play through'));
+    video.addEventListener('progress', () => console.log('📊 Video loading progress'));
+    video.addEventListener('stalled', () => console.warn('⚠️ Video loading stalled'));
+    video.addEventListener('waiting', () => console.warn('⏳ Video waiting for data'));
 
     // Cleanup function
     return () => {
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      video.removeEventListener('loadeddata', handleLoadedData);
       video.removeEventListener('timeupdate', handleTimeUpdate);
       video.removeEventListener('play', handlePlay);
       video.removeEventListener('pause', handlePause);
       video.removeEventListener('seeked', handleSeeked);
       video.removeEventListener('error', handleError);
+      
+      // Remove debug event listeners
+      video.removeEventListener('loadstart', () => console.log('🔄 Video load started'));
+      video.removeEventListener('canplay', () => console.log('✅ Video can start playing'));
+      video.removeEventListener('canplaythrough', () => console.log('✅ Video can play through'));
+      video.removeEventListener('progress', () => console.log('📊 Video loading progress'));
+      video.removeEventListener('stalled', () => console.warn('⚠️ Video loading stalled'));
+      video.removeEventListener('waiting', () => console.warn('⏳ Video waiting for data'));
     };
   }, [state.videoUrl, state.volume, setDuration, setCurrentTime, setIsPlaying, setVideoDimensions]);
 
@@ -167,16 +205,6 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
 
     video.volume = state.volume;
   }, [state.volume]);
-
-  // Cleanup effect for component unmount
-  useEffect(() => {
-    return () => {
-      // Cleanup object URL on component unmount only
-      if (previousVideoUrlRef.current && previousVideoUrlRef.current.startsWith('blob:')) {
-        URL.revokeObjectURL(previousVideoUrlRef.current);
-      }
-    };
-  }, []); // Empty dependency array - only run on unmount
 
   if (!state.videoUrl) {
     return (

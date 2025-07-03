@@ -21,7 +21,7 @@ describe('SetupView', () => {
     const input = getByLabelText('Video File') as HTMLInputElement;
     expect(input).toBeTruthy();
     expect(input.type).toBe('file');
-    expect(input.accept).toBe('video/*');
+    expect(input.accept).toBe('video/mp4,video/webm,video/ogg,video/mov,video/quicktime,video/*');
   });
 
   it('should have accessible chord data input', () => {

@@ -11,13 +11,17 @@ export const SongTitleDisplay: FC = () => {
   const { metadata } = state;
 
   // Don't render if no metadata or no displayable fields
-  if (!metadata || (!metadata.key && !metadata.bpm && !metadata.songName && !metadata.bandName)) {
+  if (!metadata || (!metadata.genre && !metadata.key && !metadata.bpm && !metadata.songName && !metadata.bandName)) {
     return null;
   }
 
-  // Build the first line: "Key backing track - BPM bpm"
+  // Build the first line: "Genre Key backing track - BPM bpm"
   const buildFirstLine = (): string | null => {
     const parts: string[] = [];
+
+    if (metadata.genre) {
+      parts.push(metadata.genre);
+    }
 
     if (metadata.key) {
       parts.push(`${metadata.key} backing track`);

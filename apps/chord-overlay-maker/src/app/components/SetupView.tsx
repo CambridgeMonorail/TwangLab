@@ -7,11 +7,16 @@ export const SetupView: FC = () => {
 
   // Auto-switch to playback tab when both files are loaded
   useEffect(() => {
+    console.log('🔄 Auto-navigation check:', {
+      videoUrl: !!state.videoUrl,
+      chordsLength: state.chords.length
+    });
+    
     if (state.videoUrl && state.chords.length > 0) {
-      // Add a small delay to ensure the files are properly processed
+      console.log('✅ Auto-navigating to playback tab');
       const timer = setTimeout(() => {
         setActiveTab('playback');
-      }, 500);
+      }, 500); // Small delay to allow for UI updates
       
       return () => clearTimeout(timer);
     }
@@ -24,12 +29,43 @@ export const SetupView: FC = () => {
     if (!file) {
       return;
     }
-    if (!file.type.startsWith('video/')) {
-      alert('Please select a valid video file.');
+    
+    console.log('📁 Selected video file:', {
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      lastModified: file.lastModified
+    });
+    
+    // Check file type more specifically
+    const supportedTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/mov', 'video/quicktime'];
+    const isVideoFile = file.type.startsWith('video/') || file.name.toLowerCase().match(/\.(mp4|webm|mov|ogg|avi|mkv)$/);
+    
+    if (!isVideoFile) {
+      alert('Please select a valid video file (MP4, WebM, MOV, OGG recommended).');
       return;
     }
-    const videoUrl = URL.createObjectURL(file);
-    setVideoUrl(videoUrl);
+    
+    // Warn about potentially unsupported formats
+    if (!supportedTypes.includes(file.type) && file.type !== '') {
+      console.warn('⚠️ Video format may not be fully supported:', file.type);
+      alert(`Warning: The video format "${file.type}" may not be fully supported. MP4 files work best for compatibility.`);
+    }
+    
+    try {
+      // Clean up previous blob URL if it exists
+      if (state.videoUrl && state.videoUrl.startsWith('blob:')) {
+        console.log('🗑️ Cleaning up previous video blob URL');
+        URL.revokeObjectURL(state.videoUrl);
+      }
+      
+      const videoUrl = URL.createObjectURL(file);
+      console.log('✅ Created video URL:', videoUrl);
+      setVideoUrl(videoUrl);
+    } catch (error) {
+      console.error('❌ Error creating video URL:', error);
+      alert('Failed to load video file. Please try a different file.');
+    }
   };
 
   const handleChordDataFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -202,7 +238,7 @@ export const SetupView: FC = () => {
             <input
               id="video-input"
               type="file"
-              accept="video/*"
+              accept="video/mp4,video/webm,video/ogg,video/mov,video/quicktime,video/*"
               onChange={handleVideoFileChange}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
@@ -216,7 +252,7 @@ export const SetupView: FC = () => {
                 {state.videoUrl ? 'Video file selected' : 'Click to upload video'}
               </p>
               <p className="text-sm text-muted-foreground">
-                MP4, WebM, or other video formats
+                MP4 (recommended), WebM, MOV, or other video formats
               </p>
             </div>
           </div>

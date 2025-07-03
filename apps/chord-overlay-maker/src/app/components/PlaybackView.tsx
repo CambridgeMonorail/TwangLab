@@ -1,20 +1,13 @@
-import { FC, useEffect } from 'react';
+import { FC } from 'react';
 import { VideoContainer } from './VideoContainer';
 import { PlaybackControls } from './PlaybackControls';
 import { useChordMaker } from '../context/ChordMakerContext';
 
 export const PlaybackView: FC = () => {
-  const { state, setVideoDimensions, setActiveTab } = useChordMaker();
+  const { setActiveTab } = useChordMaker();
 
-  // Effect to ensure video dimensions are reset when entering playback view
-  useEffect(() => {
-    // If we have a video URL but no dimensions, reset the dimensions
-    // This will force the video to reload and set dimensions properly
-    if (state.videoUrl && !state.videoDimensions) {
-      // Reset dimensions to trigger proper video loading
-      setVideoDimensions(null);
-    }
-  }, [state.videoUrl, state.videoDimensions, setVideoDimensions]);
+  // No need to reset video dimensions - let the VideoPlayer handle loading properly
+  // The problematic effect was causing the "no video dimensions available" error
 
   return (
     <div className="flex flex-col items-center space-y-4">

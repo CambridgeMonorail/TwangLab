@@ -10,6 +10,7 @@ export interface SongMetadata {
   bandName?: string; // Artist or band name (max 100 characters)
   key?: string; // Musical key (e.g., "C", "Am", "G major")
   bpm?: number; // Beats per minute (60-200)
+  genre?: string; // Musical genre (e.g., "Rock", "Jazz", "Blues")
 }
 
 // ChordData interface represents the complete data structure that can be loaded
