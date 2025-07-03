@@ -12,10 +12,10 @@ export const SetupView: FC = () => {
       const timer = setTimeout(() => {
         setActiveTab('playback');
       }, 500);
-
+      
       return () => clearTimeout(timer);
     }
-
+    
     return undefined;
   }, [state.videoUrl, state.chords.length, setActiveTab]);
 
@@ -28,12 +28,6 @@ export const SetupView: FC = () => {
       alert('Please select a valid video file.');
       return;
     }
-
-    // Clean up previous blob URL if it exists
-    if (state.videoUrl && state.videoUrl.startsWith('blob:')) {
-      URL.revokeObjectURL(state.videoUrl);
-    }
-
     const videoUrl = URL.createObjectURL(file);
     setVideoUrl(videoUrl);
   };

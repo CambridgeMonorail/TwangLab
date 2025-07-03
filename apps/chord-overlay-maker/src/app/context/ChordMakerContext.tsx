@@ -1,4 +1,4 @@
-import { createContext, useState, useContext, useCallback, ReactNode, useEffect } from 'react';
+import { createContext, useState, useContext, useCallback, ReactNode } from 'react';
 import { AppState, Chord, SongMetadata, TabValue } from '../types';
 import { INITIAL_APP_STATE } from '../state/initialState';
 
@@ -22,15 +22,6 @@ const ChordMakerContext = createContext<ChordMakerContextType | undefined>(undef
 // ChordMakerProvider component provides the state and updater functions
 export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
   const [state, setState] = useState<AppState>(INITIAL_APP_STATE);
-
-  // Cleanup blob URLs when the app unmounts
-  useEffect(() => {
-    return () => {
-      if (state.videoUrl && state.videoUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(state.videoUrl);
-      }
-    };
-  }, [state.videoUrl]);
 
   // Setter functions that update specific parts of the state
   const setActiveTab = useCallback((activeTab: TabValue) => setState(prev => ({ ...prev, activeTab })), []);
