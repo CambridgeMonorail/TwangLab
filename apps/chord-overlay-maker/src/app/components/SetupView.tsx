@@ -1,28 +1,58 @@
-import { FC, ChangeEvent, useEffect } from 'react';
+import { FC, ChangeEvent, useEffect, useRef } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { Chord, SongMetadata } from '../types';
 
 export const SetupView: FC = () => {
   const { state, setVideoUrl, setChords, setMetadata, setActiveTab } = useChordMaker();
+  const autoNavigationTriggeredRef = useRef(false);
+  const previousFilesStateRef = useRef({ hasVideo: false, hasChords: false });
 
-  // Auto-switch to playback tab when both files are loaded
+  // Auto-switch to playback tab when both files are loaded, but only once per file loading session
+  // and only if user is currently on the setup tab
   useEffect(() => {
-    console.log('🔄 Auto-navigation check:', {
-      videoUrl: !!state.videoUrl,
-      chordsLength: state.chords.length
-    });
+    const hasVideo = !!state.videoUrl;
+    const hasChords = state.chords.length > 0;
+    const hadPreviousFiles = previousFilesStateRef.current.hasVideo && previousFilesStateRef.current.hasChords;
+    const isOnSetupTab = state.activeTab === 'setup';
     
-    if (state.videoUrl && state.chords.length > 0) {
+    console.log('🔄 Auto-navigation check:', {
+      hasVideo,
+      hasChords,
+      hadPreviousFiles,
+      isOnSetupTab,
+      autoNavigationTriggered: autoNavigationTriggeredRef.current
+    });
+
+    // Reset auto-navigation flag if files were cleared
+    if (!hasVideo || !hasChords) {
+      if (hadPreviousFiles) {
+        console.log('🔄 Files cleared, resetting auto-navigation flag');
+        autoNavigationTriggeredRef.current = false;
+      }
+    }
+    
+    // Only auto-navigate if:
+    // 1. We have both files
+    // 2. Haven't already auto-navigated for this session
+    // 3. User is currently on the setup tab (not manually navigated away)
+    if (hasVideo && hasChords && !autoNavigationTriggeredRef.current && isOnSetupTab) {
       console.log('✅ Auto-navigating to playback tab');
+      autoNavigationTriggeredRef.current = true;
       const timer = setTimeout(() => {
         setActiveTab('playback');
       }, 500); // Small delay to allow for UI updates
       
+      // Update previous state
+      previousFilesStateRef.current = { hasVideo, hasChords };
+      
       return () => clearTimeout(timer);
     }
+
+    // Update previous state
+    previousFilesStateRef.current = { hasVideo, hasChords };
     
     return undefined;
-  }, [state.videoUrl, state.chords.length, setActiveTab]);
+  }, [state.videoUrl, state.chords.length, state.activeTab, setActiveTab]);
 
   const handleVideoFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

@@ -1,6 +1,8 @@
-import { render } from '@testing-library/react';
+import { render, act } from '@testing-library/react';
 import { ChordMakerProvider } from '../context/ChordMakerContext';
 import { SetupView } from './SetupView';
+import { useChordMaker } from '../context/ChordMakerContext';
+import { Chord } from '../types';
 
 describe('SetupView', () => {
   const renderSetupView = () => {
@@ -30,5 +32,142 @@ describe('SetupView', () => {
     expect(input).toBeTruthy();
     expect(input.type).toBe('file');
     expect(input.accept).toBe('.json,application/json');
+  });
+
+  describe('Auto-navigation behavior', () => {
+    // Mock timer functions for testing
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.runOnlyPendingTimers();
+      vi.useRealTimers();
+    });
+
+    it('should auto-navigate to playback tab when both files are loaded and user is on setup tab', async () => {
+      const mockChords: Chord[] = [{ name: 'C', time: 0 }];
+      let contextValue: ReturnType<typeof useChordMaker> | null = null;
+      
+      // Create a test component to capture and control the context
+      const TestHelper = () => {
+        contextValue = useChordMaker();
+        return null;
+      };
+
+      render(
+        <ChordMakerProvider>
+          <SetupView />
+          <TestHelper />
+        </ChordMakerProvider>
+      );
+
+      // Set up the state to trigger auto-navigation
+      act(() => {
+        contextValue?.setVideoUrl('test-video.mp4');
+        contextValue?.setChords(mockChords);
+        // Ensure we're on setup tab
+        contextValue?.setActiveTab('setup');
+      });
+
+      // Fast-forward through the timer delay
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+
+      // Should auto-navigate to playback
+      expect(contextValue?.state.activeTab).toBe('playback');
+    });
+
+    it('should not auto-navigate when user is not on setup tab', async () => {
+      const mockChords: Chord[] = [{ name: 'C', time: 0 }];
+      let contextValue: ReturnType<typeof useChordMaker> | null = null;
+      
+      const TestHelper = () => {
+        contextValue = useChordMaker();
+        return null;
+      };
+
+      render(
+        <ChordMakerProvider>
+          <SetupView />
+          <TestHelper />
+        </ChordMakerProvider>
+      );
+
+      // Set up the state but start on playback tab
+      act(() => {
+        contextValue?.setVideoUrl('test-video.mp4');
+        contextValue?.setChords(mockChords);
+        contextValue?.setActiveTab('playback'); // Start on playback tab
+      });
+
+      // Fast-forward through any timers
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+
+      // Should remain on playback tab (not trigger auto-navigation)
+      expect(contextValue?.state.activeTab).toBe('playback');
+    });
+
+    it('should not auto-navigate when only video is loaded', async () => {
+      let contextValue: ReturnType<typeof useChordMaker> | null = null;
+      
+      const TestHelper = () => {
+        contextValue = useChordMaker();
+        return null;
+      };
+
+      render(
+        <ChordMakerProvider>
+          <SetupView />
+          <TestHelper />
+        </ChordMakerProvider>
+      );
+
+      // Set up state with only video
+      act(() => {
+        contextValue?.setVideoUrl('test-video.mp4');
+        contextValue?.setActiveTab('setup');
+      });
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+
+      // Should remain on setup tab
+      expect(contextValue?.state.activeTab).toBe('setup');
+    });
+
+    it('should not auto-navigate when only chords are loaded', async () => {
+      const mockChords: Chord[] = [{ name: 'C', time: 0 }];
+      let contextValue: ReturnType<typeof useChordMaker> | null = null;
+      
+      const TestHelper = () => {
+        contextValue = useChordMaker();
+        return null;
+      };
+
+      render(
+        <ChordMakerProvider>
+          <SetupView />
+          <TestHelper />
+        </ChordMakerProvider>
+      );
+
+      // Set up state with only chords
+      act(() => {
+        contextValue?.setChords(mockChords);
+        contextValue?.setActiveTab('setup');
+      });
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+
+      // Should remain on setup tab
+      expect(contextValue?.state.activeTab).toBe('setup');
+    });
   });
 });
