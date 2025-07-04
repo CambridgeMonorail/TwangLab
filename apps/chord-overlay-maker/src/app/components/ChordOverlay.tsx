@@ -1,4 +1,4 @@
-import { FC, useRef, useEffect, useCallback, useMemo } from 'react';
+import { FC, useRef, useEffect, useCallback, useMemo, useState } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { createTimelineConfig, type TimelineConfig } from '../utils/timeline';
 
@@ -22,15 +22,80 @@ type TimelineChord = {
 export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
   const { state } = useChordMaker();
+
+  // Debug logging to see what's happening with the chord data
+  useEffect(() => {
+    console.log('🎵 ChordOverlay state debug:', {
+      hasChords: state.chords.length > 0,
+      chordsCount: state.chords.length,
+      firstFewChords: state.chords.slice(0, 3),
+      hasVideoDimensions: !!state.videoDimensions,
+      videoDimensions: state.videoDimensions,
+      currentTime: state.currentTime,
+      isPlaying: state.isPlaying
+    });
+  }, [state.chords, state.videoDimensions, state.currentTime, state.isPlaying]);
 
   // Calculate adaptive timeline configuration
   const timelineConfig = useMemo((): TimelineConfig | null => {
     const canvas = canvasRef.current;
-    if (!canvas || state.chords.length === 0) return null;
+    if (!canvas || state.chords.length === 0) {
+      console.log('🚫 Timeline config null because:', {
+        hasCanvas: !!canvas,
+        canvasWidth: canvas?.width || 0,
+        canvasHeight: canvas?.height || 0,
+        hasChords: state.chords.length > 0,
+        chordsLength: state.chords.length
+      });
+      return null;
+    }
+
+    // Don't create config if canvas has no dimensions yet
+    if (canvas.width === 0 || canvas.height === 0) {
+      console.log('🚫 Timeline config null because canvas has no dimensions:', {
+        width: canvas.width,
+        height: canvas.height
+      });
+      return null;
+    }
+
+    console.log('✅ Creating timeline config with canvas dimensions:', {
+      width: canvas.width,
+      height: canvas.height,
+      chordsLength: state.chords.length
+    });
 
     return createTimelineConfig(canvas.width, state.chords, state.metadata || undefined);
-  }, [state.chords, state.metadata]);
+  }, [state.chords, state.metadata, canvasDimensions]);
+
+  // Debug the timeline configuration
+  useEffect(() => {
+    if (timelineConfig) {
+      console.log('📐 Timeline config:', timelineConfig);
+    } else {
+      console.log('❌ Timeline config is null', {
+        hasCanvas: !!canvasRef.current,
+        canvasWidth: canvasRef.current?.width,
+        hasChords: state.chords.length > 0,
+        chordsLength: state.chords.length
+      });
+    }
+  }, [timelineConfig, state.chords]);
+
+  // Debug canvas dimensions
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (canvas) {
+      console.log('📏 Canvas dimensions:', {
+        width: canvas.width,
+        height: canvas.height,
+        clientWidth: canvas.clientWidth,
+        clientHeight: canvas.clientHeight
+      });
+    }
+  }, [state.videoDimensions]);
 
   /**
    * Gets all chords with their positions using adaptive timeline scaling.
@@ -38,11 +103,16 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
    */
   const getTimelineChords = useCallback((): TimelineChord[] => {
     if (state.chords.length === 0 || !timelineConfig) {
+      console.log('🚫 getTimelineChords early return:', {
+        hasChords: state.chords.length > 0,
+        hasTimelineConfig: !!timelineConfig
+      });
       return [];
     }
 
     const canvas = canvasRef.current;
     if (!canvas) {
+      console.log('🚫 getTimelineChords no canvas');
       return [];
     }
 
@@ -50,6 +120,11 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
 
     // Calculate positions for all chords relative to current time
     const timelineChords = state.chords.map(chord => {
+      // Skip chords without names
+      if (!chord.name) {
+        return null;
+      }
+      
       const timeDiff = chord.time - state.currentTime;
       const x = playheadX + (timeDiff * timelineConfig.pixelsPerSecond);
 
@@ -58,7 +133,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       if (chord.time <= state.currentTime) {
         // Check if this is the most recent chord that has passed
         const isCurrentChord = state.chords
-          .filter(c => c.time <= state.currentTime)
+          .filter(c => c.time <= state.currentTime && c.name)
           .sort((a, b) => b.time - a.time)[0] === chord;
         chordState = isCurrentChord ? 'current' : 'past';
       } else {
@@ -73,7 +148,17 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
         timeUntil: chord.time - state.currentTime,
         visible: x > -100 && x < canvas.width + 100 // Include slight buffer for smooth transitions
       };
-    }).filter(chord => chord.visible);
+    }).filter((chord): chord is TimelineChord => chord !== null && chord.visible);
+    
+    console.log('🎼 getTimelineChords result:', {
+      totalChords: state.chords.length,
+      visibleChords: timelineChords.length,
+      currentTime: state.currentTime,
+      playheadX,
+      pixelsPerSecond: timelineConfig.pixelsPerSecond,
+      canvasWidth: canvas.width,
+      firstFewVisible: timelineChords.slice(0, 3)
+    });
     
     return timelineChords;
   }, [state.chords, state.currentTime, timelineConfig]);
@@ -259,7 +344,15 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
    */
   const renderTimeline = useCallback((ctx: CanvasRenderingContext2D) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) {
+      console.log('🚫 renderTimeline: no canvas');
+      return;
+    }
+
+    console.log('🎨 renderTimeline called:', {
+      canvasWidth: canvas.width,
+      canvasHeight: canvas.height
+    });
 
     // Clear the canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -270,8 +363,14 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     // Render timeline components
     const timelineBar = renderTimelineBar(ctx);
     if (timelineBar) {
+      console.log('📊 Rendering timeline bar and chords:', {
+        timelineBar,
+        chordsToRender: timelineChords.length
+      });
       renderTimelineChords(ctx, timelineChords, timelineBar);
       renderPlayhead(ctx, timelineBar);
+    } else {
+      console.log('🚫 No timeline bar rendered');
     }
   }, [getTimelineChords, renderTimelineBar, renderTimelineChords, renderPlayhead]);
 
@@ -311,6 +410,14 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       // Set canvas resolution to match display size for crisp rendering
       canvas.width = displayWidth;
       canvas.height = displayHeight;
+
+      // Update the canvas dimensions state to trigger timeline config recalculation
+      setCanvasDimensions({ width: displayWidth, height: displayHeight });
+
+      console.log('📐 Canvas size updated:', {
+        width: displayWidth,
+        height: displayHeight
+      });
     };
 
     // Initial size update
@@ -338,23 +445,30 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
 
   // Effect to start/stop the rendering loop based on video playback
   useEffect(() => {
-    if (state.isPlaying && state.videoDimensions) {
-      // Start the rendering loop
-      renderLoop();
-    } else {
-      // Stop the rendering loop
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-        animationFrameRef.current = null;
-      }
+    if (state.videoDimensions) {
+      if (state.isPlaying) {
+        // Start the continuous rendering loop when playing
+        renderLoop();
+      } else {
+        // Stop the rendering loop when paused
+        if (animationFrameRef.current) {
+          cancelAnimationFrame(animationFrameRef.current);
+          animationFrameRef.current = null;
+        }
 
-      // Render one last frame to show current state
-      if (state.videoDimensions) {
+        // Render one frame to show current state when paused
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext('2d');
         if (canvas && ctx) {
+          console.log('🎨 Rendering single frame while paused');
           renderTimeline(ctx);
         }
+      }
+    } else {
+      // Stop rendering if no video dimensions
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
       }
     }
 
@@ -366,6 +480,18 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       }
     };
   }, [state.isPlaying, state.videoDimensions, renderLoop, renderTimeline]);
+
+  // Effect to trigger re-render when current time changes (for scrubbing while paused)
+  useEffect(() => {
+    if (!state.isPlaying && state.videoDimensions) {
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext('2d');
+      if (canvas && ctx) {
+        console.log('⏰ Re-rendering due to time change while paused');
+        renderTimeline(ctx);
+      }
+    }
+  }, [state.currentTime, state.isPlaying, state.videoDimensions, renderTimeline]);
 
   if (!state.videoDimensions) {
     return (
