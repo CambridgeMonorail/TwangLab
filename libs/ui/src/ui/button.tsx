@@ -19,11 +19,14 @@ const buttonVariants = cva(
         ghost:
           'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         link: 'text-primary underline-offset-4 hover:underline',
+        twang:
+          'bg-neon-magenta text-off-black border-2 border-neon-magenta font-display font-bold transition-all duration-300 ease-rubber hover:bg-electric-lime hover:border-electric-lime hover:scale-105 hover:shadow-[0_0_12px_var(--color-accent-secondary)] focus-visible:ring-neon-magenta/50',
       },
       size: {
         default: 'h-10 px-4 py-2 has-[>svg]:px-3',
         sm: 'h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5',
         lg: 'h-12 rounded-md px-6 has-[>svg]:px-4',
+        xl: 'h-14 rounded-lg px-8 text-lg font-bold has-[>svg]:px-6',
         icon: 'size-10',
       },
     },

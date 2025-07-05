@@ -4,25 +4,32 @@
 
 @layer base {
   :root {
+    /* New Twangerwang Branding Colors */
+    --color-accent-primary: #D015FF; /* Neon Magenta */
+    --color-accent-secondary: #16E865; /* Electric Lime */
+    --color-bg-dark: #0B0B10; /* Near-black */
+    --color-bg-base: oklch(0.91 0.048 83.6); /* Keep parchment texture */
+    
+    /* Updated shadcn color tokens with new branding */
     --background: oklch(0.91 0.048 83.6);
     --foreground: oklch(0.41 0.077 78.9);
     --card: oklch(0.92 0.042 83.6);
     --card-foreground: oklch(0.41 0.077 74.3);
     --popover: oklch(0.92 0.042 83.6);
     --popover-foreground: oklch(0.41 0.077 74.3);
-    --primary: oklch(0.71 0.097 111.7);
-    --primary-foreground: oklch(0.98 0.005 0);
-    --secondary: oklch(0.88 0.055 83.6);
-    --secondary-foreground: oklch(0.51 0.077 78.9);
+    --primary: #D015FF; /* Neon Magenta for primary */
+    --primary-foreground: #141414; /* Off-black text */
+    --secondary: #16E865; /* Electric Lime for secondary */
+    --secondary-foreground: #141414;
     --muted: oklch(0.86 0.064 83.7);
     --muted-foreground: oklch(0.51 0.077 74.3);
-    --accent: oklch(0.86 0.055 83.6);
-    --accent-foreground: oklch(0.26 0.016 0);
+    --accent: #D015FF; /* Neon Magenta for accent */
+    --accent-foreground: #141414;
     --destructive: oklch(0.63 0.24 29.2);
     --destructive-foreground: oklch(0.97 0.018 0);
     --border: oklch(0.74 0.063 80.8);
     --input: oklch(0.74 0.063 80.8);
-    --ring: oklch(0.51 0.077 74.3);
+    --ring: #D015FF; /* Neon Magenta for focus rings */
     --chart-1: oklch(0.66 0.19 41.6);
     --chart-2: oklch(0.68 0.16 184.9);
     --chart-3: oklch(0.48 0.09 210.9);
@@ -68,12 +75,14 @@
     --chart-5: 340 75% 55%;
   }
   .theme {
-    --font-weight-light: 700;
-    --font-weight-normal: 700;
-    --font-weight-medium: 700;
+    --font-weight-light: 400;
+    --font-weight-normal: 500;
+    --font-weight-medium: 600;
     --font-weight-semibold: 700;
-    --font-sans: Nunito, sans-serif;
-    --font-serif: PT Serif, serif;
+    --font-weight-bold: 800;
+    --font-sans: 'Inter', sans-serif;
+    --font-display: 'Baloo 2', system-ui, sans-serif;
+    --font-bubble: 'Rubik Bubbles', 'Baloo 2', cursive;
     --shadow-xs: 0 2px 0 0 var(--border);
     --shadow-sm: 0 2px 0 0 var(--border);
     --shadow-md: 0 2px 0 0 var(--border);
@@ -83,7 +92,88 @@
     --shadow-3xl: 0 2px 0 0 var(--border);
   }
   body {
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-normal);
+    font-family: var(--font-sans);
+  }
+  
+  /* Twangerwang Branding Utilities */
+  .twang-glow {
+    box-shadow: 0 0 6px var(--primary);
+  }
+  .twang-glow-hover:hover {
+    box-shadow: 0 0 12px var(--primary);
+  }
+  .twang-button {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border: 2px solid var(--primary);
+    transition: all 0.3s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  .twang-button:hover {
+    background: var(--secondary);
+    border-color: var(--secondary);
+    transform: scale(1.05);
+    box-shadow: 0 0 12px var(--secondary);
+  }
+  .twang-upload-card {
+    border: 2px solid var(--primary);
+    transition: all 0.3s ease;
+  }
+  .twang-upload-card:hover {
+    box-shadow: 0 0 6px var(--primary);
+  }
+  .twang-upload-card.flipped {
+    animation: card-flip 0.6s ease-in-out;
+  }
+  
+  /* Number swirl background */
+  .number-swirl-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 200px;
+    opacity: 0.03;
+    color: var(--foreground);
+    font-family: var(--font-bubble);
+    animation: number-swirl 20s linear infinite;
+    pointer-events: none;
+    z-index: -1;
+  }
+  
+  /* Stage lights sparkle effect */
+  .stage-sparkle {
+    position: relative;
+  }
+  .stage-sparkle::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 20% 20%, rgba(208, 21, 255, 0.1) 2px, transparent 2px),
+                radial-gradient(circle at 80% 80%, rgba(22, 232, 101, 0.1) 1px, transparent 1px),
+                radial-gradient(circle at 40% 60%, rgba(208, 21, 255, 0.08) 1px, transparent 1px);
+    background-size: 50px 50px, 30px 30px, 70px 70px;
+    pointer-events: none;
+  }
+
+  /* Respect motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-number-swirl,
+    .animate-card-flip,
+    .animate-glow-pulse {
+      animation: none;
+    }
+    
+    .twang-button {
+      transition: none;
+    }
+    
+    .twang-button:hover {
+      transform: none;
+    }
   }
   .border {
     border-width: 2px !important;

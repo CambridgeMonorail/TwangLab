@@ -21,18 +21,25 @@ module.exports = {
     },
     extend: {
       colors: {
+        // Twangerwang Branding Colors
+        'neon-magenta': '#D015FF',
+        'electric-lime': '#16E865',
+        'near-black': '#0B0B10',
+        'off-black': '#141414',
+        
+        // shadcn tokens
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
+        ring: 'var(--ring)',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
+          DEFAULT: 'var(--primary)',
+          foreground: 'var(--primary-foreground)',
         },
         secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))',
+          DEFAULT: 'var(--secondary)',
+          foreground: 'var(--secondary-foreground)',
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
@@ -43,8 +50,8 @@ module.exports = {
           foreground: 'hsl(var(--muted-foreground))',
         },
         accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
+          DEFAULT: 'var(--accent)',
+          foreground: 'var(--accent-foreground)',
         },
         popover: {
           DEFAULT: 'hsl(var(--popover))',
@@ -54,6 +61,11 @@ module.exports = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+      },
+      fontFamily: {
+        'display': ['Baloo 2', 'system-ui', 'sans-serif'],
+        'bubble': ['Rubik Bubbles', 'Baloo 2', 'cursive'],
+        'sans': ['Inter', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -69,10 +81,28 @@ module.exports = {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
         },
+        'number-swirl': {
+          '0%': { transform: 'rotateZ(0deg)' },
+          '100%': { transform: 'rotateZ(360deg)' },
+        },
+        'card-flip': {
+          '0%': { transform: 'rotateY(0deg)' },
+          '100%': { transform: 'rotateY(180deg)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { boxShadow: '0 0 6px var(--primary)' },
+          '50%': { boxShadow: '0 0 12px var(--primary)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'number-swirl': 'number-swirl 20s linear infinite',
+        'card-flip': 'card-flip 0.6s ease-in-out',
+        'glow-pulse': 'glow-pulse 2s ease-in-out infinite',
+      },
+      transitionTimingFunction: {
+        'rubber': 'cubic-bezier(0.42, 0, 0.58, 1)',
       },
     },
   },

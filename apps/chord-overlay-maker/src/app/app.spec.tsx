@@ -21,7 +21,7 @@ describe('App', () => {
     );
     expect(getByText('Twangerwang')).toBeTruthy();
     expect(
-      getByText('Strum. Sing. Boom! — Twang it, wang it… That\'s Twangerwang!')
+      getByText('Strum. Sing. Boom! Twang it, wang it… That\'s Twangerwang!')
     ).toBeTruthy();
   });
 });

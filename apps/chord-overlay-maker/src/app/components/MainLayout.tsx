@@ -12,16 +12,23 @@ export type MainLayoutProps = {
 
 /**
  * MainLayout component serves as the primary container for the application UI.
- * This component provides the main structural layout for Twangerwang.
+ * This component provides the main structural layout for Twangerwang with new branding.
  */
 export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChange, hasFiles }) => {
   return (
     <div
       data-testid="main-layout"
-      className="min-h-screen bg-background"
+      className="min-h-screen bg-background relative"
     >
-      {/* Song title display in top left corner */}
-      {/* <SongTitleDisplay /> */}
+      {/* Number swirl background effect */}
+      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 pointer-events-none z-0 animate-number-swirl">
+        <img 
+          src="/number-swirl.svg" 
+          alt="" 
+          className="w-full h-full opacity-30"
+          style={{ filter: 'brightness(0) invert(0.3)' }}
+        />
+      </div>
 
       {/* Matsu theme texture overlay */}
       <div className="texture" />
@@ -29,12 +36,12 @@ export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChan
       <div className="container mx-auto px-4 py-12 max-w-6xl relative z-10">
         <header
           data-testid="app-header"
-          className="mb-12 text-center"
+          className="mb-12 text-center relative stage-sparkle"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+          <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-4">
             {APP_NAME}
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-tight">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-tight font-sans">
             <span dangerouslySetInnerHTML={{ __html: TAGLINE }} />
           </p>
         </header>
