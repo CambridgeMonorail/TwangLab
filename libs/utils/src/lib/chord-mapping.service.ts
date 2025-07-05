@@ -219,116 +219,95 @@ export class ChordMappingService {
    */
   private convertToChordFingering(fingeringData: ChordFingeringData, symbol: string): ChordFingering {
     console.log('🔧 Converting fingering data for:', symbol, fingeringData);
-    console.log('🔍 Available properties:', Object.keys(fingeringData));
     
     const fingering: ChordFingering = {
       fingers: [],
       title: symbol,
     };
 
-    // Check for different possible property names for positions
-    const possiblePositionProps = ['positions', 'fingering', 'frets', 'strings', 'tabs'];
-    let foundPositions = false;
-    
-    for (const prop of possiblePositionProps) {
-      if (fingeringData[prop as keyof ChordFingeringData] && Array.isArray(fingeringData[prop as keyof ChordFingeringData])) {
-        console.log(`📍 Found positions in property '${prop}':`, fingeringData[prop as keyof ChordFingeringData]);
-        const positions = fingeringData[prop as keyof ChordFingeringData] as Array<unknown>;
-        
-        // Check if positions are objects (newer format) or numbers (older format)
-        if (positions.length > 0 && typeof positions[0] === 'object' && positions[0] !== null) {
-          // Handle object format: {stringIndex, fret, note, stringNote}
-          const objectPositions = positions as Array<{stringIndex: number, fret: number, note?: string, stringNote?: string}>;
-          objectPositions.forEach((positionObj) => {
-            if (positionObj.fret > 0) {
-              const fingerEntry: [number, number | string, string?] = [positionObj.stringIndex + 1, positionObj.fret];
-              fingering.fingers.push(fingerEntry);
-              console.log(`   String ${positionObj.stringIndex + 1}: fret ${positionObj.fret}`);
-            } else if (positionObj.fret === 0) {
-              console.log(`   String ${positionObj.stringIndex + 1}: open`);
-            } else {
-              console.log(`   String ${positionObj.stringIndex + 1}: muted (${positionObj.fret})`);
-            }
-          });
-        } else {
-          // Handle number format: [fret1, fret2, fret3, ...]
-          const numberPositions = positions as number[];
-          numberPositions.forEach((pos: number, stringIndex: number) => {
-            if (pos > 0) {
-              const fingerEntry: [number, number | string, string?] = [stringIndex + 1, pos];
-              fingering.fingers.push(fingerEntry);
-              console.log(`   String ${stringIndex + 1}: fret ${pos}`);
-            } else if (pos === 0) {
-              console.log(`   String ${stringIndex + 1}: open`);
-            } else {
-              console.log(`   String ${stringIndex + 1}: muted (${pos})`);
-            }
-          });
-        }
-        foundPositions = true;
-        break;
-      }
-    }
-
-    if (!foundPositions) {
-      console.log('⚠️ No positions array found. Checking for chord array or fingerings...');
-      // Maybe the actual fingering data is nested deeper
-      const dataWithUnknownStructure = fingeringData as unknown as Record<string, unknown>;
+    // The chord-fingering library returns data with a 'fingerings' array
+    // Each fingering has 'positions' array and optional 'barre' info
+    if (fingeringData.fingerings && Array.isArray(fingeringData.fingerings) && fingeringData.fingerings.length > 0) {
+      console.log('📍 Processing fingerings array, using first fingering');
+      const firstFingering = fingeringData.fingerings[0];
       
-      if (dataWithUnknownStructure.chord && Array.isArray(dataWithUnknownStructure.chord)) {
-        console.log('📍 Found chord array:', dataWithUnknownStructure.chord);
-        const chordArray = dataWithUnknownStructure.chord as number[];
-        chordArray.forEach((pos: number, stringIndex: number) => {
-          if (pos > 0) {
-            const fingerEntry: [number, number | string, string?] = [stringIndex + 1, pos];
+      // Process finger positions
+      if (firstFingering.positions && Array.isArray(firstFingering.positions)) {
+        console.log('📍 Processing positions:', firstFingering.positions);
+        
+        // The chord-fingering library uses 0-based string indexing, we need 1-based
+        // String 0 = Low E (6th string), String 5 = High E (1st string)
+        // SVGuitar expects: String 1 = High E, String 6 = Low E
+        firstFingering.positions.forEach((pos: { stringIndex: number; fret: number; stringNote?: string; note?: string }) => {
+          if (pos.fret > 0) {
+            // Convert stringIndex: 0->6, 1->5, 2->4, 3->3, 4->2, 5->1
+            const svguitarString = 6 - pos.stringIndex;
+            const fingerEntry: [number, number | string, string?] = [svguitarString, pos.fret];
             fingering.fingers.push(fingerEntry);
-            console.log(`   String ${stringIndex + 1}: fret ${pos}`);
+            console.log(`   chord-fingering string ${pos.stringIndex} (${pos.stringNote}) -> SVGuitar string ${svguitarString}, fret ${pos.fret}`);
+          } else if (pos.fret === 0) {
+            // Open string - add to fingers array
+            const svguitarString = 6 - pos.stringIndex;
+            const fingerEntry: [number, number | string, string?] = [svguitarString, 0];
+            fingering.fingers.push(fingerEntry);
+            console.log(`   chord-fingering string ${pos.stringIndex} (${pos.stringNote}) -> SVGuitar string ${svguitarString}, open`);
           }
+          // fret < 0 or undefined means muted - we don't add these to fingers array
+          // SVGuitar will show muted strings automatically for strings not in the fingers array
         });
-      } else if (dataWithUnknownStructure.fingerings && Array.isArray(dataWithUnknownStructure.fingerings) && dataWithUnknownStructure.fingerings.length > 0) {
-        console.log('📍 Found fingerings array:', dataWithUnknownStructure.fingerings);
-        const fingerings = dataWithUnknownStructure.fingerings as Array<Record<string, unknown>>;
-        const firstFingering = fingerings[0];
-        if (firstFingering.positions && Array.isArray(firstFingering.positions)) {
-          console.log('📍 Found positions in first fingering:', firstFingering.positions);
-          const positions = firstFingering.positions as Array<{stringIndex: number, fret: number, stringNote?: string, note?: string}>;
-          positions.forEach((positionObj) => {
-            if (positionObj.fret > 0) {
-              // Convert to [string, fret, finger] format (1-indexed strings)
-              // stringIndex from chord-fingering is 0-based, so add 1
-              const fingerEntry: [number, number | string, string?] = [positionObj.stringIndex + 1, positionObj.fret];
-              fingering.fingers.push(fingerEntry);
-              console.log(`   String ${positionObj.stringIndex + 1}: fret ${positionObj.fret}`);
-            } else if (positionObj.fret === 0) {
-              console.log(`   String ${positionObj.stringIndex + 1}: open`);
-            } else {
-              console.log(`   String ${positionObj.stringIndex + 1}: muted (${positionObj.fret})`);
+
+        // Handle muted strings from positionString
+        if (firstFingering.positionString) {
+          console.log('📍 Processing positionString:', firstFingering.positionString);
+          const posStr = firstFingering.positionString;
+          
+          // Check each string position in the positionString
+          for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+            const char = posStr[stringIndex] || posStr[stringIndex * 2]; // Handle formats like "x24432" or "x-2-4-4-3-2"
+            if (char === 'x' || char === 'X') {
+              // This string should be muted
+              const svguitarString = 6 - stringIndex;
+              // Check if this string is already in fingers array
+              const hasPosition = fingering.fingers.some(([str]) => str === svguitarString);
+              if (!hasPosition) {
+                const fingerEntry: [number, number | string, string?] = [svguitarString, 'x'];
+                fingering.fingers.push(fingerEntry);
+                console.log(`   positionString muted string ${stringIndex} -> SVGuitar string ${svguitarString}, muted`);
+              }
             }
-          });
+          }
         }
-      } else {
-        console.log('🤷 All available properties and their types:');
-        Object.entries(fingeringData).forEach(([key, value]) => {
-          console.log(`   ${key}: ${typeof value} ${Array.isArray(value) ? `(array of ${value.length})` : ''}`);
-        });
       }
-    }
 
-    // Add barre information if available
-    if (fingeringData.barres && Array.isArray(fingeringData.barres)) {
-      console.log('🎯 Processing barres:', fingeringData.barres);
-      fingering.barres = fingeringData.barres.map((barre) => ({
-        fromString: barre.fromString || 1,
-        toString: barre.toString || 6,
-        fret: barre.fret || 1,
-        text: barre.text || '',
-      }));
-    }
-
-    // Set starting position
-    if (fingeringData.baseFret && fingeringData.baseFret > 1) {
-      fingering.position = fingeringData.baseFret;
-      console.log('🎸 Base fret:', fingeringData.baseFret);
+      // Process barre information
+      if (firstFingering.barre && firstFingering.barre.fret) {
+        console.log('🎯 Processing barre:', firstFingering.barre);
+        const barre = firstFingering.barre;
+        
+        if (barre.stringIndices && Array.isArray(barre.stringIndices)) {
+          // Convert string indices from chord-fingering format to SVGuitar format
+          const fromStringIndex = Math.min(...barre.stringIndices);
+          const toStringIndex = Math.max(...barre.stringIndices);
+          
+          // Convert: chord-fingering 0-based -> SVGuitar 1-based (reversed)
+          // For SVGuitar, fromString should be the higher-numbered string (lower pitch)
+          // and toString should be the lower-numbered string (higher pitch)
+          const fromString = 6 - fromStringIndex; // Higher string number (lower pitch)
+          const toString = 6 - toStringIndex; // Lower string number (higher pitch)
+          
+          fingering.barres = [{
+            fromString,
+            toString,
+            fret: barre.fret,
+            text: '1' // Usually the index finger
+          }];
+          
+          console.log(`   Barre: chord-fingering strings [${barre.stringIndices.join(',')}] -> SVGuitar strings ${fromString}-${toString}, fret ${barre.fret}`);
+        }
+      }
+    } else {
+      console.log('❌ No fingerings array found in data');
+      console.log('🤷 Available properties:', Object.keys(fingeringData));
     }
 
     console.log('✅ Final converted fingering:', fingering);

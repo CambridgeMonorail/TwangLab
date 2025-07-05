@@ -1,6 +1,6 @@
 import { Chord, SongMetadata } from './data';
 
-export type TabValue = 'setup' | 'playback' | 'help';
+export type TabValue = 'setup' | 'playback' | 'help' | 'debug';
 
 // AppState interface provides a comprehensive blueprint for the entire global state
 // of the Chord Overlay Maker application
