@@ -2,7 +2,7 @@ import * as React from "react"
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 
 import { cn } from "@chord-overlay-maker/utils"
-import { buttonVariants } from "@chord-overlay-maker/components/ui/button"
+import { buttonVariants } from "./button"
 
 function AlertDialog({
   ...props

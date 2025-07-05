@@ -3,7 +3,6 @@ import { VideoPlayer } from './VideoPlayer';
 import { ChordOverlay } from './ChordOverlay';
 import { SongTitleDisplay } from './SongTitleDisplay';
 import { InfoBox } from './InfoBox';
-import { useChordMaker } from '../context/ChordMakerContext';
 import { VignetteOverlay } from './VignetteOverlay';
 
 export type VideoContainerProps = {
@@ -15,7 +14,6 @@ export type VideoContainerProps = {
  * to provide proper positioning and layering of the video and chord overlay.
  */
 export const VideoContainer: FC<VideoContainerProps> = ({ className = '' }) => {
-  const { state } = useChordMaker();
 
   return (
     <div
@@ -30,8 +28,8 @@ export const VideoContainer: FC<VideoContainerProps> = ({ className = '' }) => {
       {/* Video and placeholder fill the container absolutely */}
       <div className="absolute inset-0 w-full h-full">
         <VideoPlayer />
-        {/* Only render ChordOverlay when a video is loaded */}
-        {state.videoUrl && <ChordOverlay />}
+        {/* Render ChordOverlay whenever we have chords, regardless of video state */}
+        <ChordOverlay />
         {/* Subtle vignette overlay (topmost) */}
         <VignetteOverlay />
       </div>

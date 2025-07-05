@@ -6,7 +6,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@chord-overlay-maker/utils"
-import { Button, buttonVariants } from "@chord-overlay-maker/components/ui/button"
+import { Button, buttonVariants } from "./button"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (

@@ -23,6 +23,8 @@ function TestProvider({ partialState, children }: { partialState: Partial<AppSta
     setIsPlaying: () => void 0,
     setVolume: () => void 0,
     setVideoDimensions: () => void 0,
+    setShowDiagrams: () => void 0,
+    setDiagramSize: () => void 0,
   };
   return <ChordMakerContext.Provider value={contextValue}>{children}</ChordMakerContext.Provider>;
 }
@@ -70,7 +72,7 @@ describe('SongTitleDisplay', () => {
 
     // Check that genre is displayed in the first line
     const firstLine = screen.getByTestId('song-metadata-line');
-    expect(firstLine).toHaveTextContent('🎸folk rock - Bb major backing track - 106 bpm');
+    expect(firstLine).toHaveTextContent('folk rock - Bb major backing track - 106 bpm');
 
     // Check that song info is displayed in the second line
     const secondLine = screen.getByTestId('song-info-line');
@@ -92,7 +94,7 @@ describe('SongTitleDisplay', () => {
     expect(titleDisplay).toBeInTheDocument();
 
     const firstLine = screen.getByTestId('song-metadata-line');
-    expect(firstLine).toHaveTextContent('🎸jazz');
+    expect(firstLine).toHaveTextContent('jazz');
 
     // Second line should not exist
     const secondLine = screen.queryByTestId('song-info-line');

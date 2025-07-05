@@ -60,7 +60,7 @@ export const SongTitleDisplay: FC = () => {
     }
 
     // Optionally add a guitar emoji for branding
-    const emoji = '🎸';
+    const emoji = '';
     return (
       <div
         data-testid="song-metadata-overlay"

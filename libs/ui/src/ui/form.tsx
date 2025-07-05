@@ -12,7 +12,7 @@ import {
 } from "react-hook-form"
 
 import { cn } from "@chord-overlay-maker/utils"
-import { Label } from "@chord-overlay-maker/components/ui/label"
+import { Label } from "./label"
 
 const Form = FormProvider
 

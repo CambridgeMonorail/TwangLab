@@ -11,7 +11,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@chord-overlay-maker/components/ui/dialog"
+} from "./dialog"
 
 function Command({
   className,

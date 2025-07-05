@@ -35,6 +35,9 @@
   "references": [
     {
       "path": "../../libs/ui/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/utils/tsconfig.lib.json"
     }
   ]
 }

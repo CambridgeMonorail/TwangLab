@@ -1,5 +1,4 @@
 import React from "react";
-import Image from "next/image";
 import { cn } from "@chord-overlay-maker/utils";
 
 export type MaskedImageVariant =
@@ -43,16 +42,18 @@ export const MaskedImage: React.FC<MaskedImageProps> = ({
   const maskUrl = getMaskUrl(variant);
 
   return (
-    <Image
+    <img
       className={cn(
         "mask-no-repeat object-cover mask-size-[100%_100%] mask-center",
         className
       )}
-      style={{ maskImage: `url(${maskUrl})` }}
+      style={{ 
+        maskImage: `url(${maskUrl})`,
+        width: `${width}px`,
+        height: `${height}px`
+      }}
       src={src}
       alt={alt}
-      width={width}
-      height={height}
     />
   );
 };

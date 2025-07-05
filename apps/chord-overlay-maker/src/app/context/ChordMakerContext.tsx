@@ -14,6 +14,8 @@ interface ChordMakerContextType {
   setIsPlaying: (playing: boolean) => void;
   setVolume: (volume: number) => void;
   setVideoDimensions: (dimensions: { width: number; height: number } | null) => void;
+  setShowDiagrams: (show: boolean) => void;
+  setDiagramSize: (size: 'small' | 'medium' | 'large') => void;
 }
 
 // Create the context with undefined as default value
@@ -33,6 +35,14 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
   const setIsPlaying = useCallback((isPlaying: boolean) => setState(prev => ({ ...prev, isPlaying })), []);
   const setVolume = useCallback((volume: number) => setState(prev => ({ ...prev, volume })), []);
   const setVideoDimensions = useCallback((videoDimensions: { width: number; height: number } | null) => setState(prev => ({ ...prev, videoDimensions })), []);
+  const setShowDiagrams = useCallback((showDiagrams: boolean) => setState(prev => ({ 
+    ...prev, 
+    diagramSettings: { ...prev.diagramSettings, showDiagrams } 
+  })), []);
+  const setDiagramSize = useCallback((diagramSize: 'small' | 'medium' | 'large') => setState(prev => ({ 
+    ...prev, 
+    diagramSettings: { ...prev.diagramSettings, diagramSize } 
+  })), []);
 
   return (
     <ChordMakerContext.Provider value={{
@@ -46,6 +56,8 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
       setIsPlaying,
       setVolume,
       setVideoDimensions,
+      setShowDiagrams,
+      setDiagramSize,
     }}>
       {children}
     </ChordMakerContext.Provider>

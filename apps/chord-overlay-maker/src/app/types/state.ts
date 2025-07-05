@@ -17,4 +17,8 @@ export interface AppState {
     width: number;
     height: number;
   } | null; // Video dimensions for canvas sizing, null if no video loaded
+  diagramSettings: {
+    showDiagrams: boolean; // Whether to display chord diagrams
+    diagramSize: 'small' | 'medium' | 'large'; // Size of chord diagrams
+  };
 }

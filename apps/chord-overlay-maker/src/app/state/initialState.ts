@@ -12,4 +12,8 @@ export const INITIAL_APP_STATE: AppState = {
   isPlaying: false,
   volume: 1.0, // Default to full volume
   videoDimensions: null,
+  diagramSettings: {
+    showDiagrams: true, // Show diagrams by default
+    diagramSize: 'medium', // Default to medium size
+  },
 };
