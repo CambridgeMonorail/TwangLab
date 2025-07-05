@@ -50,15 +50,15 @@ export const ChordCard: FC<ChordCardProps> = ({ chord, onSeek }) => {
       }}
     >
       {/* Header */}
-      <div className="text-xl font-bold mb-3 text-center">
+      <div className="text-xl font-bold mb-3 text-center text-foreground font-display">
         {chord.name}
       </div>
 
       {/* Diagram */}
       <div className="flex justify-center mb-3">
         {isLoading ? (
-          <div className="w-[120px] h-[140px] bg-gray-100 border border-gray-200 rounded flex items-center justify-center">
-            <div className="text-xs text-gray-500">Loading...</div>
+          <div className="w-[120px] h-[140px] bg-muted border border-border rounded flex items-center justify-center">
+            <div className="text-xs text-muted-foreground font-sans">Loading...</div>
           </div>
         ) : svgDiagram ? (
           <div 
@@ -66,8 +66,8 @@ export const ChordCard: FC<ChordCardProps> = ({ chord, onSeek }) => {
             className="w-[120px] h-[140px]"
           />
         ) : (
-          <div className="w-[120px] h-[140px] bg-gray-100 border border-gray-200 rounded flex items-center justify-center">
-            <div className="text-xs text-gray-500 text-center">
+          <div className="w-[120px] h-[140px] bg-muted border border-border rounded flex items-center justify-center">
+            <div className="text-xs text-muted-foreground text-center font-sans">
               No diagram<br />available
             </div>
           </div>
@@ -75,7 +75,7 @@ export const ChordCard: FC<ChordCardProps> = ({ chord, onSeek }) => {
       </div>
 
       {/* Stats */}
-      <div className="text-sm text-gray-600 text-center">
+      <div className="text-sm text-muted-foreground text-center font-sans">
         First at {formatTime(chord.firstSeenSec)} • ×{chord.occurrences}
       </div>
     </div>

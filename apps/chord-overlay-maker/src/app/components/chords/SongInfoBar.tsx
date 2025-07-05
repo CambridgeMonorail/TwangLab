@@ -21,7 +21,7 @@ export const SongInfoBar: FC<SongInfoBarProps> = ({ metadata }) => {
   }
 
   return (
-    <div className="rounded-md bg-muted p-2 text-sm text-gray-500 flex flex-wrap gap-x-2 items-center">
+    <div className="rounded-md bg-muted p-2 text-sm text-muted-foreground flex flex-wrap gap-x-2 items-center font-sans">
       <span role="img" aria-label="musical note">🎵</span>
       {metadata.songName && <span>{metadata.songName}</span>}
       {metadata.bandName && <span>• {metadata.bandName}</span>}

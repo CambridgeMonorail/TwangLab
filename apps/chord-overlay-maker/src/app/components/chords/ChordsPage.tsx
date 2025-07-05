@@ -50,11 +50,11 @@ export const ChordsPage: FC = () => {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="border-b border-gray-200 pb-4">
-        <h1 className="text-2xl font-bold text-gray-900">
+      <div className="border-b border-border pb-4">
+        <h1 className="text-2xl font-bold text-foreground font-display">
           <span role="img" aria-label="guitar">🎸</span> Chords
         </h1>
-        <p className="text-sm text-gray-600 mt-2">
+        <p className="text-sm text-muted-foreground mt-2 font-sans">
           {heroText.replace(/\*\*/g, '')} {/* Simple text formatting removal */}
         </p>
       </div>
@@ -72,7 +72,7 @@ export const ChordsPage: FC = () => {
 
       {/* Chord Grid */}
       <div className="space-y-4">
-        <h2 className="text-xl font-semibold text-gray-900">
+        <h2 className="text-xl font-semibold text-foreground font-display">
           <span role="img" aria-label="musical notes">🎼</span> All Chords
         </h2>
         <ChordGrid 
@@ -83,14 +83,14 @@ export const ChordsPage: FC = () => {
 
       {/* Dev-only debug information */}
       {process.env.NODE_ENV === 'development' && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="bg-card border border-border rounded-lg p-4">
           <div className="flex items-start gap-2">
-            <div className="text-blue-600">
+            <div className="text-primary">
               <span role="img" aria-label="information">ℹ️</span>
             </div>
-            <div className="text-sm text-blue-800">
+            <div className="text-sm text-foreground">
               <div className="font-medium">Debug Information</div>
-              <div className="mt-1">
+              <div className="mt-1 text-muted-foreground">
                 Detailed chord mapping logs are available in the browser console. 
                 Open Developer Tools (F12) to see the complete chord processing pipeline.
               </div>

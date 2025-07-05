@@ -279,7 +279,7 @@ export const SetupView: FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="space-y-6">
+        <div className="space-y-6 flex flex-col">
           <div className="flex items-center space-x-3 mb-4">
             <div className="w-10 h-10 bg-neon-magenta rounded-xl flex items-center justify-center shadow-lg">
               <svg className="w-6 h-6 text-off-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -291,7 +291,7 @@ export const SetupView: FC = () => {
             </label>
           </div>
 
-          <div className="relative group">
+          <div className="relative group flex-1 flex flex-col">
             <input
               id="video-input"
               type="file"
@@ -299,17 +299,22 @@ export const SetupView: FC = () => {
               onChange={handleVideoFileChange}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
-            <div className="twang-upload-card rounded-xl">
-              <div className="mb-6">
-                <svg className="mx-auto h-16 w-16 text-muted-foreground group-hover:text-neon-magenta transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                </svg>
+            <div className="twang-upload-card rounded-xl flex-1 flex flex-col justify-between">
+              <div>
+                <div className="mb-6">
+                  <svg className="mx-auto h-16 w-16 text-muted-foreground group-hover:text-neon-magenta transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <p className="text-muted-foreground font-display font-medium mb-2 text-lg">
+                  {state.videoUrl ? 'Song file selected' : 'No files yet? Drop a song and chord chart here and unleash your inner TwangerWang.'}
+                </p>
+                <p className="text-sm text-muted-foreground font-sans mb-3">
+                  MP4 (recommended), WebM, MOV, or other video formats
+                </p>
               </div>
-              <p className="text-muted-foreground font-display font-medium mb-2 text-lg">
-                {state.videoUrl ? 'Song file selected' : 'No files yet? Drop a song and chord chart here and unleash your inner TwangerWang.'}
-              </p>
-              <p className="text-sm text-muted-foreground font-sans">
-                MP4 (recommended), WebM, MOV, or other video formats
+              <p className="text-xs text-muted-foreground italic font-sans">
+                <span role="img" aria-label="musical note">🎵</span> Upload your favorite song to get started!
               </p>
             </div>
           </div>
@@ -319,14 +324,14 @@ export const SetupView: FC = () => {
               <svg className="w-5 h-5 text-electric-lime" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
-              <p className="text-sm font-display font-medium text-off-black">
+              <p className="text-sm font-display font-medium text-foreground">
                 That's TwangerWang! Song file ready
               </p>
             </div>
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-6 flex flex-col">
           <div className="flex items-center space-x-3 mb-4">
             <div className="w-10 h-10 bg-neon-magenta rounded-xl flex items-center justify-center shadow-lg">
               <svg className="w-6 h-6 text-off-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -338,7 +343,7 @@ export const SetupView: FC = () => {
             </label>
           </div>
 
-          <div className="relative group">
+          <div className="relative group flex-1 flex flex-col">
             <input
               id="chord-input"
               type="file"
@@ -346,20 +351,22 @@ export const SetupView: FC = () => {
               onChange={handleChordDataFileChange}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
-            <div className="twang-upload-card rounded-xl">
-              <div className="mb-6">
-                <svg className="mx-auto h-16 w-16 text-muted-foreground group-hover:text-neon-magenta transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+            <div className="twang-upload-card rounded-xl flex-1 flex flex-col justify-between">
+              <div>
+                <div className="mb-6">
+                  <svg className="mx-auto h-16 w-16 text-muted-foreground group-hover:text-neon-magenta transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <p className="text-muted-foreground font-display font-medium mb-2 text-lg">
+                  {state.chords.length > 0 ? `${state.chords.length} chords loaded` : 'Click to upload chord data… then shout, "That\'s TwangerWang!"'}
+                </p>
+                <p className="text-sm text-muted-foreground font-sans mb-3">
+                  JSON file with chord timing data and optional metadata
+                </p>
               </div>
-              <p className="text-muted-foreground font-display font-medium mb-2 text-lg">
-                {state.chords.length > 0 ? `${state.chords.length} chords loaded` : 'Click to upload chord data… then shout, "That\'s TwangerWang!"'}
-              </p>
-              <p className="text-sm text-muted-foreground font-sans mb-3">
-                JSON file with chord timing data and optional metadata
-              </p>
               <p className="text-xs text-muted-foreground italic font-sans">
-                <span role="img" aria-label="lightbulb">💡</span> Need chords? Grab a free chart from our library or paste your own in a snap — that's TwangerWang!
+                <span role="img" aria-label="lightbulb">💡</span> Need chords? Grab a free chart from our library or paste your own in a snap - that's TwangerWang!
               </p>
             </div>
           </div>
@@ -369,8 +376,8 @@ export const SetupView: FC = () => {
               <svg className="w-5 h-5 text-electric-lime" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
-              <p className="text-sm font-display font-medium text-off-black">
-                {state.chords.length} chord{state.chords.length !== 1 ? 's' : ''} ready — That's TwangerWang!
+              <p className="text-sm font-display font-medium text-foreground">
+                {state.chords.length} chord{state.chords.length !== 1 ? 's' : ''} ready - That's TwangerWang!
               </p>
             </div>
           )}
@@ -389,7 +396,7 @@ export const SetupView: FC = () => {
             Load & Wang!
           </Button>
           <p className="text-sm text-muted-foreground font-sans">
-            Both files locked and loaded. Let's shred — that's TwangerWang!
+            Both files locked and loaded. Let's shred - that's TwangerWang!
           </p>
         </div>
       )}

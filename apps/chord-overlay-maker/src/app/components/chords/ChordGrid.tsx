@@ -11,7 +11,7 @@ export type ChordGridProps = {
 export const ChordGrid: FC<ChordGridProps> = ({ chords, onSeek }) => {
   if (chords.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8 text-muted-foreground font-sans">
         No chord data available. Load a chord file in the Setup tab first.
       </div>
     );

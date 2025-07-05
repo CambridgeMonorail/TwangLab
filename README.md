@@ -1,6 +1,6 @@
 # TwangerWang
 
-**Strum. Sing. Boom! — Twang it, wang it… That's TwangerWang!**
+**Strum. Sing. Boom! — Twang it, Wang it… That's TwangerWang!**
 
 A modern, responsive web application for creating beautiful chord overlays on videos. Built with React, TypeScript, and Nx monorepo architecture.
 
