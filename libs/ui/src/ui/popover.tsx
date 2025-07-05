@@ -1,7 +1,7 @@
 import * as React from "react"
 import * as PopoverPrimitive from "@radix-ui/react-popover"
 
-import { cn } from "@chord-overlay-maker/utils"
+import { cn } from "../utils/cn";
 
 function Popover({
   ...props

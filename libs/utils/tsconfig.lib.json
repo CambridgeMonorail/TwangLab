@@ -16,8 +16,10 @@
       "@nx/react/typings/cssmodule.d.ts",
       "@nx/react/typings/image.d.ts",
       "vite/client"
-    ]
+    ],
+    "composite": true
   },
+  "files": [],
   "include": ["src/**/*.ts", "src/**/*.tsx"],
   "exclude": [
     "vite.config.ts",

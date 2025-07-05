@@ -7,7 +7,7 @@ import {
   ChevronRightIcon,
 } from "lucide-react"
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker"
-import { cn } from "@chord-overlay-maker/utils"
+import { cn } from "../utils/cn";
 import { Button, buttonVariants } from "./button"
 
 

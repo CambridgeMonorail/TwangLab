@@ -11,7 +11,7 @@ import {
   type FieldValues,
 } from "react-hook-form"
 
-import { cn } from "@chord-overlay-maker/utils"
+import { cn } from "../utils/cn";
 import { Label } from "./label"
 
 const Form = FormProvider

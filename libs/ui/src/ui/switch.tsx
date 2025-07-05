@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 
-import { cn } from "@chord-overlay-maker/utils";
+import { cn } from "../utils/cn";;
 
 function Switch({
   className,

@@ -16,8 +16,6 @@
     }
   },
   "dependencies": {
-    "clsx": "^2.1.1",
-    "tailwind-merge": "^3.3.1",
     "svguitar": "^2.4.1",
     "@tonaljs/chord": "^6.1.1",
     "chord-fingering": "^1.0.2"

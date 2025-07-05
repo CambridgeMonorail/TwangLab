@@ -9,6 +9,7 @@
     "build": "pnpm --filter chord-overlay-maker build",
     "build:nx": "nx build chord-overlay-maker",
     "build:all": "nx run-many -t build",
+    "build-all": "nx run-many -t build --all",
     "lint": "pnpm --filter chord-overlay-maker lint",
     "lint:nx": "nx lint chord-overlay-maker",
     "lint:all": "nx run-many -t lint",

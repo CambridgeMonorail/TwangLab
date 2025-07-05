@@ -1,7 +1,7 @@
 import * as React from "react"
 import * as LabelPrimitive from "@radix-ui/react-label"
 
-import { cn } from "@chord-overlay-maker/utils"
+import { cn } from "../utils/cn";
 
 function Label({
   className,

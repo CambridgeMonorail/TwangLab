@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@chord-overlay-maker/utils";
+import { cn } from "../utils/cn";;
 
 export type MaskedImageVariant =
   | "shape1"

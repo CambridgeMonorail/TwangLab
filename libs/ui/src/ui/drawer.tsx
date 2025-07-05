@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "vaul"
 
-import { cn } from "@chord-overlay-maker/utils"
+import { cn } from "../utils/cn";
 
 function Drawer({
   ...props
