@@ -69,6 +69,108 @@ describe('ChordMappingService', () => {
 
   describe('String ordering verification', () => {
     /**
+     * Test chord-fingering library string conversion
+     * The chord-fingering library uses 0-based string indexing (0=low E, 5=high E)
+     * We need to convert to SVGuitar format (1=high E, 6=low E)
+     * 
+     * Conversion formula: svguitarString = 6 - chordFingeringString
+     * - chord-fingering string 0 (low E) -> SVGuitar string 6
+     * - chord-fingering string 5 (high E) -> SVGuitar string 1
+     */
+    it('should correctly convert string indices from chord-fingering to SVGuitar format', () => {
+      const testChords = ['C', 'Am', 'G', 'D'];
+      
+      testChords.forEach(chord => {
+        const fingering = service.getChordFingering(chord);
+        expect(fingering).not.toBeNull();
+        if (!fingering) return;
+        
+        console.log(`\n${chord} chord string analysis:`);
+        
+        // All string numbers should be 1-6 (SVGuitar format)
+        fingering.fingers.forEach(([stringNum, fret]: [number, number | string, string?]) => {
+          expect(stringNum).toBeGreaterThanOrEqual(1);
+          expect(stringNum).toBeLessThanOrEqual(6);
+          console.log(`  String ${stringNum}: fret ${fret}`);
+        });
+        
+        // Verify no duplicate strings
+        const stringNumbers = fingering.fingers.map(([str]) => str);
+        const uniqueStrings = new Set(stringNumbers);
+        expect(uniqueStrings.size).toBe(stringNumbers.length);
+        console.log(`  Unique strings: ${Array.from(uniqueStrings).sort().join(', ')}`);
+      });
+    });
+
+    /**
+     * Test muted string handling
+     * Muted strings should be marked with 'x' in the fingers array
+     */
+    it('should correctly handle muted strings', () => {
+      // Test chords that typically have muted strings
+      const chordsWithMutedStrings = ['Bm', 'F', 'C']; // These often mute the low E
+      
+      chordsWithMutedStrings.forEach(chord => {
+        const fingering = service.getChordFingering(chord);
+        if (!fingering) return;
+        
+        console.log(`\n${chord} chord muted string analysis:`);
+        
+        const mutedStrings = fingering.fingers
+          .filter(([, fret]) => fret === 'x')
+          .map(([string]) => string);
+          
+        if (mutedStrings.length > 0) {
+          console.log(`  Muted strings: ${mutedStrings.join(', ')}`);
+          
+          // Verify muted strings are properly formatted
+          mutedStrings.forEach(stringNum => {
+            expect(stringNum).toBeGreaterThanOrEqual(1);
+            expect(stringNum).toBeLessThanOrEqual(6);
+          });
+        } else {
+          console.log(`  No muted strings found`);
+        }
+      });
+    });
+
+    /**
+     * Test barre chord string ordering fix
+     * After fix: fromString should be > toString for SVGuitar
+     * (fromString = lower pitch string, toString = higher pitch string)
+     */
+    it('should have correct barre string ordering (fromString > toString)', () => {
+      const barreChords = ['Bm', 'F', 'Bb', 'Fm'];
+      
+      barreChords.forEach(chord => {
+        const fingering = service.getChordFingering(chord);
+        if (!fingering || !fingering.barres || fingering.barres.length === 0) {
+          console.log(`${chord}: No barre found, skipping`);
+          return;
+        }
+        
+        console.log(`\n${chord} barre analysis:`);
+        
+        fingering.barres.forEach((barre, index) => {
+          console.log(`  Barre ${index + 1}: fromString=${barre.fromString}, toString=${barre.toString}, fret=${barre.fret}`);
+          
+          // Key fix: fromString should be > toString for SVGuitar
+          expect(barre.fromString).toBeGreaterThan(barre.toString);
+          
+          // Both should be valid string numbers
+          expect(barre.fromString).toBeGreaterThanOrEqual(1);
+          expect(barre.fromString).toBeLessThanOrEqual(6);
+          expect(barre.toString).toBeGreaterThanOrEqual(1);
+          expect(barre.toString).toBeLessThanOrEqual(6);
+          
+          // Fret should be positive
+          expect(barre.fret).toBeGreaterThan(0);
+          
+          console.log(`  ✓ String ordering correct: ${barre.fromString} > ${barre.toString}`);
+        });
+      });
+    });
+    /**
      * Test C major chord fingering
      * Expected standard fingering:
      * - String 2 (B): 1st fret (finger 1) - C note
@@ -92,8 +194,10 @@ describe('ChordMappingService', () => {
       fingering.fingers.forEach(([stringNum, fret]: [number, number | string, string?]) => {
         expect(stringNum).toBeGreaterThanOrEqual(1);
         expect(stringNum).toBeLessThanOrEqual(6);
-        expect(typeof fret).toBe('number');
-        expect(fret).toBeGreaterThan(0); // Only pressed strings in fingers array
+        expect(typeof fret === 'number' || fret === 'x').toBe(true);
+        if (typeof fret === 'number') {
+          expect(fret).toBeGreaterThanOrEqual(0); // Allow open strings (fret 0) and pressed strings
+        }
       });
 
       // Extract string/fret pairs for analysis
@@ -134,8 +238,10 @@ describe('ChordMappingService', () => {
       fingering.fingers.forEach(([stringNum, fret]: [number, number | string, string?]) => {
         expect(stringNum).toBeGreaterThanOrEqual(1);
         expect(stringNum).toBeLessThanOrEqual(6);
-        expect(typeof fret).toBe('number');
-        expect(fret).toBeGreaterThan(0);
+        expect(typeof fret === 'number' || fret === 'x').toBe(true);
+        if (typeof fret === 'number') {
+          expect(fret).toBeGreaterThanOrEqual(0); // Allow open strings (fret 0) and pressed strings
+        }
       });
 
       const stringFretMap = new Map<number, number>();
@@ -170,8 +276,10 @@ describe('ChordMappingService', () => {
       fingering.fingers.forEach(([stringNum, fret]: [number, number | string, string?]) => {
         expect(stringNum).toBeGreaterThanOrEqual(1);
         expect(stringNum).toBeLessThanOrEqual(6);
-        expect(typeof fret).toBe('number');
-        expect(fret).toBeGreaterThan(0);
+        expect(typeof fret === 'number' || fret === 'x').toBe(true);
+        if (typeof fret === 'number') {
+          expect(fret).toBeGreaterThanOrEqual(0); // Allow open strings (fret 0) and pressed strings
+        }
       });
 
       const stringFretMap = new Map<number, number>();
@@ -186,10 +294,15 @@ describe('ChordMappingService', () => {
 
     /**
      * Test Bm chord fingering (barre chord)
-     * Expected standard fingering:
-     * - Barre at 2nd fret across strings 1-5
+     * Expected standard fingering after fix:
+     * - Barre at 2nd fret from string 5 to string 1 (A to high E)
      * - String 3 (G): 4th fret
      * - String 4 (D): 4th fret
+     * - String 2 (B): 3rd fret
+     * - String 6 (low E): muted (x)
+     * 
+     * Fixed barre format: fromString=5 (A), toString=1 (high E), fret=2
+     * This matches SVGuitar expectation where fromString > toString
      */
     it('should correctly map B minor chord strings (barre chord)', () => {
       const fingering = service.getChordFingering('Bm');
@@ -198,36 +311,66 @@ describe('ChordMappingService', () => {
       if (!fingering) return;
       
       expect(fingering.fingers).toBeInstanceOf(Array);
+      expect(fingering.fingers.length).toBeGreaterThan(0);
 
       console.log('Bm chord fingering:', fingering);
       
+      // Validate finger positions
       fingering.fingers.forEach(([stringNum, fret]: [number, number | string, string?]) => {
         expect(stringNum).toBeGreaterThanOrEqual(1);
         expect(stringNum).toBeLessThanOrEqual(6);
-        expect(typeof fret).toBe('number');
-        expect(fret).toBeGreaterThan(0);
-      });
-
-      // Check for barre information
-      if (fingering.barres && fingering.barres.length > 0) {
-        console.log('Bm chord barres:', fingering.barres);
-        fingering.barres.forEach((barre: { fromString: number; toString: number; fret: number; text?: string }) => {
-          expect(barre.fromString).toBeGreaterThanOrEqual(1);
-          expect(barre.fromString).toBeLessThanOrEqual(6);
-          expect(barre.toString).toBeGreaterThanOrEqual(1);
-          expect(barre.toString).toBeLessThanOrEqual(6);
-          expect(barre.fret).toBeGreaterThan(0);
-        });
-      }
-
-      const stringFretMap = new Map<number, number>();
-      fingering.fingers.forEach(([stringNum, fret]: [number, number | string, string?]) => {
-        if (typeof fret === 'number') {
-          stringFretMap.set(stringNum, fret);
+        
+        // Fret can be a number or 'x' for muted strings
+        if (typeof fret === 'string') {
+          expect(fret).toBe('x');
+        } else {
+          expect(fret).toBeGreaterThan(0);
         }
       });
 
+      // Check for barre information - this is the key fix
+      expect(fingering.barres).toBeDefined();
+      expect(fingering.barres?.length).toBeGreaterThan(0);
+      
+      if (fingering.barres && fingering.barres.length > 0) {
+        console.log('Bm chord barres:', fingering.barres);
+        
+        const barre = fingering.barres[0];
+        
+        // Verify barre string ordering is correct (fromString > toString for SVGuitar)
+        expect(barre.fromString).toBeGreaterThan(barre.toString);
+        expect(barre.fromString).toBe(5); // Should start from A string
+        expect(barre.toString).toBe(1);   // Should end at high E string
+        expect(barre.fret).toBe(2);       // Bm barre is at 2nd fret
+        expect(barre.text).toBe('1');     // Usually index finger
+        
+        console.log(`Barre verification: fromString=${barre.fromString} > toString=${barre.toString} ✓`);
+        console.log(`Barre position: strings ${barre.fromString}-${barre.toString}, fret ${barre.fret}`);
+      }
+
+      // Analyze the specific finger positions
+      const stringFretMap = new Map<number, number | string>();
+      fingering.fingers.forEach(([stringNum, fret]: [number, number | string, string?]) => {
+        stringFretMap.set(stringNum, fret);
+      });
+
       console.log('Bm chord string/fret mapping:', Object.fromEntries(stringFretMap));
+      
+      // Check for muted low E string (string 6)
+      const lowEString = stringFretMap.get(6);
+      if (lowEString !== undefined) {
+        expect(lowEString).toBe('x'); // Should be muted
+        console.log('Low E string (6) correctly muted ✓');
+      }
+      
+      // Verify we have the characteristic Bm fingering pattern
+      // Should have fingers on strings 2, 3, 4 at higher frets
+      const frettedStrings = Array.from(stringFretMap.entries())
+        .filter(([, fret]) => typeof fret === 'number' && fret > 2)
+        .map(([string]) => string);
+        
+      expect(frettedStrings.length).toBeGreaterThanOrEqual(2); // At least 2 non-barre fingers
+      console.log('Non-barre fretted strings:', frettedStrings);
     });
   });
 
@@ -257,6 +400,13 @@ describe('ChordMappingService', () => {
           expect(stringNum).toBeLessThanOrEqual(6);
           expect(typeof stringNum).toBe('number');
           expect(Number.isInteger(stringNum)).toBe(true);
+          
+          // Fret can be number (0 or positive) or 'x' for muted
+          if (typeof fret === 'string') {
+            expect(fret).toBe('x');
+          } else {
+            expect(fret).toBeGreaterThanOrEqual(0);
+          }
         });
 
         // Check for duplicate strings (same string pressed multiple times)
@@ -279,12 +429,17 @@ describe('ChordMappingService', () => {
         fingering.fingers.forEach(([stringNum, fret]: [number, number | string, string?]) => {
           console.log(`  String ${stringNum}: fret ${fret}`);
           
-          // Fret should be a positive number (open strings not in fingers array)
-          expect(fret).toBeGreaterThan(0);
-          
-          // Most basic chord shapes use frets 1-4
-          // Allow up to fret 12 for more advanced chords
-          expect(fret).toBeLessThanOrEqual(12);
+          if (typeof fret === 'string') {
+            // Should be 'x' for muted strings
+            expect(fret).toBe('x');
+          } else {
+            // Fret should be a positive number for pressed strings
+            expect(fret).toBeGreaterThanOrEqual(0); // 0 = open, >0 = pressed
+            
+            // Most basic chord shapes use frets 0-4
+            // Allow up to fret 12 for more advanced chords
+            expect(fret).toBeLessThanOrEqual(12);
+          }
         });
       });
     });
