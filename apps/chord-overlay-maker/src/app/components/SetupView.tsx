@@ -258,10 +258,10 @@ export const SetupView: FC = () => {
     >
       <div className="text-center mb-6">
         <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-          Upload Your Files
+          Pick Your Tune & Let's Twangerwang!
         </h2>
         <p className="text-gray-600">
-          Select your video and chord data to get started
+          Drop in a song file and its matching chord chart - Twangerwang syncs them so you can shred in real time.
         </p>
       </div>
 
@@ -274,7 +274,7 @@ export const SetupView: FC = () => {
               </svg>
             </div>
             <label htmlFor="video-input" className="text-lg font-medium text-gray-900">
-              Video File
+              Song File
             </label>
           </div>
 
@@ -293,7 +293,7 @@ export const SetupView: FC = () => {
                 </svg>
               </div>
               <p className="text-muted-foreground font-medium mb-1">
-                {state.videoUrl ? 'Video file selected' : 'Click to upload video'}
+                {state.videoUrl ? 'Song file selected' : 'No files yet? Drop a song and chord chart here and unleash your inner Twangerwang.'}
               </p>
               <p className="text-sm text-muted-foreground">
                 MP4 (recommended), WebM, MOV, or other video formats
@@ -307,7 +307,7 @@ export const SetupView: FC = () => {
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
               <p className="text-sm font-medium text-accent-foreground">
-                Video file ready
+                Song file ready
               </p>
             </div>
           )}
@@ -340,10 +340,13 @@ export const SetupView: FC = () => {
                 </svg>
               </div>
               <p className="text-muted-foreground font-medium mb-1">
-                {state.chords.length > 0 ? `${state.chords.length} chords loaded` : 'Click to upload chord data'}
+                {state.chords.length > 0 ? `${state.chords.length} chords loaded` : 'Click to upload chord data… then shout, "That\'s Twangerwang!"'}
               </p>
               <p className="text-sm text-muted-foreground">
                 JSON file with chord timing data and optional metadata
+              </p>
+              <p className="text-xs text-muted-foreground mt-2 italic">
+                <span role="img" aria-label="lightbulb">💡</span> Need chords? Grab a free chart from our library or paste your own in a snap — that's Twangerwang!
               </p>
             </div>
           </div>
@@ -368,10 +371,10 @@ export const SetupView: FC = () => {
             onClick={() => setActiveTab('playback')}
             className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold py-3 px-8 rounded-lg text-lg transition-colors duration-200 shadow-lg"
           >
-            Start Playing
+            Start the Riff
           </button>
           <p className="text-sm text-muted-foreground mt-2">
-            Both files loaded successfully. Ready to play!
+            Both files locked and loaded. Let's shred — that's Twangerwang!
           </p>
         </div>
       )}

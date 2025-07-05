@@ -18,7 +18,7 @@ describe('SetupView', () => {
 
   it('should have accessible video file input', () => {
     const { getByLabelText } = renderSetupView();
-    const input = getByLabelText('Video File') as HTMLInputElement;
+    const input = getByLabelText('Song File') as HTMLInputElement;
     expect(input).toBeTruthy();
     expect(input.type).toBe('file');
     expect(input.accept).toBe('video/mp4,video/webm,video/ogg,video/mov,video/quicktime,video/*');

@@ -4,7 +4,7 @@ import { MainLayout } from './components/MainLayout';
 import { SetupView } from './components/SetupView';
 import { PlaybackView } from './components/PlaybackView';
 import { HelpView } from './components/HelpView';
-import { DebugView } from './components/DebugView';
+import { ChordsPage } from './components/chords/ChordsPage';
 
 function AppContent() {
   const { state, setActiveTab } = useChordMaker();
@@ -20,8 +20,8 @@ function AppContent() {
         return <PlaybackView />;
       case 'help':
         return <HelpView />;
-      case 'debug':
-        return <DebugView />;
+      case 'chords':
+        return <ChordsPage />;
       default:
         return <SetupView />;
     }

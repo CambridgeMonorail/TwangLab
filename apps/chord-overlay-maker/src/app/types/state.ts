@@ -1,9 +1,9 @@
 import { Chord, SongMetadata } from './data';
 
-export type TabValue = 'setup' | 'playback' | 'help' | 'debug';
+export type TabValue = 'setup' | 'playback' | 'help' | 'chords';
 
 // AppState interface provides a comprehensive blueprint for the entire global state
-// of the Chord Overlay Maker application
+// of the Twangerwang application
 export interface AppState {
   activeTab: TabValue;
   videoUrl: string | null; // URL of the selected video file or null if none selected

@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import { Tabs, TabsList, TabsTrigger } from '@chord-overlay-maker/ui';
 
-type TabValue = 'setup' | 'playback' | 'help' | 'debug';
+type TabValue = 'setup' | 'playback' | 'help' | 'chords';
 
 type TabNavigationProps = {
   activeTab: TabValue;
@@ -17,7 +17,7 @@ export const TabNavigation: FC<TabNavigationProps> = ({ activeTab, onTabChange, 
         <TabsTrigger value="playback" disabled={!hasFiles}>
           Playback
         </TabsTrigger>
-        <TabsTrigger value="debug">Debug</TabsTrigger>
+        <TabsTrigger value="chords">Chords</TabsTrigger>
         <TabsTrigger value="help">Help</TabsTrigger>
       </TabsList>
     </Tabs>

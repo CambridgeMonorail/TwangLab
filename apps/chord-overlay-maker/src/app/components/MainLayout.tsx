@@ -1,6 +1,7 @@
 import { FC, ReactNode } from 'react';
 import { TabNavigation } from './TabNavigation';
 import { TabValue } from '../types';
+import { APP_NAME, TAGLINE } from '../constants';
 
 export type MainLayoutProps = {
   children?: ReactNode;
@@ -11,7 +12,7 @@ export type MainLayoutProps = {
 
 /**
  * MainLayout component serves as the primary container for the application UI.
- * This component provides the main structural layout for the chord overlay maker.
+ * This component provides the main structural layout for Twangerwang.
  */
 export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChange, hasFiles }) => {
   return (
@@ -31,10 +32,10 @@ export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChan
           className="mb-12 text-center"
         >
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Chord Overlay Maker
+            {APP_NAME}
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Create beautiful chord overlays for your videos with professional-grade timing and animations
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-tight">
+            <span dangerouslySetInnerHTML={{ __html: TAGLINE }} />
           </p>
         </header>
 

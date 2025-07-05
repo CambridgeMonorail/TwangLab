@@ -19,9 +19,9 @@ describe('App', () => {
         <App />
       </BrowserRouter>
     );
-    expect(getByText('Chord Overlay Maker')).toBeTruthy();
+    expect(getByText('Twangerwang')).toBeTruthy();
     expect(
-      getByText('Create beautiful chord overlays for your videos with professional-grade timing and animations')
+      getByText('Strum. Sing. Boom! — Twang it, wang it… That\'s Twangerwang!')
     ).toBeTruthy();
   });
 });

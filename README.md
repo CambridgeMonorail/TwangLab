@@ -1,4 +1,6 @@
-# Chord Overlay Maker
+# Twangerwang
+
+**Strum. Sing. Boom! — Twang it, wang it… That's Twangerwang!**
 
 A modern, responsive web application for creating beautiful chord overlays on videos. Built with React, TypeScript, and Nx monorepo architecture.
 
