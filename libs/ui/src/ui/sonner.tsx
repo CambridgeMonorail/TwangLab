@@ -7,14 +7,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
+          "--normal-bg": "rgba(255, 255, 255, 0.03)",
+          "--normal-text": "#E5E5E5",
+          "--normal-border": "rgba(255, 255, 255, 0.15)",
           "--success-bg": "#16E865",
           "--success-text": "#141414",
           "--success-border": "#16E865",
-          "--error-bg": "var(--background)",
-          "--error-text": "var(--foreground)",
+          "--error-bg": "rgba(255, 255, 255, 0.03)",
+          "--error-text": "#E5E5E5",
           "--error-border": "#D015FF",
         } as React.CSSProperties
       }
@@ -29,9 +29,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
   )
 }
 
-// Twangerwang branded toast helpers
+// TwangerWang branded toast helpers
 export const twangToast = {
-  success: (message = "That's Twangerwang!") => {
+  success: (message = "That's TwangerWang!") => {
     // Using default sonner success with custom styling
     return message;
   },

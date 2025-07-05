@@ -21,7 +21,7 @@ module.exports = {
     },
     extend: {
       colors: {
-        // Twangerwang Branding Colors
+        // TwangerWang Branding Colors
         'neon-magenta': '#D015FF',
         'electric-lime': '#16E865',
         'near-black': '#0B0B10',
@@ -63,9 +63,9 @@ module.exports = {
         },
       },
       fontFamily: {
-        'display': ['Baloo 2', 'system-ui', 'sans-serif'],
-        'bubble': ['Rubik Bubbles', 'Baloo 2', 'cursive'],
-        'sans': ['Inter', 'system-ui', 'sans-serif'],
+        'display': 'var(--font-display)',
+        'bubble': 'var(--font-bubble)', 
+        'sans': 'var(--font-sans)',
       },
       borderRadius: {
         lg: 'var(--radius)',

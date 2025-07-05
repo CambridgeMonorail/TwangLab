@@ -19,9 +19,9 @@ describe('App', () => {
         <App />
       </BrowserRouter>
     );
-    expect(getByText('Twangerwang')).toBeTruthy();
+    expect(getByText('TwangerWang')).toBeTruthy();
     expect(
-      getByText('Strum. Sing. Boom! Twang it, wang it… That\'s Twangerwang!')
+      getByText('Strum. Sing. Boom! Twang it, wang it… That\'s TwangerWang!')
     ).toBeTruthy();
   });
 });

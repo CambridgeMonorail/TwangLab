@@ -1,4 +1,4 @@
-Below is a **designer-ready style brief** that tells the dev **what** to change in order to “wang” the UI and nod to those gloriously OTT *Numberwang* vibes—without drowning Twangerwang in neon soup.
+Below is a **designer-ready style brief** that tells the dev **what** to change in order to “wang” the UI and nod to those gloriously OTT *Numberwang* vibes—without drowning TwangerWang in neon soup.
 (Use your preferred tooling; class names / tokens are suggestions only.)
 
 ---
@@ -57,7 +57,7 @@ Add fonts via `@import` or `<link rel="preconnect" href="https://fonts.googleapi
 
 ### Toasts
 
-* Success → lime badge + text “That’s Twangerwang!”
+* Success → lime badge + text “That’s TwangerWang!”
 * Error → magenta outline, message “Wang-dang-it! Something went wrong.”
 
 ---
@@ -91,4 +91,4 @@ Swap any thin-line icons for **rounded, 2 px stroke** versions (e.g. Phosphor �
 * [ ] Background SVG swirl & optional sparkle shaders added.
 * [ ] Icon set swapped to rounded stroke variants.
 
-Hit those bullets and the UI will scream playful quiz-show energy while staying clean and usable—**that’s Twangerwang!**
+Hit those bullets and the UI will scream playful quiz-show energy while staying clean and usable—**that’s TwangerWang!**
