@@ -4,7 +4,7 @@ import { Button } from '@chord-overlay-maker/ui';
 import { Chord, SongMetadata } from '../types';
 import { hasVideoExtension, getVideoFileAcceptString } from '../utils/chord-detection-integration';
 import { extractPCMForChordDetection } from '../utils/audio-processing';
-import { ChordWorkerMessage, ChordWorkerResult } from '../types/chord-detection';
+import { ChordWorkerMessage, ChordWorkerResult, ChordResult } from '../types/chord-detection';
 
 export const SetupView: FC = () => {
   const { state, setVideoUrl, setChords, setMetadata, setActiveTab } = useChordMaker();
@@ -93,7 +93,7 @@ export const SetupView: FC = () => {
       setDetectionStatus('Initializing chord detection engine...');
       setDetectionProgress(40);
       
-      const worker = new Worker(new URL('../workers/chord-worker.ts', import.meta.url));
+      const worker = new Worker(new URL('../workers/chord-worker.ts', import.meta.url), { type: 'module' });
       
       // Step 3: Send audio data to worker
       setDetectionStatus('Analyzing audio for chord patterns...');
@@ -102,10 +102,15 @@ export const SetupView: FC = () => {
       const workerPromise = new Promise<ChordWorkerResult>((resolve, reject) => {
         worker.onmessage = (event) => {
           const result = event.data as ChordWorkerResult;
-          if (result.success) {
+          if (Array.isArray(result)) {
+            // Success: result is an array of ChordResult objects
             resolve(result);
-          } else {
+          } else if ('error' in result) {
+            // Error: result has an error property
             reject(new Error(result.error || 'Chord detection failed'));
+          } else {
+            // Unknown format
+            reject(new Error('Unexpected worker response format'));
           }
         };
         
@@ -115,7 +120,7 @@ export const SetupView: FC = () => {
       });
       
       const message: ChordWorkerMessage = {
-        audioData: audioData.channelData,
+        pcm: audioData.pcm,
         sampleRate: audioData.sampleRate
       };
       
@@ -132,9 +137,10 @@ export const SetupView: FC = () => {
       setDetectionStatus('Finalizing chord data...');
       setDetectionProgress(90);
       
-      const chords: Chord[] = result.chords.map(chord => ({
-        name: chord.chord,
-        time: chord.timestamp
+      // Result is already an array of ChordResult objects with name and time properties
+      const chords: Chord[] = (result as ChordResult[]).map(chord => ({
+        name: chord.name,
+        time: chord.time
       }));
       
       // Sort by time to ensure proper ordering
@@ -390,7 +396,7 @@ export const SetupView: FC = () => {
           Pick Your Tune & Let's TwangerWang!
         </h2>
         <p className="text-muted-foreground font-sans text-lg max-w-2xl mx-auto">
-          Upload your song file to play along with - TwangerWang will try to automatically detect chords, or you can upload your own chord chart.
+          Upload your song file to play along with - TwangerWang will try to automatically detect chords (currently using demo data), or you can upload your own chord chart.
         </p>
       </div>
 
@@ -482,8 +488,8 @@ export const SetupView: FC = () => {
                   {isDetectingChords 
                     ? 'Analyzing your song for chords...' 
                     : state.videoUrl 
-                      ? 'Song file loaded - chords detected automatically' 
-                      : 'Upload your song file and TwangerWang will try to detect chords automatically'}
+                      ? 'Song file loaded - demo chords generated automatically' 
+                      : 'Upload your song file and TwangerWang will try to detect chords automatically (demo mode)'}
                 </p>
                 <p className="text-sm text-muted-foreground font-sans mb-3">
                   {isDetectingChords 

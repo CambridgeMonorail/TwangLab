@@ -17,9 +17,10 @@ export default defineConfig(() => ({
   plugins: [react(), nxViteTsPaths()],
   // Enable worker support for chord detection
   worker: {
-    plugins: [nxViteTsPaths()],
+    format: 'es',
+    plugins: () => [nxViteTsPaths()],
   },
-  // Enable WASM support
+  // Enable WASM support and exclude problematic packages
   optimizeDeps: {
     exclude: ['chord_detector'],
   },
@@ -29,6 +30,9 @@ export default defineConfig(() => ({
     reportCompressedSize: true,
     commonjsOptions: {
       transformMixedEsModules: true,
+    },
+    rollupOptions: {
+      external: ['fs', 'path'], // Externalize Node.js modules
     },
   },
   test: {
