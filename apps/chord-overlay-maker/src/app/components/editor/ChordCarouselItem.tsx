@@ -48,9 +48,13 @@ export const ChordCarouselItem: FC<ChordCarouselItemProps> = ({
     <Card 
       className={`flex-shrink-0 w-48 transition-all duration-200 ${
         isActive 
-          ? 'ring-2 ring-primary bg-primary/5 scale-105' 
-          : 'hover:bg-muted/50'
+          ? 'ring-2 ring-primary scale-105 mt-1 mb-1' 
+          : 'hover:bg-muted/50 mt-2 mb-2'
       }`}
+      style={isActive ? { 
+        backgroundColor: 'rgba(251, 191, 36, 0.15)', 
+        borderColor: '#fbbf24'
+      } : {}}
     >
       <CardContent className="p-3 space-y-3">
         {/* Time Display/Input */}

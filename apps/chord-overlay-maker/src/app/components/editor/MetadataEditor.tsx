@@ -3,8 +3,6 @@ import { useChordMaker } from '../../context/ChordMakerContext';
 import { SongMetadata } from '../../types/data';
 import { 
   Card, 
-  CardHeader, 
-  CardTitle, 
   CardContent, 
   Label, 
   Input, 
@@ -71,10 +69,7 @@ export const MetadataEditor: FC = () => {
 
   return (
     <Card className="h-full flex flex-col">
-      <CardHeader>
-        <CardTitle>Song Information</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4 flex-1">
+      <CardContent className="space-y-4 flex-1 overflow-auto p-4">
         {/* Song Name */}
         <div className="space-y-2">
           <Label htmlFor="song-name">Song Name</Label>

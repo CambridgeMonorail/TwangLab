@@ -61,7 +61,7 @@ export const TimeInput: FC<TimeInputProps> = ({ value, onChange, className, disa
         onBlur={handleBlur}
         disabled={disabled}
         placeholder="mm:ss.ms"
-        className={`font-mono text-center w-20 text-xs ${!isValid ? 'border-destructive' : ''}`}
+        className={`font-mono text-center w-28 text-xs bg-background/50 border-border/50 ${!isValid ? 'border-destructive' : ''}`}
         aria-label="Time input"
       />
       <div className="flex flex-col">

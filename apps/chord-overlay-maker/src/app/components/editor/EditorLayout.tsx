@@ -10,11 +10,11 @@ import { ChordCarousel } from './ChordCarousel';
  */
 export const EditorLayout: FC = () => {
   return (
-    <div className="h-full flex flex-col gap-4 p-4">
+    <div className="h-full flex flex-col gap-3 p-4">
       {/* Top Section - Video and Metadata */}
-      <div className="flex flex-col lg:flex-row gap-4 flex-shrink-0">
+      <div className="flex flex-col lg:flex-row gap-3 flex-shrink-0">
         {/* Video Player */}
-        <div className="flex-1 min-w-0 flex flex-col gap-3">
+        <div className="flex-1 min-w-0 flex flex-col gap-2">
           <VideoContainer className="w-full aspect-video" />
           <PlaybackControls className="w-full" />
         </div>

@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    /* New TwangerWang Branding Colors */
-    --color-accent-primary: #D015FF; /* Neon Magenta */
+    /* Updated color scheme to match the actual gold/yellow theme used throughout the app */
+    --color-accent-primary: #fbbf24; /* Gold/Yellow (was Neon Magenta) */
     --color-accent-secondary: #16E865; /* Electric Lime */
     --color-bg-dark: #0B0B10; /* Near-black */
     --color-bg-base: #0B0B10; /* Dark canvas background */
     
-    /* Updated shadcn color tokens with new branding */
+    /* Updated shadcn color tokens with gold/yellow branding */
     --background: #0B0B10; /* Dark background */
     --foreground: #E5E5E5; /* Light text on dark */
     --card: rgba(255, 255, 255, 0.03); /* Subtle surface layer */
     --card-foreground: #E5E5E5;
     --popover: rgba(255, 255, 255, 0.03);
     --popover-foreground: #E5E5E5;
-    --primary: #D015FF; /* Neon Magenta for primary */
+    --primary: #fbbf24; /* Gold/Yellow for primary (was Neon Magenta) */
     --primary-foreground: #141414; /* Off-black text */
     --secondary: #16E865; /* Electric Lime for secondary */
     --secondary-foreground: #141414;
     --muted: rgba(255, 255, 255, 0.1);
     --muted-foreground: #A3A3A3;
-    --accent: #D015FF; /* Neon Magenta for accent */
+    --accent: #fbbf24; /* Gold/Yellow for accent (was Neon Magenta) */
     --accent-foreground: #141414;
     --destructive: #EF4444;
     --destructive-foreground: #FFFFFF;
