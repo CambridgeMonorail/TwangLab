@@ -64,12 +64,13 @@ export const SongTitleDisplay: FC = () => {
     return (
       <div
         data-testid="song-metadata-overlay"
-        className="absolute top-2 left-2 z-30 bg-card text-card-foreground rounded-lg shadow-lg font-sans min-w-[260px] max-w-md whitespace-normal break-words px-4 py-2 backdrop-blur-sm"
+        className="absolute top-2 left-2 z-30 rounded-lg font-sans min-w-[260px] max-w-md whitespace-normal break-words px-4 py-2"
         style={{
           fontFamily: 'Inter, Roboto, Helvetica, Arial, sans-serif',
           padding: '10px',
-          background: 'oklch(0.92 0.042 83.6 / 0.95)',
-          color: 'oklch(0.41 0.077 74.3)',
+          background: 'rgba(0, 0, 0, 0.5)',
+          color: '#FFFFFF',
+          border: '1px solid rgba(255, 255, 255, 0.5)',
         }}
       >
         {firstLine && (

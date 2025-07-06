@@ -50,10 +50,12 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
   return (
     <div
       data-testid="playback-controls"
-      className={`bg-card text-card-foreground rounded-lg shadow-lg p-4 ${className}`}
+      className={`rounded-lg shadow-lg p-4 ${className}`}
       style={{
-        background: 'oklch(0.92 0.042 83.6 / 0.95)',
-        color: 'oklch(0.41 0.077 74.3)',
+        background: 'rgba(15, 23, 42, 0.95)', // Dark navy background to match the app theme
+        color: '#f8fafc', // Light text color
+        backdropFilter: 'blur(8px)',
+        border: '1px solid rgba(251, 191, 36, 0.2)', // Subtle golden border
       }}
     >
       <div className="flex items-center space-x-4">
@@ -64,7 +66,20 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
             <button
               data-testid="play-pause-button"
               onClick={handlePlayPauseClick}
-              className="flex items-center justify-center w-12 h-12 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+              className="flex items-center justify-center w-12 h-12 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2"
+              style={{
+                background: '#fbbf24', // Golden background to match chord highlights
+                color: '#1e293b', // Dark text for contrast
+                boxShadow: '0 4px 12px rgba(251, 191, 36, 0.3)',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = '#f59e0b';
+                e.currentTarget.style.transform = 'scale(1.05)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = '#fbbf24';
+                e.currentTarget.style.transform = 'scale(1)';
+              }}
               aria-label={state.isPlaying ? 'Pause' : 'Play'}
             >
               {state.isPlaying ? (
@@ -83,7 +98,8 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
             {/* Current Time */}
             <div
               data-testid="current-time"
-              className="text-sm text-muted-foreground font-mono min-w-[3rem]"
+              className="text-sm font-mono min-w-[3rem]"
+              style={{ color: '#fbbf24' }} // Golden color to match theme
             >
               {formatTime(state.currentTime)}
             </div>
@@ -98,26 +114,27 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
                 step="0.1"
                 value={state.currentTime}
                 onChange={handleSeek}
-                className="w-full h-2 bg-accent rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/40"
+                className="w-full h-2 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2"
                 style={{
-                  background: `linear-gradient(to right, oklch(0.71 0.097 111.7) 0%, oklch(0.71 0.097 111.7) ${
+                  background: `linear-gradient(to right, #fbbf24 0%, #fbbf24 ${
                     (state.currentTime / (state.duration || 1)) * 100
-                  }%, oklch(0.86 0.055 83.6) ${
+                  }%, rgba(148, 163, 184, 0.3) ${
                     (state.currentTime / (state.duration || 1)) * 100
-                  }%, oklch(0.86 0.055 83.6) 100%)`,
+                  }%, rgba(148, 163, 184, 0.3) 100%)`,
+                  focusRingColor: 'rgba(251, 191, 36, 0.4)',
                 }}
               />
             </div>
 
             {/* Total Duration */}
-            <div className="text-sm text-muted-foreground font-mono min-w-[3rem]">
+            <div className="text-sm font-mono min-w-[3rem]" style={{ color: '#fbbf24' }}>
               {formatTime(state.duration)}
             </div>
 
             {/* Volume Control */}
             <div className="flex items-center space-x-2 min-w-[8rem]">
               {/* Volume Icon */}
-              <div className="text-muted-foreground">
+              <div style={{ color: '#cbd5e1' }}>
                 {state.volume === 0 ? (
                   // Muted icon
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -144,17 +161,18 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
                 step="0.05"
                 value={state.volume}
                 onChange={handleVolumeChange}
-                className="flex-1 h-2 bg-accent rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/40"
+                className="flex-1 h-2 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2"
                 style={{
-                  background: `linear-gradient(to right, oklch(0.71 0.097 111.7) 0%, oklch(0.71 0.097 111.7) ${
+                  background: `linear-gradient(to right, #fbbf24 0%, #fbbf24 ${
                     state.volume * 100
-                  }%, oklch(0.86 0.055 83.6) ${state.volume * 100}%, oklch(0.86 0.055 83.6) 100%)`,
+                  }%, rgba(148, 163, 184, 0.3) ${state.volume * 100}%, rgba(148, 163, 184, 0.3) 100%)`,
+                  focusRingColor: 'rgba(251, 191, 36, 0.4)',
                 }}
                 aria-label="Volume"
               />
 
               {/* Volume Percentage */}
-              <div className="text-xs text-muted-foreground min-w-[2.5rem]">
+              <div className="text-xs min-w-[2.5rem]" style={{ color: '#cbd5e1' }}>
                 {Math.round(state.volume * 100)}%
               </div>
             </div>
@@ -165,17 +183,36 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
         {state.chords.length > 0 && (
           <>
             {/* Add spacing if video controls are also shown */}
-            {state.videoUrl && <div className="border-l border-border h-8" />}
+            {state.videoUrl && <div className="h-8" style={{ borderLeft: '1px solid rgba(251, 191, 36, 0.3)' }} />}
             
             {/* Chord Diagram Toggle */}
             <button
               data-testid="diagram-toggle-button"
               onClick={handleDiagramToggle}
-              className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:ring-offset-2 ${
-                state.diagramSettings.showDiagrams
-                  ? 'bg-accent hover:bg-accent/80 text-accent-foreground'
-                  : 'bg-accent/20 hover:bg-accent/30 text-muted-foreground'
-              }`}
+              className="flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2"
+              style={{
+                background: state.diagramSettings.showDiagrams 
+                  ? '#fbbf24' 
+                  : 'rgba(251, 191, 36, 0.2)',
+                color: state.diagramSettings.showDiagrams 
+                  ? '#1e293b' 
+                  : '#fbbf24',
+                focusRingColor: 'rgba(251, 191, 36, 0.4)',
+                transform: state.diagramSettings.showDiagrams ? 'scale(1.05)' : 'scale(1)',
+                boxShadow: state.diagramSettings.showDiagrams 
+                  ? '0 4px 12px rgba(251, 191, 36, 0.3)' 
+                  : 'none',
+              }}
+              onMouseEnter={(e) => {
+                if (!state.diagramSettings.showDiagrams) {
+                  e.currentTarget.style.background = 'rgba(251, 191, 36, 0.3)';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!state.diagramSettings.showDiagrams) {
+                  e.currentTarget.style.background = 'rgba(251, 191, 36, 0.2)';
+                }
+              }}
               aria-label={state.diagramSettings.showDiagrams ? 'Hide chord diagrams' : 'Show chord diagrams'}
               title={state.diagramSettings.showDiagrams ? 'Hide chord diagrams' : 'Show chord diagrams'}
             >

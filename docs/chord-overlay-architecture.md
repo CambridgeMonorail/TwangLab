@@ -2,7 +2,7 @@
 
 ## Overview
 
-The `ChordOverlay` component is a sophisticated React component that renders dynamic chord information over video playback using HTML5 Canvas. It provides a timeline-based visualization that synchronizes with video playback to display current chords prominently and upcoming chords as previews.
+The `ChordOverlay` component is a sophisticated React component that renders dynamic chord information over video playback using HTML5 Canvas. It provides a timeline-based visualization that synchronizes with video playback to display current chords prominently and upcoming chords as previews. The timeline is fully adaptive, adjusting its scale and chord block sizes based on the song's tempo and chord density to ensure optimal readability.
 
 ## Core Architecture
 
@@ -12,133 +12,140 @@ The `ChordOverlay` component is a sophisticated React component that renders dyn
 ChordOverlay
 ├── Canvas Rendering System
 │   ├── Timeline Bar Rendering
-│   ├── Chord Block Rendering  
+│   ├── Chord Block Rendering
+│   ├── Chord Diagram Rendering
 │   ├── Playhead Rendering
-│   └── Animation Loop
+│   └── Animation Loop (requestAnimationFrame)
+├── Adaptive Timeline System (via `timeline.ts`)
+│   ├── Chord Density Analysis
+│   ├── Optimal Timeline Window Calculation
+│   └── Dynamic Chord Block Sizing
 ├── Timeline Calculations
-│   ├── Chord Positioning
-│   ├── State Determination
-│   └── Visibility Filtering
+│   ├── Chord Positioning (based on adaptive timeline)
+│   ├── State Determination (past, current, upcoming)
+│   └── Visibility Filtering (culling)
+├── Chord Diagram System
+│   ├── Chord Fingering Lookup (`ChordMappingService`)
+│   ├── SVG Diagram Generation (`ChordDiagramRenderer`)
+│   └── Asynchronous Caching (preloading and on-the-fly)
 └── Responsive Canvas Sizing
-    ├── Video Element Tracking
-    ├── Resize Handling
+    ├── Video Element Tracking (`ResizeObserver`)
     └── Resolution Matching
 ```
 
-## Timeline Configuration & BPM Considerations
+## Adaptive Timeline Configuration
 
-### Current Timeline Settings
+The component has moved beyond a fixed configuration and now uses an **adaptive timeline system** driven by functions in `apps/chord-overlay-maker/src/app/utils/timeline.ts`. This system analyzes the chord data to create an optimal viewing experience.
 
-The component uses a **30-second timeline window** with the following configuration:
+### Key Features
 
-```typescript
-const timelineWindow = 30; // Show 30 seconds of chords (15s past, 15s future)
-const playheadX = canvas.width / 2; // Fixed playhead position at center
-const pixelsPerSecond = canvas.width / timelineWindow; // Scale factor
-```
+- **Chord Density Analysis**: The `analyzeChordDensity` function calculates the average chord duration, the fastest chord change, and the overall chords-per-second.
+- **BPM-Adaptive Timeline Window**: The `calculateOptimalTimelineWindow` function determines the ideal duration of the visible timeline (e.g., 20s, 30s, 40s). It uses the chord density analysis for high accuracy, falling back to BPM-based ranges if needed. This ensures a comfortable number of chords are visible at once, regardless of tempo.
+- **Dynamic Chord Block Sizing**: The `calculateOptimalBlockWidth` function adjusts the width of chord blocks based on the average time between chords, preventing visual clutter in songs with frequent changes and using space effectively in slower songs.
 
-### BPM Analysis & Spacing Recommendations
-
-Based on the example data from "Talking Out Loud" (106 BPM):
-
-#### Current Chord Density
-
-- **BPM**: 106 beats per minute
-- **Beat duration**: ~0.566 seconds per beat
-- **Typical chord changes**: Every 2-8 beats (1.13-4.53 seconds)
-- **Timeline density**: With 30-second window, shows ~7-27 chord changes simultaneously
-
-#### Spacing Analysis
-
-**Current Implementation:**
-
-- **Chord block width**: 60px
-- **Timeline window**: 30 seconds
-- **Pixels per second**: `canvas.width / 30`
-- **Minimum chord separation**: For 1920px canvas = 64px per second
-
-**For 106 BPM songs:**
-
-- Fast chord changes (every beat): 64px × 0.566s = **36px separation**
-- Typical chord changes (every 2-4 beats): **72-144px separation**
-- **Risk**: Fast chord changes may cause overlap since block width (60px) > minimum separation (36px)
-
-### Recommended Improvements
-
-#### 1. BPM-Adaptive Timeline Window
+### Example Configuration Logic (`timeline.ts`)
 
 ```typescript
-const getTimelineWindow = (bpm?: number): number => {
-  if (!bpm) return 30; // Default 30 seconds
-  
-  // Adjust window based on BPM for optimal chord density
-  if (bpm < 80) return 40;      // Slower songs: longer window
-  if (bpm < 120) return 30;     // Medium tempo: current window  
-  if (bpm < 160) return 25;     // Faster songs: shorter window
-  return 20;                    // Very fast: much shorter window
+// This function is the main entry point for creating the adaptive configuration
+export const createTimelineConfig = (
+  canvasWidth: number,
+  chords: Chord[],
+  metadata?: SongMetadata
+): TimelineConfig => {
+  // 1. Calculate the best timeline window (e.g., 25 seconds)
+  const windowSeconds = calculateOptimalTimelineWindow(metadata?.bpm, ..., chords);
+
+  // 2. Analyze chord timing
+  const analysis = analyzeChordDensity(chords);
+
+  // 3. Calculate the best block width based on the analysis
+  const blockWidth = calculateOptimalBlockWidth(
+    windowSeconds,
+    canvasWidth,
+    analysis.averageChordDuration
+  );
+
+  return {
+    windowSeconds,
+    pixelsPerSecond: canvasWidth / windowSeconds,
+    blockWidth,
+    minChordSpacing: blockWidth + 12,
+  };
 };
 ```
 
-#### 2. Dynamic Chord Block Sizing
+### Collision Detection
+
+The system includes a utility function, `detectPotentialOverlaps`, to identify chords that might be too close together based on the calculated block width. Currently, this function is used for **debugging and validation** rather than for real-time collision avoidance during rendering. The primary mechanism for preventing overlap is the adaptive block sizing based on the *average* chord duration.
+
+## Chord Diagram Rendering
+
+A key feature of the overlay is its ability to render guitar chord diagrams (fretboards) above the timeline.
+
+- **Services**: It uses the `ChordMappingService` to look up fingerings for a given chord name and the `ChordDiagramRenderer` to generate an SVG of the diagram.
+- **Asynchronous Caching**: To ensure smooth playback, diagrams are preloaded into a cache when chords are first loaded. If a diagram is needed on-the-fly, it's rendered asynchronously and added to the cache to be used in the next frame, preventing any stutter in the animation loop.
+- **Responsive Sizing**: The size of the diagrams can be adjusted by the user (`small`, `medium`, `large`) and scales relative to the chord block's width.
+- **Theme Integration**: The chord diagrams use the application's theme colors for consistency. Finger positions are rendered in the primary theme color (`#FFD700` gold by default) to match the current chord highlighting in the timeline.
+
+### Diagram Color Customization
+
+The `ChordDiagramRenderer` supports dynamic theme color updates:
 
 ```typescript
-const getChordBlockWidth = (bpm?: number, avgChordDuration?: number): number => {
-  const baseWidth = 60;
-  
-  if (!bpm || !avgChordDuration) return baseWidth;
-  
-  // Scale block width based on average chord duration
-  const scaleFactor = Math.max(0.6, Math.min(1.5, avgChordDuration / 2));
-  return Math.floor(baseWidth * scaleFactor);
-};
+// Update diagram colors to match theme
+chordDiagramRenderer.updateThemeColors({
+  primary: '#FFD700',    // Gold for finger positions (matches current chord)
+  background: '#ffffff', // Diagram background
+  text: '#1f2937'       // Text and stroke colors
+});
 ```
 
-#### 3. Collision Detection & Overlapping
+Colors can also be passed directly when rendering individual diagrams:
 
 ```typescript
-const handleChordOverlaps = (chords: TimelineChord[], blockWidth: number): TimelineChord[] => {
-  return chords.map((chord, index) => {
-    const nextChord = chords[index + 1];
-    if (!nextChord) return chord;
-    
-    const separation = Math.abs(nextChord.x - chord.x);
-    const minSeparation = blockWidth + 8; // 8px padding
-    
-    if (separation < minSeparation) {
-      // Reduce block width or stack vertically for overlapping chords
-      return {
-        ...chord,
-        blockWidth: Math.max(30, separation - 8),
-        isOverlapping: true
-      };
-    }
-    
-    return chord;
-  });
-};
+chordDiagramRenderer.renderChordDiagram(chordName, fingering, {
+  colors: {
+    fingers: '#FFD700',    // Primary theme color for fingers
+    background: '#ffffff', // Diagram background
+    fretboard: '#374151',  // Fretboard lines
+    stroke: '#1f2937',     // Border strokes
+    text: '#1f2937'        // Text labels
+  }
+});
 ```
 
 ## Visual Design System
 
 ### Color Palette
 
-The component uses a **pastel color system** designed for:
+The component uses a **unified color system** designed for clarity and visual harmony across all elements:
 
-- **Accessibility**: High contrast text on light backgrounds
-- **Visual Harmony**: Consistent saturation levels
-- **State Differentiation**: Clear visual hierarchy
+#### Timeline Chord Blocks
+
+The implementation in `renderTimelineChords` includes a pastel palette for upcoming chords (note: this palette is no longer used as upcoming chords now use semi-opaque black styling):
 
 ```typescript
 const pastelColors = [
   { bg: '#B3C7F7', text: '#222222' }, // light blue
-  { bg: '#E6C7F7', text: '#222222' }, // soft purple  
+  { bg: '#E6C7F7', text: '#222222' }, // soft purple
   { bg: '#B3F7D8', text: '#222222' }, // light green
   { bg: '#FFF7B3', text: '#222222' }, // pale yellow
   { bg: '#F7B3C7', text: '#222222' }, // soft pink
 ];
 ```
 
+#### Chord Diagrams
+
+Chord diagrams use the same theme colors for consistency:
+
+- **Finger Positions**: `#FFD700` (Gold) - matches the current chord highlighting
+- **Background**: `#ffffff` (White) - clean background for readability
+- **Fretboard**: `#374151` (Dark gray) - subtle fretboard lines
+- **Strokes/Text**: `#1f2937` (Very dark gray) - high contrast for clarity
+
 ### State-Based Styling
+
+The styling of each chord block changes dynamically based on its state relative to the playhead.
 
 #### Current Chord (Active)
 
@@ -150,11 +157,12 @@ const pastelColors = [
 
 #### Upcoming Chords
 
-- **Background**: Pastel colors (rotated by index)
-- **Text**: `#222222` (Dark)
+- **Background**: `rgba(0, 0, 0, 0.5)` (Semi-opaque black)
+- **Text**: `#FFFFFF` (White)
 - **Font Size**: 16px
 - **Font Weight**: 600
-- **Time Indicator**: Shows countdown for chords within 10 seconds
+- **Border**: 1px `rgba(255, 255, 255, 0.5)` (Semi-opaque white)
+- **Time Indicator**: Shows a countdown (e.g., "3s") for chords that are less than 10 seconds away.
 
 #### Past Chords
 
@@ -168,377 +176,31 @@ const pastelColors = [
 
 ### Animation Loop Management
 
-The component uses **requestAnimationFrame** for smooth 60fps rendering:
+The component uses **requestAnimationFrame** for smooth 60fps rendering. The animation loop is intelligently managed:
 
-```typescript
-const renderLoop = useCallback(() => {
-  const canvas = canvasRef.current;
-  if (!canvas) return;
+- It runs continuously when the video is playing.
+- It stops when the video is paused to conserve resources.
+- A single frame is rendered when the video is paused or scrubbed to ensure the display is up-to-date.
 
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+### Conditional Rendering & Culling
 
-  renderTimeline(ctx);
-
-  // Continue the animation loop
-  animationFrameRef.current = requestAnimationFrame(renderLoop);
-}, [renderTimeline]);
-```
-
-### Conditional Rendering
-
-- **Only renders when playing**: Animation loop stops when video is paused
-- **Visibility culling**: Chords outside viewport (±100px buffer) are filtered out
-- **Static frame on pause**: Single render when video stops
+- **Visibility Culling**: Chords outside the visible canvas area (plus a 100px buffer) are filtered out and not rendered, improving performance on songs with many chords.
+- **Empty State**: The canvas is not rendered at all if there is no video and no chord data loaded.
 
 ### Canvas Resolution Optimization
 
-```typescript
-// Match canvas resolution to video element's display size
-const updateCanvasSize = () => {
-  const videoElement = document.querySelector('[data-testid="video-player"]') as HTMLVideoElement;
-  if (!videoElement) return;
+The canvas resolution is dynamically matched to the video player's actual on-screen dimensions.
 
-  const rect = videoElement.getBoundingClientRect();
-  const displayWidth = Math.floor(rect.width);
-  const displayHeight = Math.floor(rect.height);
-
-  // Set canvas resolution to match display size for crisp rendering
-  canvas.width = displayWidth;
-  canvas.height = displayHeight;
-};
-```
+- It uses a `ResizeObserver` to detect size changes in the video container for high-precision updates.
+- A fallback to listening to the `window`'s `resize` event is also included.
+- This ensures the overlay is always crisp and perfectly aligned with the video content.
 
 ## Timeline Mathematics
 
 ### Coordinate System
 
-The timeline uses a **center-based coordinate system**:
-
-```typescript
-// Timeline configuration
-const timelineWindow = 30; // Show 30 seconds total
-const playheadX = canvas.width / 2; // Fixed playhead at center
-const pixelsPerSecond = canvas.width / timelineWindow; // Scaling factor
-
-// Chord position calculation
-const timeDiff = chord.time - state.currentTime;
-const x = playheadX + (timeDiff * pixelsPerSecond);
-```
-
-### State Determination Logic
-
-```typescript
-let chordState: 'past' | 'current' | 'upcoming';
-if (chord.time <= state.currentTime) {
-  // Check if this is the most recent chord that has passed
-  const isCurrentChord = state.chords
-    .filter(c => c.time <= state.currentTime)
-    .sort((a, b) => b.time - a.time)[0] === chord;
-  chordState = isCurrentChord ? 'current' : 'past';
-} else {
-  chordState = 'upcoming';
-}
-```
-
-### Visibility Optimization
-
-```typescript
-return {
-  // ...chord properties
-  visible: x > -100 && x < canvas.width + 100 // 100px buffer for smooth transitions
-};
-```
-
-## BPM-Specific Recommendations
-
-### For Different Tempo Ranges
-
-#### Slow Songs (60-80 BPM)
-
-- **Timeline Window**: 40-45 seconds
-- **Block Width**: 70-80px (more space available)
-- **Font Size**: Larger text for better readability
-
-#### Medium Tempo (80-120 BPM)
-
-- **Timeline Window**: 25-35 seconds (current: 30s)
-- **Block Width**: 50-70px
-- **Current implementation works well**
-
-#### Fast Songs (120-160 BPM)
-
-- **Timeline Window**: 20-25 seconds
-- **Block Width**: 40-55px
-- **Consider stacked layout for rapid changes
-
-#### Very Fast (160+ BPM)
-
-- **Timeline Window**: 15-20 seconds
-- **Block Width**: 30-45px
-- **Mandatory overlap handling
-- **Consider showing only every 2nd or 4th beat
-
-### Chord Change Frequency Analysis
-
-Based on typical musical patterns:
-
-- **Ballads**: 1 chord per 4-8 beats
-- **Pop/Rock**: 1 chord per 1-4 beats  
-- **Jazz**: 1-4 chords per beat (very dense)
-- **Folk**: 1 chord per 2-8 beats
-
-## Proposed Enhancements
-
-### 1. Intelligent Timeline Scaling
-
-```typescript
-const calculateOptimalTimeline = (chords: Chord[], bpm?: number) => {
-  // Analyze chord density
-  const avgChordDuration = calculateAverageChordDuration(chords);
-  const chordsPerSecond = 1 / avgChordDuration;
-  
-  // Target: 8-12 visible chords at once for optimal readability
-  const targetChords = 10;
-  const optimalWindow = targetChords / chordsPerSecond;
-  
-  // Constrain to reasonable bounds
-  return Math.max(15, Math.min(45, optimalWindow));
-};
-```
-
-### 2. Adaptive Block Sizing
-
-```typescript
-const calculateBlockDimensions = (
-  chords: TimelineChord[], 
-  canvasWidth: number, 
-  timelineWindow: number
-) => {
-  const pixelsPerSecond = canvasWidth / timelineWindow;
-  const minChordDuration = Math.min(...chords.map(c => c.duration || 2));
-  const availableWidth = minChordDuration * pixelsPerSecond * 0.8; // 80% of available space
-  
-  return {
-    width: Math.max(30, Math.min(80, availableWidth)),
-    height: 60 // Keep consistent
-  };
-};
-```
-
-### 3. Collision Resolution
-
-```typescript
-const resolveOverlaps = (chords: TimelineChord[], blockWidth: number) => {
-  // Sort by x position
-  const sorted = [...chords].sort((a, b) => a.x - b.x);
-  
-  return sorted.map((chord, index) => {
-    const prevChord = sorted[index - 1];
-    if (!prevChord) return chord;
-    
-    const overlap = (prevChord.x + blockWidth/2) - (chord.x - blockWidth/2);
-    if (overlap > 0) {
-      // Stack vertically or reduce size
-      return {
-        ...chord,
-        stackLevel: (prevChord.stackLevel || 0) + 1,
-        blockWidth: Math.max(25, blockWidth - overlap)
-      };
-    }
-    
-    return { ...chord, stackLevel: 0 };
-  });
-};
-```
-
-## Accessibility Considerations
-
-### Visual Accessibility
-
-- **High contrast ratios** (4.5:1 minimum)
-- **Color blind friendly** palette
-- **Scalable text** sizes
-- **Clear visual hierarchy**
-
-### Motor Accessibility
-
-- **No interaction required** (passive display)
-- **Pointer-events disabled** (won't interfere with video controls)
-
-### Cognitive Accessibility
-
-- **Predictable layout** (fixed playhead position)
-- **Consistent timing** (steady scroll speed)
-- **Clear state indicators** (color coding)
-
-## Future Considerations
-
-### 1. Multi-track Support
-
-- Support for bass lines, melody, etc.
-- Vertical stacking of different instruments
-- Color coding by instrument type
-
-### 2. User Customization
-
-- Adjustable timeline window duration
-- Customizable color schemes
-- Font size preferences
-- Toggle for past/future chords
-
-### 3. Advanced Features
-
-- Key signature display
-- Beat/measure markers
-- Chord quality indicators (maj7, sus4, etc.)
-- Export timeline as image/video
-
-## Implementation Status
-
-### ✅ Completed Features
-
-- Basic timeline rendering
-- Chord state management
-- Responsive canvas sizing
-- Smooth animation loop
-- Color-coded chord states
-- Collision-aware visibility
-
-### 🔄 Areas for Improvement
-
-- BPM-adaptive timeline scaling
-- Dynamic block sizing
-- Overlap resolution
-- Performance optimization for dense chord progressions
-
-### 🔮 Future Enhancements
-
-- Machine learning-based optimal spacing
-- User preference persistence
-- Advanced music theory integration
-- Multi-device synchronization
-
-## Conclusion
-
-The current ChordOverlay implementation provides a solid foundation for chord visualization but would benefit from BPM-aware adaptations to handle varying chord densities effectively. The 30-second window works well for medium tempo songs (80-120 BPM) but should be dynamically adjusted for optimal user experience across different musical styles and tempos.
-
-## Real-World Test Case: 106 BPM Analysis
-
-### Scenario: 106 BPM, 4/4 Time, 2 Chords per Bar
-
-This represents a common folk/rock tempo with typical chord progression density.
-
-#### Timing Calculations
-
-```text
-BPM: 106 beats per minute
-Time signature: 4/4 (4 beats per bar)  
-Chord changes: 2 chords per bar
-
-Beat duration = 60 ÷ 106 = 0.566 seconds per beat
-Bar duration = 4 × 0.566s = 2.264 seconds per bar
-Chord duration = 2.264s ÷ 2 = 1.132 seconds per chord
-```
-
-#### Current Implementation Results
-
-```text
-Timeline window: 30 seconds
-Canvas width: 1920px (typical)
-Pixels per second: 64px/s
-Chord spacing: 1.132s × 64px/s = 72.45px
-Block width: 60px
-Minimum safe separation: 68px (60px + 8px padding)
-
-Status: ⚠️ BARELY SAFE (4.45px margin - too tight)
-```
-
-#### Improved Solution for This Scenario
-
-##### Option 1: Reduce Timeline Window
-
-```typescript
-const getOptimalTimelineWindow = (bpm: number, chordsPerBar: number): number => {
-  const beatsPerMinute = bpm;
-  const secondsPerBeat = 60 / beatsPerMinute;
-  const chordsPerMinute = (beatsPerMinute / 4) * chordsPerBar; // Assuming 4/4 time
-  const chordsPerSecond = chordsPerMinute / 60;
-  
-  // Target 8-12 visible chords for optimal readability
-  const targetChords = 10;
-  const optimalWindow = targetChords / chordsPerSecond;
-  
-  // For 106 BPM, 2 chords/bar: ~22.6 seconds
-  return Math.max(15, Math.min(35, Math.round(optimalWindow)));
-};
-```
-
-**Result for 106 BPM:**
-
-- Optimal window: ~23 seconds
-- New pixels per second: 1920px ÷ 23s = 83.5px/s  
-- New chord spacing: 1.132s × 83.5px/s = **94.5px**
-- **✅ COMFORTABLE SPACING (34.5px margin)**
-
-##### Option 2: Smart Block Sizing
-
-```typescript
-const calculateSafeBlockWidth = (
-  chordSpacing: number, 
-  minPadding: number = 12
-): number => {
-  const maxSafeWidth = chordSpacing - minPadding;
-  return Math.max(25, Math.min(60, Math.floor(maxSafeWidth)));
-};
-
-// For 106 BPM case:
-// chordSpacing = 72.45px
-// maxSafeWidth = 72.45 - 12 = 60.45px
-// Result: 60px (current width is actually safe, but just barely)
-```
-
-#### Collision Detection Algorithm
-
-```typescript
-const detectAndResolveCollisions = (
-  chords: TimelineChord[], 
-  blockWidth: number,
-  canvasWidth: number
-): TimelineChord[] => {
-  const minSeparation = blockWidth + 12; // 12px minimum padding
-  
-  return chords.map((chord, index) => {
-    const nextChord = chords[index + 1];
-    if (!nextChord) return chord;
-    
-    const actualSeparation = Math.abs(nextChord.x - chord.x);
-    
-    if (actualSeparation < minSeparation) {
-      // Strategy 1: Reduce block width
-      const reducedWidth = Math.max(25, actualSeparation - 12);
-      
-      // Strategy 2: If still too cramped, use vertical stacking
-      if (reducedWidth < 35) {
-        return {
-          ...chord,
-          blockWidth: 35,
-          stackLevel: 1, // Move to second row
-          y: 50 // Offset vertically
-        };
-      }
-      
-      return { ...chord, blockWidth: reducedWidth };
-    }
-    
-    return chord;
-  });
-};
-```
-
-### Verdict for 106 BPM, 2 Chords/Bar
-
-**Current Implementation:** ⚠️ Technically works but risky
-**With Proposed Enhancements:** ✅ Robust and safe
-
-The key insight is that **106 BPM with 2 chords per bar sits right at the edge** of what the current 30-second window can handle safely. The proposed adaptive timeline scaling would provide much more comfortable spacing.
+The timeline uses a **center-based coordinate system** where the playhead is fixed at the horizontal center of the canvas.
+
+- `playheadX = canvas.width / 2`
+- Chords are positioned relative to the playhead based on their time difference from the video's `currentTime` and the adaptive `pixelsPerSecond` scale factor.
+- `x = playheadX + (timeDiff * timelineConfig.pixelsPerSecond)`

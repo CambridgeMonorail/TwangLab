@@ -312,15 +312,6 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     const canvas = canvasRef.current;
     if (!canvas || !timelineConfig) return;
 
-    // Pastel color palette (consistent saturation, no neon)
-    const pastelColors = [
-      { bg: '#B3C7F7', text: '#222222' }, // light blue
-      { bg: '#E6C7F7', text: '#222222' }, // soft purple
-      { bg: '#B3F7D8', text: '#222222' }, // light green
-      { bg: '#FFF7B3', text: '#222222' }, // pale yellow
-      { bg: '#F7B3C7', text: '#222222' }, // soft pink
-    ];
-
     timelineChords.forEach((chord, i) => {
       if (chord.x < timelineBar.barX - 50 || chord.x > timelineBar.barX + timelineBar.barWidth + 50) {
         return;
@@ -332,37 +323,28 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       const blockX = chord.x - blockWidth / 2;
       const blockY = timelineBar.barY + 10;
 
-      // Assign pastel color by chord index (stable, but could use hash for name)
-      const colorIdx = i % pastelColors.length;
-      let backgroundColor = pastelColors[colorIdx].bg;
-      let textColor = pastelColors[colorIdx].text;
+      // Default styling for upcoming chords
+      let backgroundColor: string | CanvasGradient | CanvasPattern = 'rgba(0, 0, 0, 0.5)';
+      let textColor = '#FFFFFF';
       let fontSize = 16;
       let fontWeight = '600';
+      let borderColor: string | null = 'rgba(255, 255, 255, 0.5)';
+      let borderWidth = 1;
 
-      // High-contrast text: use white on dark, black on light
-      // (For these pastels, black text is always readable, but check for future-proofing)
-      const isLight = (bg: string) => {
-        // Simple luminance check for hex colors
-        const hex = bg.replace('#', '');
-        const r = parseInt(hex.substring(0, 2), 16);
-        const g = parseInt(hex.substring(2, 4), 16);
-        const b = parseInt(hex.substring(4, 6), 16);
-        // Perceptual luminance
-        return (0.299 * r + 0.587 * g + 0.114 * b) > 180;
-      };
-      textColor = isLight(backgroundColor) ? '#222222' : '#FFFFFF';
-
-      // Highlight current chord
+      // State-based styling overrides
       if (chord.state === 'current') {
         backgroundColor = '#FFD700'; // Gold for current
         textColor = '#222222';
         fontSize = 20;
         fontWeight = 'bold';
+        borderColor = '#FFD700';
+        borderWidth = 2;
       } else if (chord.state === 'past') {
         backgroundColor = '#E0E0E0';
         textColor = '#B0B0B0';
         fontSize = 14;
         fontWeight = 'normal';
+        borderColor = null; // No border for past chords
       }
 
       // Draw chord block background with 4px border radius
@@ -370,10 +352,10 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 4);
       ctx.fill();
 
-      // Draw chord block border for current chord
-      if (chord.state === 'current') {
-        ctx.strokeStyle = '#FFD700';
-        ctx.lineWidth = 2;
+      // Draw chord block border
+      if (borderColor) {
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = borderWidth;
         drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 4);
         ctx.stroke();
       }

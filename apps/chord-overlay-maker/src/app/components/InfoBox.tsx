@@ -42,12 +42,13 @@ export const InfoBox: FC<InfoBoxProps> = ({ className = '' }) => {
   return (
     <div
       data-testid="info-box"
-      className={`absolute top-2 right-2 z-30 bg-card text-card-foreground rounded-lg shadow-lg font-sans min-w-[180px] max-w-xs whitespace-normal break-words px-4 py-2 backdrop-blur-sm ${className}`}
+      className={`absolute top-2 right-2 z-30 rounded-lg font-sans min-w-[180px] max-w-xs whitespace-normal break-words px-4 py-2 ${className}`}
       style={{
         fontFamily: 'Inter, Roboto, Helvetica, Arial, sans-serif',
         padding: '10px',
-        background: 'oklch(0.92 0.042 83.6 / 0.95)',
-        color: 'oklch(0.41 0.077 74.3)',
+        background: 'rgba(0, 0, 0, 0.5)',
+        color: '#FFFFFF',
+        border: '1px solid rgba(255, 255, 255, 0.5)',
       }}
     >
       <div className="text-xs font-semibold mb-1">Video Info</div>

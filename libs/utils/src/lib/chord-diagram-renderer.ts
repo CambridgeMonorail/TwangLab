@@ -70,7 +70,7 @@ export class ChordDiagramRenderer {
     colors: {
       background: '#ffffff',
       barres: '#1f2937',
-      fingers: '#3b82f6',
+      fingers: '#d015ff', // Default to purple
       fretboard: '#374151',
       stroke: '#1f2937',
       text: '#1f2937',
@@ -357,7 +357,7 @@ export class ChordDiagramRenderer {
       
       console.log(`   🔵 Finger dot: string ${stringNum} → x=${x}, fret ${fret} → y=${y}`);
       
-      return `<circle cx="${x}" cy="${y}" r="6" fill="#3b82f6" stroke="#1f2937" stroke-width="1"/>`;
+      return `<circle cx="${x}" cy="${y}" r="6" fill="${options.colors?.fingers || '#FFD700'}" stroke="#1f2937" stroke-width="1"/>`;
     }).join('');
     
     return `
@@ -433,6 +433,33 @@ export class ChordDiagramRenderer {
     this.defaultOptions = { ...this.defaultOptions, ...options };
     // Clear cache since default options changed
     this.clearCache();
+  }
+
+  /**
+   * Update theme colors for chord diagrams
+   * @param themeColors - Object containing theme color overrides
+   */
+  updateThemeColors(themeColors: { primary?: string; background?: string; text?: string }): void {
+    const colorUpdates: Partial<SVGuitarOptions> = {
+      colors: {
+        ...this.defaultOptions.colors,
+      }
+    };
+
+    if (themeColors.primary && colorUpdates.colors) {
+      colorUpdates.colors.fingers = themeColors.primary;
+    }
+    
+    if (themeColors.background && colorUpdates.colors) {
+      colorUpdates.colors.background = themeColors.background;
+    }
+    
+    if (themeColors.text && colorUpdates.colors) {
+      colorUpdates.colors.text = themeColors.text;
+      colorUpdates.colors.stroke = themeColors.text;
+    }
+
+    this.updateDefaultOptions(colorUpdates);
   }
 
   /**
