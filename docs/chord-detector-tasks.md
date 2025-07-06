@@ -10,31 +10,31 @@ Implementing automatic chord detection feature for MP4 files without companion J
 
 ### Phase 1: Dependencies & Setup
 
-- [ ] **TASK-CD-001**: Install `chord_detector` npm package
-- [ ] **TASK-CD-002**: Update `tsconfig.app.json` to include `webworker` types
-- [ ] **TASK-CD-003**: Configure Vite/build to handle WASM assets
-- [ ] **TASK-CD-004**: Update `project.json` assets configuration for WASM files
+- [x] **TASK-CD-001**: Install `chord_detector` npm package
+- [x] **TASK-CD-002**: Update `tsconfig.app.json` to include `webworker` types
+- [x] **TASK-CD-003**: Configure Vite/build to handle WASM assets
+- [x] **TASK-CD-004**: Update `project.json` assets configuration for WASM files
 
 ### Phase 2: Web Worker Implementation
 
-- [ ] **TASK-CD-005**: Create `apps/chord-overlay-maker/src/app/workers/` directory
-- [ ] **TASK-CD-006**: Implement `chord-worker.ts` with detectChords integration
-- [ ] **TASK-CD-007**: Add TypeScript types for worker message interface
-- [ ] **TASK-CD-008**: Test worker in isolation (basic functionality)
+- [x] **TASK-CD-005**: Create `apps/chord-overlay-maker/src/app/workers/` directory
+- [x] **TASK-CD-006**: Implement `chord-worker.ts` with detectChords integration
+- [x] **TASK-CD-007**: Add TypeScript types for worker message interface
+- [x] **TASK-CD-008**: Test worker in isolation (basic functionality)
 
 ### Phase 3: Audio Processing Pipeline
 
-- [ ] **TASK-CD-009**: Create audio decoding utility function (`decodeAudioData`)
-- [ ] **TASK-CD-010**: Implement PCM extraction and mono conversion
-- [ ] **TASK-CD-011**: Add audio format validation and error handling
-- [ ] **TASK-CD-012**: Test audio processing with sample MP4 files
+- [x] **TASK-CD-009**: Create audio decoding utility function (`decodeAudioData`)
+- [x] **TASK-CD-010**: Implement PCM extraction and mono conversion
+- [x] **TASK-CD-011**: Add audio format validation and error handling
+- [x] **TASK-CD-012**: Test audio processing with sample MP4 files
 
 ### Phase 4: UI Integration - File Loading Logic
 
-- [ ] **TASK-CD-013**: Modify file input handling to detect MP4 without JSON
-- [ ] **TASK-CD-014**: Implement sibling JSON file detection logic
-- [ ] **TASK-CD-015**: Add trigger logic for chord detection vs JSON loading
-- [ ] **TASK-CD-016**: Update file input UI to handle both scenarios
+- [x] **TASK-CD-013**: Modify file input handling to detect MP4 without JSON
+- [x] **TASK-CD-014**: Implement sibling JSON file detection logic
+- [x] **TASK-CD-015**: Add trigger logic for chord detection vs JSON loading
+- [x] **TASK-CD-016**: Update file input UI to handle both scenarios
 
 ### Phase 5: UI Integration - Progress & Feedback
 

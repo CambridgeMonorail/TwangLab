@@ -18,7 +18,7 @@ describe('SetupView', () => {
 
   it('should have accessible video file input', () => {
     const { getByLabelText } = renderSetupView();
-    const input = getByLabelText('Song File') as HTMLInputElement;
+    const input = getByLabelText('Song File (Audio/Video)') as HTMLInputElement;
     expect(input).toBeTruthy();
     expect(input.type).toBe('file');
     expect(input.accept).toBe('video/mp4,video/webm,video/ogg,video/mov,video/quicktime,video/*');
@@ -26,7 +26,7 @@ describe('SetupView', () => {
 
   it('should have accessible chord data input', () => {
     const { getByLabelText } = renderSetupView();
-    const input = getByLabelText('Chord Data') as HTMLInputElement;
+    const input = getByLabelText('Chord Data (Optional)') as HTMLInputElement;
     expect(input).toBeTruthy();
     expect(input.type).toBe('file');
     expect(input.accept).toBe('.json,application/json');

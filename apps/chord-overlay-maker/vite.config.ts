@@ -15,10 +15,14 @@ export default defineConfig(() => ({
     host: 'localhost',
   },
   plugins: [react(), nxViteTsPaths()],
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
+  // Enable worker support for chord detection
+  worker: {
+    plugins: [nxViteTsPaths()],
+  },
+  // Enable WASM support
+  optimizeDeps: {
+    exclude: ['chord_detector'],
+  },
   build: {
     outDir: './dist',
     emptyOutDir: true,

@@ -61,6 +61,7 @@
     "@radix-ui/react-tooltip": "^1.2.7",
     "@tonaljs/chord": "^6.1.1",
     "chord-fingering": "^1.0.2",
+    "chord_detector": "^1.0.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
