@@ -1,11 +1,25 @@
 import { FC, useCallback } from 'react';
 import { useChordMaker } from '../../context/ChordMakerContext';
 import { SongMetadata } from '../../types/data';
-import { Card, CardHeader, CardTitle, CardContent, Label, Input, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@chord-overlay-maker/ui';
+import { 
+  Card, 
+  CardHeader, 
+  CardTitle, 
+  CardContent, 
+  Label, 
+  Input, 
+  Select, 
+  SelectTrigger, 
+  SelectValue, 
+  SelectContent, 
+  SelectItem 
+} from '@chord-overlay-maker/ui';
+import { MUSICAL_KEYS, MUSIC_GENRES, BPM_CONSTRAINTS, STRING_CONSTRAINTS, findKeyByDisplayName, isValidKey } from '../../constants/metadata';
 
 /**
  * MetadataEditor component provides form inputs for editing song metadata.
  * Updates are applied immediately to the editing state and mark the editor as dirty.
+ * Uses single source of truth for metadata constraints and provides validation feedback.
  */
 export const MetadataEditor: FC = () => {
   const { state, setEditingMetadata, setEditorDirty } = useChordMaker();
@@ -23,7 +37,7 @@ export const MetadataEditor: FC = () => {
     const value = event.target.value;
     if (field === 'bpm') {
       const bpmValue = parseInt(value, 10);
-      if (!isNaN(bpmValue) && bpmValue >= 60 && bpmValue <= 200) {
+      if (!isNaN(bpmValue) && bpmValue >= BPM_CONSTRAINTS.min && bpmValue <= BPM_CONSTRAINTS.max) {
         updateMetadata({ [field]: bpmValue });
       } else if (value === '') {
         updateMetadata({ [field]: undefined });
@@ -37,12 +51,30 @@ export const MetadataEditor: FC = () => {
     updateMetadata({ [field]: value });
   }, [updateMetadata]);
 
+  // Get the normalized key value for the Select component
+  const getKeyValue = () => {
+    if (!editingMetadata?.key) return '';
+    // First check if it's already a valid key value
+    if (isValidKey(editingMetadata.key)) {
+      return editingMetadata.key;
+    }
+    // Try to find the key by display name
+    const normalized = findKeyByDisplayName(editingMetadata.key);
+    return normalized || '';
+  };
+
+  // Check if key is valid (for warning display)
+  const isKeyValid = () => {
+    if (!editingMetadata?.key) return true;
+    return isValidKey(editingMetadata.key) || findKeyByDisplayName(editingMetadata.key) !== null;
+  };
+
   return (
-    <Card>
+    <Card className="h-full flex flex-col">
       <CardHeader>
         <CardTitle>Song Information</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 flex-1">
         {/* Song Name */}
         <div className="space-y-2">
           <Label htmlFor="song-name">Song Name</Label>
@@ -52,8 +84,13 @@ export const MetadataEditor: FC = () => {
             placeholder="Enter song name"
             value={editingMetadata?.songName || ''}
             onChange={handleInputChange('songName')}
-            maxLength={100}
+            maxLength={STRING_CONSTRAINTS.songName.max}
           />
+          {editingMetadata?.songName && editingMetadata.songName.length > STRING_CONSTRAINTS.songName.max - 10 && (
+            <p className="text-xs text-muted-foreground">
+              {editingMetadata.songName.length}/{STRING_CONSTRAINTS.songName.max} characters
+            </p>
+          )}
         </div>
 
         {/* Band Name */}
@@ -65,51 +102,35 @@ export const MetadataEditor: FC = () => {
             placeholder="Enter band or artist name"
             value={editingMetadata?.bandName || ''}
             onChange={handleInputChange('bandName')}
-            maxLength={100}
+            maxLength={STRING_CONSTRAINTS.bandName.max}
           />
+          {editingMetadata?.bandName && editingMetadata.bandName.length > STRING_CONSTRAINTS.bandName.max - 10 && (
+            <p className="text-xs text-muted-foreground">
+              {editingMetadata.bandName.length}/{STRING_CONSTRAINTS.bandName.max} characters
+            </p>
+          )}
         </div>
 
         {/* Key */}
         <div className="space-y-2">
           <Label htmlFor="song-key">Key</Label>
-          <Select value={editingMetadata?.key || ''} onValueChange={handleSelectChange('key')}>
+          <Select value={getKeyValue()} onValueChange={handleSelectChange('key')}>
             <SelectTrigger>
               <SelectValue placeholder="Select key" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="C">C major</SelectItem>
-              <SelectItem value="C#">C# major</SelectItem>
-              <SelectItem value="Db">Db major</SelectItem>
-              <SelectItem value="D">D major</SelectItem>
-              <SelectItem value="D#">D# major</SelectItem>
-              <SelectItem value="Eb">Eb major</SelectItem>
-              <SelectItem value="E">E major</SelectItem>
-              <SelectItem value="F">F major</SelectItem>
-              <SelectItem value="F#">F# major</SelectItem>
-              <SelectItem value="Gb">Gb major</SelectItem>
-              <SelectItem value="G">G major</SelectItem>
-              <SelectItem value="G#">G# major</SelectItem>
-              <SelectItem value="Ab">Ab major</SelectItem>
-              <SelectItem value="A">A major</SelectItem>
-              <SelectItem value="A#">A# major</SelectItem>
-              <SelectItem value="Bb">Bb major</SelectItem>
-              <SelectItem value="B">B major</SelectItem>
-              <SelectItem value="Am">A minor</SelectItem>
-              <SelectItem value="A#m">A# minor</SelectItem>
-              <SelectItem value="Bbm">Bb minor</SelectItem>
-              <SelectItem value="Bm">B minor</SelectItem>
-              <SelectItem value="Cm">C minor</SelectItem>
-              <SelectItem value="C#m">C# minor</SelectItem>
-              <SelectItem value="Dm">D minor</SelectItem>
-              <SelectItem value="D#m">D# minor</SelectItem>
-              <SelectItem value="Ebm">Eb minor</SelectItem>
-              <SelectItem value="Em">E minor</SelectItem>
-              <SelectItem value="Fm">F minor</SelectItem>
-              <SelectItem value="F#m">F# minor</SelectItem>
-              <SelectItem value="Gm">G minor</SelectItem>
-              <SelectItem value="G#m">G# minor</SelectItem>
+              {Object.entries(MUSICAL_KEYS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
+          {editingMetadata?.key && !isKeyValid() && (
+            <p className="text-xs text-destructive">
+              Warning: "{editingMetadata.key}" is not a recognized key. Please select from the dropdown.
+            </p>
+          )}
         </div>
 
         {/* BPM */}
@@ -118,12 +139,17 @@ export const MetadataEditor: FC = () => {
           <Input
             id="bpm"
             type="number"
-            placeholder="Enter BPM"
+            placeholder={`Enter BPM (${BPM_CONSTRAINTS.min}-${BPM_CONSTRAINTS.max})`}
             value={editingMetadata?.bpm || ''}
             onChange={handleInputChange('bpm')}
-            min={60}
-            max={200}
+            min={BPM_CONSTRAINTS.min}
+            max={BPM_CONSTRAINTS.max}
           />
+          {editingMetadata?.bpm && (editingMetadata.bpm < BPM_CONSTRAINTS.min || editingMetadata.bpm > BPM_CONSTRAINTS.max) && (
+            <p className="text-xs text-destructive">
+              BPM must be between {BPM_CONSTRAINTS.min} and {BPM_CONSTRAINTS.max}
+            </p>
+          )}
         </div>
 
         {/* Genre */}
@@ -134,28 +160,18 @@ export const MetadataEditor: FC = () => {
               <SelectValue placeholder="Select genre" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Rock">Rock</SelectItem>
-              <SelectItem value="Pop">Pop</SelectItem>
-              <SelectItem value="Blues">Blues</SelectItem>
-              <SelectItem value="Jazz">Jazz</SelectItem>
-              <SelectItem value="Country">Country</SelectItem>
-              <SelectItem value="Folk">Folk</SelectItem>
-              <SelectItem value="Classical">Classical</SelectItem>
-              <SelectItem value="Alternative">Alternative</SelectItem>
-              <SelectItem value="Indie">Indie</SelectItem>
-              <SelectItem value="Funk">Funk</SelectItem>
-              <SelectItem value="Soul">Soul</SelectItem>
-              <SelectItem value="R&B">R&B</SelectItem>
-              <SelectItem value="Electronic">Electronic</SelectItem>
-              <SelectItem value="Hip-Hop">Hip-Hop</SelectItem>
-              <SelectItem value="Reggae">Reggae</SelectItem>
-              <SelectItem value="Metal">Metal</SelectItem>
-              <SelectItem value="Punk">Punk</SelectItem>
-              <SelectItem value="Gospel">Gospel</SelectItem>
-              <SelectItem value="Bluegrass">Bluegrass</SelectItem>
-              <SelectItem value="Other">Other</SelectItem>
+              {MUSIC_GENRES.map((genre) => (
+                <SelectItem key={genre} value={genre}>
+                  {genre}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
+          {editingMetadata?.genre && !MUSIC_GENRES.includes(editingMetadata.genre as typeof MUSIC_GENRES[number]) && (
+            <p className="text-xs text-destructive">
+              Warning: "{editingMetadata.genre}" is not a recognized genre. Please select from the dropdown.
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>

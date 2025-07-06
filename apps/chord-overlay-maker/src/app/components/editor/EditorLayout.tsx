@@ -20,7 +20,7 @@ export const EditorLayout: FC = () => {
         </div>
 
         {/* Metadata Editor Sidebar */}
-        <div className="w-full lg:w-80 flex-shrink-0">
+        <div className="w-full lg:w-80 flex-shrink-0 flex">
           <MetadataEditor />
         </div>
       </div>

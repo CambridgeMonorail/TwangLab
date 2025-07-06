@@ -174,8 +174,8 @@ export const ChordCarousel: FC = () => {
             {/* Chord timeline */}
             <div 
               ref={scrollContainerRef}
-              className="flex gap-3 px-4 pb-4 overflow-x-auto flex-1 items-start"
-              style={{ scrollbarWidth: 'thin' }}
+              className="flex gap-3 px-4 pb-4 overflow-x-auto flex-1 items-start [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:bg-slate-700 [&::-webkit-scrollbar-thumb]:bg-slate-500 [&::-webkit-scrollbar-thumb]:rounded-md hover:[&::-webkit-scrollbar-thumb]:bg-slate-400"
+              style={{ scrollbarWidth: 'thin', scrollbarColor: '#64748b #374151' }}
             >
               {sortedChords.map((chord, index) => (
                 <ChordCarouselItem

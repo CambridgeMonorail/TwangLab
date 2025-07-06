@@ -13,7 +13,7 @@ describe('HelpView', () => {
 
     expect(getByText('JSON Chord Data Format Guide')).toBeTruthy();
     expect(getByText('Simple Format')).toBeTruthy();
-    expect(getByText('Enhanced Format with Metadata (Option 1)')).toBeTruthy();
-    expect(getByText('Enhanced Format with Metadata (Option 2)')).toBeTruthy();
+    expect(getByText('Enhanced Format with Metadata')).toBeTruthy();
+    expect(getByText('JSON Schema Validation')).toBeTruthy();
   });
 });

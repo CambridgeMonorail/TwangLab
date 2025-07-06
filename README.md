@@ -136,10 +136,41 @@ chord-overlay-maker/
   ```
 
   **Metadata Fields (all optional):**
-  - `songName`: Name of the song
-  - `bandName`: Artist or band name
-  - `key`: Musical key (e.g., "C major", "Am")
-  - `bpm`: Beats per minute
+  - `songName`: Name of the song (max 100 characters)
+  - `bandName`: Artist or band name (max 100 characters)
+  - `key`: Musical key - must be one of the supported values (see below)
+  - `bpm`: Beats per minute (60-200)
+  - `genre`: Music genre - must be one of the supported values (see below)
+
+  #### Supported Keys
+
+  The application supports the following musical keys (case-sensitive):
+
+  **Major Keys:**
+  - `C`, `C#`, `Db`, `D`, `D#`, `Eb`, `E`, `F`, `F#`, `Gb`, `G`, `G#`, `Ab`, `A`, `A#`, `Bb`, `B`
+
+  **Minor Keys:**
+  - `Am`, `A#m`, `Bbm`, `Bm`, `Cm`, `C#m`, `Dm`, `D#m`, `Ebm`, `Em`, `Fm`, `F#m`, `Gm`, `G#m`
+
+  You can also use display names like `"C major"` or `"A minor"` in your JSON - the application will automatically convert them to the short form.
+
+  #### Supported Genres
+
+  The application supports the following music genres (case-sensitive):
+  
+  `Rock`, `Pop`, `Blues`, `Jazz`, `Country`, `Folk`, `Classical`, `Alternative`, `Indie`, `Funk`, `Soul`, `R&B`, `Electronic`, `Hip-Hop`, `Reggae`, `Metal`, `Punk`, `Gospel`, `Bluegrass`, `Other`
+
+  #### Validation
+
+  When you upload a JSON file with metadata:
+  - **Invalid keys or genres** will show red validation errors in the UI
+  - **Display names** (like "C major") will be automatically converted to short form (like "C")
+  - **Invalid BPM values** outside the 60-200 range will show validation errors
+  - **Text fields** exceeding 100 characters will be truncated
+
+  #### JSON Schema
+
+  For developers and advanced users, a complete JSON Schema is available at [`docs/chord-data-schema.json`](docs/chord-data-schema.json). This schema can be used with JSON validators or IDEs that support JSON Schema for automatic validation and autocomplete when creating chord data files.
 
 ### 2. Playback Controls
 
