@@ -54,8 +54,8 @@
     --font-weight-semibold: 700;
     --font-weight-bold: 800;
     --font-sans: 'Inter', sans-serif;
-    --font-display: 'Ranchers', system-ui, sans-serif;
-    --font-bubble: 'Rubik Bubbles', 'Ranchers', cursive;
+    --font-display: 'Pump W04 Medium', system-ui, sans-serif;
+    --font-bubble: 'Rubik Bubbles', 'Pump W04 Medium', cursive;
     
     /* Shadow definitions */
     --shadow-xs: 0 2px 0 0 var(--border);
