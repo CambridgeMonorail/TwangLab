@@ -6,6 +6,7 @@ import { SetupView } from './components/SetupView';
 import { PlaybackView } from './components/PlaybackView';
 import { HelpView } from './components/HelpView';
 import { ChordsPage } from './components/chords/ChordsPage';
+import { EditorView } from './components/editor/EditorView';
 
 function AppContent() {
   const { state, setActiveTab } = useChordMaker();
@@ -19,6 +20,8 @@ function AppContent() {
         return <SetupView />;
       case 'playback':
         return <PlaybackView />;
+      case 'editor':
+        return <EditorView />;
       case 'help':
         return <HelpView />;
       case 'chords':

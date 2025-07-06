@@ -16,6 +16,11 @@ interface ChordMakerContextType {
   setVideoDimensions: (dimensions: { width: number; height: number } | null) => void;
   setShowDiagrams: (show: boolean) => void;
   setDiagramSize: (size: 'small' | 'medium' | 'large') => void;
+  // Editor-specific methods
+  setEditingChords: (chords: Chord[]) => void;
+  setEditingMetadata: (metadata: SongMetadata | null) => void;
+  setEditorDirty: (isDirty: boolean) => void;
+  initializeEditor: () => void;
 }
 
 // Create the context with undefined as default value
@@ -44,6 +49,31 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
     diagramSettings: { ...prev.diagramSettings, diagramSize } 
   })), []);
 
+  // Editor-specific setter functions
+  const setEditingChords = useCallback((editingChords: Chord[]) => setState(prev => ({
+    ...prev,
+    editorState: { ...prev.editorState, editingChords }
+  })), []);
+
+  const setEditingMetadata = useCallback((editingMetadata: SongMetadata | null) => setState(prev => ({
+    ...prev,
+    editorState: { ...prev.editorState, editingMetadata }
+  })), []);
+
+  const setEditorDirty = useCallback((isDirty: boolean) => setState(prev => ({
+    ...prev,
+    editorState: { ...prev.editorState, isDirty }
+  })), []);
+
+  const initializeEditor = useCallback(() => setState(prev => ({
+    ...prev,
+    editorState: {
+      isDirty: false,
+      editingChords: [...prev.chords], // Deep copy of current chords
+      editingMetadata: prev.metadata ? { ...prev.metadata } : null, // Deep copy of metadata
+    }
+  })), []);
+
   return (
     <ChordMakerContext.Provider value={{
       state,
@@ -58,6 +88,10 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
       setVideoDimensions,
       setShowDiagrams,
       setDiagramSize,
+      setEditingChords,
+      setEditingMetadata,
+      setEditorDirty,
+      initializeEditor,
     }}>
       {children}
     </ChordMakerContext.Provider>

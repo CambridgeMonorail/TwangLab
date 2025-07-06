@@ -16,4 +16,9 @@ export const INITIAL_APP_STATE: AppState = {
     showDiagrams: true, // Show diagrams by default
     diagramSize: 'medium', // Default to medium size
   },
+  editorState: {
+    isDirty: false, // No unsaved changes initially
+    editingChords: [], // Empty chord array for editing
+    editingMetadata: null, // No metadata being edited initially
+  },
 };

@@ -1,6 +1,6 @@
 import { Chord, SongMetadata } from './data';
 
-export type TabValue = 'setup' | 'playback' | 'help' | 'chords';
+export type TabValue = 'setup' | 'playback' | 'help' | 'chords' | 'editor';
 
 // AppState interface provides a comprehensive blueprint for the entire global state
 // of the TwangerWang application
@@ -20,5 +20,10 @@ export interface AppState {
   diagramSettings: {
     showDiagrams: boolean; // Whether to display chord diagrams
     diagramSize: 'small' | 'medium' | 'large'; // Size of chord diagrams
+  };
+  editorState: {
+    isDirty: boolean; // Track unsaved changes
+    editingChords: Chord[]; // Local copy for editing
+    editingMetadata: SongMetadata | null; // Local copy for editing
   };
 }
