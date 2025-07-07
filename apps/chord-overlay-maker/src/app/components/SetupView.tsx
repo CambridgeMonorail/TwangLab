@@ -219,10 +219,14 @@ export const SetupView: FC = () => {
       console.log('✅ Created song file URL:', videoUrl);
       setVideoUrl(videoUrl);
       
-      // AUTO-DETECT: Always trigger automatic chord detection for song files
-      // This is the main feature - when a user uploads a song, we automatically detect chords
-      console.log('🎵 Starting automatic chord detection for uploaded song');
-      await detectChordsFromVideo(file);
+      // AUTO-DETECT: Only trigger automatic chord detection if user hasn't uploaded their own chord data
+      // This respects user's preference to provide their own chord data
+      if (state.chords.length === 0) {
+        console.log('🎵 Starting automatic chord detection for uploaded song (no existing chord data)');
+        await detectChordsFromVideo(file);
+      } else {
+        console.log('⏭️ Skipping automatic chord detection - user has already uploaded chord data');
+      }
       
     } catch (error) {
       console.error('❌ Error processing song file:', error);

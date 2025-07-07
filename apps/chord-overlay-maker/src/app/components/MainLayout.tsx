@@ -36,7 +36,7 @@ export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChan
       <div className="container mx-auto px-4 py-12 max-w-6xl relative z-10">
         <header
           data-testid="app-header"
-          className="mb-16 md:mb-24 text-center relative"
+          className="mb-16 md:mb-[48px] text-center relative"
         >
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-6">
             {APP_NAME}
