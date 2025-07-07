@@ -95,9 +95,6 @@ importers:
       chord-fingering:
         specifier: ^1.0.2
         version: 1.0.2
-      chord_detector:
-        specifier: ^1.0.5
-        version: 1.0.5
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -4074,9 +4071,6 @@ packages:
 
   chord-fingering@1.0.2:
     resolution: {integrity: sha512-ZzKQN4Ah6V8rqX9NBtIyN539BQNvvhxgKlO4z2t1/ksxVNk4/piyV08TSg39Y7TDDhKgGgXWYH0y5Y28GW49Ng==}
-
-  chord_detector@1.0.5:
-    resolution: {integrity: sha512-Oy4G091JUqeZWhwRDhqP3OK+cSMVxFFwmyISAzAjHrZM8MN/9H/u9U1J2/fzghQxytdU22p6YN6Z8GbXg32QOA==}
 
   chrome-trace-event@1.0.4:
     resolution: {integrity: sha512-rNjApaLzuwaOTjCiT8lSDdGN1APCiqkChLMJxJPWLunPAt5fy8xgU9/jNOchV84wfIxrA0lRQB7oCT8jrn/wrQ==}
@@ -11909,8 +11903,6 @@ snapshots:
       '@tonaljs/tonal': 3.7.5
       array.prototype.flatmap: 1.3.3
       string.prototype.matchall: 4.0.12
-
-  chord_detector@1.0.5: {}
 
   chrome-trace-event@1.0.4: {}
 

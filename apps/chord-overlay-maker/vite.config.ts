@@ -20,9 +20,9 @@ export default defineConfig(() => ({
     format: 'es',
     plugins: () => [nxViteTsPaths()],
   },
-  // Enable WASM support and exclude problematic packages
+  // Vite optimization configuration
   optimizeDeps: {
-    exclude: ['chord_detector'],
+    // No exclusions needed for chord detection (using custom implementation)
   },
   build: {
     outDir: './dist',
@@ -32,7 +32,7 @@ export default defineConfig(() => ({
       transformMixedEsModules: true,
     },
     rollupOptions: {
-      external: ['fs', 'path'], // Externalize Node.js modules
+      // No external modules needed for chord detection
     },
   },
   test: {
