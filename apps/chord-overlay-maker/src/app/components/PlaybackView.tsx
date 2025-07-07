@@ -4,10 +4,14 @@ import { PlaybackControls } from './PlaybackControls';
 import { useChordMaker } from '../context/ChordMakerContext';
 
 export const PlaybackView: FC = () => {
+  console.log('🎮 PlaybackView rendering');
+  
   const { setActiveTab } = useChordMaker();
 
   // No need to reset video dimensions - let the VideoPlayer handle loading properly
   // The problematic effect was causing the "no video dimensions available" error
+
+  console.log('🎮 PlaybackView rendering VideoContainer and PlaybackControls');
 
   return (
     <div className="flex flex-col items-center space-y-4">

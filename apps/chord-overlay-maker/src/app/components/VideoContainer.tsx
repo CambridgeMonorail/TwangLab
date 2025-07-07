@@ -14,25 +14,35 @@ export type VideoContainerProps = {
  * to provide proper positioning and layering of the video and chord overlay.
  */
 export const VideoContainer: FC<VideoContainerProps> = ({ className = '' }) => {
+  console.log('🎬 VideoContainer rendering');
 
-  return (
-    <div
-      data-testid="video-container"
-      className={`relative w-full aspect-video bg-black rounded-lg overflow-hidden ${className}`}
-      style={{ minHeight: 0 }}
-    >
-      {/* Song title display overlay (top left) */}
-      <SongTitleDisplay />
-      {/* Info box overlay (top right) */}
-      <InfoBox />
-      {/* Video and placeholder fill the container absolutely */}
-      <div className="absolute inset-0 w-full h-full">
-        <VideoPlayer />
-        {/* Render ChordOverlay whenever we have chords, regardless of video state */}
-        <ChordOverlay />
-        {/* Subtle vignette overlay (topmost) */}
-        <VignetteOverlay />
+  try {
+    return (
+      <div
+        data-testid="video-container"
+        className={`relative w-full aspect-video bg-black rounded-lg overflow-hidden ${className}`}
+        style={{ minHeight: 0 }}
+      >
+        {/* Song title display overlay (top left) */}
+        <SongTitleDisplay />
+        {/* Info box overlay (top right) */}
+        <InfoBox />
+        {/* Video and placeholder fill the container absolutely */}
+        <div className="absolute inset-0 w-full h-full">
+          <VideoPlayer />
+          {/* Render ChordOverlay whenever we have chords, regardless of video state */}
+          <ChordOverlay />
+          {/* Subtle vignette overlay (topmost) */}
+          <VignetteOverlay />
+        </div>
       </div>
-    </div>
-  );
+    );
+  } catch (error) {
+    console.error('💥 Error in VideoContainer:', error);
+    return (
+      <div className="flex items-center justify-center w-full h-full bg-red-100 text-red-800">
+        Error rendering video container: {error instanceof Error ? error.message : 'Unknown error'}
+      </div>
+    );
+  }
 };

@@ -21,6 +21,8 @@ type TimelineChord = {
  * It synchronizes with the video playback to display the current chord prominently and upcoming chords as preview.
  */
 export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
+  console.log('🚀 ChordOverlay component mounting/rendering');
+  
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number | null>(null);
   const { state } = useChordMaker();
@@ -29,46 +31,88 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
   // Cache for chord diagram images to avoid reloading during playback
   const diagramCache = useRef<Map<string, HTMLImageElement>>(new Map());
 
+  console.log('🚀 ChordOverlay state on render:', {
+    hasChords: state.chords.length > 0,
+    chordsCount: state.chords.length,
+    canvasDimensions
+  });
+
   // Initialize chord diagram services (memoized to avoid recreation on each render)
-  const chordMappingService = useMemo(() => new ChordMappingService(), []);
-  const chordDiagramRenderer = useMemo(() => new ChordDiagramRenderer(), []);
+  const chordMappingService = useMemo(() => {
+    try {
+      console.log('🔧 Creating ChordMappingService');
+      const service = new ChordMappingService();
+      console.log('✅ ChordMappingService created successfully');
+      return service;
+    } catch (error) {
+      console.error('💥 Error creating ChordMappingService:', error);
+      throw error;
+    }
+  }, []);
+  
+  const chordDiagramRenderer = useMemo(() => {
+    try {
+      console.log('🔧 Creating ChordDiagramRenderer');
+      const renderer = new ChordDiagramRenderer();
+      console.log('✅ ChordDiagramRenderer created successfully');
+      return renderer;
+    } catch (error) {
+      console.error('💥 Error creating ChordDiagramRenderer:', error);
+      throw error;
+    }
+  }, []);
 
   // Debug logging to see what's happening with the chord data
   useEffect(() => {
-    console.log('🎵 ChordOverlay state debug:', {
-      hasChords: state.chords.length > 0,
-      chordsCount: state.chords.length,
-      firstFewChords: state.chords.slice(0, 3),
-      hasVideoDimensions: !!state.videoDimensions,
-      videoDimensions: state.videoDimensions,
-      currentTime: state.currentTime,
-      isPlaying: state.isPlaying
-    });
+    try {
+      console.log('🎵 ChordOverlay state debug START');
+      console.log('🎵 ChordOverlay state debug:', {
+        hasChords: state.chords.length > 0,
+        chordsCount: state.chords.length,
+        firstFewChords: state.chords.slice(0, 3),
+        hasVideoDimensions: !!state.videoDimensions,
+        videoDimensions: state.videoDimensions,
+        currentTime: state.currentTime,
+        isPlaying: state.isPlaying
+      });
+      console.log('🎵 ChordOverlay state debug END');
+    } catch (error) {
+      console.error('💥 Error in ChordOverlay state debug:', error);
+    }
   }, [state.chords, state.videoDimensions, state.currentTime, state.isPlaying]);
 
   // Calculate adaptive timeline configuration
   const timelineConfig = useMemo((): TimelineConfig | null => {
-    if (state.chords.length === 0) {
-      console.log('🚫 Timeline config null because no chords available');
-      return null;
-    }
+    try {
+      console.log('📐 Timeline config calculation START');
+      
+      if (state.chords.length === 0) {
+        console.log('🚫 Timeline config null because no chords available');
+        return null;
+      }
 
-    // Don't create config if canvas has no dimensions yet
-    if (canvasDimensions.width === 0 || canvasDimensions.height === 0) {
-      console.log('🚫 Timeline config null because canvas has no dimensions:', {
+      // Don't create config if canvas has no dimensions yet
+      if (canvasDimensions.width === 0 || canvasDimensions.height === 0) {
+        console.log('🚫 Timeline config null because canvas has no dimensions:', {
+          width: canvasDimensions.width,
+          height: canvasDimensions.height
+        });
+        return null;
+      }
+
+      console.log('✅ Creating timeline config with canvas dimensions:', {
         width: canvasDimensions.width,
-        height: canvasDimensions.height
+        height: canvasDimensions.height,
+        chordsLength: state.chords.length
       });
+
+      const config = createTimelineConfig(canvasDimensions.width, state.chords, state.metadata || undefined);
+      console.log('📐 Timeline config calculation END - SUCCESS');
+      return config;
+    } catch (error) {
+      console.error('💥 Error in timelineConfig calculation:', error);
       return null;
     }
-
-    console.log('✅ Creating timeline config with canvas dimensions:', {
-      width: canvasDimensions.width,
-      height: canvasDimensions.height,
-      chordsLength: state.chords.length
-    });
-
-    return createTimelineConfig(canvasDimensions.width, state.chords, state.metadata || undefined);
   }, [state.chords, state.metadata, canvasDimensions]);
 
   // Debug the timeline configuration
@@ -91,65 +135,90 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
    * Returns chords with calculated screen positions based on time.
    */
   const getTimelineChords = useCallback((): TimelineChord[] => {
-    if (state.chords.length === 0 || !timelineConfig) {
-      console.log('🚫 getTimelineChords early return:', {
-        hasChords: state.chords.length > 0,
-        hasTimelineConfig: !!timelineConfig
-      });
-      return [];
-    }
-
-    const canvas = canvasRef.current;
-    if (!canvas) {
-      console.log('🚫 getTimelineChords no canvas');
-      return [];
-    }
-
-    const playheadX = canvas.width / 2; // Fixed playhead position at center
-
-    // Calculate positions for all chords relative to current time
-    const timelineChords = state.chords.map(chord => {
-      // Skip chords without names
-      if (!chord.name) {
-        return null;
-      }
+    try {
+      console.log('🎼 getTimelineChords START');
       
-      const timeDiff = chord.time - state.currentTime;
-      const x = playheadX + (timeDiff * timelineConfig.pixelsPerSecond);
-
-      // Determine chord state
-      let chordState: 'past' | 'current' | 'upcoming';
-      if (chord.time <= state.currentTime) {
-        // Check if this is the most recent chord that has passed
-        const isCurrentChord = state.chords
-          .filter(c => c.time <= state.currentTime && c.name)
-          .sort((a, b) => b.time - a.time)[0] === chord;
-        chordState = isCurrentChord ? 'current' : 'past';
-      } else {
-        chordState = 'upcoming';
+      if (state.chords.length === 0 || !timelineConfig) {
+        console.log('🚫 getTimelineChords early return:', {
+          hasChords: state.chords.length > 0,
+          hasTimelineConfig: !!timelineConfig
+        });
+        return [];
       }
 
-      return {
-        name: chord.name,
-        time: chord.time,
-        x,
-        state: chordState,
-        timeUntil: chord.time - state.currentTime,
-        visible: x > -100 && x < canvas.width + 100 // Include slight buffer for smooth transitions
-      };
-    }).filter((chord): chord is TimelineChord => chord !== null && chord.visible);
-    
-    console.log('🎼 getTimelineChords result:', {
-      totalChords: state.chords.length,
-      visibleChords: timelineChords.length,
-      currentTime: state.currentTime,
-      playheadX,
-      pixelsPerSecond: timelineConfig.pixelsPerSecond,
-      canvasWidth: canvas.width,
-      firstFewVisible: timelineChords.slice(0, 3)
-    });
-    
-    return timelineChords;
+      const canvas = canvasRef.current;
+      if (!canvas) {
+        console.log('🚫 getTimelineChords no canvas');
+        return [];
+      }
+
+      console.log('🎼 Processing chords, canvas size:', {
+        canvasWidth: canvas.width,
+        canvasHeight: canvas.height,
+        chordsCount: state.chords.length
+      });
+
+      const playheadX = canvas.width / 2; // Fixed playhead position at center
+
+      // Calculate positions for all chords relative to current time
+      const timelineChords = state.chords.map((chord, index) => {
+        try {
+          console.log(`🎵 Processing chord ${index}:`, chord);
+          
+          // Skip chords without names
+          if (!chord.name) {
+            console.log(`⚠️ Skipping chord ${index} - no name`);
+            return null;
+          }
+          
+          const timeDiff = chord.time - state.currentTime;
+          const x = playheadX + (timeDiff * timelineConfig.pixelsPerSecond);
+
+          // Determine chord state
+          let chordState: 'past' | 'current' | 'upcoming';
+          if (chord.time <= state.currentTime) {
+            // Check if this is the most recent chord that has passed
+            const isCurrentChord = state.chords
+              .filter(c => c.time <= state.currentTime && c.name)
+              .sort((a, b) => b.time - a.time)[0] === chord;
+            chordState = isCurrentChord ? 'current' : 'past';
+          } else {
+            chordState = 'upcoming';
+          }
+
+          const result = {
+            name: chord.name,
+            time: chord.time,
+            x,
+            state: chordState,
+            timeUntil: chord.time - state.currentTime,
+            visible: x > -100 && x < canvas.width + 100 // Include slight buffer for smooth transitions
+          };
+          
+          console.log(`✅ Processed chord ${index}:`, result);
+          return result;
+        } catch (error) {
+          console.error(`💥 Error processing chord ${index}:`, error);
+          return null;
+        }
+      }).filter((chord): chord is TimelineChord => chord !== null && chord.visible);
+      
+      console.log('🎼 getTimelineChords result:', {
+        totalChords: state.chords.length,
+        visibleChords: timelineChords.length,
+        currentTime: state.currentTime,
+        playheadX,
+        pixelsPerSecond: timelineConfig.pixelsPerSecond,
+        canvasWidth: canvas.width,
+        firstFewVisible: timelineChords.slice(0, 3)
+      });
+      
+      console.log('🎼 getTimelineChords END - SUCCESS');
+      return timelineChords;
+    } catch (error) {
+      console.error('💥 Error in getTimelineChords:', error);
+      return [];
+    }
   }, [state.chords, state.currentTime, timelineConfig]);
 
   /**
@@ -225,6 +294,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
 
   /**
    * Render a chord diagram above a chord block using cached images for smooth playback
+   * ULTRA MEMORY OPTIMIZATION: Aggressive limits for complex songs with many unique chords
    * @param ctx - Canvas rendering context
    * @param chord - Timeline chord information
    * @param blockX - X position of the chord block
@@ -239,197 +309,376 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     blockWidth: number
   ) => {
     try {
+      // Check if diagrams are enabled
+      if (!state.diagramSettings.showDiagrams) {
+        console.log(`� Diagrams disabled - skipping chord diagram for ${chord.name}`);
+        return;
+      }
+      
+      // ULTRA AGGRESSIVE: Emergency memory protection for complex songs
+      if (diagramCache.current.size > 15) {
+        console.log(`🚨 EMERGENCY: Cache size (${diagramCache.current.size}) exceeded hard limit (15), clearing ALL cache`);
+        diagramCache.current.clear();
+      }
+      
+      // MUSICAL OPTIMIZATION: Get unique chords in the song for smarter cache management
+      const uniqueChords = Array.from(new Set(
+        state.chords
+          .map(c => c.name)
+          .filter(name => name && name.trim() !== '')
+      ));
+      
+      // ULTRA AGGRESSIVE SIZING: Much smaller cache for complex songs
+      const ULTRA_SMART_CACHE_SIZE = uniqueChords.length > 15 ? 8 : Math.min(uniqueChords.length + 3, 12);
+      
+      if (diagramCache.current.size > ULTRA_SMART_CACHE_SIZE) {
+        console.log(`🧹 Cache size (${diagramCache.current.size}) exceeded ultra limit (${ULTRA_SMART_CACHE_SIZE}), aggressive cleanup`);
+        // For complex songs, keep only the most recent 50% of cache entries
+        const entries = Array.from(diagramCache.current.entries());
+        const toKeep = Math.floor(ULTRA_SMART_CACHE_SIZE / 2);
+        const toRemove = entries.slice(0, entries.length - toKeep);
+        toRemove.forEach(([key]) => {
+          diagramCache.current.delete(key);
+        });
+        console.log(`🧹 Ultra cleanup: removed ${toRemove.length}, keeping ${diagramCache.current.size}`);
+      }
+      
+      // ULTRA AGGRESSIVE VISIBILITY: Only render current chord and very close upcoming chords
+      if (chord.state === 'past' || chord.timeUntil > 10) {
+        console.log(`⏭️ Ultra filter: Skipping diagram for ${chord.name} (state: ${chord.state}, timeUntil: ${chord.timeUntil})`);
+        return;
+      }
+      
+      // Skip diagrams entirely for very complex songs during active playback
+      if (uniqueChords.length > 20 && state.isPlaying && chord.state !== 'current') {
+        console.log(`⚠️ Complex song mode: Only showing current chord diagram during playback (${chord.name} skipped)`);
+        return;
+      }
+      
       // Get chord fingering data
       const fingering = chordMappingService.getChordFingering(chord.name);
       
       if (!fingering) {
-        // No fingering available, skip diagram rendering
+        console.log(`⚠️ No fingering available for: ${chord.name}, skipping diagram`);
         return;
       }
+      
+      console.log(`✅ Got fingering for: ${chord.name}`, fingering);
 
       // Calculate diagram size based on user preference
       const sizeMultiplier = state.diagramSettings.diagramSize === 'small' ? 0.7 
         : state.diagramSettings.diagramSize === 'large' ? 1.3 : 1.0;
       
+      console.log(`📏 Size calculation for ${chord.name}:`, {
+        diagramSize: state.diagramSettings.diagramSize,
+        sizeMultiplier,
+        blockWidth
+      });
+      
       // Calculate diagram position (above the chord block)
-      const baseDiagramWidth = Math.min(blockWidth * 0.8, 60); // Scale with block but max 60px
+      const baseDiagramWidth = Math.min(blockWidth * 0.8, 55); // Slightly smaller for better performance
       const diagramWidth = baseDiagramWidth * sizeMultiplier;
-      const diagramHeight = diagramWidth * 1.2; // 1.2 aspect ratio for guitar diagrams
+      const diagramHeight = diagramWidth * 1.15; // Slightly more compact aspect ratio
       const diagramX = chord.x - diagramWidth / 2;
-      const diagramY = blockY - diagramHeight - 15; // 15px gap above chord block
+      const diagramY = blockY - diagramHeight - 12; // Reduced gap for compactness
+
+      console.log(`📐 Diagram dimensions for ${chord.name}:`, {
+        diagramWidth,
+        diagramHeight,
+        diagramX,
+        diagramY
+      });
 
       // Create cache key that includes size for proper caching
       const cacheKey = `${chord.name}-${diagramWidth.toFixed(0)}`;
+      console.log(`🔑 Cache key for ${chord.name}: ${cacheKey}`);
       
       // Check if we have a cached image for this chord diagram
       const cachedImage = diagramCache.current.get(cacheKey);
       if (cachedImage && cachedImage.complete && cachedImage.naturalWidth > 0) {
+        console.log(`💨 Using cached image for ${chord.name}`);
         // Use cached image - draw immediately for smooth playback
         ctx.drawImage(cachedImage, diagramX, diagramY, diagramWidth, diagramHeight);
+        console.log(`✅ Drew cached image for ${chord.name}`);
         return;
       }
 
-      // No cached image - create one asynchronously, but don't block rendering
-      // Get responsive diagram options based on size
-      const diagramOptions = chordDiagramRenderer.getResponsiveOptions(diagramWidth);
-      diagramOptions.width = diagramWidth;
-      diagramOptions.height = diagramHeight;
+      console.log(`🔄 No cached image for ${chord.name}, creating new one`);
+
+      // ULTRA MEMORY OPTIMIZATION: Even smaller, more compact diagram options for complex songs
+      const diagramOptions = {
+        width: Math.min(diagramWidth, uniqueChords.length > 15 ? 40 : 50), // Much smaller for complex songs
+        height: Math.min(diagramHeight, uniqueChords.length > 15 ? 50 : 60), // Much smaller for complex songs
+        style: {
+          strokeWidth: 1,
+          stringSpacing: uniqueChords.length > 15 ? 4 : 5, // Tighter spacing for complex songs
+          fretSpacing: uniqueChords.length > 15 ? 5 : 6, // Tighter spacing for complex songs
+          backgroundColor: 'transparent',
+          fontFamily: 'Arial, sans-serif',
+          fontSize: uniqueChords.length > 15 ? 6 : 8, // Smaller font for complex songs
+          color: '#000000',
+          titleFontSize: uniqueChords.length > 15 ? 8 : 10, // Smaller title for complex songs
+          nutSize: 2, // Smaller nut
+          barreStrokeWidth: 1.5,
+          fretLabelSize: uniqueChords.length > 15 ? 5 : 6,
+          stringLabelSize: uniqueChords.length > 15 ? 4 : 5,
+          tuningLabelSize: uniqueChords.length > 15 ? 4 : 5,
+        }
+      };
+
+      console.log(`⚙️ Optimized diagram options for ${chord.name}:`, diagramOptions);
+
+      // PRIORITIZATION: Check if this chord is commonly used in the song
+      const chordFrequency = state.chords.filter(c => c.name === chord.name).length;
+      const isCommonChord = chordFrequency >= 3; // Appears 3+ times
+      console.log(`📊 Chord ${chord.name} frequency: ${chordFrequency}, common: ${isCommonChord}`);
 
       // Render the chord diagram to SVG (async - will populate cache for next frame)
+      console.log(`🎨 Starting async diagram rendering for ${chord.name}`);
       chordDiagramRenderer.renderChordDiagram(
         chord.name,
         fingering,
         diagramOptions
       ).then(result => {
-        // Create a new image element for the cache
-        const img = new Image();
-        
-        img.onload = () => {
-          // Successfully loaded - add to cache
-          diagramCache.current.set(cacheKey, img);
-        };
+        try {
+          console.log(`🎨 Async diagram rendering completed for ${chord.name}`);
+          
+          // ULTRA STRICT MEMORY LIMITS: Much stricter SVG size limits for complex songs
+          const sizeLimit = uniqueChords.length > 15 ? 10000 : uniqueChords.length > 10 ? 15000 : 20000;
+          if (result.svg.length > sizeLimit) {
+            console.warn(`⚠️ SVG too large for ${chord.name} (${result.svg.length} chars > ${sizeLimit}), skipping`);
+            return;
+          }
+          
+          // EMERGENCY MEMORY CHECK: Don't cache if we're already at emergency level
+          if (diagramCache.current.size >= 12) {
+            console.warn(`🚨 Cache at emergency size (${diagramCache.current.size}), skipping ${chord.name} cache`);
+            return;
+          }
+          
+          // SMART CACHING: Prioritize common chords for caching
+          if (diagramCache.current.size >= ULTRA_SMART_CACHE_SIZE && !isCommonChord) {
+            console.log(`⚠️ Cache full and ${chord.name} is not common, skipping cache`);
+            return;
+          }
+          
+          // Create a new image element for the cache
+          const img = new Image();
+          
+          img.onload = () => {
+            try {
+              console.log(`✅ Image loaded for ${chord.name}, adding to cache (common: ${isCommonChord})`);
+              // Double-check cache size before adding (race condition protection)
+              if (diagramCache.current.size < ULTRA_SMART_CACHE_SIZE) {
+                diagramCache.current.set(cacheKey, img);
+              } else {
+                console.warn(`⚠️ Cache full during load of ${chord.name}, not adding`);
+              }
+            } catch (error) {
+              console.error(`💥 Error during image onload for ${chord.name}:`, error);
+            }
+          };
 
-        img.onerror = (error) => {
-          console.warn(`Failed to load chord diagram SVG for "${chord.name}":`, error);
-        };
+          img.onerror = (error) => {
+            console.warn(`❌ Failed to load chord diagram SVG for "${chord.name}":`, error);
+          };
 
-        // Use data URL for better compatibility than blob URL
-        const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.svg)}`;
-        img.src = svgDataUrl;
+          // Use data URL with better error handling
+          try {
+            const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.svg)}`;
+            console.log(`🔗 Setting image src for ${chord.name}, SVG length: ${result.svg.length}`);
+            img.src = svgDataUrl;
+          } catch (error) {
+            console.error(`💥 Error creating data URL for ${chord.name}:`, error);
+          }
+        } catch (error) {
+          console.error(`💥 Error in async diagram loading for ${chord.name}:`, error);
+        }
       }).catch(error => {
-        console.warn(`Failed to render chord diagram for "${chord.name}":`, error);
+        console.warn(`💥 Failed to render chord diagram for "${chord.name}":`, error);
       });
+      
+      console.log(`🎨 renderChordDiagram END for chord: ${chord.name}`);
 
     } catch (error) {
-      console.warn(`Failed to render chord diagram for "${chord.name}":`, error);
+      console.error(`💥 Error in renderChordDiagram for "${chord.name}":`, error);
     }
-  }, [chordMappingService, chordDiagramRenderer, state.diagramSettings.diagramSize]);
+  }, [chordMappingService, chordDiagramRenderer, state.diagramSettings.diagramSize, state.diagramSettings.showDiagrams, state.chords, state.isPlaying]);
 
   /**
    * Renders individual chord blocks on the timeline with adaptive sizing.
    */
   const renderTimelineChords = useCallback((ctx: CanvasRenderingContext2D, timelineChords: TimelineChord[], timelineBar: { barX: number; barY: number; barWidth: number; barHeight: number }) => {
-    const canvas = canvasRef.current;
-    if (!canvas || !timelineConfig) return;
-
-    timelineChords.forEach((chord, i) => {
-      if (chord.x < timelineBar.barX - 50 || chord.x > timelineBar.barX + timelineBar.barWidth + 50) {
+    try {
+      console.log('🎨 renderTimelineChords START', {
+        chordsCount: timelineChords.length,
+        timelineBar
+      });
+      
+      const canvas = canvasRef.current;
+      if (!canvas || !timelineConfig) {
+        console.log('🚫 renderTimelineChords early return - no canvas or config');
         return;
       }
 
-      // Use adaptive block width from timeline configuration
-      const blockWidth = timelineConfig.blockWidth;
-      const blockHeight = timelineBar.barHeight - 20;
-      const blockX = chord.x - blockWidth / 2;
-      const blockY = timelineBar.barY + 10;
+      timelineChords.forEach((chord, i) => {
+        try {
+          console.log(`🎵 Rendering chord ${i}/${timelineChords.length}: ${chord.name}`);
+          
+          if (chord.x < timelineBar.barX - 50 || chord.x > timelineBar.barX + timelineBar.barWidth + 50) {
+            console.log(`⏭️ Skipping chord ${i} - out of bounds: ${chord.x}`);
+            return;
+          }
 
-      // Default styling for upcoming chords
-      let backgroundColor: string | CanvasGradient | CanvasPattern = 'rgba(0, 0, 0, 0.5)';
-      let textColor = '#FFFFFF';
-      let fontSize = 16;
-      let fontWeight = '600';
-      let borderColor: string | null = 'rgba(255, 255, 255, 0.5)';
-      let borderWidth = 1;
+          // Use adaptive block width from timeline configuration
+          const blockWidth = timelineConfig.blockWidth;
+          const blockHeight = timelineBar.barHeight - 20;
+          const blockX = chord.x - blockWidth / 2;
+          const blockY = timelineBar.barY + 10;
 
-      // State-based styling overrides
-      if (chord.state === 'current') {
-        backgroundColor = '#FFD700'; // Gold for current
-        textColor = '#222222';
-        fontSize = 20;
-        fontWeight = 'bold';
-        borderColor = '#FFD700';
-        borderWidth = 2;
-      } else if (chord.state === 'past') {
-        backgroundColor = '#E0E0E0';
-        textColor = '#B0B0B0';
-        fontSize = 14;
-        fontWeight = 'normal';
-        borderColor = null; // No border for past chords
-      }
+          console.log(`📐 Block dimensions for ${chord.name}:`, {
+            blockWidth,
+            blockHeight,
+            blockX,
+            blockY
+          });
 
-      // Draw chord block background with 4px border radius
-      ctx.fillStyle = backgroundColor;
-      drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 4);
-      ctx.fill();
+          // Default styling for upcoming chords
+          let backgroundColor: string | CanvasGradient | CanvasPattern = 'rgba(0, 0, 0, 0.5)';
+          let textColor = '#FFFFFF';
+          let fontSize = 16;
+          let fontWeight = '600';
+          let borderColor: string | null = 'rgba(255, 255, 255, 0.5)';
+          let borderWidth = 1;
 
-      // Draw chord block border
-      if (borderColor) {
-        ctx.strokeStyle = borderColor;
-        ctx.lineWidth = borderWidth;
-        drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 4);
-        ctx.stroke();
-      }
+          // State-based styling overrides
+          if (chord.state === 'current') {
+            backgroundColor = '#FFD700'; // Gold for current
+            textColor = '#222222';
+            fontSize = 20;
+            fontWeight = 'bold';
+            borderColor = '#FFD700';
+            borderWidth = 2;
+          } else if (chord.state === 'past') {
+            backgroundColor = '#E0E0E0';
+            textColor = '#B0B0B0';
+            fontSize = 14;
+            fontWeight = 'normal';
+            borderColor = null; // No border for past chords
+          }
 
-      // Add 2–3px padding inside block for text
-      const textPadding = 3;
-      ctx.fillStyle = textColor;
-      ctx.font = `${fontWeight} ${fontSize}px Inter, Roboto, Helvetica, Arial, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+          console.log(`🎨 Drawing background for ${chord.name}`);
+          // Draw chord block background with 4px border radius
+          ctx.fillStyle = backgroundColor;
+          drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 4);
+          ctx.fill();
 
-      // Add text shadow for better readability
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.08)';
-      ctx.shadowBlur = 1;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 1;
+          // Draw chord block border
+          if (borderColor) {
+            console.log(`🎨 Drawing border for ${chord.name}`);
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = borderWidth;
+            drawRoundedRect(ctx, blockX, blockY, blockWidth, blockHeight, 4);
+            ctx.stroke();
+          }
 
-      const textY = blockY + blockHeight / 2;
-      ctx.fillText(chord.name, chord.x, textY + textPadding);
+          console.log(`🎨 Drawing text for ${chord.name}`);
+          // Add 2–3px padding inside block for text
+          const textPadding = 3;
+          ctx.fillStyle = textColor;
+          ctx.font = `${fontWeight} ${fontSize}px Inter, Roboto, Helvetica, Arial, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
 
-      // Draw chord diagram above the chord block if enabled
-      if (state.diagramSettings.showDiagrams) {
-        // Render chord diagram synchronously using cache when possible
-        renderChordDiagram(ctx, chord, blockX, blockY, blockWidth);
-      }
+          // Add text shadow for better readability
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.08)';
+          ctx.shadowBlur = 1;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 1;
 
-      // Draw time indicator for upcoming chords
-      if (chord.state === 'upcoming' && chord.timeUntil <= 10) {
-        ctx.font = '400 10px Inter, Roboto, Helvetica, Arial, sans-serif';
-        ctx.fillStyle = 'rgba(60, 60, 60, 0.8)';
-        const timeText = `${Math.max(0, Math.round(chord.timeUntil))}s`;
-        ctx.fillText(timeText, chord.x, blockY - 8);
-      }
+          const textY = blockY + blockHeight / 2;
+          ctx.fillText(chord.name, chord.x, textY + textPadding);
 
-      // Reset shadow
-      ctx.shadowColor = 'transparent';
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 0;
-    });
+          // Draw chord diagram above the chord block if enabled
+          if (state.diagramSettings.showDiagrams) {
+            console.log(`🎨 Drawing diagram for ${chord.name}`);
+            // Render chord diagram synchronously using cache when possible
+            renderChordDiagram(ctx, chord, blockX, blockY, blockWidth);
+          } else {
+            console.log(`⏭️ Skipping diagram for ${chord.name} - diagrams disabled`);
+          }
+
+          // Draw time indicator for upcoming chords
+          if (chord.state === 'upcoming' && chord.timeUntil <= 10) {
+            console.log(`⏰ Drawing time indicator for ${chord.name}`);
+            ctx.font = '400 10px Inter, Roboto, Helvetica, Arial, sans-serif';
+            ctx.fillStyle = 'rgba(60, 60, 60, 0.8)';
+            const timeText = `${Math.max(0, Math.round(chord.timeUntil))}s`;
+            ctx.fillText(timeText, chord.x, blockY - 8);
+          }
+
+          // Reset shadow
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 0;
+          
+          console.log(`✅ Finished rendering chord ${i}: ${chord.name}`);
+        } catch (error) {
+          console.error(`💥 Error rendering chord ${i} (${chord.name}):`, error);
+        }
+      });
+      
+      console.log('🎨 renderTimelineChords END - SUCCESS');
+    } catch (error) {
+      console.error('💥 Error in renderTimelineChords:', error);
+    }
   }, [timelineConfig, state.diagramSettings.showDiagrams, renderChordDiagram]);
 
   /**
    * Main timeline rendering function that combines all timeline elements.
    */
   const renderTimeline = useCallback((ctx: CanvasRenderingContext2D) => {
-    const canvas = canvasRef.current;
-    if (!canvas) {
-      console.log('🚫 renderTimeline: no canvas');
-      return;
-    }
+    try {
+      console.log('🎨 renderTimeline START');
+      
+      const canvas = canvasRef.current;
+      if (!canvas) {
+        console.log('🚫 renderTimeline: no canvas');
+        return;
+      }
 
-    console.log('🎨 renderTimeline called:', {
-      canvasWidth: canvas.width,
-      canvasHeight: canvas.height
-    });
-
-    // Clear the canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Get timeline data
-    const timelineChords = getTimelineChords();
-
-    // Render timeline components
-    const timelineBar = renderTimelineBar(ctx);
-    if (timelineBar) {
-      console.log('📊 Rendering timeline bar and chords:', {
-        timelineBar,
-        chordsToRender: timelineChords.length
+      console.log('🎨 renderTimeline called:', {
+        canvasWidth: canvas.width,
+        canvasHeight: canvas.height
       });
-      renderTimelineChords(ctx, timelineChords, timelineBar);
-      renderPlayhead(ctx, timelineBar);
-    } else {
-      console.log('🚫 No timeline bar rendered');
+
+      // Clear the canvas
+      console.log('🧹 Clearing canvas');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Get timeline data
+      console.log('📊 Getting timeline chords');
+      const timelineChords = getTimelineChords();
+
+      // Render timeline components
+      console.log('🎨 Rendering timeline bar');
+      const timelineBar = renderTimelineBar(ctx);
+      if (timelineBar) {
+        console.log('📊 Rendering timeline bar and chords:', {
+          timelineBar,
+          chordsToRender: timelineChords.length
+        });
+        renderTimelineChords(ctx, timelineChords, timelineBar);
+        console.log('🎯 Rendering playhead');
+        renderPlayhead(ctx, timelineBar);
+      } else {
+        console.log('🚫 No timeline bar rendered');
+      }
+      
+      console.log('🎨 renderTimeline END - SUCCESS');
+    } catch (error) {
+      console.error('💥 Error in renderTimeline:', error);
     }
   }, [getTimelineChords, renderTimelineBar, renderTimelineChords, renderPlayhead]);
 
@@ -437,137 +686,212 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
    * Main rendering loop that runs on each animation frame.
    */
   const renderLoop = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    try {
+      console.log('🔄 renderLoop START');
+      
+      const canvas = canvasRef.current;
+      if (!canvas) {
+        console.log('🚫 renderLoop: no canvas');
+        return;
+      }
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        console.log('🚫 renderLoop: no context');
+        return;
+      }
 
-    renderTimeline(ctx);
+      console.log('🎨 Calling renderTimeline from renderLoop');
+      renderTimeline(ctx);
 
-    // Continue the animation loop
-    animationFrameRef.current = requestAnimationFrame(renderLoop);
+      // Continue the animation loop
+      console.log('🔄 Scheduling next animation frame');
+      animationFrameRef.current = requestAnimationFrame(renderLoop);
+      console.log('🔄 renderLoop END');
+    } catch (error) {
+      console.error('💥 Error in renderLoop:', error);
+    }
   }, [renderTimeline]);
 
   // Effect to handle canvas sizing based on video element's actual display size or container
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    try {
+      console.log('📐 Canvas sizing effect START');
+      
+      const canvas = canvasRef.current;
+      if (!canvas) {
+        console.log('🚫 Canvas sizing effect: no canvas ref');
+        return;
+      }
 
-    // Function to update canvas size to match the video's displayed size or container
-    const updateCanvasSize = () => {
-      // First try to get the video element to match its display size
-      const videoElement = document.querySelector('[data-testid="video-player"]') as HTMLVideoElement;
-      let displayWidth: number;
-      let displayHeight: number;
+      // Function to update canvas size to match the video's displayed size or container
+      const updateCanvasSize = () => {
+        try {
+          console.log('📐 updateCanvasSize START');
+          
+          // First try to get the video element to match its display size
+          const videoElement = document.querySelector('[data-testid="video-player"]') as HTMLVideoElement;
+          let displayWidth: number;
+          let displayHeight: number;
 
-      if (videoElement) {
-        // Use video element dimensions if available
-        const rect = videoElement.getBoundingClientRect();
-        displayWidth = Math.floor(rect.width);
-        displayHeight = Math.floor(rect.height);
-      } else {
-        // Fallback to video container dimensions if no video element (e.g., no video loaded)
-        const containerElement = document.querySelector('[data-testid="video-container"]') as HTMLElement;
-        if (containerElement) {
-          const rect = containerElement.getBoundingClientRect();
-          displayWidth = Math.floor(rect.width);
-          displayHeight = Math.floor(rect.height);
-        } else {
-          // Final fallback to canvas parent dimensions
-          const parent = canvas.parentElement;
-          if (parent) {
-            const rect = parent.getBoundingClientRect();
+          if (videoElement) {
+            console.log('📺 Found video element, using its dimensions');
+            // Use video element dimensions if available
+            const rect = videoElement.getBoundingClientRect();
             displayWidth = Math.floor(rect.width);
             displayHeight = Math.floor(rect.height);
+            console.log('📺 Video element dimensions:', { displayWidth, displayHeight });
           } else {
-            // If all else fails, use a reasonable default
-            displayWidth = 800;
-            displayHeight = 450; // 16:9 aspect ratio
+            console.log('📦 No video element, trying container');
+            // Fallback to video container dimensions if no video element (e.g., no video loaded)
+            const containerElement = document.querySelector('[data-testid="video-container"]') as HTMLElement;
+            if (containerElement) {
+              console.log('📦 Found container element');
+              const rect = containerElement.getBoundingClientRect();
+              displayWidth = Math.floor(rect.width);
+              displayHeight = Math.floor(rect.height);
+              console.log('📦 Container dimensions:', { displayWidth, displayHeight });
+            } else {
+              console.log('🏗️ No container, trying canvas parent');
+              // Final fallback to canvas parent dimensions
+              const parent = canvas.parentElement;
+              if (parent) {
+                const rect = parent.getBoundingClientRect();
+                displayWidth = Math.floor(rect.width);
+                displayHeight = Math.floor(rect.height);
+                console.log('🏗️ Parent dimensions:', { displayWidth, displayHeight });
+              } else {
+                console.log('🎯 Using default dimensions');
+                // If all else fails, use a reasonable default
+                displayWidth = 800;
+                displayHeight = 450; // 16:9 aspect ratio
+              }
+            }
           }
+
+          // Only update if dimensions are reasonable
+          if (displayWidth > 0 && displayHeight > 0) {
+            console.log('✅ Setting canvas dimensions:', { displayWidth, displayHeight });
+            canvas.width = displayWidth;
+            canvas.height = displayHeight;
+
+            // Update canvas dimensions state immediately after setting canvas size
+            setCanvasDimensions({ width: displayWidth, height: displayHeight });
+
+            console.log('📐 Canvas size updated:', {
+              width: displayWidth,
+              height: displayHeight,
+              source: videoElement ? 'video-element' : 'container-fallback'
+            });
+          } else {
+            console.warn('⚠️ Invalid canvas dimensions:', { displayWidth, displayHeight });
+          }
+          
+          console.log('📐 updateCanvasSize END');
+        } catch (error) {
+          console.error('💥 Error in updateCanvasSize:', error);
         }
-      }
+      };
 
-      // Only update if dimensions are reasonable
-      if (displayWidth > 0 && displayHeight > 0) {
-        canvas.width = displayWidth;
-        canvas.height = displayHeight;
+      // Initial size update
+      console.log('📐 Running initial canvas size update');
+      updateCanvasSize();
 
-        // Update canvas dimensions state immediately after setting canvas size
-        setCanvasDimensions({ width: displayWidth, height: displayHeight });
+      // Update size when window resizes
+      const handleResize = () => {
+        console.log('📐 Window resize detected, updating canvas size');
+        updateCanvasSize();
+      };
+      window.addEventListener('resize', handleResize);
 
-        console.log('📐 Canvas size updated:', {
-          width: displayWidth,
-          height: displayHeight,
-          source: videoElement ? 'video-element' : 'container-fallback'
+      // Use ResizeObserver if available for more precise updates
+      let resizeObserver: ResizeObserver | null = null;
+      const videoElement = document.querySelector('[data-testid="video-player"]') as HTMLVideoElement;
+      const containerElement = document.querySelector('[data-testid="video-container"]') as HTMLElement;
+      const observeTarget = videoElement || containerElement;
+      
+      if (observeTarget && window.ResizeObserver) {
+        console.log('👁️ Setting up ResizeObserver for:', observeTarget);
+        resizeObserver = new ResizeObserver(() => {
+          console.log('👁️ ResizeObserver triggered, updating canvas size');
+          updateCanvasSize();
         });
+        resizeObserver.observe(observeTarget);
       }
-    };
 
-    // Initial size update
-    updateCanvasSize();
+      console.log('📐 Canvas sizing effect setup complete');
 
-    // Update size when window resizes
-    const handleResize = () => updateCanvasSize();
-    window.addEventListener('resize', handleResize);
-
-    // Use ResizeObserver if available for more precise updates
-    let resizeObserver: ResizeObserver | null = null;
-    const videoElement = document.querySelector('[data-testid="video-player"]') as HTMLVideoElement;
-    const containerElement = document.querySelector('[data-testid="video-container"]') as HTMLElement;
-    const observeTarget = videoElement || containerElement;
-    
-    if (observeTarget && window.ResizeObserver) {
-      resizeObserver = new ResizeObserver(() => updateCanvasSize());
-      resizeObserver.observe(observeTarget);
+      return () => {
+        console.log('📐 Canvas sizing effect cleanup');
+        window.removeEventListener('resize', handleResize);
+        if (resizeObserver) {
+          resizeObserver.disconnect();
+        }
+      };
+    } catch (error) {
+      console.error('💥 Error in canvas sizing effect:', error);
     }
-
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      if (resizeObserver) {
-        resizeObserver.disconnect();
-      }
-    };
   }, []); // Remove dependency to ensure this runs immediately when component mounts
 
 
   // Effect to start/stop the rendering loop based on video playback or chord availability
   useEffect(() => {
-    // Render if we have chords and canvas dimensions, regardless of video state
-    if (state.chords.length > 0 && canvasDimensions.width > 0 && canvasDimensions.height > 0) {
-      if (state.isPlaying) {
-        // Start the continuous rendering loop when playing
-        renderLoop();
+    try {
+      console.log('🔄 Rendering loop effect START');
+      console.log('🔄 Rendering conditions:', {
+        hasChords: state.chords.length > 0,
+        chordsCount: state.chords.length,
+        canvasWidth: canvasDimensions.width,
+        canvasHeight: canvasDimensions.height,
+        isPlaying: state.isPlaying
+      });
+      
+      // Render if we have chords and canvas dimensions, regardless of video state
+      if (state.chords.length > 0 && canvasDimensions.width > 0 && canvasDimensions.height > 0) {
+        console.log('✅ Conditions met for rendering');
+        
+        if (state.isPlaying) {
+          console.log('▶️ Video is playing, starting continuous rendering loop');
+          // Start the continuous rendering loop when playing
+          renderLoop();
+        } else {
+          console.log('⏸️ Video is paused, stopping loop and rendering single frame');
+          // Stop the rendering loop when paused
+          if (animationFrameRef.current) {
+            cancelAnimationFrame(animationFrameRef.current);
+            animationFrameRef.current = null;
+          }
+          
+          // Render one frame to show current state when paused
+          const canvas = canvasRef.current;
+          const ctx = canvas?.getContext('2d');
+          if (canvas && ctx) {
+            console.log('🎨 Rendering single frame while paused');
+            renderTimeline(ctx);
+          } else {
+            console.log('🚫 No canvas or context for single frame render');
+          }
+        }
       } else {
-        // Stop the rendering loop when paused
+        console.log('🚫 Conditions not met for rendering, stopping any active loop');
+        // Stop rendering if no chords or no canvas dimensions
         if (animationFrameRef.current) {
           cancelAnimationFrame(animationFrameRef.current);
           animationFrameRef.current = null;
         }
-        
-        // Render one frame to show current state when paused
-        const canvas = canvasRef.current;
-        const ctx = canvas?.getContext('2d');
-        if (canvas && ctx) {
-          console.log('🎨 Rendering single frame while paused');
-          renderTimeline(ctx);
-        }
       }
-    } else {
-      // Stop rendering if no chords or no canvas dimensions
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-        animationFrameRef.current = null;
-      }
-    }
 
-    // Cleanup function
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-        animationFrameRef.current = null;
-      }
-    };
+      // Cleanup function
+      return () => {
+        console.log('🧹 Rendering loop effect cleanup');
+        if (animationFrameRef.current) {
+          cancelAnimationFrame(animationFrameRef.current);
+          animationFrameRef.current = null;
+        }
+      };
+    } catch (error) {
+      console.error('💥 Error in rendering loop effect:', error);
+    }
   }, [state.isPlaying, state.chords.length, canvasDimensions, renderLoop, renderTimeline]);
 
   // Effect to trigger re-render when current time changes (for scrubbing while paused)
@@ -582,79 +906,225 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     }
   }, [state.currentTime, state.isPlaying, state.chords.length, canvasDimensions, renderTimeline]);
 
-  // Effect to preload chord diagrams into cache when chords are loaded or diagram settings change
+  // MEMORY OPTIMIZATION: Component cleanup effect
   useEffect(() => {
-    if (state.chords.length === 0 || !state.diagramSettings.showDiagrams) return;
-
-    console.log('🎼 Preloading chord diagrams into cache');
-
-    // Capture cache reference for cleanup
+    // Capture refs to avoid stale closure issues
+    const animationFrame = animationFrameRef;
     const cache = diagramCache.current;
-
-    // Calculate diagram size based on user preference
-    const sizeMultiplier = state.diagramSettings.diagramSize === 'small' ? 0.7 
-      : state.diagramSettings.diagramSize === 'large' ? 1.3 : 1.0;
     
-    // Use a reasonable base width for preloading
-    const baseDiagramWidth = 60;
-    const diagramWidth = baseDiagramWidth * sizeMultiplier;
-    const diagramHeight = diagramWidth * 1.2;
+    // Cleanup function to run when component unmounts
+    return () => {
+      console.log('🧹 ChordOverlay component unmounting - cleaning up memory');
+      
+      // Cancel any pending animation frames
+      if (animationFrame.current) {
+        cancelAnimationFrame(animationFrame.current);
+        animationFrame.current = null;
+      }
+      
+      // Clear diagram cache to free memory
+      cache.clear();
+      
+      console.log('✅ ChordOverlay cleanup complete');
+    };
+  }, []); // Empty dependency array - only runs on mount/unmount
 
-    // Get responsive diagram options
-    const diagramOptions = chordDiagramRenderer.getResponsiveOptions(diagramWidth);
-    diagramOptions.width = diagramWidth;
-    diagramOptions.height = diagramHeight;
+  // MUSICAL INTELLIGENCE: Effect to analyze and optimize for the specific chords in this song
+  useEffect(() => {
+    if (state.chords.length === 0) return;
 
-    // Get unique chord names to avoid duplicate work
+    // Analyze the musical content of the song
     const uniqueChords = Array.from(new Set(
       state.chords
         .map(chord => chord.name)
         .filter(name => name && name.trim() !== '')
     ));
 
-    console.log(`🎼 Preloading ${uniqueChords.length} unique chord diagrams`);
+    // Calculate chord frequency for prioritization
+    const chordFrequency = uniqueChords.reduce((freq, chordName) => {
+      freq[chordName] = state.chords.filter(c => c.name === chordName).length;
+      return freq;
+    }, {} as Record<string, number>);
 
-    // Preload each unique chord diagram
-    uniqueChords.forEach(chordName => {
-      const cacheKey = `${chordName}-${diagramWidth.toFixed(0)}`;
-      
-      // Skip if already cached
-      if (cache.has(cacheKey)) {
-        return;
-      }
+    // Sort chords by frequency (most common first)
+    const sortedChords = uniqueChords.sort((a, b) => chordFrequency[b] - chordFrequency[a]);
 
-      // Get chord fingering data
-      const fingering = chordMappingService.getChordFingering(chordName);
-      if (!fingering) {
-        return;
-      }
-
-      // Render chord diagram and cache it
-      chordDiagramRenderer.renderChordDiagram(chordName, fingering, diagramOptions)
-        .then(result => {
-          const img = new Image();
-          
-          img.onload = () => {
-            cache.set(cacheKey, img);
-            console.log(`🎨 Cached diagram for: ${chordName}`);
-          };
-
-          img.onerror = (error) => {
-            console.warn(`Failed to cache diagram for "${chordName}":`, error);
-          };
-
-          const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.svg)}`;
-          img.src = svgDataUrl;
-        })
-        .catch(error => {
-          console.warn(`Failed to preload diagram for "${chordName}":`, error);
-        });
+    console.log('🎼 Musical Analysis:', {
+      totalChords: state.chords.length,
+      uniqueChords: uniqueChords.length,
+      chordFrequency,
+      mostCommon: sortedChords.slice(0, 5),
+      recommendedCacheSize: Math.min(Math.max(uniqueChords.length * 2, 8), 25)
     });
 
+    // Log musical insights
+    if (uniqueChords.length <= 6) {
+      console.log('🎵 Simple song structure detected - likely in one key');
+    } else if (uniqueChords.length <= 10) {
+      console.log('🎵 Moderate song complexity - possibly with key changes or extended chords');
+    } else {
+      console.log('🎵 Complex song structure - many unique chords detected');
+    }
+
+    // Identify the key signature if possible (basic heuristic)
+    const majorKeys = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'F', 'Bb', 'Eb', 'Ab', 'Db'];
+    const foundMajorChords = uniqueChords.filter(chord => 
+      majorKeys.some(key => chord.startsWith(key) && (chord.length === 1 || !chord[1].match(/[b#]/)))
+    );
+    
+    if (foundMajorChords.length > 0) {
+      console.log('🎵 Detected major chords suggesting keys:', foundMajorChords);
+    }
+
+  }, [state.chords]);
+
+  // MUSICAL INTELLIGENCE: Smart chord preloading based on unique chords in song
+  // Effect to intelligently cache chord diagrams based on song's unique chord set
+  useEffect(() => {
+    if (!state.diagramSettings.showDiagrams) {
+      // Clear cache when diagrams are disabled
+      console.log('🧹 Clearing chord diagram cache - diagrams disabled');
+      diagramCache.current.clear();
+      return;
+    }
+
+    // MUSICAL INTELLIGENCE: Since songs typically have 4-12 unique chords, 
+    // we can safely preload just the unique chords used in this song
+    if (state.chords.length > 0) {
+      console.log('🎼 Implementing musical intelligence - analyzing unique chords');
+      
+      // Get unique chord names from the song
+      const uniqueChords = Array.from(new Set(
+        state.chords
+          .map(chord => chord.name)
+          .filter(name => name && name.trim() !== '')
+      ));
+      
+      console.log(`🎵 Found ${uniqueChords.length} unique chords in song:`, uniqueChords);
+      
+      // If we have a reasonable number of unique chords (typical for most songs)
+      if (uniqueChords.length <= 12) // Reduced from 15 for ultra safety
+      {
+        console.log('✅ Song has reasonable number of unique chords - preloading with throttling');
+        
+        // Calculate diagram size
+        const sizeMultiplier = state.diagramSettings.diagramSize === 'small' ? 0.7 
+          : state.diagramSettings.diagramSize === 'large' ? 1.3 : 1.0;
+        const baseDiagramWidth = 40; // Even smaller than before for memory efficiency
+        const diagramWidth = baseDiagramWidth * sizeMultiplier;
+        const diagramHeight = diagramWidth * 1.15;
+        
+        // Use ultra-optimized diagram options for preloading
+        const diagramOptions = {
+          width: diagramWidth,
+          height: diagramHeight,
+          style: {
+            strokeWidth: 1,
+            stringSpacing: 4,
+            fretSpacing: 5,
+            backgroundColor: 'transparent',
+            fontFamily: 'Arial',
+            fontSize: 6,
+            color: '#000000',
+            titleFontSize: 8,
+            nutSize: 2,
+            barreStrokeWidth: 1,
+            fretLabelSize: 4,
+            stringLabelSize: 4,
+          }
+        };
+        
+        // Preload unique chords with ultra-aggressive throttling to prevent memory spikes
+        let loadedCount = 0;
+        const maxPreload = Math.min(uniqueChords.length, 8); // Limit preloading to max 8 chords
+        const loadChord = (index: number) => {
+          if (index >= maxPreload) {
+            console.log(`✅ Preloaded ${loadedCount}/${maxPreload} chord diagrams (limited for memory safety)`);
+            return;
+          }
+          
+          const chordName = uniqueChords[index];
+          const cacheKey = `${chordName}-${diagramWidth.toFixed(0)}`;
+          
+          // Skip if already cached
+          if (diagramCache.current.has(cacheKey)) {
+            console.log(`⏭️ Chord ${chordName} already cached`);
+            // Process next chord after a small delay
+            setTimeout(() => loadChord(index + 1), 50);
+            return;
+          }
+          
+          // Emergency circuit breaker
+          if (diagramCache.current.size >= 10) {
+            console.log(`🚨 Emergency circuit breaker: cache size ${diagramCache.current.size}, stopping preload`);
+            return;
+          }
+          
+          console.log(`🎨 Preloading chord ${index + 1}/${maxPreload}: ${chordName}`);
+          
+          // Get chord fingering
+          const fingering = chordMappingService.getChordFingering(chordName);
+          if (!fingering) {
+            console.log(`⚠️ No fingering for ${chordName}, skipping`);
+            setTimeout(() => loadChord(index + 1), 50);
+            return;
+          }
+          
+          // Render diagram asynchronously with ultra-aggressive throttling
+          chordDiagramRenderer.renderChordDiagram(chordName, fingering, diagramOptions)
+            .then(result => {
+              // Ultra-strict SVG size check
+              if (result.svg.length > 15000) {
+                console.warn(`⚠️ SVG too large for ${chordName} (${result.svg.length} chars), skipping cache`);
+                setTimeout(() => loadChord(index + 1), 200);
+                return;
+              }
+              
+              // Final circuit breaker check
+              if (diagramCache.current.size >= 10) {
+                console.log(`🚨 Cache full during preload of ${chordName}, stopping`);
+                return;
+              }
+              
+              const img = new Image();
+              img.onload = () => {
+                if (diagramCache.current.size < 10) { // Double-check
+                  diagramCache.current.set(cacheKey, img);
+                  loadedCount++;
+                  console.log(`✅ Cached diagram ${loadedCount}/${maxPreload}: ${chordName} (SVG: ${result.svg.length} chars)`);
+                }
+                // Ultra-aggressive throttling to prevent memory spikes
+                setTimeout(() => loadChord(index + 1), 500);
+              };
+              
+              img.onerror = () => {
+                console.warn(`❌ Failed to load diagram for ${chordName}`);
+                setTimeout(() => loadChord(index + 1), 200);
+              };
+              
+              const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.svg)}`;
+              img.src = svgDataUrl;
+            })
+            .catch(error => {
+              console.warn(`💥 Failed to render diagram for ${chordName}:`, error);
+              setTimeout(() => loadChord(index + 1), 200);
+            });
+        };
+        
+        // Start loading the first chord after a longer delay to let the UI settle
+        setTimeout(() => loadChord(0), 1000);
+      } else {
+        console.log(`⚠️ Song has many unique chords (${uniqueChords.length}), using lazy loading only (no preloading)`);
+      }
+    }
+
     // Clear cache when diagram settings change to force regeneration
+    const cache = diagramCache.current;
     return () => {
-      console.log('🧹 Clearing chord diagram cache due to settings change');
-      cache.clear();
+      if (cache.size > 0) {
+        console.log('🧹 Clearing chord diagram cache due to settings change');
+        cache.clear();
+      }
     };
   }, [state.chords, state.diagramSettings.showDiagrams, state.diagramSettings.diagramSize, chordMappingService, chordDiagramRenderer]);
 
@@ -685,11 +1155,19 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     }
   }, [state.chords, chordMappingService, chordDiagramRenderer]);
 
+  console.log('🎯 ChordOverlay render decision:', {
+    hasVideoDimensions: !!state.videoDimensions,
+    hasChords: state.chords.length > 0,
+    shouldRender: !(!state.videoDimensions && state.chords.length === 0)
+  });
+
   if (!state.videoDimensions && state.chords.length === 0) {
+    console.log('🚫 ChordOverlay returning null - no video dimensions and no chords');
     // Only hide the overlay if we have neither video nor chords
     return null;
   }
 
+  console.log('✅ ChordOverlay rendering canvas element');
   return (
     <canvas
       data-testid="chord-overlay-canvas"

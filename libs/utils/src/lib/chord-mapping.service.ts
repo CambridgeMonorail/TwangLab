@@ -42,13 +42,7 @@ export class ChordMappingService {
     if (this.cache.has(normalizedSymbol)) {
       const cached = this.cache.get(normalizedSymbol) || null;
       console.log('📦 Returning cached result:', cached ? 'found' : 'null');
-      // For debugging, let's clear the cache to see fresh conversion
-      if (cached && cached.fingers.length === 0) {
-        console.log('🗑️ Clearing cache for empty fingering to retry conversion');
-        this.cache.delete(normalizedSymbol);
-      } else {
-        return cached;
-      }
+      return cached;
     }
 
     try {
@@ -231,6 +225,51 @@ export class ChordMappingService {
       console.log('📍 Processing fingerings array, using first fingering');
       const firstFingering = fingeringData.fingerings[0];
       
+      // Calculate the minimum and maximum frets used for position calculation
+      let minFret = Infinity;
+      let maxFret = 0;
+      const usedFrets: number[] = [];
+      
+      // First pass: collect all fret numbers to calculate position
+      if (firstFingering.positions && Array.isArray(firstFingering.positions)) {
+        firstFingering.positions.forEach((pos: { stringIndex: number; fret: number; stringNote?: string; note?: string }) => {
+          if (pos.fret > 0) {
+            usedFrets.push(pos.fret);
+            minFret = Math.min(minFret, pos.fret);
+            maxFret = Math.max(maxFret, pos.fret);
+          }
+        });
+      }
+      
+      // Calculate appropriate position for SVGuitar fretboard
+      // SVGuitar displays 4-5 frets by default, position sets the starting fret
+      let calculatedPosition = 1; // Default position
+      
+      if (minFret !== Infinity && minFret > 1) {
+        // For high-fret chords, set position to show the chord properly
+        if (maxFret - minFret <= 4) {
+          // Chord spans 4 frets or less, position at minFret
+          calculatedPosition = minFret;
+        } else {
+          // Chord spans more than 4 frets, position to show most frets
+          calculatedPosition = Math.max(1, minFret - 1);
+        }
+        
+        // Validate position - SVGuitar typically supports up to fret 24
+        if (calculatedPosition > 20) {
+          console.warn(`⚠️ Very high position (${calculatedPosition}) for chord ${symbol}, capping at 20`);
+          calculatedPosition = 20;
+        }
+      }
+      
+      fingering.position = calculatedPosition;
+      console.log(`🎯 Calculated position: ${calculatedPosition} (minFret: ${minFret}, maxFret: ${maxFret}, span: ${maxFret - minFret + 1} frets)`);
+      
+      // Validate that all frets will fit in the display
+      if (maxFret > calculatedPosition + 4) {
+        console.warn(`⚠️ Chord ${symbol} may not display correctly: maxFret ${maxFret} > position ${calculatedPosition} + 4 frets`);
+      }
+      
       // Process finger positions
       if (firstFingering.positions && Array.isArray(firstFingering.positions)) {
         console.log('📍 Processing positions:', firstFingering.positions);
@@ -238,13 +277,16 @@ export class ChordMappingService {
         // The chord-fingering library uses 0-based string indexing, we need 1-based
         // String 0 = Low E (6th string), String 5 = High E (1st string)
         // SVGuitar expects: String 1 = High E, String 6 = Low E
+        // IMPORTANT: SVGuitar finger positions are RELATIVE to the position parameter
         firstFingering.positions.forEach((pos: { stringIndex: number; fret: number; stringNote?: string; note?: string }) => {
           if (pos.fret > 0) {
             // Convert stringIndex: 0->6, 1->5, 2->4, 3->3, 4->2, 5->1
             const svguitarString = 6 - pos.stringIndex;
-            const fingerEntry: [number, number | string, string?] = [svguitarString, pos.fret];
+            // Convert absolute fret to relative fret (relative to position)
+            const relativeFret = pos.fret - calculatedPosition + 1;
+            const fingerEntry: [number, number | string, string?] = [svguitarString, relativeFret];
             fingering.fingers.push(fingerEntry);
-            console.log(`   chord-fingering string ${pos.stringIndex} (${pos.stringNote}) -> SVGuitar string ${svguitarString}, fret ${pos.fret}`);
+            console.log(`   chord-fingering string ${pos.stringIndex} (${pos.stringNote}) -> SVGuitar string ${svguitarString}, absolute fret ${pos.fret} -> relative fret ${relativeFret} (position ${calculatedPosition})`);
           } else if (pos.fret === 0) {
             // Open string - add to fingers array
             const svguitarString = 6 - pos.stringIndex;
@@ -295,14 +337,17 @@ export class ChordMappingService {
           const fromString = 6 - fromStringIndex; // Higher string number (lower pitch)
           const toString = 6 - toStringIndex; // Lower string number (higher pitch)
           
+          // Convert absolute fret to relative fret (relative to position)
+          const relativeFret = barre.fret - calculatedPosition + 1;
+          
           fingering.barres = [{
             fromString,
             toString,
-            fret: barre.fret,
+            fret: relativeFret,
             text: '1' // Usually the index finger
           }];
           
-          console.log(`   Barre: chord-fingering strings [${barre.stringIndices.join(',')}] -> SVGuitar strings ${fromString}-${toString}, fret ${barre.fret}`);
+          console.log(`   Barre: chord-fingering strings [${barre.stringIndices.join(',')}] -> SVGuitar strings ${fromString}-${toString}, absolute fret ${barre.fret} -> relative fret ${relativeFret} (position ${calculatedPosition})`);
         }
       }
     } else {

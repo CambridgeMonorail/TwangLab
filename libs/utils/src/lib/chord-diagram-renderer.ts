@@ -136,29 +136,50 @@ export class ChordDiagramRenderer {
           doc.body.appendChild(tempContainer);
           
           try {
-            // Create SVGuitar instance and render
-            new SVGuitarChord(tempContainer)
-              .configure({
-                // SVGuitar configuration options
-                frets: renderOptions.frets,
-                strings: renderOptions.strings,
-                color: renderOptions.colors?.stroke || '#1f2937',
-                backgroundColor: renderOptions.colors?.background || '#ffffff',
-                fingerColor: renderOptions.colors?.fingers || '#3b82f6',
-                fretColor: renderOptions.colors?.fretboard || '#374151',
-                stringColor: renderOptions.colors?.fretboard || '#374151',
-                fontFamily: renderOptions.fonts?.family || 'Inter, system-ui, sans-serif',
-                style: renderOptions.style || ChordStyle.handdrawn,
-                // Don't show title since we render it separately
-                titleFontSize: 0,
-                titleBottomMargin: 0,
-                // Set proper sizing - SVGuitar calculates based on container
-                sidePadding: 0.1,
-                fingerSize: 0.65,
-                fretSize: 1.5,
-              })
-              .chord(svguitarChord)
-              .draw();
+            // EMERGENCY SAFETY: Limit the number of simultaneous DOM operations
+            console.log(`🎸 Creating SVGuitar instance for "${symbol}"`);
+            
+            // Create SVGuitar instance and render with timeout protection
+            const svguitarInstance = new SVGuitarChord(tempContainer);
+            
+            // Configure with safety limits and minimal SVG size
+            svguitarInstance.configure({
+              // SVGuitar configuration options
+              frets: Math.min(renderOptions.frets || 4, 6), // Reduced complexity
+              strings: 6, // Standard guitar only
+              color: renderOptions.colors?.stroke || '#1f2937',
+              backgroundColor: renderOptions.colors?.background || '#ffffff',
+              fingerColor: renderOptions.colors?.fingers || '#3b82f6',
+              fretColor: renderOptions.colors?.fretboard || '#374151',
+              stringColor: renderOptions.colors?.fretboard || '#374151',
+              fontFamily: 'Arial, sans-serif', // Simple font only
+              style: ChordStyle.normal, // Use normal style instead of handdrawn to reduce SVG size
+              // Don't show title since we render it separately
+              titleFontSize: 0,
+              titleBottomMargin: 0,
+              // Minimal sizing to reduce SVG complexity
+              sidePadding: 0.05,
+              fingerSize: 0.5, // Smaller for reduced SVG size
+              fretSize: 1.0,   // Smaller for reduced SVG size
+              nutSize: 0.5,    // Smaller nut
+              strokeWidth: 1,  // Thinner strokes
+            });
+            
+            // Add timeout protection for SVGuitar operations
+            const renderPromise = new Promise<void>((resolve, reject) => {
+              try {
+                svguitarInstance.chord(svguitarChord).draw();
+                resolve();
+              } catch (error) {
+                reject(error);
+              }
+            });
+            
+            const timeoutPromise = new Promise<void>((_, reject) => {
+              setTimeout(() => reject(new Error('SVGuitar render timeout')), 5000);
+            });
+            
+            await Promise.race([renderPromise, timeoutPromise]);
 
             // Extract the SVG from the temporary container
             const svgElement = tempContainer.querySelector('svg') as { outerHTML: string } | null;
@@ -167,6 +188,14 @@ export class ChordDiagramRenderer {
             }
             
             const svg = svgElement.outerHTML;
+            
+            // SAFETY: Check SVG size before caching
+            if (svg.length > 200000) { // 200KB limit for optimized SVGs
+              console.warn(`SVG too large for "${symbol}" (${svg.length} chars), using placeholder`);
+              throw new Error('SVG too large');
+            }
+            
+            console.log(`✅ SVGuitar successfully rendered "${symbol}" (${svg.length} chars)`);
             
             // Cache the result
             this.setCachedDiagram(cacheKey, svg);
@@ -178,9 +207,21 @@ export class ChordDiagramRenderer {
             };
             
           } finally {
-            // Clean up temporary container
-            if (tempContainer.parentNode) {
-              tempContainer.parentNode.removeChild(tempContainer);
+            // AGGRESSIVE CLEANUP: Clean up temporary container and any potential memory leaks
+            try {
+              // Clear the container content first
+              if (tempContainer && typeof tempContainer === 'object' && 'innerHTML' in tempContainer) {
+                (tempContainer as { innerHTML: string }).innerHTML = '';
+              }
+              
+              // Remove from DOM
+              if (tempContainer.parentNode) {
+                tempContainer.parentNode.removeChild(tempContainer);
+              }
+              
+              console.log(`🧹 Cleaned up DOM container for "${symbol}"`);
+            } catch (cleanupError) {
+              console.warn(`⚠️ Cleanup error for "${symbol}":`, cleanupError);
             }
           }
         } catch (svguitarError) {
@@ -244,6 +285,13 @@ export class ChordDiagramRenderer {
    * @returns SVGuitar-compatible chord object
    */
   private convertToSVGuitarFormat(fingering: ChordFingering): SVGuitarChordData {
+    console.log(`🔄 Converting to SVGuitar format:`, {
+      title: fingering.title,
+      position: fingering.position,
+      fingersCount: fingering.fingers?.length,
+      barresCount: fingering.barres?.length
+    });
+    
     // Convert fingers to proper format, ensuring fret is number or "x"
     const convertedFingers: Array<[number, number | "x", string?]> = 
       (fingering.fingers || []).map(([string, fret, finger]) => {
@@ -274,11 +322,15 @@ export class ChordDiagramRenderer {
       svguitarChord.barres = fingering.barres;
     }
 
-    // Set position if specified
-    if (fingering.position && fingering.position > 1) {
+    // Set position if specified (changed condition to always set position if present)
+    if (fingering.position && typeof fingering.position === 'number') {
       svguitarChord.position = fingering.position;
+      console.log(`🎯 Setting SVGuitar position to: ${fingering.position} for chord: ${fingering.title}`);
+    } else {
+      console.log(`⚠️ No position set for chord: ${fingering.title}, defaulting to position 1`);
     }
 
+    console.log(`🎸 Final SVGuitar chord data:`, svguitarChord);
     return svguitarChord;
   }
 

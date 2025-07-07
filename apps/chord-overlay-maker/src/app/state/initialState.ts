@@ -13,7 +13,7 @@ export const INITIAL_APP_STATE: AppState = {
   volume: 1.0, // Default to full volume
   videoDimensions: null,
   diagramSettings: {
-    showDiagrams: true, // Show diagrams by default
+    showDiagrams: true, // Re-enabled with memory optimizations in place
     diagramSize: 'medium', // Default to medium size
   },
   editorState: {
