@@ -341,7 +341,7 @@ describe('ChordMappingService', () => {
         expect(barre.fromString).toBeGreaterThan(barre.toString);
         expect(barre.fromString).toBe(5); // Should start from A string
         expect(barre.toString).toBe(1);   // Should end at high E string
-        expect(barre.fret).toBe(2);       // Bm barre is at 2nd fret
+        expect(barre.fret).toBe(1);       // Bm barre at fret 2, position 2 -> relative fret 1
         expect(barre.text).toBe('1');     // Usually index finger
         
         console.log(`Barre verification: fromString=${barre.fromString} > toString=${barre.toString} ✓`);

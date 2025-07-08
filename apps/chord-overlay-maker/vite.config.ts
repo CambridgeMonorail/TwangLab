@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
+import wasm from 'vite-plugin-wasm';
 
 export default defineConfig(() => ({
   root: __dirname,
@@ -14,7 +15,8 @@ export default defineConfig(() => ({
     port: 4300,
     host: 'localhost',
   },
-  plugins: [react(), nxViteTsPaths()],
+  plugins: [react(), nxViteTsPaths(), wasm()],
+  assetsInclude: ['**/*.wasm'],
   // Enable worker support for chord detection
   worker: {
     format: 'es',
@@ -28,6 +30,7 @@ export default defineConfig(() => ({
     outDir: './dist',
     emptyOutDir: true,
     reportCompressedSize: true,
+    target: 'esnext', // Support modern features including top-level await
     commonjsOptions: {
       transformMixedEsModules: true,
     },

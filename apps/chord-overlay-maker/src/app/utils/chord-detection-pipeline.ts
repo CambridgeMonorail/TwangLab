@@ -5,6 +5,8 @@
  * allowing us to analyze and improve each component separately.
  */
 
+import { FFTWorkerManager } from './fft-worker-manager';
+
 export interface StageResult {
   stageName: string;
   timestamp: number;
@@ -85,26 +87,28 @@ export class ChordDetectionPipeline {
   private frameSize: number;
   private hopSize: number;
   private analysisResults: StageResult[] = [];
+  private fftWorker: FFTWorkerManager;
+  private chordResults: ChordResult[] = []; // Store intermediate chord results
   
   // Configuration for testing different approaches
   private config = {
     // Stage 1: Audio Processing
     windowType: 'hann' as 'hann' | 'hamming' | 'blackman',
-    frameSize: 4096,
-    hopSize: 1024,
+    frameSize: 16384,  // Increased for better frequency resolution
+    hopSize: 8192,     // 50% overlap
     
-    // Stage 2: FFT Analysis
-    fftSize: 4096,
-    frequencyRange: { min: 80, max: 2000 },
+    // Stage 2: FFT Analysis (Enhanced with WASM)
+    fftSize: 16384,    // Increased for ~3Hz resolution vs previous 10Hz
+    frequencyRange: { min: 80, max: 5000 },  // Extended range for better harmonics
     
-    // Stage 3: Chromagram
+    // Stage 3: Chromagram (Now HPCP-based)
     chromaBins: 12,
-    chromaMethod: 'cqt' as 'cqt' | 'fft' | 'harmonic',
-    noiseGate: 0.1,
+    chromaMethod: 'hpcp' as 'cqt' | 'fft' | 'harmonic' | 'hpcp',
+    noiseGate: 0.15,   // Adjusted for HPCP sensitivity
     
-    // Stage 4: Template Matching
-    templateSet: 'comprehensive' as 'basic' | 'comprehensive' | 'simple',
-    matchingMethod: 'euclidean' as 'euclidean' | 'cosine' | 'correlation',
+    // Stage 4: Template Matching (Now Tonal.js-based)
+    templateSet: 'tonal' as 'basic' | 'comprehensive' | 'simple' | 'tonal',
+    matchingMethod: 'tonal' as 'euclidean' | 'cosine' | 'correlation' | 'tonal',
     
     // Stage 5: Temporal Analysis
     stabilityWindow: 3,
@@ -122,6 +126,14 @@ export class ChordDetectionPipeline {
     this.frameSize = this.config.frameSize;
     this.hopSize = this.config.hopSize;
     this.analysisResults = [];
+    this.fftWorker = new FFTWorkerManager();
+  }
+
+  /**
+   * Clean up resources
+   */
+  destroy(): void {
+    this.fftWorker.terminate();
   }
 
   /**
@@ -137,8 +149,29 @@ export class ChordDetectionPipeline {
       // Stage 1: Audio Preprocessing
       const audioSegments = await this.stage1_AudioPreprocessing(pcm);
       
-      // Stage 2: Frequency Analysis
+      // Stage 2: Frequency Analysis (WASM-Enhanced with direct chord detection)
       const frequencyData = await this.stage2_FrequencyAnalysis(audioSegments);
+      
+      // Option 1: Use direct WASM/HPCP/Tonal results (fast path)
+      if (this.config.chromaMethod === 'hpcp' && this.config.templateSet === 'tonal') {
+        const finalChords = this.chordResults; // Use direct WASM results
+        
+        const totalDuration = performance.now() - startTime;
+        const analysis = this.analyzePipelinePerformance(finalChords);
+        
+        console.log(`✅ Pipeline analysis complete (WASM fast path) in ${totalDuration.toFixed(2)}ms`);
+        
+        return {
+          audioFile: audioFileName,
+          totalDuration,
+          stages: this.analysisResults,
+          finalResult: finalChords,
+          analysis
+        };
+      }
+      
+      // Option 2: Continue through traditional pipeline stages (for comparison)
+      console.log('🔄 Continuing through traditional pipeline stages...');
       
       // Stage 3: Chromagram Generation
       const chromaData = await this.stage3_ChromagramGeneration(frequencyData);
@@ -238,53 +271,101 @@ export class ChordDetectionPipeline {
   }
 
   /**
-   * Stage 2: Frequency Analysis
-   * - FFT computation
-   * - Frequency domain analysis
-   * - Harmonic detection
+   * Stage 2: Frequency Analysis (WASM-Enhanced)
+   * - FFT computation using KissFFT WASM
+   * - HPCP generation
+   * - Direct chord detection
    */
   private async stage2_FrequencyAnalysis(segments: AudioSegment[]): Promise<FrequencyData[]> {
     const stageStart = performance.now();
-    console.log('🔧 Stage 2: Frequency Analysis...');
+    console.log('🔧 Stage 2: Frequency Analysis (WASM-Enhanced)...');
     
     const frequencyData: FrequencyData[] = [];
+    const chordResults: ChordResult[] = [];
     
     for (const segment of segments) {
-      const fftResult = this.computeFFT(segment.pcm);
+      // Convert Float32Array to ArrayBuffer for worker transfer
+      const pcmBuffer = segment.pcm.buffer.slice(
+        segment.pcm.byteOffset,
+        segment.pcm.byteOffset + segment.pcm.byteLength
+      );
       
-      frequencyData.push({
-        frequencies: fftResult.frequencies,
-        magnitudes: fftResult.magnitudes,
-        sampleRate: this.sampleRate,
-        frameSize: this.frameSize
-      });
+      try {
+        // Use WASM FFT worker for high-performance analysis
+        const result = await this.fftWorker.request({
+          pcm: pcmBuffer,
+          fftSize: this.config.fftSize,
+          sampleRate: this.sampleRate
+        });
+        
+        // Store chord result
+        chordResults.push({
+          name: result.chord,
+          time: segment.startTime
+        });
+        
+        // Create frequency data for analysis (using spectrum from worker)
+        if (result.spectrum) {
+          const frequencies = new Float32Array(result.spectrum.length);
+          for (let i = 0; i < frequencies.length; i++) {
+            frequencies[i] = (i * this.sampleRate) / this.config.fftSize;
+          }
+          
+          frequencyData.push({
+            frequencies,
+            magnitudes: result.spectrum,
+            sampleRate: this.sampleRate,
+            frameSize: this.config.fftSize
+          });
+        }
+        
+      } catch (error) {
+        console.error('FFT Worker failed for segment:', error);
+        // Fallback to no chord
+        chordResults.push({
+          name: 'N.C.',
+          time: segment.startTime
+        });
+      }
     }
     
     const stageDuration = performance.now() - stageStart;
     
-    // Analyze frequency content
+    // Analyze frequency content for quality metrics
     const spectralCentroids = frequencyData.map(fd => this.calculateSpectralCentroid(fd));
-    const avgSpectralCentroid = spectralCentroids.reduce((a, b) => a + b, 0) / spectralCentroids.length;
+    const avgSpectralCentroid = spectralCentroids.length > 0 ? 
+      spectralCentroids.reduce((a, b) => a + b, 0) / spectralCentroids.length : 0;
     
     const harmonicContent = frequencyData.map(fd => this.analyzeHarmonicContent(fd));
-    const avgHarmonicStrength = harmonicContent.reduce((a, b) => a + b, 0) / harmonicContent.length;
+    const avgHarmonicStrength = harmonicContent.length > 0 ? 
+      harmonicContent.reduce((a, b) => a + b, 0) / harmonicContent.length : 0;
+    
+    // Store chord results for later stages
+    this.chordResults = chordResults;
     
     this.analysisResults.push({
-      stageName: 'Frequency Analysis',
+      stageName: 'Frequency Analysis (WASM)',
       timestamp: Date.now(),
       input: { segmentCount: segments.length },
-      output: { frequencyFrameCount: frequencyData.length },
+      output: { 
+        frequencyFrameCount: frequencyData.length,
+        chordCount: chordResults.length,
+        detectedChords: chordResults.map(c => c.name).slice(0, 5) // First 5 for preview
+      },
       metadata: {
         fftSize: this.config.fftSize,
         frequencyRange: this.config.frequencyRange,
         averageSpectralCentroid: avgSpectralCentroid,
         averageHarmonicStrength: avgHarmonicStrength,
-        frequencyResolution: this.sampleRate / this.config.fftSize
+        frequencyResolution: this.sampleRate / this.config.fftSize,
+        usingWASM: true,
+        usingHPCP: true,
+        usingTonal: true
       },
       performance: { duration: stageDuration }
     });
     
-    console.log(`  ✓ Analyzed ${frequencyData.length} frequency frames (${stageDuration.toFixed(2)}ms)`);
+    console.log(`  ✓ Analyzed ${frequencyData.length} frequency frames, detected ${chordResults.length} chords (${stageDuration.toFixed(2)}ms)`);
     
     // Quality analysis for Stage 2
     this.analyzeFrequencyAnalysisQuality(frequencyData, this.analysisResults[this.analysisResults.length - 1]);

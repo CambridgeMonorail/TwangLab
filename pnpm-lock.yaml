@@ -92,6 +92,9 @@ importers:
       '@tonaljs/chord':
         specifier: ^6.1.1
         version: 6.1.1
+      '@tonaljs/chord-detect':
+        specifier: ^4.9.1
+        version: 4.9.1
       chord-fingering:
         specifier: ^1.0.2
         version: 1.0.2
@@ -110,6 +113,9 @@ importers:
       input-otp:
         specifier: ^1.4.2
         version: 1.4.2(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      kissfft-wasm:
+        specifier: ^2.0.1
+        version: 2.0.1
       lucide-react:
         specifier: ^0.525.0
         version: 0.525.0(react@19.0.0)
@@ -318,6 +324,9 @@ importers:
       vite-plugin-dts:
         specifier: ~4.5.0
         version: 4.5.4(@types/node@20.19.2)(rollup@4.44.1)(typescript@5.8.3)(vite@6.3.5(@types/node@20.19.2)(jiti@2.4.2)(terser@5.43.1)(yaml@2.8.0))
+      vite-plugin-wasm:
+        specifier: ^3.4.1
+        version: 3.4.1(vite@6.3.5(@types/node@20.19.2)(jiti@2.4.2)(terser@5.43.1)(yaml@2.8.0))
       vitest:
         specifier: ^3.0.0
         version: 3.2.4(@types/node@20.19.2)(@vitest/ui@3.2.4)(jiti@2.4.2)(jsdom@22.1.0)(terser@5.43.1)(yaml@2.8.0)
@@ -325,6 +334,8 @@ importers:
   apps/chord-overlay-maker: {}
 
   apps/chord-overlay-maker-e2e: {}
+
+  libs/dsp-core: {}
 
   libs/storybook-host: {}
 
@@ -5543,6 +5554,9 @@ packages:
     resolution: {integrity: sha512-dcS1ul+9tmeD95T+x28/ehLgd9mENa3LsvDTtzm3vyBEO7RPptvAD+t44WVXaUjTBRcrpFeFlC8WCruUR456hw==}
     engines: {node: '>=0.10.0'}
 
+  kissfft-wasm@2.0.1:
+    resolution: {integrity: sha512-M8VY+stFxFxzmAM3BmywQ108a7bwfBZWL7PytAYw49U2nJ9v9nUEug9uTogo9QRXQgsGOc0idQfC1asmPsvF1Q==}
+
   koa-compose@4.1.0:
     resolution: {integrity: sha512-8ODW8TrDuMYvXRwra/Kh7/rJo9BtOfPc6qO8eAfC80CnCvSjSl0bkRM24X6/XBBEyj0v1nRUQ1LyOy3dbqOWXw==}
 
@@ -7169,6 +7183,11 @@ packages:
     peerDependenciesMeta:
       vite:
         optional: true
+
+  vite-plugin-wasm@3.4.1:
+    resolution: {integrity: sha512-ja3nSo2UCkVeitltJGkS3pfQHAanHv/DqGatdI39ja6McgABlpsZ5hVgl6wuR8Qx5etY3T5qgDQhOWzc5RReZA==}
+    peerDependencies:
+      vite: ^2 || ^3 || ^4 || ^5 || ^6
 
   vite@6.3.5:
     resolution: {integrity: sha512-cZn6NDFE7wdTpINgs++ZJ4N49W2vRp8LCKrn3Ob1kYNtOo21vfDoaV5GzBfLU4MovSAB8uNRm4jgzVQZ+mBzPQ==}
@@ -13550,6 +13569,8 @@ snapshots:
 
   kind-of@6.0.3: {}
 
+  kissfft-wasm@2.0.1: {}
+
   koa-compose@4.1.0: {}
 
   koa-convert@2.0.0:
@@ -15422,6 +15443,10 @@ snapshots:
       - '@types/node'
       - rollup
       - supports-color
+
+  vite-plugin-wasm@3.4.1(vite@6.3.5(@types/node@20.19.2)(jiti@2.4.2)(terser@5.43.1)(yaml@2.8.0)):
+    dependencies:
+      vite: 6.3.5(@types/node@20.19.2)(jiti@2.4.2)(terser@5.43.1)(yaml@2.8.0)
 
   vite@6.3.5(@types/node@20.19.2)(jiti@2.4.2)(terser@5.43.1)(yaml@2.8.0):
     dependencies:

@@ -17,6 +17,9 @@
     },
     {
       "path": "./libs/storybook-host"
+    },
+    {
+      "path": "./libs/dsp-core"
     }
   ],
   "ts-node": {
