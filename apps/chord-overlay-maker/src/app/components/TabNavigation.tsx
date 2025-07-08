@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import { Tabs, TabsList, TabsTrigger } from '@chord-overlay-maker/ui';
 
-type TabValue = 'setup' | 'playback' | 'help' | 'chords' | 'editor';
+type TabValue = 'setup' | 'playback' | 'help' | 'chords' | 'editor' | 'test';
 
 type TabNavigationProps = {
   activeTab: TabValue;
@@ -20,7 +20,7 @@ export const TabNavigation: FC<TabNavigationProps> = ({
       onValueChange={(value) => onTabChange(value as TabValue)}
       className="w-full"
     >
-      <TabsList className="grid w-full grid-cols-5">
+      <TabsList className="grid w-full grid-cols-6">
         <TabsTrigger value="setup">Setup</TabsTrigger>
         <TabsTrigger value="playback" disabled={!hasFiles}>
           Playback
@@ -30,6 +30,7 @@ export const TabNavigation: FC<TabNavigationProps> = ({
         <TabsTrigger value="editor" disabled={!hasFiles}>
           Editor
         </TabsTrigger>
+        <TabsTrigger value="test">Test</TabsTrigger>
         <TabsTrigger value="help">Help</TabsTrigger>
       </TabsList>
     </Tabs>

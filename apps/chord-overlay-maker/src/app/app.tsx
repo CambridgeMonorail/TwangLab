@@ -7,6 +7,7 @@ import { PlaybackView } from './components/PlaybackView';
 import { HelpView } from './components/HelpView';
 import { ChordsPage } from './components/chords/ChordsPage';
 import { EditorView } from './components/editor/EditorView';
+import { ChordDetectionTestPage } from './pages/ChordDetectionTestPage';
 
 function AppContent() {
   const { state, setActiveTab } = useChordMaker();
@@ -26,6 +27,8 @@ function AppContent() {
         return <HelpView />;
       case 'chords':
         return <ChordsPage />;
+      case 'test':
+        return <ChordDetectionTestPage />;
       default:
         return <SetupView />;
     }

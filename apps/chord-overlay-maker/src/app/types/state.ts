@@ -1,6 +1,6 @@
 import { Chord, SongMetadata } from './data';
 
-export type TabValue = 'setup' | 'playback' | 'help' | 'chords' | 'editor';
+export type TabValue = 'setup' | 'playback' | 'help' | 'chords' | 'editor' | 'test';
 
 // AppState interface provides a comprehensive blueprint for the entire global state
 // of the TwangerWang application
