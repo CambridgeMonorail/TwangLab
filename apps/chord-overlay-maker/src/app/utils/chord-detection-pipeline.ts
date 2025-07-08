@@ -15,6 +15,12 @@ export interface StageResult {
     duration: number;
     memoryUsage?: number;
   };
+  quality?: {
+    score: number; // 0-100 quality score for this stage
+    issues: string[]; // Specific issues found
+    recommendations: string[]; // Actionable suggestions
+    metrics: Record<string, number>; // Detailed quality metrics
+  };
 }
 
 export interface PipelineAnalysis {
@@ -224,6 +230,10 @@ export class ChordDetectionPipeline {
     });
     
     console.log(`  ✓ Created ${segments.length} audio segments (${stageDuration.toFixed(2)}ms)`);
+    
+    // Quality analysis for Stage 1
+    this.analyzeAudioPreprocessingQuality(segments, this.analysisResults[this.analysisResults.length - 1]);
+    
     return segments;
   }
 
@@ -275,6 +285,10 @@ export class ChordDetectionPipeline {
     });
     
     console.log(`  ✓ Analyzed ${frequencyData.length} frequency frames (${stageDuration.toFixed(2)}ms)`);
+    
+    // Quality analysis for Stage 2
+    this.analyzeFrequencyAnalysisQuality(frequencyData, this.analysisResults[this.analysisResults.length - 1]);
+    
     return frequencyData;
   }
 
@@ -332,6 +346,10 @@ export class ChordDetectionPipeline {
     });
     
     console.log(`  ✓ Generated ${chromaData.length} chroma frames (${stageDuration.toFixed(2)}ms)`);
+    
+    // Quality analysis for Stage 3
+    this.analyzeChromagramQuality(chromaData, this.analysisResults[this.analysisResults.length - 1]);
+    
     return chromaData;
   }
 
@@ -393,6 +411,10 @@ export class ChordDetectionPipeline {
     });
     
     console.log(`  ✓ Generated ${chordCandidates.length} candidate frames (${stageDuration.toFixed(2)}ms)`);
+    
+    // Quality analysis for Stage 4
+    this.analyzeTemplateMatchingQuality(chordCandidates, this.analysisResults[this.analysisResults.length - 1]);
+    
     return chordCandidates;
   }
 
@@ -445,6 +467,10 @@ export class ChordDetectionPipeline {
     });
     
     console.log(`  ✓ Analyzed ${temporalData.length} temporal frames (${stageDuration.toFixed(2)}ms)`);
+    
+    // Quality analysis for Stage 5
+    this.analyzeTemporalAnalysisQuality(temporalData, this.analysisResults[this.analysisResults.length - 1]);
+    
     return temporalData;
   }
 
@@ -511,6 +537,10 @@ export class ChordDetectionPipeline {
     });
     
     console.log(`  ✓ Generated ${chords.length} final chords (${stageDuration.toFixed(2)}ms)`);
+    
+    // Quality analysis for Stage 6
+    this.analyzePostProcessingQuality(chords, this.analysisResults[this.analysisResults.length - 1]);
+    
     return chords;
   }
 
@@ -1165,5 +1195,619 @@ export class ChordDetectionPipeline {
       recommendations,
       qualityScore
     };
+  }
+
+  /**
+   * Calculate quality metrics for Stage 1: Audio Preprocessing
+   */
+  private analyzeAudioPreprocessingQuality(segments: AudioSegment[], result: StageResult): void {
+    const energies = segments.map(seg => {
+      let energy = 0;
+      for (let i = 0; i < seg.pcm.length; i++) {
+        energy += seg.pcm[i] * seg.pcm[i];
+      }
+      return energy / seg.pcm.length;
+    });
+
+    const avgEnergy = energies.reduce((a, b) => a + b, 0) / energies.length;
+    const maxEnergy = Math.max(...energies);
+    const minEnergy = Math.min(...energies.filter(e => e > 0));
+    const dynamicRange = maxEnergy / minEnergy;
+    const energyVariance = energies.reduce((sum, e) => sum + Math.pow(e - avgEnergy, 2), 0) / energies.length;
+
+    // Calculate quality score (0-100)
+    let qualityScore = 100;
+    const issues: string[] = [];
+    const recommendations: string[] = [];
+
+    // Check dynamic range
+    if (dynamicRange < 2) {
+      qualityScore -= 30;
+      issues.push('Poor dynamic range (over-compression detected)');
+      recommendations.push('Use less compressed audio or adjust input gain');
+    } else if (dynamicRange > 1000) {
+      qualityScore -= 15;
+      issues.push('Excessive dynamic range (possible noise or clipping)');
+      recommendations.push('Check for audio clipping or background noise');
+    }
+
+    // Check energy variance
+    if (energyVariance < 0.001) {
+      qualityScore -= 20;
+      issues.push('Low energy variation (monotonic audio)');
+      recommendations.push('Check if audio contains musical content with chord changes');
+    }
+
+    // Check for silence or near-silence
+    const silentFrames = energies.filter(e => e < avgEnergy * 0.01).length;
+    const silentRatio = silentFrames / energies.length;
+    if (silentRatio > 0.2) {
+      qualityScore -= 25;
+      issues.push(`High silence ratio (${(silentRatio * 100).toFixed(1)}%)`);
+      recommendations.push('Consider trimming silent sections or adjusting noise gate');
+    }
+
+    result.quality = {
+      score: Math.max(0, qualityScore),
+      issues,
+      recommendations,
+      metrics: {
+        dynamicRange,
+        energyVariance,
+        silentRatio,
+        averageEnergy: avgEnergy
+      }
+    };
+  }
+
+  /**
+   * Calculate quality metrics for Stage 2: Frequency Analysis
+   */
+  private analyzeFrequencyAnalysisQuality(frequencyData: FrequencyData[], result: StageResult): void {
+    let qualityScore = 100;
+    const issues: string[] = [];
+    const recommendations: string[] = [];
+
+    // Analyze spectral content
+    const spectralCentroids: number[] = [];
+    const spectralFluxes: number[] = [];
+    const harmonicStrengths: number[] = [];
+
+    for (let i = 0; i < frequencyData.length; i++) {
+      const data = frequencyData[i];
+      
+      // Calculate spectral centroid
+      let weightedSum = 0;
+      let magnitudeSum = 0;
+      for (let j = 0; j < data.magnitudes.length; j++) {
+        const frequency = (j / data.magnitudes.length) * (data.sampleRate / 2);
+        weightedSum += frequency * data.magnitudes[j];
+        magnitudeSum += data.magnitudes[j];
+      }
+      const spectralCentroid = magnitudeSum > 0 ? weightedSum / magnitudeSum : 0;
+      spectralCentroids.push(spectralCentroid);
+
+      // Calculate spectral flux (measure of change)
+      if (i > 0) {
+        let flux = 0;
+        const prevMagnitudes = frequencyData[i - 1].magnitudes;
+        for (let j = 0; j < data.magnitudes.length; j++) {
+          const diff = data.magnitudes[j] - prevMagnitudes[j];
+          flux += diff > 0 ? diff : 0;
+        }
+        spectralFluxes.push(flux);
+      }
+
+      // Estimate harmonic strength (fundamental + harmonics)
+      let harmonicStrength = 0;
+      const fundamentalBins = [82, 110, 147, 196, 262, 330, 392]; // Musical notes
+      for (const fundFreq of fundamentalBins) {
+        const fundBin = Math.round((fundFreq / (data.sampleRate / 2)) * data.magnitudes.length);
+        if (fundBin < data.magnitudes.length) {
+          harmonicStrength += data.magnitudes[fundBin];
+          // Add 2nd and 3rd harmonics
+          const harm2Bin = fundBin * 2;
+          const harm3Bin = fundBin * 3;
+          if (harm2Bin < data.magnitudes.length) harmonicStrength += data.magnitudes[harm2Bin] * 0.5;
+          if (harm3Bin < data.magnitudes.length) harmonicStrength += data.magnitudes[harm3Bin] * 0.3;
+        }
+      }
+      harmonicStrengths.push(harmonicStrength);
+    }
+
+    const avgSpectralCentroid = spectralCentroids.reduce((a, b) => a + b, 0) / spectralCentroids.length;
+    const avgSpectralFlux = spectralFluxes.length > 0 ? spectralFluxes.reduce((a, b) => a + b, 0) / spectralFluxes.length : 0;
+    const avgHarmonicStrength = harmonicStrengths.reduce((a, b) => a + b, 0) / harmonicStrengths.length;
+
+    // Check spectral centroid (should be in musical range)
+    if (avgSpectralCentroid < 200) {
+      qualityScore -= 25;
+      issues.push('Spectral centroid too low (bass-heavy or low-quality audio)');
+      recommendations.push('Check audio quality or adjust frequency analysis range');
+    } else if (avgSpectralCentroid > 4000) {
+      qualityScore -= 20;
+      issues.push('Spectral centroid too high (treble-heavy or noisy audio)');
+      recommendations.push('Apply low-pass filtering or check for noise');
+    }
+
+    // Check harmonic content
+    if (avgHarmonicStrength < 0.1) {
+      qualityScore -= 30;
+      issues.push('Low harmonic content detected');
+      recommendations.push('Increase FFT size or adjust frequency range for better harmonic resolution');
+    }
+
+    // Check spectral flux (indicates musical activity)
+    if (avgSpectralFlux < 0.01) {
+      qualityScore -= 20;
+      issues.push('Low spectral flux (static or monotonic audio)');
+      recommendations.push('Check if audio contains chord changes or musical variation');
+    }
+
+    result.quality = {
+      score: Math.max(0, qualityScore),
+      issues,
+      recommendations,
+      metrics: {
+        avgSpectralCentroid,
+        avgSpectralFlux,
+        avgHarmonicStrength,
+        spectralContentVariation: spectralCentroids.length > 1 ? 
+          Math.sqrt(spectralCentroids.reduce((sum, sc) => sum + Math.pow(sc - avgSpectralCentroid, 2), 0) / spectralCentroids.length) : 0
+      }
+    };
+  }
+
+  /**
+   * Calculate quality metrics for Stage 3: Chromagram Generation
+   */
+  private analyzeChromagramQuality(chromaData: ChromaData[], result: StageResult): void {
+    let qualityScore = 100;
+    const issues: string[] = [];
+    const recommendations: string[] = [];
+
+    if (chromaData.length === 0) {
+      result.quality = {
+        score: 0,
+        issues: ['No chroma data generated'],
+        recommendations: ['Check audio preprocessing and frequency analysis stages'],
+        metrics: {}
+      };
+      return;
+    }
+
+    // Analyze chroma characteristics
+    const sparsities: number[] = [];
+    const energies: number[] = [];
+    const dominantPitchCounts: number[] = [];
+
+    for (const chroma of chromaData) {
+      // Calculate sparsity (how many pitch classes are active)
+      let activePitches = 0;
+      let totalEnergy = 0;
+      for (let i = 0; i < chroma.chroma.length; i++) {
+        totalEnergy += chroma.chroma[i];
+        if (chroma.chroma[i] > 0.1) activePitches++;
+      }
+      const sparsity = activePitches / chroma.chroma.length;
+      sparsities.push(sparsity);
+      energies.push(totalEnergy);
+      dominantPitchCounts.push(chroma.dominantPitches.length);
+    }
+
+    const avgSparsity = sparsities.reduce((a, b) => a + b, 0) / sparsities.length;
+    const avgEnergy = energies.reduce((a, b) => a + b, 0) / energies.length;
+    const avgDominantPitches = dominantPitchCounts.reduce((a, b) => a + b, 0) / dominantPitchCounts.length;
+
+    // Check sparsity
+    if (avgSparsity < 0.15) {
+      qualityScore -= 30;
+      issues.push('Chromagram too sparse (very few pitches detected)');
+      recommendations.push('Lower noise gate or adjust chroma generation parameters');
+    } else if (avgSparsity > 0.8) {
+      qualityScore -= 25;
+      issues.push('Chromagram too dense (too many pitches detected)');
+      recommendations.push('Raise noise gate or improve harmonic detection');
+    }
+
+    // Check energy levels
+    if (avgEnergy < 0.1) {
+      qualityScore -= 25;
+      issues.push('Low chroma energy levels');
+      recommendations.push('Check frequency analysis stage or adjust chroma sensitivity');
+    }
+
+    // Check dominant pitch detection
+    if (avgDominantPitches < 1) {
+      qualityScore -= 35;
+      issues.push('Very few dominant pitches detected');
+      recommendations.push('Adjust dominant pitch detection threshold or improve frequency analysis');
+    } else if (avgDominantPitches > 6) {
+      qualityScore -= 20;
+      issues.push('Too many dominant pitches detected (possible noise)');
+      recommendations.push('Increase selectivity in dominant pitch detection');
+    }
+
+    // Check for octave consistency
+    const octaveConsistency = this.calculateOctaveConsistency(chromaData);
+    if (octaveConsistency < 0.5) {
+      qualityScore -= 15;
+      issues.push('Poor octave consistency in chroma detection');
+      recommendations.push('Improve octave folding or frequency mapping');
+    }
+
+    result.quality = {
+      score: Math.max(0, qualityScore),
+      issues,
+      recommendations,
+      metrics: {
+        avgSparsity,
+        avgEnergy,
+        avgDominantPitches,
+        octaveConsistency,
+        chromaVariation: sparsities.length > 1 ? 
+          Math.sqrt(sparsities.reduce((sum, s) => sum + Math.pow(s - avgSparsity, 2), 0) / sparsities.length) : 0
+      }
+    };
+  }
+
+  /**
+   * Calculate quality metrics for Stage 4: Chord Template Matching
+   */
+  private analyzeTemplateMatchingQuality(candidates: ChordCandidate[][], result: StageResult): void {
+    let qualityScore = 100;
+    const issues: string[] = [];
+    const recommendations: string[] = [];
+
+    if (candidates.length === 0) {
+      result.quality = {
+        score: 0,
+        issues: ['No chord candidates generated'],
+        recommendations: ['Check chromagram generation stage'],
+        metrics: {}
+      };
+      return;
+    }
+
+    // Analyze template matching effectiveness
+    const confidences: number[] = [];
+    const scores: number[] = [];
+    const candidateCounts: number[] = [];
+    let highConfidenceFrames = 0;
+
+    for (const framesCandidates of candidates) {
+      candidateCounts.push(framesCandidates.length);
+      
+      if (framesCandidates.length > 0) {
+        const topCandidate = framesCandidates[0];
+        confidences.push(topCandidate.confidence);
+        scores.push(topCandidate.score);
+        
+        if (topCandidate.confidence > 0.6) {
+          highConfidenceFrames++;
+        }
+      }
+    }
+
+    const avgConfidence = confidences.length > 0 ? confidences.reduce((a, b) => a + b, 0) / confidences.length : 0;
+    const avgScore = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+    const avgCandidates = candidateCounts.reduce((a, b) => a + b, 0) / candidateCounts.length;
+    const highConfidenceRatio = highConfidenceFrames / candidates.length;
+
+    // Check confidence levels
+    if (avgConfidence < 0.3) {
+      qualityScore -= 35;
+      issues.push('Low template matching confidence');
+      recommendations.push('Try different template set or matching method');
+    }
+
+    // Check high confidence ratio
+    if (highConfidenceRatio < 0.2) {
+      qualityScore -= 25;
+      issues.push('Very few high-confidence detections');
+      recommendations.push('Adjust confidence threshold or improve template matching');
+    }
+
+    // Check for too many candidates (indecision)
+    if (avgCandidates > 8) {
+      qualityScore -= 20;
+      issues.push('Too many chord candidates per frame (indecisive matching)');
+      recommendations.push('Increase template matching selectivity or adjust parameters');
+    } else if (avgCandidates < 1.5) {
+      qualityScore -= 15;
+      issues.push('Very few chord candidates (overly restrictive matching)');
+      recommendations.push('Lower matching threshold or expand template set');
+    }
+
+    // Check score distribution
+    const scoreVariation = scores.length > 1 ? 
+      Math.sqrt(scores.reduce((sum, s) => sum + Math.pow(s - avgScore, 2), 0) / scores.length) : 0;
+    if (scoreVariation < 0.1) {
+      qualityScore -= 15;
+      issues.push('Low score variation (templates may not be discriminative)');
+      recommendations.push('Use more diverse template set or adjust matching algorithm');
+    }
+
+    result.quality = {
+      score: Math.max(0, qualityScore),
+      issues,
+      recommendations,
+      metrics: {
+        avgConfidence,
+        avgScore,
+        avgCandidates,
+        highConfidenceRatio,
+        scoreVariation
+      }
+    };
+  }
+
+  /**
+   * Calculate quality metrics for Stage 5: Temporal Analysis
+   */
+  private analyzeTemporalAnalysisQuality(temporalData: TemporalData[], result: StageResult): void {
+    let qualityScore = 100;
+    const issues: string[] = [];
+    const recommendations: string[] = [];
+
+    if (temporalData.length === 0) {
+      result.quality = {
+        score: 0,
+        issues: ['No temporal data generated'],
+        recommendations: ['Check template matching stage'],
+        metrics: {}
+      };
+      return;
+    }
+
+    // Analyze temporal characteristics
+    const stabilities: number[] = [];
+    const confidences: number[] = [];
+
+    let previousTopChord: string | null = null;
+    let changeCount = 0;
+
+    for (const temporal of temporalData) {
+      stabilities.push(temporal.stability);
+      confidences.push(temporal.confidence);
+
+      // Track chord changes
+      if (temporal.candidates.length > 0) {
+        const topChord = temporal.candidates[0].name;
+        if (previousTopChord && topChord !== previousTopChord) {
+          changeCount++;
+        }
+        previousTopChord = topChord;
+      }
+    }
+
+    const avgStability = stabilities.reduce((a, b) => a + b, 0) / stabilities.length;
+    const avgConfidence = confidences.reduce((a, b) => a + b, 0) / confidences.length;
+    const changeRate = changeCount / temporalData.length;
+
+    // Check stability
+    if (avgStability < 0.3) {
+      qualityScore -= 30;
+      issues.push('Low temporal stability (too many changes)');
+      recommendations.push('Increase stability window or adjust temporal smoothing');
+    } else if (avgStability > 0.9) {
+      qualityScore -= 15;
+      issues.push('Excessive stability (may miss chord changes)');
+      recommendations.push('Reduce stability window or increase change sensitivity');
+    }
+
+    // Check change rate
+    if (changeRate > 0.5) {
+      qualityScore -= 25;
+      issues.push('Excessive chord change rate (unstable detection)');
+      recommendations.push('Increase temporal smoothing or stability requirements');
+    } else if (changeRate < 0.05) {
+      qualityScore -= 20;
+      issues.push('Very low chord change rate (may miss actual changes)');
+      recommendations.push('Reduce temporal smoothing or lower change threshold');
+    }
+
+    // Check confidence consistency
+    const confidenceVariation = confidences.length > 1 ? 
+      Math.sqrt(confidences.reduce((sum, c) => sum + Math.pow(c - avgConfidence, 2), 0) / confidences.length) : 0;
+
+    if (avgConfidence < 0.4) {
+      qualityScore -= 20;
+      issues.push('Low temporal confidence');
+      recommendations.push('Check template matching stage or adjust confidence calculation');
+    }
+
+    result.quality = {
+      score: Math.max(0, qualityScore),
+      issues,
+      recommendations,
+      metrics: {
+        avgStability,
+        avgConfidence,
+        changeRate,
+        confidenceVariation
+      }
+    };
+  }
+
+  /**
+   * Calculate quality metrics for Stage 6: Post-processing
+   */
+  private analyzePostProcessingQuality(finalChords: ChordResult[], result: StageResult): void {
+    let qualityScore = 100;
+    const issues: string[] = [];
+    const recommendations: string[] = [];
+
+    if (finalChords.length === 0) {
+      result.quality = {
+        score: 0,
+        issues: ['No final chords produced'],
+        recommendations: ['Check all previous pipeline stages'],
+        metrics: {}
+      };
+      return;
+    }
+
+    // Analyze final chord sequence
+    const durations: number[] = [];
+    const confidences: number[] = [];
+    const chordTypes = new Set<string>();
+
+    for (let i = 0; i < finalChords.length; i++) {
+      const chord = finalChords[i];
+      chordTypes.add(chord.name);
+      
+      if (chord.confidence !== undefined) {
+        confidences.push(chord.confidence);
+      }
+
+      // Calculate duration to next chord
+      if (i < finalChords.length - 1) {
+        const duration = finalChords[i + 1].time - chord.time;
+        durations.push(duration);
+      }
+    }
+
+    const avgDuration = durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : 0;
+    const avgConfidence = confidences.length > 0 ? confidences.reduce((a, b) => a + b, 0) / confidences.length : 0;
+    const uniqueChords = chordTypes.size;
+
+    // Check chord durations
+    const tooShortChords = durations.filter(d => d < 0.5).length;
+    if (tooShortChords > durations.length * 0.3) {
+      qualityScore -= 25;
+      issues.push('Many very short chord durations (possible false detections)');
+      recommendations.push('Increase minimum chord duration or improve temporal filtering');
+    }
+
+    const tooLongChords = durations.filter(d => d > 8).length;
+    if (tooLongChords > durations.length * 0.2) {
+      qualityScore -= 20;
+      issues.push('Some very long chord durations (possible missed changes)');
+      recommendations.push('Improve change detection sensitivity');
+    }
+
+    // Check musical variety
+    if (uniqueChords < 3) {
+      qualityScore -= 20;
+      issues.push('Very limited chord vocabulary detected');
+      recommendations.push('Check if audio contains varied chord progressions');
+    } else if (uniqueChords > 20) {
+      qualityScore -= 15;
+      issues.push('Excessive chord variety (possible false detections)');
+      recommendations.push('Improve chord validation or reduce false positives');
+    }
+
+    // Check confidence levels
+    if (avgConfidence < 0.5) {
+      qualityScore -= 15;
+      issues.push('Low final confidence scores');
+      recommendations.push('Review confidence calculation or detection thresholds');
+    }
+
+    // Check for musical coherence
+    const musicalCoherence = this.analyzeMusicality(finalChords);
+    if (musicalCoherence < 0.6) {
+      qualityScore -= 20;
+      issues.push('Poor musical coherence in chord progression');
+      recommendations.push('Enable musical validation or improve post-processing');
+    }
+
+    result.quality = {
+      score: Math.max(0, qualityScore),
+      issues,
+      recommendations,
+      metrics: {
+        avgDuration,
+        avgConfidence,
+        uniqueChords,
+        shortChordRatio: tooShortChords / Math.max(durations.length, 1),
+        longChordRatio: tooLongChords / Math.max(durations.length, 1),
+        musicalCoherence
+      }
+    };
+  }
+
+  /**
+   * Helper method to calculate octave consistency
+   */
+  private calculateOctaveConsistency(chromaData: ChromaData[]): number {
+    if (chromaData.length < 2) return 1.0;
+
+    let consistencySum = 0;
+    let comparisons = 0;
+
+    for (let i = 1; i < chromaData.length; i++) {
+      const prev = chromaData[i - 1];
+      const curr = chromaData[i];
+
+      // Compare dominant pitches across frames
+      const prevPitches = new Set(prev.dominantPitches);
+      const currPitches = new Set(curr.dominantPitches);
+      
+      // Calculate overlap in terms of pitch classes (ignoring octaves)
+      const prevPitchClasses = new Set(Array.from(prevPitches).map(p => p % 12));
+      const currPitchClasses = new Set(Array.from(currPitches).map(p => p % 12));
+      
+      const intersection = new Set([...prevPitchClasses].filter(x => currPitchClasses.has(x)));
+      const union = new Set([...prevPitchClasses, ...currPitchClasses]);
+      
+      if (union.size > 0) {
+        consistencySum += intersection.size / union.size;
+        comparisons++;
+      }
+    }
+
+    return comparisons > 0 ? consistencySum / comparisons : 1.0;
+  }
+
+  /**
+   * Helper method to analyze musical coherence
+   */
+  private analyzeMusicality(chords: ChordResult[]): number {
+    if (chords.length < 2) return 0.5;
+
+    let coherenceScore = 0;
+    let transitions = 0;
+
+    for (let i = 1; i < chords.length; i++) {
+      const prev = chords[i - 1].name;
+      const curr = chords[i].name;
+
+      // Simple musical transition scoring
+      // This is a basic implementation - could be much more sophisticated
+      const transitionScore = this.getChordTransitionScore(prev, curr);
+      coherenceScore += transitionScore;
+      transitions++;
+    }
+
+    return transitions > 0 ? coherenceScore / transitions : 0.5;
+  }
+
+  /**
+   * Basic chord transition scoring
+   */
+  private getChordTransitionScore(chord1: string, chord2: string): number {
+    // Very basic musical transition scoring
+    // In a real implementation, this would use music theory rules
+    
+    if (chord1 === chord2) return 0.8; // Same chord is stable
+    
+    // Simple pattern recognition for common progressions
+    const commonProgressions = [
+      ['C', 'F'], ['C', 'G'], ['C', 'Am'],
+      ['F', 'G'], ['F', 'C'], ['G', 'C'],
+      ['Am', 'F'], ['Am', 'G'], ['Am', 'C'],
+      // Add more common progressions
+    ];
+
+    for (const [first, second] of commonProgressions) {
+      if ((chord1 === first && chord2 === second) ||
+          (chord1 === second && chord2 === first)) {
+        return 0.9;
+      }
+    }
+
+    return 0.6; // Neutral score for unknown transitions
   }
 }

@@ -44,6 +44,73 @@ export const ChordDetectionTestPage: FC = () => {
     }
   }, [markdownOutput]);
 
+  const renderQualityCard = (stageResult: { 
+    quality?: {
+      score: number;
+      issues: string[];
+      recommendations: string[];
+      metrics: Record<string, number>;
+    }
+  }) => {
+    if (!stageResult?.quality) return null;
+    
+    const { score, issues, recommendations, metrics } = stageResult.quality;
+    const qualityColor = score >= 80 ? 'border-green-500 bg-green-50' : 
+                       score >= 50 ? 'border-yellow-500 bg-yellow-50' : 'border-red-500 bg-red-50';
+    const qualityIcon = score >= 80 ? '🟢' : score >= 50 ? '🟡' : '🔴';
+    
+    return (
+      <Card className={`p-4 border-2 ${qualityColor}`}>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm flex items-center justify-between">
+            Quality Analysis
+            <span className="text-lg">{qualityIcon}</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0 text-xs space-y-3">
+          <div>
+            <strong>Overall Score: {score.toFixed(0)}%</strong>
+          </div>
+          
+          {Object.entries(metrics).length > 0 && (
+            <div>
+              <div className="font-medium mb-1">Key Metrics:</div>
+              <ul className="space-y-1">
+                {Object.entries(metrics).slice(0, 4).map(([key, value]) => (
+                  <li key={key}>
+                    {key}: {typeof value === 'number' ? value.toFixed(3) : value}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          
+          {issues.length > 0 && (
+            <div>
+              <div className="font-medium mb-1 text-red-700">Issues:</div>
+              <ul className="space-y-1 text-red-600">
+                {issues.map((issue, i) => (
+                  <li key={i}>• {issue}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          
+          {recommendations.length > 0 && (
+            <div>
+              <div className="font-medium mb-1 text-blue-700">Recommendations:</div>
+              <ul className="space-y-1 text-blue-600">
+                {recommendations.map((rec, i) => (
+                  <li key={i}>• {rec}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  };
+
   const renderStageVisualization = () => {
     if (!testResults) return null;
 
@@ -55,24 +122,51 @@ export const ChordDetectionTestPage: FC = () => {
           <div className="space-y-4">
             <h3 className="text-lg font-semibold">Pipeline Overview</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {Object.entries(stageResults).map(([stageName, result]) => (
-                <Card key={stageName} className="p-4">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">{stageName}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <div className="text-xs text-gray-600">
-                      <div>Duration: {result.duration}ms</div>
-                      <div>Memory: {result.memoryUsage}MB</div>
-                      <div className={`mt-1 px-2 py-1 rounded text-white text-center ${
-                        result.success ? 'bg-green-500' : 'bg-red-500'
-                      }`}>
-                        {result.success ? 'Success' : 'Failed'}
+              {Object.entries(stageResults).map(([stageName, result]) => {
+                const qualityScore = result.quality?.score ?? 0;
+                const qualityColor = qualityScore >= 80 ? 'border-green-500 bg-green-50' : 
+                                   qualityScore >= 50 ? 'border-yellow-500 bg-yellow-50' : 'border-red-500 bg-red-50';
+                const qualityIcon = qualityScore >= 80 ? '🟢' : 
+                                  qualityScore >= 50 ? '🟡' : '🔴';
+                
+                return (
+                  <Card key={stageName} className={`p-4 border-2 ${qualityColor}`}>
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm flex items-center justify-between">
+                        {stageName}
+                        <span className="text-lg">{qualityIcon}</span>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-0">
+                      <div className="text-xs text-gray-600 space-y-1">
+                        <div>Duration: {result.duration}ms</div>
+                        <div>Memory: {result.memoryUsage}MB</div>
+                        <div className="font-medium">Quality: {qualityScore.toFixed(0)}%</div>
+                        
+                        {result.quality?.issues && result.quality.issues.length > 0 && (
+                          <div className="mt-2 p-2 bg-red-100 rounded text-red-700">
+                            <div className="font-medium text-xs mb-1">Issues:</div>
+                            <ul className="text-xs space-y-1">
+                              {result.quality.issues.slice(0, 2).map((issue, i) => (
+                                <li key={i}>• {issue}</li>
+                              ))}
+                              {result.quality.issues.length > 2 && (
+                                <li>• ... and {result.quality.issues.length - 2} more</li>
+                              )}
+                            </ul>
+                          </div>
+                        )}
+                        
+                        <div className={`mt-1 px-2 py-1 rounded text-white text-center ${
+                          result.success ? 'bg-green-500' : 'bg-red-500'
+                        }`}>
+                          {result.success ? 'Success' : 'Failed'}
+                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </div>
         );
@@ -83,7 +177,7 @@ export const ChordDetectionTestPage: FC = () => {
           <div className="space-y-4">
             <h3 className="text-lg font-semibold">Audio Preprocessing</h3>
             {audioResult && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <Card className="p-4">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm">Input Audio</CardTitle>
@@ -105,6 +199,7 @@ export const ChordDetectionTestPage: FC = () => {
                     <div>Success: {audioResult.success ? 'Yes' : 'No'}</div>
                   </CardContent>
                 </Card>
+                {renderQualityCard(audioResult)}
               </div>
             )}
           </div>
@@ -435,12 +530,12 @@ export const ChordDetectionTestPage: FC = () => {
                         Copy to Clipboard
                       </Button>
                     </div>
-                    <div className="bg-gray-100 p-4 rounded-lg font-mono text-sm max-h-96 overflow-y-auto">
-                      <pre className="whitespace-pre-wrap">{markdownOutput}</pre>
+                    <div className="bg-gray-900 p-4 rounded-lg font-mono text-sm max-h-96 overflow-y-auto border">
+                      <pre className="whitespace-pre-wrap text-gray-100">{markdownOutput}</pre>
                     </div>
                   </>
                 ) : (
-                  <div className="text-center text-gray-500 py-8">
+                  <div className="text-center text-gray-700 py-8">
                     Run a pipeline test to generate markdown output
                   </div>
                 )}

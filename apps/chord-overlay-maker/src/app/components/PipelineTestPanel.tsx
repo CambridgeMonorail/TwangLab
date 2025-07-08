@@ -189,14 +189,53 @@ export const PipelineTestPanel: FC = () => {
             </div>
 
             <div className="mb-4">
-              <h4 className="font-medium mb-2">Stage Performance</h4>
-              <div className="text-sm space-y-1">
-                {testResult.pipelineAnalysis.stages.map((stage, index) => (
-                  <div key={index} className="flex justify-between">
-                    <span>{stage.stageName}:</span>
-                    <span>{stage.performance.duration.toFixed(2)}ms</span>
-                  </div>
-                ))}
+              <h4 className="font-medium mb-2">Stage Performance & Quality</h4>
+              <div className="space-y-2">
+                {testResult.pipelineAnalysis.stages.map((stage, index) => {
+                  const qualityScore = stage.quality?.score ?? 0;
+                  const qualityColor = qualityScore >= 80 ? 'text-green-600' : 
+                                     qualityScore >= 50 ? 'text-yellow-600' : 'text-red-600';
+                  const qualityIcon = qualityScore >= 80 ? '🟢' : 
+                                    qualityScore >= 50 ? '🟡' : '🔴';
+                  
+                  return (
+                    <div key={index} className="p-3 border rounded bg-gray-50">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-medium">{stage.stageName}</span>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm text-gray-600">
+                            {stage.performance.duration.toFixed(2)}ms
+                          </span>
+                          <span className={`text-sm font-medium ${qualityColor}`}>
+                            {qualityIcon} {qualityScore.toFixed(0)}%
+                          </span>
+                        </div>
+                      </div>
+                      
+                      {stage.quality?.issues && stage.quality.issues.length > 0 && (
+                        <div className="mb-2">
+                          <h5 className="text-xs font-medium text-red-700 mb-1">Issues:</h5>
+                          <ul className="text-xs text-red-600 space-y-1">
+                            {stage.quality.issues.map((issue, issueIndex) => (
+                              <li key={issueIndex}>• {issue}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      
+                      {stage.quality?.recommendations && stage.quality.recommendations.length > 0 && (
+                        <div>
+                          <h5 className="text-xs font-medium text-blue-700 mb-1">Recommendations:</h5>
+                          <ul className="text-xs text-blue-600 space-y-1">
+                            {stage.quality.recommendations.map((rec, recIndex) => (
+                              <li key={recIndex}>• {rec}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

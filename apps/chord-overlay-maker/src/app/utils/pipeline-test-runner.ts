@@ -423,6 +423,12 @@ export interface PipelineTestResult {
     memoryUsage: number;
     success: boolean;
     metadata?: Record<string, unknown>;
+    quality?: {
+      score: number;
+      issues: string[];
+      recommendations: string[];
+      metrics: Record<string, number>;
+    };
   }>;
 }
 
@@ -452,14 +458,21 @@ export async function runPipelineTest(audioFile: File): Promise<PipelineTestResu
           duration: stage.performance.duration,
           memoryUsage: stage.performance.memoryUsage || 0,
           success: true, // Assume success if no errors
-          metadata: stage.metadata
+          metadata: stage.metadata,
+          quality: stage.quality
         };
         return acc;
       }, {} as Record<string, { 
         duration: number; 
         memoryUsage: number; 
         success: boolean; 
-        metadata?: Record<string, unknown>; 
+        metadata?: Record<string, unknown>;
+        quality?: {
+          score: number;
+          issues: string[];
+          recommendations: string[];
+          metrics: Record<string, number>;
+        };
       }>)
     };
   } catch (error) {
