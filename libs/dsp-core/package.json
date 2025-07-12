@@ -15,5 +15,8 @@
       "default": "./dist/index.js"
     }
   },
-  "dependencies": {}
+  "dependencies": {
+    "kissfft-wasm": "^2.0.1",
+    "vite": "^6.0.0"
+  }
 }

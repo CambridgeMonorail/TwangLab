@@ -2,6 +2,7 @@ import { FC, useState, useCallback } from 'react';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Tabs, TabsContent, TabsList, TabsTrigger } from '@chord-overlay-maker/ui';
 import { PipelineTestPanel } from '../components/PipelineTestPanel';
 import { ChordDetectionComparison } from '../components/ChordDetectionComparison';
+import { KissfftTest } from '../components/KissfftTest';
 import { runPipelineTest, PipelineTestResult, generateTestMarkdown } from '../utils/pipeline-test-runner';
 
 export const ChordDetectionTestPage: FC = () => {
@@ -120,7 +121,7 @@ export const ChordDetectionTestPage: FC = () => {
       case 'overview':
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Pipeline Overview</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Pipeline Overview</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {Object.entries(stageResults).map(([stageName, result]) => {
                 const qualityScore = result.quality?.score ?? 0;
@@ -132,7 +133,7 @@ export const ChordDetectionTestPage: FC = () => {
                 return (
                   <Card key={stageName} className={`p-4 border-2 ${qualityColor}`}>
                     <CardHeader className="pb-2">
-                      <CardTitle className="text-sm flex items-center justify-between">
+                      <CardTitle className="text-sm flex items-center justify-between text-gray-900">
                         {stageName}
                         <span className="text-lg">{qualityIcon}</span>
                       </CardTitle>
@@ -175,7 +176,7 @@ export const ChordDetectionTestPage: FC = () => {
         const audioResult = stageResults['audio-preprocessing'];
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Audio Preprocessing</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Audio Preprocessing</h3>
             {audioResult && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <Card className="p-4">
@@ -210,7 +211,7 @@ export const ChordDetectionTestPage: FC = () => {
         const freqResult = stageResults['frequency-analysis'];
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Frequency Analysis</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Frequency Analysis</h3>
             {freqResult && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card className="p-4">
@@ -243,7 +244,7 @@ export const ChordDetectionTestPage: FC = () => {
         const chromaResult = stageResults['chromagram'];
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Chromagram Generation</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Chromagram Generation</h3>
             {chromaResult && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card className="p-4">
@@ -276,7 +277,7 @@ export const ChordDetectionTestPage: FC = () => {
         const templateResult = stageResults['template-matching'];
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Chord Template Matching</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Chord Template Matching</h3>
             {templateResult && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card className="p-4">
@@ -309,7 +310,7 @@ export const ChordDetectionTestPage: FC = () => {
         const temporalResult = stageResults['temporal-analysis'];
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Temporal Analysis</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Temporal Analysis</h3>
             {temporalResult && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card className="p-4">
@@ -342,7 +343,7 @@ export const ChordDetectionTestPage: FC = () => {
         const postResult = stageResults['post-processing'];
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Post-Processing</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Post-Processing</h3>
             {postResult && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card className="p-4">
@@ -387,9 +388,10 @@ export const ChordDetectionTestPage: FC = () => {
         </div>
 
         <Tabs defaultValue="pipeline" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="pipeline">Pipeline Testing</TabsTrigger>
             <TabsTrigger value="comparison">Algorithm Comparison</TabsTrigger>
+            <TabsTrigger value="kissfft">KissFFT WASM Test</TabsTrigger>
             <TabsTrigger value="markdown">Markdown Output</TabsTrigger>
           </TabsList>
 
@@ -509,6 +511,10 @@ export const ChordDetectionTestPage: FC = () => {
                 <ChordDetectionComparison />
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="kissfft">
+            <KissfftTest />
           </TabsContent>
 
           <TabsContent value="markdown">

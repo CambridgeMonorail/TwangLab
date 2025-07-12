@@ -1,14 +1,14 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
-import wasm from 'vite-plugin-wasm';
 import * as path from 'path';
+import wasmPlugin from 'vite-plugin-wasm';
 
 export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/libs/dsp-core',
   plugins: [
-    wasm(),
+    wasmPlugin(),
     dts({
       entryRoot: 'src',
       tsconfigPath: path.join(__dirname, 'tsconfig.lib.json'),

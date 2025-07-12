@@ -1,4 +1,6 @@
 {
     "nxConsole.nxWorkspacePath": "",
-    "nxConsole.generateAiAgentRules": true
+    "nxConsole.generateAiAgentRules": true,
+    "github.copilot.chat.codesearch.enabled": true,
+    "github.copilot.chat.agent.thinkingTool": true
 }

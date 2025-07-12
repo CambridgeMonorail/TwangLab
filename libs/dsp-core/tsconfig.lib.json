@@ -9,7 +9,8 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "forceConsistentCasingInFileNames": true,
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "composite": true
   },
   "include": ["src/**/*.ts"],
   "references": [],

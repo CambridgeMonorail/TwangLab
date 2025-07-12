@@ -161,7 +161,6 @@ export class ChordDiagramRenderer {
               sidePadding: 0.05,
               fingerSize: 0.5, // Smaller for reduced SVG size
               fretSize: 1.0,   // Smaller for reduced SVG size
-              nutSize: 0.5,    // Smaller nut
               strokeWidth: 1,  // Thinner strokes
             });
             
