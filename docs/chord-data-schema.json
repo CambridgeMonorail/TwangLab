@@ -1,102 +1,161 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Chord Overlay Data Schema",
-  "description": "JSON schema for chord overlay data files used in TwangerWang",
-  "type": "object",
-  "properties": {
+  "title": "TwangerWang Chord Data",
+  "description": "JSON schema for chord overlay data files used by TwangerWang.",
+  "anyOf": [
+    {
+      "$ref": "#/definitions/chordData"
+    },
+    {
+      "$ref": "#/definitions/chordArray"
+    }
+  ],
+  "definitions": {
+    "chordData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chords"],
+      "properties": {
+        "metadata": {
+          "$ref": "#/definitions/metadata"
+        },
+        "chords": {
+          "$ref": "#/definitions/chordArray"
+        }
+      }
+    },
     "metadata": {
       "type": "object",
-      "description": "Optional song metadata",
+      "additionalProperties": false,
       "properties": {
         "songName": {
           "type": "string",
-          "maxLength": 100,
-          "description": "Name of the song (max 100 characters)"
+          "maxLength": 100
         },
         "bandName": {
           "type": "string",
-          "maxLength": 100,
-          "description": "Artist or band name (max 100 characters)"
+          "maxLength": 100
         },
         "key": {
           "type": "string",
           "enum": [
-            "C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B",
-            "Am", "A#m", "Bbm", "Bm", "Cm", "C#m", "Dm", "D#m", "Ebm", "Em", "Fm", "F#m", "Gm", "G#m",
-            "C major", "C# major", "Db major", "D major", "D# major", "Eb major", "E major", "F major",
-            "F# major", "Gb major", "G major", "G# major", "Ab major", "A major", "A# major", "Bb major", "B major",
-            "A minor", "A# minor", "Bb minor", "B minor", "C minor", "C# minor", "D minor", "D# minor",
-            "Eb minor", "E minor", "F minor", "F# minor", "G minor", "G# minor"
-          ],
-          "description": "Musical key (short form like 'C' or 'Am', or display name like 'C major')"
+            "C",
+            "C#",
+            "Db",
+            "D",
+            "D#",
+            "Eb",
+            "E",
+            "F",
+            "F#",
+            "Gb",
+            "G",
+            "G#",
+            "Ab",
+            "A",
+            "A#",
+            "Bb",
+            "B",
+            "Am",
+            "A#m",
+            "Bbm",
+            "Bm",
+            "Cm",
+            "C#m",
+            "Dm",
+            "D#m",
+            "Ebm",
+            "Em",
+            "Fm",
+            "F#m",
+            "Gm",
+            "G#m",
+            "C major",
+            "C# major",
+            "Db major",
+            "D major",
+            "D# major",
+            "Eb major",
+            "E major",
+            "F major",
+            "F# major",
+            "Gb major",
+            "G major",
+            "G# major",
+            "Ab major",
+            "A major",
+            "A# major",
+            "Bb major",
+            "B major",
+            "A minor",
+            "A# minor",
+            "Bb minor",
+            "B minor",
+            "C minor",
+            "C# minor",
+            "D minor",
+            "D# minor",
+            "Eb minor",
+            "E minor",
+            "F minor",
+            "F# minor",
+            "G minor",
+            "G# minor"
+          ]
         },
         "bpm": {
-          "type": "integer",
+          "type": "number",
           "minimum": 60,
-          "maximum": 200,
-          "description": "Beats per minute (60-200)"
+          "maximum": 200
         },
         "genre": {
           "type": "string",
           "enum": [
-            "Rock", "Pop", "Blues", "Jazz", "Country", "Folk", "Classical", "Alternative", "Indie",
-            "Funk", "Soul", "R&B", "Electronic", "Hip-Hop", "Reggae", "Metal", "Punk", "Gospel", "Bluegrass", "Other"
-          ],
-          "description": "Music genre classification"
+            "Rock",
+            "Pop",
+            "Blues",
+            "Jazz",
+            "Country",
+            "Folk",
+            "Classical",
+            "Alternative",
+            "Indie",
+            "Funk",
+            "Soul",
+            "R&B",
+            "Electronic",
+            "Hip-Hop",
+            "Reggae",
+            "Metal",
+            "Punk",
+            "Gospel",
+            "Bluegrass",
+            "Other"
+          ]
         }
-      },
-      "additionalProperties": false
-    },
-    "chords": {
-      "type": "array",
-      "description": "Array of chord timing data",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Chord name (e.g., 'C', 'Am', 'F#maj7')"
-          },
-          "time": {
-            "type": "number",
-            "minimum": 0,
-            "description": "Time in seconds when the chord appears"
-          }
-        },
-        "required": ["name", "time"],
-        "additionalProperties": false
       }
-    }
-  },
-  "required": ["chords"],
-  "additionalProperties": false,
-  "anyOf": [
-    {
-      "description": "Enhanced format with metadata",
+    },
+    "chordArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/chord"
+      }
+    },
+    "chord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "time"],
       "properties": {
-        "metadata": true,
-        "chords": true
-      }
-    },
-    {
-      "description": "Simple format (array of chords only)",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Chord name (e.g., 'C', 'Am', 'F#maj7')"
-          },
-          "time": {
-            "type": "number",
-            "minimum": 0,
-            "description": "Time in seconds when the chord appears"
-          }
+        "name": {
+          "type": "string",
+          "minLength": 1
         },
-        "required": ["name", "time"],
-        "additionalProperties": false
+        "time": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Time in seconds."
+        }
       }
     }
-  ]
+  }
 }

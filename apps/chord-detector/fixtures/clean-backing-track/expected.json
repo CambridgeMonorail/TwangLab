@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "songName": "Synthetic C to Am Fixture",
+    "bpm": 120
+  },
+  "chords": [
+    {
+      "name": "C",
+      "time": 0.0
+    },
+    {
+      "name": "Am",
+      "time": 4.0
+    }
+  ]
+}

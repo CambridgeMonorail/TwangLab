@@ -32,6 +32,9 @@
   ],
   "references": [
     {
+      "path": "../../libs/chord-contract/tsconfig.lib.json"
+    },
+    {
       "path": "./tsconfig.app.json"
     }
   ]

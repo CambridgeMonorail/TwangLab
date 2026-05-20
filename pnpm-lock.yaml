@@ -346,9 +346,6 @@ importers:
 
   libs/dsp-core:
     dependencies:
-      kissfft-wasm:
-        specifier: ^2.0.1
-        version: 2.0.1
       vite:
         specifier: ^6.0.0
         version: 6.3.5(@types/node@20.19.2)(jiti@2.4.2)(terser@5.43.1)(yaml@2.8.0)

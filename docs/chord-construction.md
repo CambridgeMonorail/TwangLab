@@ -6,12 +6,12 @@ This document outlines the process of transforming chord names from an input fil
 
 The process begins with a JSON file containing the song's metadata and a timeline of chords. Each chord object includes the chord's name and its timestamp in the song.
 
-**Example:** `docs/talking-out-loud-chords.json`
+**Example:** `Sample Video/talking-out-loud-chords.json`
 
 ```json
 {
   "metadata": {
-    "songName": "Talking Our Loud",
+    "songName": "Talking Out Loud",
     "bandName": "Something Like Grace",
     "key": "Bb major",
     "bpm": 106,
@@ -121,7 +121,7 @@ The renderer takes the `ChordFingering` data and transforms it into the `SVGuita
 
 ## 4. Displaying in the UI
 
-The final step is to take the generated SVG string and display it within a React component. This component positions the chord diagram on the video overlay at the correct time, as specified in the input JSON file. The use of SVG ensures that the diagrams are crisp and responsive, adapting to different screen sizes and resolutions without loss of quality.
+The final step is to take the generated SVG string and display it within a React component. This component positions the chord diagram on the media overlay at the correct time, as specified in the input JSON file. The use of SVG ensures that the diagrams are crisp and responsive, adapting to different screen sizes and resolutions without loss of quality.
 
 **Input:** The SVG string from the `ChordDiagramResult`.
 
@@ -138,5 +138,5 @@ graph TD
     C --> D{ChordDiagramRenderer};
     D --> E[Output: SVG String];
     E --> F[UI: React Component];
-    F --> G[Display: Video Overlay];
+    F --> G[Display: Media Overlay];
 ```
