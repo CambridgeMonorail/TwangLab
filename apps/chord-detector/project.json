@@ -9,35 +9,35 @@
       "executor": "nx:run-commands",
       "options": {
         "cwd": "apps/chord-detector",
-        "command": "python -m venv .venv; .\\.venv\\Scripts\\python.exe -m pip install --upgrade pip; .\\.venv\\Scripts\\python.exe -m pip install -e '.[test]'"
+        "command": "node tools/run-python-target.mjs setup"
       }
     },
     "analyze": {
       "executor": "nx:run-commands",
       "options": {
         "cwd": "apps/chord-detector",
-        "command": ".\\.venv\\Scripts\\python.exe -m chord_detector.cli analyze ..\\..\\Sample Video\\input.wav --out reports\\output.json --profile fast"
+        "command": "node tools/run-python-target.mjs cli analyze \"../../Sample Video/input.wav\" --out reports/output.json --profile fast"
       }
     },
     "test": {
       "executor": "nx:run-commands",
       "options": {
         "cwd": "apps/chord-detector",
-        "command": ".\\.venv\\Scripts\\python.exe -m pytest"
+        "command": "node tools/run-python-target.mjs pytest"
       }
     },
     "validate-fixtures": {
       "executor": "nx:run-commands",
       "options": {
         "cwd": "apps/chord-detector",
-        "command": ".\\.venv\\Scripts\\python.exe -m chord_detector.cli validate-fixtures fixtures"
+        "command": "node tools/run-python-target.mjs cli validate-fixtures fixtures"
       }
     },
     "benchmark": {
       "executor": "nx:run-commands",
       "options": {
         "cwd": "apps/chord-detector",
-        "command": ".\\.venv\\Scripts\\python.exe -m chord_detector.cli benchmark fixtures --out reports\\benchmark.json"
+        "command": "node tools/run-python-target.mjs cli benchmark fixtures --out reports/benchmark.json"
       }
     }
   }

@@ -23,23 +23,6 @@ interface ChordFingeringEntry {
   difficulty: number;
 }
 
-interface ChordFingeringResult {
-  input: string;
-  symbol: string;
-  symbols: string[];
-  altSymbols: string[];
-  intervals: string[];
-  optionalIntervals: string[];
-  requiredIntervals: string[];
-  tonic: string;
-  notes: string[];
-  optionalNotes: string[];
-  requiredNotes: string[];
-  bass: string;
-  description: string;
-  fingerings: ChordFingeringEntry[];
-}
-
 /**
  * ChordFingering type definition for SVGuitar integration
  */
@@ -96,9 +79,10 @@ export class ChordMappingService {
       });
       
       // Handle different return types from chord-fingering library
-      if (fingeringData && fingeringData.fingerings && fingeringData.fingerings.length > 0) {
+      const fingerings = this.getFingeringEntries(fingeringData);
+      if (fingerings.length > 0) {
         // Convert first fingering to our format
-        const firstFingering = fingeringData.fingerings[0];
+        const firstFingering = fingerings[0];
         const chordFingering = this.convertToChordFingering(firstFingering, normalizedSymbol);
         
         console.log('✅ Converted fingering:', chordFingering);
@@ -126,9 +110,10 @@ export class ChordMappingService {
         for (const alt of alternatives) {
           console.log('🔎 Trying alternative:', alt);
           const altFingeringData = findGuitarChord(alt);
-          if (altFingeringData && altFingeringData.fingerings && altFingeringData.fingerings.length > 0) {
+          const altFingerings = this.getFingeringEntries(altFingeringData);
+          if (altFingerings.length > 0) {
             console.log('✅ Found alternative fingering for:', alt);
-            const chordFingering = this.convertToChordFingering(altFingeringData.fingerings[0], normalizedSymbol);
+            const chordFingering = this.convertToChordFingering(altFingerings[0], normalizedSymbol);
             this.setCachedFingering(normalizedSymbol, chordFingering);
             return chordFingering;
           }
@@ -232,6 +217,26 @@ export class ChordMappingService {
     };
 
     return aliasMap[root] || [];
+  }
+
+  /**
+   * Normalize the different chord-fingering result shapes seen across package versions.
+   */
+  private getFingeringEntries(result: unknown): ChordFingeringEntry[] {
+    if (Array.isArray(result)) {
+      return result as ChordFingeringEntry[];
+    }
+
+    if (
+      result &&
+      typeof result === 'object' &&
+      'fingerings' in result &&
+      Array.isArray((result as { fingerings?: unknown }).fingerings)
+    ) {
+      return (result as { fingerings: ChordFingeringEntry[] }).fingerings;
+    }
+
+    return [];
   }
 
   /**
