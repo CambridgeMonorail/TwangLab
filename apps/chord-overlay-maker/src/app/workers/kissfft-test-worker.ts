@@ -1,7 +1,12 @@
 // Test worker for KissFFT-WASM module resolution
 // This file tests if external modules can be imported in file-based workers
 
-self.onmessage = async function(e) {
+const workerScope = globalThis as typeof globalThis & {
+  onmessage: ((event: MessageEvent) => void | Promise<void>) | null;
+  postMessage: (message: unknown) => void;
+};
+
+workerScope.onmessage = async function(e) {
   try {
     console.log('🔧 Test Worker: Attempting KissFFT-WASM import...');
     
@@ -21,7 +26,7 @@ self.onmessage = async function(e) {
       const testSignal = new Float32Array([1, 0, 1, 0, 1, 0, 1, 0]);
       const result = module.rfft(testSignal);
       
-      self.postMessage({
+      workerScope.postMessage({
         success: true,
         importTime,
         moduleType: typeof module,
@@ -38,7 +43,7 @@ self.onmessage = async function(e) {
     
   } catch (error) {
     console.error('❌ Test Worker Error:', error);
-    self.postMessage({
+    workerScope.postMessage({
       success: false,
       error: error.message,
       stack: error.stack
