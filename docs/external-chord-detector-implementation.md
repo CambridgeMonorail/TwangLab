@@ -131,7 +131,7 @@ nx run chord-detector:benchmark
 
 ## Fixtures
 
-Fixture folders are present but audio is user-supplied:
+Fixture folders are present for smoke testing and future real-audio benchmarking:
 
 ```text
 apps/chord-detector/fixtures/
@@ -145,6 +145,12 @@ Each completed case should contain:
 - `input.wav`
 - `expected.json`
 - generated `actual.json`
+
+Current fixture state:
+
+- `clean-backing-track` contains a small synthetic C-to-Am WAV smoke fixture.
+- `dense-mix` is a placeholder for user-supplied real audio.
+- `difficult-edge-case` is a placeholder for user-supplied real audio.
 
 Benchmark reports should compare:
 
@@ -164,4 +170,3 @@ This project is not attempting:
 - adding Python, PyTorch, Basic Pitch, Demucs, or model files to the React app
 
 Success means useful first-pass chord JSON that reduces manual editing time while keeping the web app clean.
-
