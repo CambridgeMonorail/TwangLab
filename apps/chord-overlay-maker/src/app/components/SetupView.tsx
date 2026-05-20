@@ -5,6 +5,7 @@ import { Chord, SongMetadata } from '../types';
 import { hasVideoExtension, getVideoFileAcceptString } from '../utils/chord-detection-integration';
 import { extractPCMForChordDetection } from '../utils/audio-processing';
 import { ChordWorkerMessage, ChordWorkerResult, ChordResult } from '../types/chord-detection';
+import { parseChordDataJson } from '@chord-overlay-maker/chord-contract';
 
 export const SetupView: FC = () => {
   const { state, setVideoUrl, setChords, setMetadata, setActiveTab } = useChordMaker();
@@ -256,7 +257,7 @@ export const SetupView: FC = () => {
         return;
       }
       try {
-        const result = parseJsonChordData(content);
+        const result = parseChordDataJson(content);
         console.log('🎵 Parsed chord data from JSON file:', result);
         // This replaces any auto-detected chords with the manually uploaded ones
         setChords(result.chords);
@@ -271,121 +272,6 @@ export const SetupView: FC = () => {
       alert('Failed to read the file.');
     };
     reader.readAsText(file);
-  };
-
-  const validateMetadata = (metadata: unknown): SongMetadata => {
-    if (!metadata || typeof metadata !== 'object') {
-      throw new Error('Metadata must be an object');
-    }
-    const meta = metadata as Record<string, unknown>;
-    const validated: SongMetadata = {};
-    if (meta.songName !== undefined) {
-      if (typeof meta.songName !== 'string') {
-        throw new Error('songName must be a string');
-      }
-      if (meta.songName.length > 100) {
-        throw new Error('songName must be 100 characters or less');
-      }
-      validated.songName = meta.songName;
-    }
-    if (meta.bandName !== undefined) {
-      if (typeof meta.bandName !== 'string') {
-        throw new Error('bandName must be a string');
-      }
-      if (meta.bandName.length > 100) {
-        throw new Error('bandName must be 100 characters or less');
-      }
-      validated.bandName = meta.bandName;
-    }
-    if (meta.key !== undefined) {
-      if (typeof meta.key !== 'string') {
-        throw new Error('key must be a string');
-      }
-      const keyPattern = /^[A-G][#b]?\s*(major|minor|m)?$/i;
-      if (!keyPattern.test(meta.key.trim())) {
-        throw new Error('key must be a valid musical key (e.g., "C", "Am", "G major")');
-      }
-      validated.key = meta.key;
-    }
-    if (meta.bpm !== undefined) {
-      if (typeof meta.bpm !== 'number') {
-        throw new Error('bpm must be a number');
-      }
-      if (meta.bpm < 60 || meta.bpm > 200) {
-        throw new Error('bpm must be between 60 and 200');
-      }
-      validated.bpm = meta.bpm;
-    }
-    if (meta.genre !== undefined) {
-      if (typeof meta.genre !== 'string') {
-        throw new Error('genre must be a string');
-      }
-      if (meta.genre.length > 50) {
-        throw new Error('genre must be 50 characters or less');
-      }
-      validated.genre = meta.genre;
-    }
-    return validated;
-  };
-
-  const parseJsonChordData = (content: string): { chords: Chord[]; metadata?: SongMetadata } => {
-    try {
-      console.log('🔍 Raw file content (first 500 chars):', content.substring(0, 500));
-      const jsonData = JSON.parse(content);
-      if (Array.isArray(jsonData)) {
-        return { chords: parseChordArray(jsonData) };
-      }
-      if (jsonData && typeof jsonData === 'object') {
-        let chords: Chord[];
-        let metadata: SongMetadata | undefined;
-        if (jsonData.metadata && jsonData.chords) {
-          if (!Array.isArray(jsonData.chords)) {
-            throw new Error('Enhanced format with metadata must contain a "chords" array');
-          }
-          console.log('🔍 Raw metadata from JSON:', jsonData.metadata);
-          metadata = validateMetadata(jsonData.metadata);
-          console.log('✅ Validated metadata:', metadata);
-          chords = parseChordArray(jsonData.chords);
-        }
-        else if (jsonData.chords) {
-          if (!Array.isArray(jsonData.chords)) {
-            throw new Error('Enhanced format must contain a "chords" array');
-          }
-          const { chords: chordsArray, ...rootMetadata } = jsonData;
-          if (Object.keys(rootMetadata).length > 0) {
-            metadata = validateMetadata(rootMetadata);
-          }
-          chords = parseChordArray(chordsArray);
-        }
-        else {
-          throw new Error('Object format must contain a "chords" property');
-        }
-        return { chords, metadata };
-      }
-      throw new Error('JSON file must contain either an array of chord objects or an object with "chords" property');
-    } catch (error) {
-      if (error instanceof SyntaxError) {
-        throw new Error('Invalid JSON format. Please check your file syntax.');
-      }
-      throw error;
-    }
-  };
-
-  const parseChordArray = (chordArray: unknown[]): Chord[] => {
-    const chords: Chord[] = chordArray.map((item, index) => {
-      if (typeof item !== 'object' || item === null) {
-        throw new Error(`Invalid chord object at index ${index}`);
-      }
-      const chordItem = item as Record<string, unknown>;
-      if (typeof chordItem.name !== 'string' || typeof chordItem.time !== 'number') {
-        throw new Error(`Invalid chord format at index ${index}. Expected: {name: string, time: number}`);
-      }
-      return {
-        name: chordItem.name,
-        time: chordItem.time
-      };
-    });
-    return chords.sort((a, b) => a.time - b.time);
   };
 
   return (

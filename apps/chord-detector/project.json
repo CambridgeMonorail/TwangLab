@@ -1,0 +1,44 @@
+{
+  "name": "chord-detector",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/chord-detector/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "setup": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/chord-detector",
+        "command": "python -m venv .venv; .\\.venv\\Scripts\\python.exe -m pip install --upgrade pip; .\\.venv\\Scripts\\python.exe -m pip install -e '.[test]'"
+      }
+    },
+    "analyze": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/chord-detector",
+        "command": ".\\.venv\\Scripts\\python.exe -m chord_detector.cli analyze ..\\..\\Sample Video\\input.wav --out reports\\output.json --profile fast"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/chord-detector",
+        "command": ".\\.venv\\Scripts\\python.exe -m pytest"
+      }
+    },
+    "validate-fixtures": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/chord-detector",
+        "command": ".\\.venv\\Scripts\\python.exe -m chord_detector.cli validate-fixtures fixtures"
+      }
+    },
+    "benchmark": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/chord-detector",
+        "command": ".\\.venv\\Scripts\\python.exe -m chord_detector.cli benchmark fixtures --out reports\\benchmark.json"
+      }
+    }
+  }
+}

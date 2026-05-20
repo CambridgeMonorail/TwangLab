@@ -7,6 +7,17 @@ out-tsc
 
 # dependencies
 node_modules
+.venv
+__pycache__
+*.pyc
+apps/chord-detector/.venv
+apps/chord-detector/**/__pycache__
+apps/chord-detector/**/.pytest_cache
+apps/chord-detector/src/*.egg-info
+apps/chord-detector/reports/*.json
+apps/chord-detector/reports/*.md
+apps/chord-detector/.models
+apps/chord-detector/models
 
 # IDEs and editors
 /.idea

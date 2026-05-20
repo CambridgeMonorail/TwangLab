@@ -1,0 +1,9 @@
+{
+  "name": "chord-contract",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/chord-contract/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {}
+}
+

@@ -1,4 +1,5 @@
 import { Chord, SongMetadata, ChordData } from '../types/data';
+import { validateChordData as validateContractChordData, normalizeChords } from '@chord-overlay-maker/chord-contract';
 
 /**
  * Data export utilities for the chord editor.
@@ -15,24 +16,13 @@ export const validateChordData = (
   chords: Chord[], 
   metadata: SongMetadata | null
 ): { isValid: boolean; errors: string[] } => {
-  const errors: string[] = [];
+  const contractData: ChordData = {
+    chords: normalizeChords(chords),
+    ...(metadata ? { metadata } : {}),
+  };
+  const result = validateContractChordData(contractData);
+  const errors = result.errors.map((error) => `${error.field}: ${error.message}`);
 
-  // Validate chords
-  if (chords.length === 0) {
-    errors.push('At least one chord is required');
-  }
-
-  chords.forEach((chord, index) => {
-    if (!chord.name.trim()) {
-      errors.push(`Chord at position ${index + 1} is missing a name`);
-    }
-    
-    if (chord.time < 0) {
-      errors.push(`Chord "${chord.name}" has invalid time: ${chord.time}`);
-    }
-  });
-
-  // Check for duplicate times (within 0.1 seconds)
   const timeMap = new Map<string, number>();
   chords.forEach((chord, index) => {
     const roundedTime = Math.round(chord.time * 10) / 10;
@@ -48,21 +38,6 @@ export const validateChordData = (
     }
   });
 
-  // Validate metadata if provided
-  if (metadata) {
-    if (metadata.bpm && (metadata.bpm < 60 || metadata.bpm > 200)) {
-      errors.push(`BPM must be between 60 and 200, got: ${metadata.bpm}`);
-    }
-    
-    if (metadata.songName && metadata.songName.length > 100) {
-      errors.push('Song name must be 100 characters or less');
-    }
-    
-    if (metadata.bandName && metadata.bandName.length > 100) {
-      errors.push('Band name must be 100 characters or less');
-    }
-  }
-
   return {
     isValid: errors.length === 0,
     errors
@@ -75,11 +50,7 @@ export const validateChordData = (
  * @returns Processed chord array
  */
 export const processChords = (chords: Chord[]): Chord[] => {
-  // Sort by time
-  const sorted = [...chords].sort((a, b) => a.time - b.time);
-  
-  // Remove any chords with empty names
-  return sorted.filter(chord => chord.name.trim() !== '');
+  return normalizeChords(chords);
 };
 
 /**
