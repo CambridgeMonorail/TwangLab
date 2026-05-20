@@ -9,15 +9,15 @@ from .contracts import Chord, ChromaFrame, NoteEvent
 PITCH_CLASS_NAMES_SHARP = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 TEMPLATES: tuple[tuple[str, tuple[int, ...], float], ...] = (
-    ("", (0, 4, 7), 3.0),
-    ("m", (0, 3, 7), 3.0),
-    ("7", (0, 4, 7, 10), 3.4),
-    ("maj7", (0, 4, 7, 11), 3.4),
-    ("m7", (0, 3, 7, 10), 3.4),
-    ("sus4", (0, 5, 7), 2.8),
-    ("sus2", (0, 2, 7), 2.8),
-    ("dim", (0, 3, 6), 2.7),
-    ("aug", (0, 4, 8), 2.7),
+    ("", (0, 4, 7), 1.0),
+    ("m", (0, 3, 7), 1.0),
+    ("7", (0, 4, 7, 10), 0.94),
+    ("maj7", (0, 4, 7, 11), 0.94),
+    ("m7", (0, 3, 7, 10), 0.94),
+    ("sus4", (0, 5, 7), 0.9),
+    ("sus2", (0, 2, 7), 0.9),
+    ("dim", (0, 3, 6), 0.88),
+    ("aug", (0, 4, 8), 0.88),
 )
 
 
@@ -101,7 +101,10 @@ def best_chord(weights: Counter[int]) -> ChordCandidate:
             chord_tones = {(root + interval) % 12 for interval in intervals}
             matched = sum(float(weights[pitch_class]) for pitch_class in chord_tones)
             extra = sum(float(weight) for pitch_class, weight in weights.items() if pitch_class not in chord_tones)
-            score = (matched / total_weight) * template_weight - (extra / total_weight)
+            coverage = matched / total_weight
+            noise = extra / total_weight
+            size_penalty = 0.015 * max(0, len(intervals) - 3)
+            score = coverage * template_weight - noise * 0.35 - size_penalty
 
             if score > best.score:
                 best = ChordCandidate(name=f"{PITCH_CLASS_NAMES_SHARP[root]}{suffix}", score=score)
@@ -125,4 +128,3 @@ def smooth_chords(chords: list[Chord], min_duration: float) -> list[Chord]:
         smoothed.append(chord)
 
     return smoothed
-
