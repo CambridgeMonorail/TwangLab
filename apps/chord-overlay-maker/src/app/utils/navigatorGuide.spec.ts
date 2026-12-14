@@ -1,0 +1,97 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { startNavigatorGuide } from './navigatorGuide';
+
+function setup(loop?: { start: number; end: number; enabled: boolean }) {
+  vi.useFakeTimers();
+  const media = Object.assign(new EventTarget(), {
+    currentTime: 1,
+    duration: 6,
+    paused: true,
+    seeking: false,
+    ended: false,
+    readyState: 4,
+    playbackRate: 1,
+  });
+  const emit = (event: string) => media.dispatchEvent(new Event(event));
+  const envelope = {
+    gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() },
+    connect: vi.fn(),
+    disconnect: vi.fn(),
+  };
+  const createOscillator = vi.fn(() => ({
+    frequency: { value: 0 },
+    start: vi.fn(),
+    stop: vi.fn(),
+    connect: vi.fn(() => envelope),
+    disconnect: vi.fn(),
+  }));
+  const audio = { currentTime: 10, state: 'running', createOscillator, createGain: () => envelope };
+  const output = { context: audio };
+  const notes = [1, 2, 2.06, 3].map(time => ({
+    time, midi: 69, fret: 5, pitch: 9, string: 5, target: true,
+  }));
+  const dispose = startNavigatorGuide(
+    media as unknown as HTMLMediaElement, output as unknown as GainNode, notes, loop,
+  );
+  return { media, emit, audio, createOscillator, dispose };
+}
+
+afterEach(() => vi.useRealTimers());
+
+describe('Navigator guide playback', () => {
+  it('uses playback time and pitch, cancels pending notes on pause and skips past notes after seeking', () => {
+    const { media, emit, audio, createOscillator, dispose } = setup();
+    expect(createOscillator).not.toHaveBeenCalled();
+    media.paused = false;
+    emit('playing');
+    const first = createOscillator.mock.results[0].value;
+    expect(first.frequency.value).toBe(440);
+    expect(first.start).toHaveBeenCalledWith(10);
+
+    media.currentTime = 1.95;
+    audio.currentTime = 10.95;
+    vi.advanceTimersByTime(25);
+    const pending = createOscillator.mock.results[1].value;
+    expect(pending.start).toHaveBeenCalledWith(11);
+    media.paused = true;
+    emit('pause');
+    expect(pending.disconnect).toHaveBeenCalled();
+    expect(pending.stop).toHaveBeenLastCalledWith();
+
+    media.currentTime = 2.97;
+    media.seeking = true;
+    emit('seeking');
+    media.seeking = false;
+    emit('seeked');
+    vi.advanceTimersByTime(100);
+    expect(createOscillator).toHaveBeenCalledTimes(2);
+
+    media.paused = false;
+    media.playbackRate = 0.5;
+    audio.currentTime = 15;
+    emit('playing');
+    expect(createOscillator.mock.results[2].value.start.mock.calls[0][0]).toBeCloseTo(15.06);
+    dispose();
+  });
+
+  it('keeps tones inside the loop and retriggers the first note each time it wraps', () => {
+    const { media, emit, createOscillator, dispose } = setup({ start: 1, end: 2.06, enabled: true });
+    media.paused = false;
+    emit('playing');
+    media.currentTime = 2.01;
+    vi.advanceTimersByTime(25);
+    expect(createOscillator).toHaveBeenCalledTimes(2);
+    const final = createOscillator.mock.results[1].value;
+    expect(final.stop.mock.calls[0][0]).toBeCloseTo(10.05);
+
+    media.seeking = true;
+    emit('seeking');
+    expect(final.disconnect).toHaveBeenCalled();
+    media.currentTime = 1;
+    media.seeking = false;
+    emit('seeked');
+    expect(createOscillator).toHaveBeenCalledTimes(3);
+    dispose();
+    expect(createOscillator.mock.results[2].value.disconnect).toHaveBeenCalled();
+  });
+});

@@ -93,6 +93,8 @@ Navigator follows the recording when you seek or change playback speed. Use A/B 
 
 Use **Navigator position** to keep the exercise in one five-fret region: **Open** (0–4), **Low** (1–5), **Middle** (5–9), or **Upper** (12–16). **Follow fretboard** uses the current fretboard range or CAGED shape.
 
+In **Connect chords**, clear **Mute guide tone** to hear the generated notes as you play. **Guide volume** controls the tone separately from the recording. The guide follows playback, including seeking and A/B loops.
+
 ## 📁 Project Structure
 
 ```text

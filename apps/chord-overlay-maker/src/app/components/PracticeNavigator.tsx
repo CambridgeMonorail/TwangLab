@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { navigatorPlayheadX, navigatorPositionWidth, navigatorScrollSpeed, type PracticeNote } from '../utils/practiceNavigator';
+import { startNavigatorGuide } from '../utils/navigatorGuide';
+import type { PracticeLoop } from '../types/state';
 
 type PracticeNavigatorProps = {
   notes: readonly PracticeNote[];
@@ -7,14 +9,26 @@ type PracticeNavigatorProps = {
   firstFret: number;
   currentTime: number;
   showFingerings: boolean;
+  guideOutput?: GainNode;
+  loop?: PracticeLoop;
+  mediaUrl: string | null;
 };
 
 const strings = ['e', 'B', 'G', 'D', 'A', 'E'];
 const height = 71;
 
-export function PracticeNavigator({ notes, beats, firstFret, currentTime, showFingerings }: PracticeNavigatorProps) {
+export function PracticeNavigator({
+  notes, beats, firstFret, currentTime, showFingerings, guideOutput, loop, mediaUrl,
+}: PracticeNavigatorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const upcoming = notes.find(note => note.time >= currentTime - 0.08);
+
+  useEffect(() => {
+    if (!guideOutput || !mediaUrl) return;
+    const media = canvasRef.current?.closest('[data-testid="video-container"]')
+      ?.querySelector<HTMLMediaElement>('video, audio');
+    if (media) return startNavigatorGuide(media, guideOutput, notes, loop);
+  }, [guideOutput, loop, mediaUrl, notes]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -118,7 +132,7 @@ export function PracticeNavigator({ notes, beats, firstFret, currentTime, showFi
       observer.disconnect();
       events.forEach(event => media.removeEventListener(event, sync));
     };
-  }, [beats, notes]);
+  }, [beats, mediaUrl, notes]);
 
   return (
     <section className={`practice-navigator${showFingerings ? ' practice-navigator-with-fingerings' : ''}`} aria-label="Navigator practice tab">
