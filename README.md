@@ -68,6 +68,8 @@ TwangerWang can analyse local MP4, MP3, WAV, FLAC and OGG files on the GX10. For
 
 Open an analysed song again from **Song library** in Setup. The library keeps the recording and charts in browser storage for this app address. To update the predictions, reopen the saved song, return to Setup, and select **Analyse again**. The Editor keeps your saved chart and shows the fresh predictions under **Latest analysis**.
 
+Analysis can fill in Chordotomy’s estimated key and a BPM calculated from the beat timestamps. A saved key or BPM takes precedence when reanalysing.
+
 The workstation connection is configurable through `CHORD_ANALYSIS_TARGET` on the local web server. You can also play a recording or import chord JSON directly from Setup.
 
 The current development priority is making generated charts easier to correct and verify against local recordings. You can export charts as JSON today. YouTube playback and timing offsets are planned for when we start sharing charts with people who use the public video. [Development roadmap](docs/roadmap.md)

@@ -1,7 +1,7 @@
 import { createContext, useState, useContext, useCallback, ReactNode } from 'react';
 import { AppState, Chord, ChordData, PracticeLoop, SongMetadata, TabValue } from '../types';
 import { INITIAL_APP_STATE } from '../state/initialState';
-import { savePlaybackRate, savePracticeLoop, saveSongChart, type SavedSong } from '../utils/songLibrary';
+import { preferredSongChart, savePlaybackRate, savePracticeLoop, saveSongChart, type SavedSong } from '../utils/songLibrary';
 import type { SaveStatus, SongSaveStatuses } from '../types/state';
 
 // ChordMakerContextType defines the shape of the context value
@@ -51,7 +51,7 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
     }));
   }, []);
   const openSavedSong = useCallback((videoUrl: string, song: SavedSong) => {
-    const chart = song.correction ?? song.analysis;
+    const chart = preferredSongChart(song);
     setState(prev => ({
       ...prev,
       videoUrl,
