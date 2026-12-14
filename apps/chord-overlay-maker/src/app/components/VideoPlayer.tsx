@@ -36,28 +36,18 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
     const video = mediaRef.current;
     if (!video || !state.videoUrl) return;
 
-    if (state.isPlaying) {
-      // Check if video is ready to play
-      if (video.readyState >= 3) { // HAVE_FUTURE_DATA or higher
-        video.play().catch((error) => {
-          console.error('Failed to play video:', error);
-          setIsPlaying(false);
-        });
-      } else {
-        // Wait for video to be ready
-        const handleCanPlay = () => {
-          if (state.isPlaying) {
-            video.play().catch((error) => {
-              console.error('Failed to play video:', error);
-              setIsPlaying(false);
-            });
-          }
-          video.removeEventListener('canplay', handleCanPlay);
-        };
-        video.addEventListener('canplay', handleCanPlay);
-      }
-    } else {
+    if (!state.isPlaying) {
       video.pause();
+      return;
+    }
+
+    if (video.paused) {
+      video.play().catch((error) => {
+        // A pause or subsequent load can interrupt a pending play request.
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        console.error('Failed to play video:', error);
+        setIsPlaying(false);
+      });
     }
   }, [state.isPlaying, state.videoUrl, setIsPlaying]);
 

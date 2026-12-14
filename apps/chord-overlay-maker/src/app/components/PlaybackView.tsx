@@ -40,7 +40,10 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
         if (event.repeat || !media) break;
         // Start playback within the key gesture so browser autoplay rules allow audio.
         if (media.paused) {
-          void media.play().catch(() => setIsPlaying(false));
+          void media.play().catch(error => {
+            if (error instanceof DOMException && error.name === 'AbortError') return;
+            setIsPlaying(false);
+          });
         } else {
           media.pause();
         }

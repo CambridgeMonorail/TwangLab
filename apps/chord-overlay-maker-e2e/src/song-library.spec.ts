@@ -398,6 +398,9 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
   await expect(canvas).toHaveAttribute('data-diagram', 'G');
 
   const audio = stage.getByTestId('audio-player');
+  // Exercise native transport without depending on an audio output device in headless CI.
+  await audio.evaluate((element: HTMLAudioElement) => { element.muted = true; });
+  await expect(audio).toHaveJSProperty('seeking', false);
   await page.keyboard.press('Space');
   await expect(audio).toHaveJSProperty('paused', false);
   await page.keyboard.press('Space');
