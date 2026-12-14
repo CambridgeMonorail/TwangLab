@@ -531,8 +531,8 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
       Reflect.apply(drawImage, this, [image, ...args]);
     };
     prototype.fillRect = function (x, y, width, height) {
-      if (this.canvas.dataset.testid === 'navigator-tab' && this.fillStyle === '#fbbf24' && width === 1 && height === 54) {
-        this.canvas.dataset.playhead = String(x);
+      if (this.canvas.dataset.testid === 'navigator-tab' && this.fillStyle === '#f8fafc' && width === 2) {
+        this.canvas.dataset.playhead = String(x + width / 2);
       }
       fillRect.call(this, x, y, width, height);
     };
@@ -553,7 +553,7 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   await page.getByRole('checkbox', { name: 'Show Navigator practice tab' }).check();
 
   const navigator = page.getByRole('region', { name: 'Navigator practice tab' });
-  await expect(navigator.getByText('Generated practice line', { exact: false })).toBeVisible();
+  await expect(navigator.getByText('Navigator', { exact: true })).toBeVisible();
   const tab = navigator.getByTestId('navigator-tab');
   await expect.poll(() => page.getByTestId('video-container').evaluate(frame => {
     const tabCanvas = frame.querySelector<HTMLCanvasElement>('[data-testid="navigator-tab"]');
@@ -598,7 +598,7 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   await expect(audio).toHaveJSProperty('playbackRate', 0.75);
   await seek(0.95);
   await audio.evaluate((element: HTMLAudioElement) => {
-    element.addEventListener('seeked', () => {
+    element.addEventListener('seeking', () => {
       element.dataset.loopedTo = element.currentTime.toFixed(2);
     }, { once: true });
   });
