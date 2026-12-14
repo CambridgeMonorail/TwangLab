@@ -567,19 +567,6 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   const chordCanvas = page.getByTestId('chord-overlay-canvas');
   await expect(chordCanvas).toHaveAttribute('data-fingering', 'F');
   await expect(chordCanvas).toHaveAttribute('data-next-fingering', 'G/B');
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await expect.poll(() => page.getByTestId('video-container').evaluate(frame => {
-    const panel = frame.querySelector('.practice-navigator');
-    const canvas = frame.querySelector<HTMLCanvasElement>('[data-testid="chord-overlay-canvas"]');
-    if (!panel || !canvas?.dataset.fingeringTop) return Infinity;
-    const canvasRect = canvas.getBoundingClientRect();
-    const imageTop = canvasRect.top + Number(canvas.dataset.fingeringTop) * canvasRect.height / canvas.height;
-    const panelRect = panel.getBoundingClientRect();
-    const scaleY = canvasRect.height / canvas.height;
-    const centeredImageTop = panelRect.top + (panelRect.height - 96 * scaleY) / 2 + (72 - 44 * 1.15) * scaleY;
-    return Math.abs(imageTop - centeredImageTop);
-  })).toBeLessThan(1);
-  await page.setViewportSize({ width: 844, height: 390 });
   await expect.poll(() => page.getByTestId('video-container').evaluate(frame => {
     const tabCanvas = frame.querySelector<HTMLCanvasElement>('[data-testid="navigator-tab"]');
     const diagramCanvas = frame.querySelector<HTMLCanvasElement>('[data-testid="chord-overlay-canvas"]');
@@ -625,6 +612,18 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
 
   await page.getByRole('combobox', { name: 'Exercise' }).selectOption('roots');
   await expect.poll(picture).not.toBe(start);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(() => page.getByTestId('video-container').evaluate(frame => {
+    const panel = frame.querySelector('.practice-navigator');
+    const canvas = frame.querySelector<HTMLCanvasElement>('[data-testid="chord-overlay-canvas"]');
+    if (!panel || !canvas?.dataset.fingeringTop) return Infinity;
+    const canvasRect = canvas.getBoundingClientRect();
+    const imageTop = canvasRect.top + Number(canvas.dataset.fingeringTop) * canvasRect.height / canvas.height;
+    const panelRect = panel.getBoundingClientRect();
+    const scaleY = canvasRect.height / canvas.height;
+    const centeredImageTop = panelRect.top + (panelRect.height - 96 * scaleY) / 2 + (72 - 44 * 1.15) * scaleY;
+    return Math.abs(imageTop - centeredImageTop);
+  })).toBeLessThan(1);
   await page.getByRole('button', { name: 'Open tutorial recording view' }).click();
   await expect(navigator).toHaveCount(0);
 });
