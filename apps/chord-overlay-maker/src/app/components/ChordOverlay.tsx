@@ -10,6 +10,7 @@ const debugOverlay = import.meta.env.DEV && import.meta.env.VITE_DEBUG_OVERLAY =
 
 export type ChordOverlayProps = {
   className?: string;
+  presenting?: boolean;
 };
 
 type TimelineChord = {
@@ -25,7 +26,7 @@ type TimelineChord = {
  * ChordOverlay component renders dynamic chord information over the video using HTML5 Canvas.
  * It synchronizes with the video playback to display the current chord prominently and upcoming chords as preview.
  */
-export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
+export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting = false }) => {
   if (debugOverlay) console.debug('🚀 ChordOverlay component mounting/rendering');
   
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -33,6 +34,9 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
   const { state } = useChordMaker();
   const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
   
+  const presentationScale = presenting ? Math.max(1, Math.min(2.4, canvasDimensions.height / 320)) : 1;
+  const showDiagrams = presenting || state.diagramSettings.showDiagrams;
+
   const diagramCache = useRef(new Map<string, HTMLImageElement | null>());
   const pendingDiagram = useRef<symbol | null>(null);
   const [diagramRevision, setDiagramRevision] = useState(0);
@@ -137,31 +141,37 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
 
       const playheadX = canvas.width / 2; // Fixed playhead position at center
 
-      let current = state.chords.find(chord => chord.name && chord.time <= state.currentTime);
-      let next = state.chords.find(chord => chord.name && chord.time > state.currentTime);
+      // The media clock keeps the recording view in sync between timeupdate events.
+      const media = presenting
+        ? canvas.parentElement?.querySelector<HTMLMediaElement>('video, audio')
+        : null;
+      const time = media?.currentTime ?? state.currentTime;
+      let current = state.chords.find(chord => chord.name && chord.time <= time);
+      let next = state.chords.find(chord => chord.name && chord.time > time);
       for (const chord of state.chords) {
         if (!chord.name) continue;
-        if (current && chord.time > current.time && chord.time <= state.currentTime) current = chord;
-        if (next && chord.time < next.time && chord.time > state.currentTime) next = chord;
+        if (current && chord.time > current.time && chord.time <= time) current = chord;
+        if (next && chord.time < next.time && chord.time > time) next = chord;
       }
 
       // Calculate positions for all chords relative to current time
-      const timelineChords = state.chords.map((chord, index) => {
+      const candidates = presenting ? [current, next] : state.chords;
+      const timelineChords = candidates.map((chord, index) => {
         try {
           if (debugOverlay) console.debug(`🎵 Processing chord ${index}:`, chord);
           
           // Skip chords without names
-          if (!chord.name) {
+          if (!chord?.name) {
             if (debugOverlay) console.debug(`⚠️ Skipping chord ${index} - no name`);
             return null;
           }
           
-          const timeDiff = chord.time - state.currentTime;
+          const timeDiff = chord.time - time;
           const x = playheadX + (timeDiff * timelineConfig.pixelsPerSecond);
 
           // Determine chord state
           let chordState: 'past' | 'current' | 'upcoming';
-          if (chord.time <= state.currentTime) {
+          if (chord.time <= time) {
             chordState = current === chord ? 'current' : 'past';
           } else {
             chordState = 'upcoming';
@@ -172,7 +182,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
             time: chord.time,
             x,
             state: chordState,
-            timeUntil: chord.time - state.currentTime,
+            timeUntil: chord.time - time,
             visible: chordState === 'current' || chord === next || (x >= 0 && x <= canvas.width)
           };
           
@@ -187,7 +197,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       if (debugOverlay) console.debug('🎼 getTimelineChords result:', {
         totalChords: state.chords.length,
         visibleChords: timelineChords.length,
-        currentTime: state.currentTime,
+        currentTime: time,
         playheadX,
         pixelsPerSecond: timelineConfig.pixelsPerSecond,
         canvasWidth: canvas.width,
@@ -200,7 +210,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       console.error('💥 Error in getTimelineChords:', error);
       return [];
     }
-  }, [state.chords, state.currentTime, timelineConfig]);
+  }, [state.chords, state.currentTime, timelineConfig, presenting]);
 
   /**
    * Helper function to draw rounded rectangles (for browser compatibility)
@@ -227,7 +237,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     if (!canvas) return null;
 
     // Timeline bar dimensions (full width, semi-transparent)
-    const barHeight = 80;
+    const barHeight = 80 + (presentationScale - 1) * 24;
     const barY = canvas.height - barHeight; // Align to bottom of canvas
     const barX = 0;
     const barWidth = canvas.width;
@@ -244,7 +254,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     ctx.stroke();
 
     return { barX, barY, barWidth, barHeight };
-  }, []);
+  }, [presentationScale]);
 
   /**
    * Renders the fixed playhead indicator.
@@ -292,7 +302,9 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       if (cached) {
         const size = state.diagramSettings.diagramSize;
         const scale = size === 'small' ? 0.7 : size === 'large' ? 1.3 : 1;
-        const width = Math.min(blockWidth * 0.8, 55) * scale;
+        const width = presenting
+          ? Math.min(blockWidth * 0.8, 55 * presentationScale)
+          : Math.min(blockWidth * 0.8, 55) * scale;
         const height = width * 1.15;
         // The playhead arrow reaches 30px above the active label.
         ctx.drawImage(cached, chord.x - width / 2, blockY - height - 34, width, height);
@@ -337,7 +349,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     };
 
     void load();
-  }, [chordMappingService, chordDiagramRenderer, state.diagramSettings.diagramSize]);
+  }, [chordMappingService, chordDiagramRenderer, state.diagramSettings.diagramSize, presentationScale, presenting]);
 
   /**
    * Renders individual chord blocks on the timeline with adaptive sizing.
@@ -356,11 +368,12 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
       }
 
       const labels = timelineChords.map(chord => {
-        const font = chord.state === 'current' ? 'bold 20px'
-          : chord.state === 'past' ? 'normal 14px' : '600 16px';
+        const font = chord.state === 'current' ? `bold ${20 * presentationScale}px`
+          : chord.state === 'past' ? 'normal 14px' : `600 ${16 * presentationScale}px`;
         ctx.font = `${font} Inter, Roboto, Helvetica, Arial, sans-serif`;
-        const diagramWidth = state.diagramSettings.showDiagrams && chord.state === 'current'
-          && state.diagramSettings.diagramSize === 'large' ? 72 : 0;
+        const diagramWidth = showDiagrams && chord.state === 'current'
+          ? presenting ? 69 * presentationScale : state.diagramSettings.diagramSize === 'large' ? 72 : 0
+          : 0;
         return {
           ...chord,
           font: ctx.font,
@@ -431,18 +444,19 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
           ctx.shadowOffsetY = 1;
 
           const textY = blockY + blockHeight / 2;
-          ctx.fillText(chord.name, chord.x, textY + (chord.isCue ? 9 : textPadding), blockWidth - 16);
-          if (chord.isCue) {
-            ctx.font = '600 10px Inter, Roboto, Helvetica, Arial, sans-serif';
-            ctx.fillText('Next', chord.x, textY - 10, blockWidth - 12);
+          const showNextLabel = chord.isCue || (presenting && chord.state === 'upcoming');
+          ctx.fillText(chord.name, chord.x, textY + (showNextLabel ? 9 * presentationScale : textPadding), blockWidth - 16);
+          if (showNextLabel) {
+            ctx.font = `600 ${10 * presentationScale}px Inter, Roboto, Helvetica, Arial, sans-serif`;
+            ctx.fillText('Next', chord.x, textY - 10 * presentationScale, blockWidth - 12);
           }
 
-          if (state.diagramSettings.showDiagrams && chord.state === 'current') {
+          if (showDiagrams && chord.state === 'current') {
             renderActiveDiagram(ctx, chord, blockY, blockWidth);
           }
 
           // Draw time indicator for upcoming chords
-          if (chord.state === 'upcoming' && !chord.isCue && chord.timeUntil <= 10) {
+          if (chord.state === 'upcoming' && !showNextLabel && chord.timeUntil <= 10) {
             if (debugOverlay) console.debug(`⏰ Drawing time indicator for ${chord.name}`);
             ctx.font = '400 10px Inter, Roboto, Helvetica, Arial, sans-serif';
             ctx.fillStyle = 'rgba(60, 60, 60, 0.8)';
@@ -468,7 +482,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     } catch (error) {
       console.error('💥 Error in renderTimelineChords:', error);
     }
-  }, [timelineConfig, state.diagramSettings.showDiagrams, state.diagramSettings.diagramSize, renderActiveDiagram]);
+  }, [timelineConfig, showDiagrams, state.diagramSettings.diagramSize, renderActiveDiagram, presentationScale, presenting]);
 
   /**
    * Main timeline rendering function that combines all timeline elements.

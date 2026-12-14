@@ -55,6 +55,12 @@ Questions skipped: the brief sets the implementation priorities and asks for one
 - The browser regression covers the cold load, 18 distinct chords, an evicted chord revisited, a second chart, a seek while a decode is pending, and switching Editor to Playback with the diagram toggle. The generated recording stays in memory. The latency samples are from desktop Chrome. In the concurrent suite, the first G/D in the second chart took 412 ms. A cold decode can leave the symbol on its own briefly. Physical phone and screen-reader coverage remain open.
 - All 48 app tests, 22 utility tests, and four Chrome Playwright checks passed. The production Vite build passed with the existing Browserslist and bundle-size warnings. ESLint reported zero errors and the existing unused-type warning in the fingering mapper.
 
+## Tutorial recording view verification
+
+- At 1280 × 720 in the integrated browser, the original GELLER MP4 and [chordotomy chart](fixtures/geller-initial-reaction-chordotomy.json) filled the 16:9 frame. With the title hidden and playback at 100%, samples at about 0:02.468, 0:03.287, and 0:04.077 showed G, G/D, and G with their corresponding fingerings, the immediate next cue, and the visible playhead. With the title enabled, the frame showed the chart title above the video. At 960 × 540, the same recording showed Bm → G/B → C with matching fingerings and next cues around 3:00.
+- Paused with Space, sought from about 0:04.324 to 0:05.324 with ArrowRight, resumed with Space, and pressed Esc while playing. Playback reopened with transport and practice controls and continued from the same position. ArrowLeft also sought back while paused.
+- The browser regression checks 1280 × 720 frame dimensions, the current and next chord drawings, a supported inversion diagram, the playhead, keyboard transport, title visibility, and focus restoration. It uses generated silent audio in memory. ESLint, all 48 app tests, all five Chrome Playwright checks, and the production build passed. Physical-device and screen-reader checks remain open.
+
 ## Remaining findings and coverage
 
 | Priority | Finding or coverage gap | Reproduction and follow-up |

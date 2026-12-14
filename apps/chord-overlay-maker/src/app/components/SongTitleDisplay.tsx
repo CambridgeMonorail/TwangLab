@@ -6,12 +6,22 @@ import { useChordMaker } from '../context/ChordMakerContext';
  * Displays key/BPM information on the first line and song/band names on the second line.
  * Only renders when metadata is available and contains displayable information.
  */
-export const SongTitleDisplay: FC = () => {
+export const SongTitleDisplay: FC<{ titleOnly?: boolean }> = ({ titleOnly = false }) => {
   const { state } = useChordMaker();
   const { metadata } = state;
+  const sourceName = state.sourceFile?.name;
 
   // Memoize the content to prevent re-renders when metadata hasn't changed
   const content = useMemo(() => {
+    if (titleOnly) {
+      const title = metadata?.songName || sourceName?.replace(/\.[^.]+$/, '');
+      return title ? (
+        <div data-testid="song-metadata-overlay" className="absolute left-4 top-4 z-30 max-w-[calc(100%-2rem)] break-words rounded-md bg-black/75 px-4 py-2 font-semibold text-white sm:text-lg">
+          {title}
+        </div>
+      ) : null;
+    }
+
     // Don't render if no metadata or no displayable fields
     if (!metadata || (!metadata.genre && !metadata.key && !metadata.bpm && !metadata.songName && !metadata.bandName)) {
       return null;
@@ -92,7 +102,7 @@ export const SongTitleDisplay: FC = () => {
         )}
       </div>
     );
-  }, [metadata]);
+  }, [metadata, sourceName, titleOnly]);
 
   return content;
 };
