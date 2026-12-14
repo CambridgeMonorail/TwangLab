@@ -134,6 +134,12 @@ Revisit when we start distributing chord JSON to people who may only have the pu
 
 - [ ] Pair shared chord JSON with an embeddable YouTube video and provide a saved manual timing offset. Use the A-minor blues reference to measure alignment and verify sync after seeking, speed changes, looping, and reopening.
 
+## Later — YouTube tutorial recording mode
+
+- [ ] Add a presentation view for recording a YouTube tutorial with a screen recorder. Keep the main song window, active chord, active chord fingering diagram, next chord and playhead visible during playback. Let the creator choose whether to show the song title before recording.
+- [ ] Hide the workspace tabs, transport, practice controls and editing tools from the recording view. Provide a keyboard shortcut to leave the view and restore the normal player. Check that play, pause, seeking and resuming work while the controls are hidden.
+- [ ] Verify that the presentation view fits a 16:9 landscape recording and that chord symbols and fingering diagrams stay readable and in sync through fast changes.
+
 ## Milestone 2 — Learn to Improvise
 
 - [ ] Add standard-tuning fretboard mapping, CAGED, triads and pentatonic display. Highlight current and upcoming chord tones, including tones outside the selected scale.
