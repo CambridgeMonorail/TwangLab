@@ -4,6 +4,8 @@ import { placeChordLabels } from '../utils/chordLabelLayout';
 import { createTimelineConfig, type TimelineConfig } from '../utils/timeline';
 import { ChordMappingService, ChordDiagramRenderer } from '@chord-overlay-maker/utils';
 
+const DIAGRAM_CACHE_LIMIT = 12;
+
 const debugOverlay = import.meta.env.DEV && import.meta.env.VITE_DEBUG_OVERLAY === '1';
 
 export type ChordOverlayProps = {
@@ -31,39 +33,11 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
   const { state } = useChordMaker();
   const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
   
-  // Cache for chord diagram images to avoid reloading during playback
-  const diagramCache = useRef<Map<string, HTMLImageElement>>(new Map());
-
-  if (debugOverlay) console.debug('🚀 ChordOverlay state on render:', {
-    hasChords: state.chords.length > 0,
-    chordsCount: state.chords.length,
-    canvasDimensions
-  });
-
-  // Initialize chord diagram services (memoized to avoid recreation on each render)
-  const chordMappingService = useMemo(() => {
-    try {
-      if (debugOverlay) console.debug('🔧 Creating ChordMappingService');
-      const service = new ChordMappingService();
-      if (debugOverlay) console.debug('✅ ChordMappingService created successfully');
-      return service;
-    } catch (error) {
-      console.error('💥 Error creating ChordMappingService:', error);
-      throw error;
-    }
-  }, []);
-  
-  const chordDiagramRenderer = useMemo(() => {
-    try {
-      if (debugOverlay) console.debug('🔧 Creating ChordDiagramRenderer');
-      const renderer = new ChordDiagramRenderer();
-      if (debugOverlay) console.debug('✅ ChordDiagramRenderer created successfully');
-      return renderer;
-    } catch (error) {
-      console.error('💥 Error creating ChordDiagramRenderer:', error);
-      throw error;
-    }
-  }, []);
+  const diagramCache = useRef(new Map<string, HTMLImageElement | null>());
+  const pendingDiagram = useRef<symbol | null>(null);
+  const [diagramRevision, setDiagramRevision] = useState(0);
+  const chordMappingService = useMemo(() => new ChordMappingService(), []);
+  const chordDiagramRenderer = useMemo(() => new ChordDiagramRenderer(), []);
 
   // Debug logging to see what's happening with the chord data
   useEffect(() => {
@@ -304,218 +278,66 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     ctx.fill();
   }, []);
 
-  /**
-   * Render a chord diagram above a chord block using cached images for smooth playback
-   * ULTRA MEMORY OPTIMIZATION: Aggressive limits for complex songs with many unique chords
-   * @param ctx - Canvas rendering context
-   * @param chord - Timeline chord information
-   * @param blockX - X position of the chord block
-   * @param blockY - Y position of the chord block
-   * @param blockWidth - Width of the chord block
-   */
-  const renderChordDiagram = useCallback((
+  const renderActiveDiagram = useCallback((
     ctx: CanvasRenderingContext2D,
     chord: TimelineChord,
-    blockX: number,
     blockY: number,
     blockWidth: number
   ) => {
-    try {
-      // Check if diagrams are enabled
-      if (!state.diagramSettings.showDiagrams) {
-        if (debugOverlay) console.debug(`� Diagrams disabled - skipping chord diagram for ${chord.name}`);
-        return;
+    const cache = diagramCache.current;
+    const cached = cache.get(chord.name);
+    if (cached !== undefined) {
+      cache.delete(chord.name);
+      cache.set(chord.name, cached);
+      if (cached) {
+        const size = state.diagramSettings.diagramSize;
+        const scale = size === 'small' ? 0.7 : size === 'large' ? 1.3 : 1;
+        const width = Math.min(blockWidth * 0.8, 55) * scale;
+        const height = width * 1.15;
+        // The playhead arrow reaches 30px above the active label.
+        ctx.drawImage(cached, chord.x - width / 2, blockY - height - 34, width, height);
       }
-      
-      // ULTRA AGGRESSIVE: Emergency memory protection for complex songs
-      if (diagramCache.current.size > 15) {
-        if (debugOverlay) console.debug(`🚨 EMERGENCY: Cache size (${diagramCache.current.size}) exceeded hard limit (15), clearing ALL cache`);
-        diagramCache.current.clear();
-      }
-      
-      // MUSICAL OPTIMIZATION: Get unique chords in the song for smarter cache management
-      const uniqueChords = Array.from(new Set(
-        state.chords
-          .map(c => c.name)
-          .filter(name => name && name.trim() !== '')
-      ));
-      
-      // ULTRA AGGRESSIVE SIZING: Much smaller cache for complex songs
-      const ULTRA_SMART_CACHE_SIZE = uniqueChords.length > 15 ? 8 : Math.min(uniqueChords.length + 3, 12);
-      
-      if (diagramCache.current.size > ULTRA_SMART_CACHE_SIZE) {
-        if (debugOverlay) console.debug(`🧹 Cache size (${diagramCache.current.size}) exceeded ultra limit (${ULTRA_SMART_CACHE_SIZE}), aggressive cleanup`);
-        // For complex songs, keep only the most recent 50% of cache entries
-        const entries = Array.from(diagramCache.current.entries());
-        const toKeep = Math.floor(ULTRA_SMART_CACHE_SIZE / 2);
-        const toRemove = entries.slice(0, entries.length - toKeep);
-        toRemove.forEach(([key]) => {
-          diagramCache.current.delete(key);
-        });
-        if (debugOverlay) console.debug(`🧹 Ultra cleanup: removed ${toRemove.length}, keeping ${diagramCache.current.size}`);
-      }
-      
-      // ULTRA AGGRESSIVE VISIBILITY: Only render current chord and very close upcoming chords
-      if (chord.state === 'past' || chord.timeUntil > 10) {
-        if (debugOverlay) console.debug(`⏭️ Ultra filter: Skipping diagram for ${chord.name} (state: ${chord.state}, timeUntil: ${chord.timeUntil})`);
-        return;
-      }
-      
-      // Skip diagrams entirely for very complex songs during active playback
-      if (uniqueChords.length > 20 && state.isPlaying && chord.state !== 'current') {
-        if (debugOverlay) console.debug(`⚠️ Complex song mode: Only showing current chord diagram during playback (${chord.name} skipped)`);
-        return;
-      }
-      
-      // Get chord fingering data
-      const fingering = chordMappingService.getChordFingering(chord.name);
-      
-      if (!fingering) {
-        if (debugOverlay) console.debug(`⚠️ No fingering available for: ${chord.name}, skipping diagram`);
-        return;
-      }
-      
-      if (debugOverlay) console.debug(`✅ Got fingering for: ${chord.name}`, fingering);
-
-      // Calculate diagram size based on user preference
-      const sizeMultiplier = state.diagramSettings.diagramSize === 'small' ? 0.7 
-        : state.diagramSettings.diagramSize === 'large' ? 1.3 : 1.0;
-      
-      if (debugOverlay) console.debug(`📏 Size calculation for ${chord.name}:`, {
-        diagramSize: state.diagramSettings.diagramSize,
-        sizeMultiplier,
-        blockWidth
-      });
-      
-      // Calculate diagram position (above the chord block)
-      const baseDiagramWidth = Math.min(blockWidth * 0.8, 55); // Slightly smaller for better performance
-      const diagramWidth = baseDiagramWidth * sizeMultiplier;
-      const diagramHeight = diagramWidth * 1.15; // Slightly more compact aspect ratio
-      const diagramX = chord.x - diagramWidth / 2;
-      const diagramY = blockY - diagramHeight - 12; // Reduced gap for compactness
-
-      if (debugOverlay) console.debug(`📐 Diagram dimensions for ${chord.name}:`, {
-        diagramWidth,
-        diagramHeight,
-        diagramX,
-        diagramY
-      });
-
-      // Create cache key that includes size for proper caching
-      const cacheKey = `${chord.name}-${diagramWidth.toFixed(0)}`;
-      if (debugOverlay) console.debug(`🔑 Cache key for ${chord.name}: ${cacheKey}`);
-      
-      // Check if we have a cached image for this chord diagram
-      const cachedImage = diagramCache.current.get(cacheKey);
-      if (cachedImage && cachedImage.complete && cachedImage.naturalWidth > 0) {
-        if (debugOverlay) console.debug(`💨 Using cached image for ${chord.name}`);
-        // Use cached image - draw immediately for smooth playback
-        ctx.drawImage(cachedImage, diagramX, diagramY, diagramWidth, diagramHeight);
-        if (debugOverlay) console.debug(`✅ Drew cached image for ${chord.name}`);
-        return;
-      }
-
-      if (debugOverlay) console.debug(`🔄 No cached image for ${chord.name}, creating new one`);
-
-      // ULTRA MEMORY OPTIMIZATION: Even smaller, more compact diagram options for complex songs
-      const diagramOptions = {
-        width: Math.min(diagramWidth, uniqueChords.length > 15 ? 40 : 50), // Much smaller for complex songs
-        height: Math.min(diagramHeight, uniqueChords.length > 15 ? 50 : 60), // Much smaller for complex songs
-        style: {
-          strokeWidth: 1,
-          stringSpacing: uniqueChords.length > 15 ? 4 : 5, // Tighter spacing for complex songs
-          fretSpacing: uniqueChords.length > 15 ? 5 : 6, // Tighter spacing for complex songs
-          backgroundColor: 'transparent',
-          fontFamily: 'Arial, sans-serif',
-          fontSize: uniqueChords.length > 15 ? 6 : 8, // Smaller font for complex songs
-          color: '#000000',
-          titleFontSize: uniqueChords.length > 15 ? 8 : 10, // Smaller title for complex songs
-          nutSize: 2, // Smaller nut
-          barreStrokeWidth: 1.5,
-          fretLabelSize: uniqueChords.length > 15 ? 5 : 6,
-          stringLabelSize: uniqueChords.length > 15 ? 4 : 5,
-          tuningLabelSize: uniqueChords.length > 15 ? 4 : 5,
-        }
-      };
-
-      if (debugOverlay) console.debug(`⚙️ Optimized diagram options for ${chord.name}:`, diagramOptions);
-
-      // PRIORITIZATION: Check if this chord is commonly used in the song
-      const chordFrequency = state.chords.filter(c => c.name === chord.name).length;
-      const isCommonChord = chordFrequency >= 3; // Appears 3+ times
-      if (debugOverlay) console.debug(`📊 Chord ${chord.name} frequency: ${chordFrequency}, common: ${isCommonChord}`);
-
-      // Render the chord diagram to SVG (async - will populate cache for next frame)
-      if (debugOverlay) console.debug(`🎨 Starting async diagram rendering for ${chord.name}`);
-      chordDiagramRenderer.renderChordDiagram(
-        chord.name,
-        fingering,
-        diagramOptions
-      ).then(result => {
-        try {
-          if (debugOverlay) console.debug(`🎨 Async diagram rendering completed for ${chord.name}`);
-          
-          // ULTRA STRICT MEMORY LIMITS: Much stricter SVG size limits for complex songs
-          const sizeLimit = uniqueChords.length > 15 ? 10000 : uniqueChords.length > 10 ? 15000 : 20000;
-          if (result.svg.length > sizeLimit) {
-            console.warn(`⚠️ SVG too large for ${chord.name} (${result.svg.length} chars > ${sizeLimit}), skipping`);
-            return;
-          }
-          
-          // EMERGENCY MEMORY CHECK: Don't cache if we're already at emergency level
-          if (diagramCache.current.size >= 12) {
-            console.warn(`🚨 Cache at emergency size (${diagramCache.current.size}), skipping ${chord.name} cache`);
-            return;
-          }
-          
-          // SMART CACHING: Prioritize common chords for caching
-          if (diagramCache.current.size >= ULTRA_SMART_CACHE_SIZE && !isCommonChord) {
-            if (debugOverlay) console.debug(`⚠️ Cache full and ${chord.name} is not common, skipping cache`);
-            return;
-          }
-          
-          // Create a new image element for the cache
-          const img = new Image();
-          
-          img.onload = () => {
-            try {
-              if (debugOverlay) console.debug(`✅ Image loaded for ${chord.name}, adding to cache (common: ${isCommonChord})`);
-              // Double-check cache size before adding (race condition protection)
-              if (diagramCache.current.size < ULTRA_SMART_CACHE_SIZE) {
-                diagramCache.current.set(cacheKey, img);
-              } else {
-                console.warn(`⚠️ Cache full during load of ${chord.name}, not adding`);
-              }
-            } catch (error) {
-              console.error(`💥 Error during image onload for ${chord.name}:`, error);
-            }
-          };
-
-          img.onerror = (error) => {
-            console.warn(`❌ Failed to load chord diagram SVG for "${chord.name}":`, error);
-          };
-
-          // Use data URL with better error handling
-          try {
-            const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.svg)}`;
-            if (debugOverlay) console.debug(`🔗 Setting image src for ${chord.name}, SVG length: ${result.svg.length}`);
-            img.src = svgDataUrl;
-          } catch (error) {
-            console.error(`💥 Error creating data URL for ${chord.name}:`, error);
-          }
-        } catch (error) {
-          console.error(`💥 Error in async diagram loading for ${chord.name}:`, error);
-        }
-      }).catch(error => {
-        console.warn(`💥 Failed to render chord diagram for "${chord.name}":`, error);
-      });
-      
-      if (debugOverlay) console.debug(`🎨 renderChordDiagram END for chord: ${chord.name}`);
-
-    } catch (error) {
-      console.error(`💥 Error in renderChordDiagram for "${chord.name}":`, error);
+      return;
     }
-  }, [chordMappingService, chordDiagramRenderer, state.diagramSettings.diagramSize, state.diagramSettings.showDiagrams, state.chords, state.isPlaying]);
+
+    // A completion repaints the latest active chord, so rapid seeks never queue intermediate chords.
+    if (pendingDiagram.current) return;
+    const request = Symbol();
+    pendingDiagram.current = request;
+
+    const load = async () => {
+      let image: HTMLImageElement | null = null;
+      try {
+        const fingering = chordMappingService.getChordFingering(chord.name);
+        if (fingering?.fingers.length) {
+          const frets = Math.max(4, ...fingering.fingers.map(([, fret]) =>
+            typeof fret === 'number' ? fret : 0));
+          const result = frets <= 6
+            ? await chordDiagramRenderer.renderChordDiagram(chord.name, fingering, { frets, strokeWidth: 4 })
+            : null;
+          if (result && !result.error && pendingDiagram.current === request) {
+            const candidate = new Image();
+            candidate.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.svg)}`;
+            await candidate.decode();
+            image = candidate;
+          }
+        }
+      } catch (error) {
+        if (debugOverlay) console.debug('Unable to load chord diagram', chord.name, error);
+      }
+
+      if (pendingDiagram.current !== request) return;
+      pendingDiagram.current = null;
+      if (cache.size === DIAGRAM_CACHE_LIMIT) {
+        const oldest = cache.keys().next();
+        if (!oldest.done) cache.delete(oldest.value);
+      }
+      cache.set(chord.name, image);
+      setDiagramRevision(revision => revision + 1);
+    };
+
+    void load();
+  }, [chordMappingService, chordDiagramRenderer, state.diagramSettings.diagramSize]);
 
   /**
    * Renders individual chord blocks on the timeline with adaptive sizing.
@@ -537,7 +359,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
         const font = chord.state === 'current' ? 'bold 20px'
           : chord.state === 'past' ? 'normal 14px' : '600 16px';
         ctx.font = `${font} Inter, Roboto, Helvetica, Arial, sans-serif`;
-        const diagramWidth = state.diagramSettings.showDiagrams && chord.state !== 'past'
+        const diagramWidth = state.diagramSettings.showDiagrams && chord.state === 'current'
           && state.diagramSettings.diagramSize === 'large' ? 72 : 0;
         return {
           ...chord,
@@ -615,13 +437,8 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
             ctx.fillText('Next', chord.x, textY - 10, blockWidth - 12);
           }
 
-          // Draw chord diagram above the chord block if enabled
-          if (state.diagramSettings.showDiagrams) {
-            if (debugOverlay) console.debug(`🎨 Drawing diagram for ${chord.name}`);
-            // Render chord diagram synchronously using cache when possible
-            renderChordDiagram(ctx, chord, blockX, blockY, blockWidth);
-          } else {
-            if (debugOverlay) console.debug(`⏭️ Skipping diagram for ${chord.name} - diagrams disabled`);
+          if (state.diagramSettings.showDiagrams && chord.state === 'current') {
+            renderActiveDiagram(ctx, chord, blockY, blockWidth);
           }
 
           // Draw time indicator for upcoming chords
@@ -651,7 +468,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     } catch (error) {
       console.error('💥 Error in renderTimelineChords:', error);
     }
-  }, [timelineConfig, state.diagramSettings.showDiagrams, state.diagramSettings.diagramSize, renderChordDiagram]);
+  }, [timelineConfig, state.diagramSettings.showDiagrams, state.diagramSettings.diagramSize, renderActiveDiagram]);
 
   /**
    * Main timeline rendering function that combines all timeline elements.
@@ -731,7 +548,15 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     }
   }, [renderTimeline]);
 
-  // Effect to handle canvas sizing based on video element's actual display size or container
+  useEffect(() => {
+    const cache = diagramCache.current;
+    return () => {
+      pendingDiagram.current = null;
+      cache.clear();
+    };
+  }, []);
+
+  // Match the canvas to the displayed media or its container.
   useEffect(() => {
     try {
       if (debugOverlay) console.debug('📐 Canvas sizing effect START');
@@ -910,268 +735,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
     } catch (error) {
       console.error('💥 Error in rendering loop effect:', error);
     }
-  }, [state.isPlaying, state.chords.length, canvasDimensions, renderLoop, renderTimeline]);
-
-  // Effect to trigger re-render when current time changes (for scrubbing while paused)
-  useEffect(() => {
-    if (!state.isPlaying && state.chords.length > 0 && canvasDimensions.width > 0) {
-      const canvas = canvasRef.current;
-      const ctx = canvas?.getContext('2d');
-      if (canvas && ctx) {
-        if (debugOverlay) console.debug('⏰ Re-rendering due to time change while paused');
-        renderTimeline(ctx);
-      }
-    }
-  }, [state.currentTime, state.isPlaying, state.chords.length, canvasDimensions, renderTimeline]);
-
-  // MEMORY OPTIMIZATION: Component cleanup effect
-  useEffect(() => {
-    // Capture refs to avoid stale closure issues
-    const animationFrame = animationFrameRef;
-    const cache = diagramCache.current;
-    
-    // Cleanup function to run when component unmounts
-    return () => {
-      if (debugOverlay) console.debug('🧹 ChordOverlay component unmounting - cleaning up memory');
-      
-      // Cancel any pending animation frames
-      if (animationFrame.current) {
-        cancelAnimationFrame(animationFrame.current);
-        animationFrame.current = null;
-      }
-      
-      // Clear diagram cache to free memory
-      cache.clear();
-      
-      if (debugOverlay) console.debug('✅ ChordOverlay cleanup complete');
-    };
-  }, []); // Empty dependency array - only runs on mount/unmount
-
-  // MUSICAL INTELLIGENCE: Effect to analyze and optimize for the specific chords in this song
-  useEffect(() => {
-    if (state.chords.length === 0) return;
-
-    // Analyze the musical content of the song
-    const uniqueChords = Array.from(new Set(
-      state.chords
-        .map(chord => chord.name)
-        .filter(name => name && name.trim() !== '')
-    ));
-
-    // Calculate chord frequency for prioritization
-    const chordFrequency = uniqueChords.reduce((freq, chordName) => {
-      freq[chordName] = state.chords.filter(c => c.name === chordName).length;
-      return freq;
-    }, {} as Record<string, number>);
-
-    // Sort chords by frequency (most common first)
-    const sortedChords = uniqueChords.sort((a, b) => chordFrequency[b] - chordFrequency[a]);
-
-    if (debugOverlay) console.debug('🎼 Musical Analysis:', {
-      totalChords: state.chords.length,
-      uniqueChords: uniqueChords.length,
-      chordFrequency,
-      mostCommon: sortedChords.slice(0, 5),
-      recommendedCacheSize: Math.min(Math.max(uniqueChords.length * 2, 8), 25)
-    });
-
-    // Log musical insights
-    if (uniqueChords.length <= 6) {
-      if (debugOverlay) console.debug('🎵 Simple song structure detected - likely in one key');
-    } else if (uniqueChords.length <= 10) {
-      if (debugOverlay) console.debug('🎵 Moderate song complexity - possibly with key changes or extended chords');
-    } else {
-      if (debugOverlay) console.debug('🎵 Complex song structure - many unique chords detected');
-    }
-
-    // Identify the key signature if possible (basic heuristic)
-    const majorKeys = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'F', 'Bb', 'Eb', 'Ab', 'Db'];
-    const foundMajorChords = uniqueChords.filter(chord => 
-      majorKeys.some(key => chord.startsWith(key) && (chord.length === 1 || !chord[1].match(/[b#]/)))
-    );
-    
-    if (foundMajorChords.length > 0) {
-      if (debugOverlay) console.debug('🎵 Detected major chords suggesting keys:', foundMajorChords);
-    }
-
-  }, [state.chords]);
-
-  // MUSICAL INTELLIGENCE: Smart chord preloading based on unique chords in song
-  // Effect to intelligently cache chord diagrams based on song's unique chord set
-  useEffect(() => {
-    if (!state.diagramSettings.showDiagrams) {
-      // Clear cache when diagrams are disabled
-      if (debugOverlay) console.debug('🧹 Clearing chord diagram cache - diagrams disabled');
-      diagramCache.current.clear();
-      return;
-    }
-
-    // MUSICAL INTELLIGENCE: Since songs typically have 4-12 unique chords, 
-    // we can safely preload just the unique chords used in this song
-    if (state.chords.length > 0) {
-      if (debugOverlay) console.debug('🎼 Implementing musical intelligence - analyzing unique chords');
-      
-      // Get unique chord names from the song
-      const uniqueChords = Array.from(new Set(
-        state.chords
-          .map(chord => chord.name)
-          .filter(name => name && name.trim() !== '')
-      ));
-      
-      if (debugOverlay) console.debug(`🎵 Found ${uniqueChords.length} unique chords in song:`, uniqueChords);
-      
-      // If we have a reasonable number of unique chords (typical for most songs)
-      if (uniqueChords.length <= 12) // Reduced from 15 for ultra safety
-      {
-        if (debugOverlay) console.debug('✅ Song has reasonable number of unique chords - preloading with throttling');
-        
-        // Calculate diagram size
-        const sizeMultiplier = state.diagramSettings.diagramSize === 'small' ? 0.7 
-          : state.diagramSettings.diagramSize === 'large' ? 1.3 : 1.0;
-        const baseDiagramWidth = 40; // Even smaller than before for memory efficiency
-        const diagramWidth = baseDiagramWidth * sizeMultiplier;
-        const diagramHeight = diagramWidth * 1.15;
-        
-        // Use ultra-optimized diagram options for preloading
-        const diagramOptions = {
-          width: diagramWidth,
-          height: diagramHeight,
-          style: {
-            strokeWidth: 1,
-            stringSpacing: 4,
-            fretSpacing: 5,
-            backgroundColor: 'transparent',
-            fontFamily: 'Arial',
-            fontSize: 6,
-            color: '#000000',
-            titleFontSize: 8,
-            nutSize: 2,
-            barreStrokeWidth: 1,
-            fretLabelSize: 4,
-            stringLabelSize: 4,
-          }
-        };
-        
-        // Preload unique chords with ultra-aggressive throttling to prevent memory spikes
-        let loadedCount = 0;
-        const maxPreload = Math.min(uniqueChords.length, 8); // Limit preloading to max 8 chords
-        const loadChord = (index: number) => {
-          if (index >= maxPreload) {
-            if (debugOverlay) console.debug(`✅ Preloaded ${loadedCount}/${maxPreload} chord diagrams (limited for memory safety)`);
-            return;
-          }
-          
-          const chordName = uniqueChords[index];
-          const cacheKey = `${chordName}-${diagramWidth.toFixed(0)}`;
-          
-          // Skip if already cached
-          if (diagramCache.current.has(cacheKey)) {
-            if (debugOverlay) console.debug(`⏭️ Chord ${chordName} already cached`);
-            // Process next chord after a small delay
-            setTimeout(() => loadChord(index + 1), 50);
-            return;
-          }
-          
-          // Emergency circuit breaker
-          if (diagramCache.current.size >= 10) {
-            if (debugOverlay) console.debug(`🚨 Emergency circuit breaker: cache size ${diagramCache.current.size}, stopping preload`);
-            return;
-          }
-          
-          if (debugOverlay) console.debug(`🎨 Preloading chord ${index + 1}/${maxPreload}: ${chordName}`);
-          
-          // Get chord fingering
-          const fingering = chordMappingService.getChordFingering(chordName);
-          if (!fingering) {
-            if (debugOverlay) console.debug(`⚠️ No fingering for ${chordName}, skipping`);
-            setTimeout(() => loadChord(index + 1), 50);
-            return;
-          }
-          
-          // Render diagram asynchronously with ultra-aggressive throttling
-          chordDiagramRenderer.renderChordDiagram(chordName, fingering, diagramOptions)
-            .then(result => {
-              // Ultra-strict SVG size check
-              if (result.svg.length > 15000) {
-                console.warn(`⚠️ SVG too large for ${chordName} (${result.svg.length} chars), skipping cache`);
-                setTimeout(() => loadChord(index + 1), 200);
-                return;
-              }
-              
-              // Final circuit breaker check
-              if (diagramCache.current.size >= 10) {
-                if (debugOverlay) console.debug(`🚨 Cache full during preload of ${chordName}, stopping`);
-                return;
-              }
-              
-              const img = new Image();
-              img.onload = () => {
-                if (diagramCache.current.size < 10) { // Double-check
-                  diagramCache.current.set(cacheKey, img);
-                  loadedCount++;
-                  if (debugOverlay) console.debug(`✅ Cached diagram ${loadedCount}/${maxPreload}: ${chordName} (SVG: ${result.svg.length} chars)`);
-                }
-                // Ultra-aggressive throttling to prevent memory spikes
-                setTimeout(() => loadChord(index + 1), 500);
-              };
-              
-              img.onerror = () => {
-                console.warn(`❌ Failed to load diagram for ${chordName}`);
-                setTimeout(() => loadChord(index + 1), 200);
-              };
-              
-              const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.svg)}`;
-              img.src = svgDataUrl;
-            })
-            .catch(error => {
-              console.warn(`💥 Failed to render diagram for ${chordName}:`, error);
-              setTimeout(() => loadChord(index + 1), 200);
-            });
-        };
-        
-        // Start loading the first chord after a longer delay to let the UI settle
-        setTimeout(() => loadChord(0), 1000);
-      } else {
-        if (debugOverlay) console.debug(`⚠️ Song has many unique chords (${uniqueChords.length}), using lazy loading only (no preloading)`);
-      }
-    }
-
-    // Clear cache when diagram settings change to force regeneration
-    const cache = diagramCache.current;
-    return () => {
-      if (cache.size > 0) {
-        if (debugOverlay) console.debug('🧹 Clearing chord diagram cache due to settings change');
-        cache.clear();
-      }
-    };
-  }, [state.chords, state.diagramSettings.showDiagrams, state.diagramSettings.diagramSize, chordMappingService, chordDiagramRenderer]);
-
-  // Debug logging to test chord services
-  useEffect(() => {
-    if (state.chords.length > 0) {
-      if (debugOverlay) console.debug('🎼 Testing chord services with sample chord:', state.chords[0].name);
-      
-      // Test chord mapping service
-      const chordFingering = chordMappingService.getChordFingering(state.chords[0].name);
-      if (debugOverlay) console.debug('🔍 Chord fingering result:', chordFingering);
-      
-      // Test diagram renderer (need to provide fingering data)
-      if (chordFingering) {
-        chordDiagramRenderer.renderChordDiagram(
-          state.chords[0].name, 
-          chordFingering, 
-          { width: 60, height: 80 }
-        ).then((result) => {
-          if (debugOverlay) console.debug('🎨 Chord diagram result:', result ? 'Generated SVG' : 'No SVG');
-          if (debugOverlay) console.debug('🎨 SVG preview (first 200 chars):', result.svg.substring(0, 200));
-        }).catch((error) => {
-          if (debugOverlay) console.debug('❌ Chord diagram error:', error);
-        });
-      } else {
-        if (debugOverlay) console.debug('❌ No chord fingering data found for:', state.chords[0].name);
-      }
-    }
-  }, [state.chords, chordMappingService, chordDiagramRenderer]);
+  }, [state.isPlaying, state.chords.length, canvasDimensions, renderLoop, renderTimeline, diagramRevision]);
 
   if (debugOverlay) console.debug('🎯 ChordOverlay render decision:', {
     hasVideoDimensions: !!state.videoDimensions,

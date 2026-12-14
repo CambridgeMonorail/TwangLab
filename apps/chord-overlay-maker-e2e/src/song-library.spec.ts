@@ -204,3 +204,117 @@ test.describe('landscape practice overlay', () => {
     await expect(canvas).toHaveAttribute('data-chord-labels', /Am7/);
   });
 });
+
+test('draws the active fingering on paused seeks beyond the diagram cache limit', async ({ page }) => {
+  test.setTimeout(60_000);
+  const names = [
+    'G', 'A', 'B', 'C', 'D', 'E', 'F', 'Am', 'Bm', 'Cm',
+    'Dm', 'Em', 'Fm', 'Gm', 'A7', 'B7', 'C7b9', 'D9',
+  ];
+  await page.addInitScript(() => {
+    const prototype = CanvasRenderingContext2D.prototype;
+    const { clearRect, fillText, drawImage } = prototype;
+    const activeCenters = new WeakMap<HTMLCanvasElement, number>();
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = async function () {
+      if (document.documentElement.dataset.diagramDecode === 'hold') {
+        document.documentElement.dataset.diagramDecode = 'pending';
+        await new Promise<void>(resolve =>
+          window.addEventListener('release-diagram', () => resolve(), { once: true }));
+      }
+      return decode.call(this);
+    };
+    prototype.clearRect = function (...args) {
+      activeCenters.delete(this.canvas);
+      delete this.canvas.dataset.activeDiagram;
+      clearRect.apply(this, args);
+    };
+    prototype.fillText = function (...args) {
+      if (this.fillStyle === '#222222') {
+        if (this.canvas.dataset.activeChord !== args[0]) {
+          this.canvas.dataset.activeSince = String(performance.now());
+          delete this.canvas.dataset.diagramLag;
+        }
+        this.canvas.dataset.activeChord = args[0];
+        activeCenters.set(this.canvas, args[1]);
+      }
+      fillText.apply(this, args);
+    };
+    prototype.drawImage = function (image, ...args) {
+      Reflect.apply(drawImage, this, [image, ...args]);
+      if (image instanceof HTMLImageElement && args.length === 4 &&
+          Math.abs(args[0] + args[2] / 2 - (activeCenters.get(this.canvas) ?? Infinity)) < 0.01) {
+        this.canvas.dataset.activeDiagram = image.src;
+        this.canvas.dataset.diagramLag ??= String(performance.now() - Number(this.canvas.dataset.activeSince));
+      }
+    };
+  });
+
+  const importChart = async (chords: string[]) => {
+    await page.getByRole('tab', { name: 'Setup' }).click();
+    await page.getByLabel('Chord Data (Optional)').setInputFiles({
+      name: 'diagram-coverage.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(chords.map((name, i) => ({ name, time: i / 10 })))),
+    });
+    await page.getByRole('tab', { name: 'Editor' }).click();
+  };
+
+  await page.goto('/');
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name: 'Diagram coverage.wav',
+    mimeType: 'audio/wav',
+    buffer: wav,
+  });
+  const canvas = page.getByTestId('chord-overlay-canvas');
+  const check = async (name: string, time: number, supported = true) => {
+    await page.getByRole('button', { name: `Seek to ${time.toFixed(3)} seconds` }).press('Enter');
+    await expect(canvas).toHaveAttribute('data-active-chord', name);
+    if (supported) {
+      await expect(canvas).toHaveAttribute('data-active-diagram', /^data:image\/svg/);
+    } else {
+      await expect(canvas).not.toHaveAttribute('data-active-diagram', /.+/);
+    }
+    if (process.env['MEASURE_DIAGRAMS']) {
+      console.log(name, await canvas.getAttribute('data-diagram-lag'), 'ms from first active label to first diagram');
+    }
+    return canvas.getAttribute('data-active-diagram');
+  };
+
+  await importChart(names);
+  const first = await check('G', 0);
+  for (const [index, name] of names.entries()) {
+    if (index > 0) await check(name, index / 10);
+  }
+  expect(await check('G', 0)).toBe(first);
+
+  await importChart(['G/D', 'F#m7b5', 'C6add9', 'G/B', 'N.C.', 'Am7', 'F7']);
+  const inversion = await check('G/D', 0);
+  expect(inversion).not.toBe(first);
+  expect(decodeURIComponent(inversion ?? '')).toContain('>3fr<');
+  const uncommon = await check('F#m7b5', 0.1);
+  await check('C6add9', 0.2, false);
+  expect(await check('G/B', 0.3)).not.toBe(inversion);
+  await check('N.C.', 0.4, false);
+  const final = await check('Am7', 0.5);
+  expect(final).not.toBe(uncommon);
+
+  // Release a decode after a seek away and verify it cannot replace the latest diagram.
+  await page.evaluate(() => { document.documentElement.dataset.diagramDecode = 'hold'; });
+  await page.getByRole('button', { name: 'Seek to 0.600 seconds' }).press('Enter');
+  await expect(canvas).toHaveAttribute('data-active-chord', 'F7');
+  await expect(page.locator('html')).toHaveAttribute('data-diagram-decode', 'pending');
+  expect(await check('Am7', 0.5)).toBe(final);
+  await page.evaluate(() => window.dispatchEvent(new Event('release-diagram')));
+  const f7 = await check('F7', 0.6);
+  expect(f7).not.toBe(final);
+  expect(await check('Am7', 0.5)).toBe(final);
+
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await expect(canvas).toHaveAttribute('data-active-chord', 'Am7');
+  await expect(canvas).toHaveAttribute('data-active-diagram', final ?? '');
+  await page.getByRole('button', { name: 'Hide chord diagrams' }).press('Enter');
+  await expect(canvas).not.toHaveAttribute('data-active-diagram', /.+/);
+  await page.getByRole('button', { name: 'Show chord diagrams' }).press('Enter');
+  await expect(canvas).toHaveAttribute('data-active-diagram', final ?? '');
+});

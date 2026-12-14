@@ -87,7 +87,8 @@ export class ChordMappingService {
     try {
       // Try to get fingering data from chord-fingering library
       console.log('🔎 Calling findGuitarChord with:', normalizedSymbol);
-      const fingeringData = findGuitarChord(normalizedSymbol);
+      const fingeringData = findGuitarChord(normalizedSymbol)
+        ?? (normalizedSymbol.includes('M7') ? findGuitarChord(normalizedSymbol.replace('M7', 'maj7')) : null);
       console.log('📋 findGuitarChord result:', {
         found: !!fingeringData,
         type: typeof fingeringData,
@@ -118,12 +119,14 @@ export class ChordMappingService {
         quality: tonalChord?.quality
       });
       
-      if (tonalChord && tonalChord.notes.length > 0) {
+      if (tonalChord.notes.length > 0 && !normalizedSymbol.includes('/')) {
         // Try common alternative chord representations
         const alternatives = this.getAlternativeChordSymbols(tonalChord);
         console.log('🔀 Trying alternatives:', alternatives);
         
         for (const alt of alternatives) {
+          // A quality label alone does not distinguish a triad from an extended chord.
+          if (getChord(alt).chroma !== tonalChord.chroma) continue;
           console.log('🔎 Trying alternative:', alt);
           const altFingeringData = findGuitarChord(alt);
           if (altFingeringData && altFingeringData.fingerings && altFingeringData.fingerings.length > 0) {
@@ -320,9 +323,14 @@ export class ChordMappingService {
           fingering.fingers.push(fingerEntry);
           console.log(`   string ${stringIndex} -> SVGuitar string ${svguitarString}, open`);
         }
-        // fret < 0 or undefined means muted - we don't add these to fingers array
-        // SVGuitar will show muted strings automatically for strings not in the fingers array
       });
+
+      // SVGuitar needs explicit mute marks for strings absent from the voicing.
+      for (let string = 6; string >= 1; string--) {
+        if (!fingering.fingers.some(([playedString]) => playedString === string)) {
+          fingering.fingers.push([string, 'x']);
+        }
+      }
 
       // Process barre information
       if (fingeringData.barre && fingeringData.barre.fret) {

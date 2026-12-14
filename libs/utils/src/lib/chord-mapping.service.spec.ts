@@ -67,6 +67,19 @@ describe('ChordMappingService', () => {
     });
   });
 
+  it('keeps the specified bass and marks skipped strings on slash chords', () => {
+    const gOverD = service.getChordFingering('G/D');
+    const gOverB = service.getChordFingering('G/B');
+    expect(gOverD?.fingers).toEqual(expect.arrayContaining([[6, 'x'], [5, 'x'], [4, 0]]));
+    expect(gOverB?.fingers).toEqual(expect.arrayContaining([[6, 'x'], [5, 1], [4, 0]]));
+    expect(gOverD?.position).toBe(3);
+    expect(gOverB?.position).toBe(2);
+  });
+
+  it('leaves an unsupported extension without a fingering', () => {
+    expect(service.getChordFingering('C6add9')).toBeNull();
+  });
+
   describe('String ordering verification', () => {
     /**
      * Test chord-fingering library string conversion
