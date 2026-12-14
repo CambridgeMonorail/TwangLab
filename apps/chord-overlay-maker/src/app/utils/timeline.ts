@@ -112,17 +112,26 @@ export const createTimelineConfig = (
   chords: Chord[],
   metadata?: SongMetadata
 ): TimelineConfig => {
-  const windowSeconds = calculateOptimalTimelineWindow(
+  const defaultWindow = calculateOptimalTimelineWindow(
     metadata?.bpm,
     4, // Assume 4/4 time for now - could be made configurable
     undefined, // Let it analyze from chords automatically
     chords
   );
 
+  // Scale once per chart and canvas size. The short intervals matter more
+  // than the song-wide average, but a single close pair should not set the scale.
+  const intervals = chords.slice(1).map((chord, index) => chord.time - chords[index].time)
+    .filter(interval => interval > 0)
+    .sort((a, b) => a - b);
+  const denseInterval = intervals[Math.floor(intervals.length / 5)];
+  const denseWindow = Math.max(6, canvasWidth * denseInterval / 76);
+  const windowSeconds = denseInterval === undefined ? defaultWindow : Math.min(defaultWindow, denseWindow);
+
   const pixelsPerSecond = canvasWidth / windowSeconds;
   const analysis = analyzeChordDensity(chords);
   const blockWidth = calculateOptimalBlockWidth(
-    windowSeconds,
+    defaultWindow,
     canvasWidth,
     analysis.averageChordDuration
   );

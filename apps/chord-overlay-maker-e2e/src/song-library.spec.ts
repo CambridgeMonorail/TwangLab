@@ -184,7 +184,8 @@ test.describe('landscape practice overlay', () => {
 
     const canvas = page.locator('canvas');
     await expect(canvas).toHaveAttribute('data-active-chord', longChord);
-    await expect(canvas).not.toHaveAttribute('data-chord-labels', /Dm7|G7/);
+    await expect(canvas).toHaveAttribute('data-chord-labels', /G7 Next/);
+    await expect(canvas).not.toHaveAttribute('data-chord-labels', /Dm7/);
     await page.getByRole('button', { name: 'Hide chord diagrams' }).press('Space');
     await expect(canvas).toHaveAttribute('data-active-chord', longChord);
 

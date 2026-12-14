@@ -29,8 +29,9 @@ Status as of 14 December 2026. [PROJECT_SPEC.md](../PROJECT_SPEC.md) defines the
 
 ## Narrow playback chord labels
 
-- [x] Reopened the analysed blues MP4 from Song library in the integrated browser at `localhost:4200`. The old overlay collided around 0:34–0:35 at 390 CSS px and at 844 × 390 in landscape. The shared Playback and Editor overlay now reserves room for the whole active symbol, draws upcoming and recent labels only where they fit, and keeps the playhead visible above and below an active label it crosses.
+- [x] Reopened the analysed blues MP4 from Song library in the integrated browser at `localhost:4200`. The old overlay collided around 0:34–0:35 at 390 CSS px and at 844 × 390 in landscape. The shared Playback and Editor overlay now reserves room for the whole active symbol, uses a shorter, steady time window for dense charts, and keeps the immediate next chord visible with a labelled cue when its timeline position cannot fit. It keeps the playhead visible above and below an active label it crosses.
 - [x] With the saved **0:28.793–0:35.991** loop at **75%**, the landscape Playback overlay followed the turnaround and the clock wrapped to **0:28.793**. Exact paused seeks in Editor displayed **E7 at 0:31.208** and **Am7 at 0:33.599**. Checked keyboard play/pause and paused seeking, diagrams on and off, resizing with the recording loaded, and desktop context. The saved chart and practice settings were left intact.
+- [x] Retested **GELLER – Initial Reaction** at 100% in 844 × 390 landscape. The immediate next chord stayed visible in the opening G → G/D → G and the Bm → G/B → C passage around 3:00.
 - [x] Added coverage for 100 ms chord changes and `Cmaj7#11/G` in touch-enabled landscape emulation. Physical phone and screen-reader checks remain open. [Verification details](ui-review.md#landscape-playback-verification)
 
 ## Later work

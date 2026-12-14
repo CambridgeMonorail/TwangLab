@@ -163,6 +163,14 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
 
       const playheadX = canvas.width / 2; // Fixed playhead position at center
 
+      let current = state.chords.find(chord => chord.name && chord.time <= state.currentTime);
+      let next = state.chords.find(chord => chord.name && chord.time > state.currentTime);
+      for (const chord of state.chords) {
+        if (!chord.name) continue;
+        if (current && chord.time > current.time && chord.time <= state.currentTime) current = chord;
+        if (next && chord.time < next.time && chord.time > state.currentTime) next = chord;
+      }
+
       // Calculate positions for all chords relative to current time
       const timelineChords = state.chords.map((chord, index) => {
         try {
@@ -180,11 +188,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
           // Determine chord state
           let chordState: 'past' | 'current' | 'upcoming';
           if (chord.time <= state.currentTime) {
-            // Check if this is the most recent chord that has passed
-            const isCurrentChord = state.chords
-              .filter(c => c.time <= state.currentTime && c.name)
-              .sort((a, b) => b.time - a.time)[0] === chord;
-            chordState = isCurrentChord ? 'current' : 'past';
+            chordState = current === chord ? 'current' : 'past';
           } else {
             chordState = 'upcoming';
           }
@@ -195,7 +199,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
             x,
             state: chordState,
             timeUntil: chord.time - state.currentTime,
-            visible: chordState === 'current' || (x >= 0 && x <= canvas.width)
+            visible: chordState === 'current' || chord === next || (x >= 0 && x <= canvas.width)
           };
           
           if (debugOverlay) console.debug(`✅ Processed chord ${index}:`, result);
@@ -605,7 +609,11 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
           ctx.shadowOffsetY = 1;
 
           const textY = blockY + blockHeight / 2;
-          ctx.fillText(chord.name, chord.x, textY + textPadding, blockWidth - 16);
+          ctx.fillText(chord.name, chord.x, textY + (chord.isCue ? 9 : textPadding), blockWidth - 16);
+          if (chord.isCue) {
+            ctx.font = '600 10px Inter, Roboto, Helvetica, Arial, sans-serif';
+            ctx.fillText('Next', chord.x, textY - 10, blockWidth - 12);
+          }
 
           // Draw chord diagram above the chord block if enabled
           if (state.diagramSettings.showDiagrams) {
@@ -617,7 +625,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '' }) => {
           }
 
           // Draw time indicator for upcoming chords
-          if (chord.state === 'upcoming' && chord.timeUntil <= 10) {
+          if (chord.state === 'upcoming' && !chord.isCue && chord.timeUntil <= 10) {
             if (debugOverlay) console.debug(`⏰ Drawing time indicator for ${chord.name}`);
             ctx.font = '400 10px Inter, Roboto, Helvetica, Arial, sans-serif';
             ctx.fillStyle = 'rgba(60, 60, 60, 0.8)';
