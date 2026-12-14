@@ -141,10 +141,10 @@ test('orders practice saves and recovers from a library transaction abort', asyn
   await expect(speed).toHaveValue('0.75');
 });
 
-base.describe('landscape practice overlay', () => {
-  base.use({ viewport: { width: 844, height: 390 }, hasTouch: true, deviceScaleFactor: 2 });
+test.describe('landscape practice overlay', () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, deviceScaleFactor: 2 });
 
-  base('prioritises a long active chord through rapid changes and resize', async ({ page }) => {
+  test('prioritises a long active chord through rapid changes and resize', async ({ page }) => {
     const longChord = 'Cmaj7#11/G';
     const rapidChords = [
       { name: 'Dm7', time: 0.4 },
