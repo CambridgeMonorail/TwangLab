@@ -42,9 +42,9 @@ test('orders practice saves and recovers from a library transaction abort', asyn
   const chord = page.getByLabel('Chord 1 name', { exact: true });
   const saveChanges = page.getByRole('button', { name: 'Save Changes' });
   await expect(chord).toHaveValue('Em7');
-  await chord.press('ControlOrMeta+a');
-  await chord.pressSequentially('E7');
+  await chord.fill('E7');
   await expect(chord).toHaveValue('E7');
+  await expect(saveChanges).toBeEnabled();
   await saveChanges.click();
   await expect(page.getByText('Saved to Song library.', { exact: true })).toBeVisible();
 
@@ -98,9 +98,9 @@ test('orders practice saves and recovers from a library transaction abort', asyn
 
   await failNextWrite();
   await expect(chord).toHaveValue('E7');
-  await chord.press('ControlOrMeta+a');
-  await chord.pressSequentially('Am7');
+  await chord.fill('Am7');
   await expect(chord).toHaveValue('Am7');
+  await expect(saveChanges).toBeEnabled();
   await saveChanges.click();
   await expect(page.getByText(/Song library save failed. Applied for this session only/)).toBeVisible();
   await page.getByRole('tab', { name: 'Chords' }).click();
