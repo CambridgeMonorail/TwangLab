@@ -77,7 +77,7 @@ The current development priority is making generated charts easier to correct an
 
 Use **Speed** to practise at 50%, 75% or 90%, or return to 100%. The player uses the browser’s pitch correction, and the chord overlay follows the recording’s playback clock at every speed.
 
-The library saves the markers, loop on/off setting, and playback speed with the song. Use **Loop** to turn repetition off while keeping the markers, or **Clear loop** to remove them.
+The library saves the markers, loop on/off setting, and playback speed with the song. Wait for **Saved** before reloading. If a save fails, your current settings still work and you can retry the write. Use **Loop** to turn repetition off while keeping the markers, or **Clear loop** to remove them.
 
 ## 📁 Project Structure
 
@@ -197,7 +197,7 @@ chord-overlay-maker/
 
   For developers and advanced users, a complete JSON Schema is available at [`docs/chord-data-schema.json`](docs/chord-data-schema.json). This schema can be used with JSON validators or IDEs that support JSON Schema for automatic validation and autocomplete when creating chord data files.
 
-In **Chords**, use **Seek to** on a chord card to open Playback at its first occurrence. In **Editor**, use each timeline card’s **Seek** button to listen at that timestamp. You can switch to Playback and return to Editor with your draft intact for the current song. Use **Save Changes** to store the correction in Song library.
+In **Chords**, use **Seek to** on a chord card to open Playback at its first occurrence. In **Editor**, use each timeline card’s **Seek** button to listen at that timestamp. You can switch to Playback and return to Editor with your draft intact for the current song. Use **Save Changes** to apply a valid correction immediately. The Editor confirms when the correction is saved to Song library. If the save fails, the correction stays available for this session and you can retry or keep a copy with **Export JSON**.
 
 ### 2. Playback Controls
 

@@ -13,17 +13,28 @@ export interface SavedSong {
 }
 
 const STORE = 'songs';
+const pendingWrites = new Map<string, Promise<SavedSong>>();
 
 function openLibrary(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('twangerwang-library', 1);
+    let blocked = false;
     request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'id' });
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      request.result.onversionchange = () => request.result.close();
+      if (blocked) request.result.close();
+      else resolve(request.result);
+    };
     request.onerror = () => reject(request.error);
+    request.onblocked = () => {
+      blocked = true;
+      reject(new Error('The song library is blocked by another tab.'));
+    };
   });
 }
 
 export async function listSavedSongs(): Promise<SavedSong[]> {
+  await Promise.allSettled(pendingWrites.values());
   const db = await openLibrary();
   try {
     return await new Promise((resolve, reject) => {
@@ -54,10 +65,25 @@ export function savePlaybackRate(id: string, media: File, playbackRate: number) 
   return updateSong(id, media, { playbackRate });
 }
 
-async function updateSong(
+type SongChanges = Pick<Partial<SavedSong>, 'analysis' | 'correction' | 'practiceLoop' | 'playbackRate' | 'beats'>;
+
+function updateSong(id: string, media: File, changes: SongChanges): Promise<SavedSong> {
+  // Order writes before opening IndexedDB, even if a preceding transaction aborts.
+  const write = () => writeSong(id, media, changes);
+  const pending = pendingWrites.get(id);
+  const result = pending ? pending.then(write, write) : write();
+  pendingWrites.set(id, result);
+  const clear = () => {
+    if (pendingWrites.get(id) === result) pendingWrites.delete(id);
+  };
+  void result.then(clear, clear);
+  return result;
+}
+
+async function writeSong(
   id: string,
   media: File,
-  changes: Pick<Partial<SavedSong>, 'analysis' | 'correction' | 'practiceLoop' | 'playbackRate' | 'beats'>,
+  changes: SongChanges,
 ): Promise<SavedSong> {
   const db = await openLibrary();
   try {
@@ -75,7 +101,12 @@ async function updateSong(
           updatedAt: Date.now(),
           ...changes,
         };
-        store.put(song);
+        try {
+          store.put(song);
+        } catch (error) {
+          transaction.abort();
+          reject(error);
+        }
       };
       transaction.oncomplete = () => resolve(song);
       transaction.onabort = () => reject(transaction.error ?? new Error('Song save was interrupted.'));

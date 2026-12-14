@@ -11,7 +11,6 @@ import {
   DialogFooter
 } from '@chord-overlay-maker/ui';
 import { toast } from 'sonner';
-import { saveSongChart } from '../../utils/songLibrary';
 import { 
   validateChordData, 
   exportChordDataAsJson, 
@@ -28,7 +27,6 @@ export const EditorView: FC = () => {
   const { initializeEditor, state, applyEditorSave } = useChordMaker();
   
   const exportButton = useRef<HTMLButtonElement>(null);
-  const [isSaving, setIsSaving] = useState(false);
   const [showExportDialog, setShowExportDialog] = useState(false);
   const [exportPreview, setExportPreview] = useState('');
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -66,7 +64,7 @@ export const EditorView: FC = () => {
     toast.success(`Exported to ${filename}`);
   }, [exportPreview, state.editorState]);
 
-  const handleSave = useCallback(async () => {
+  const handleSave = () => {
     const { editingChords, editingMetadata } = state.editorState;
     const validation = validateChordData(editingChords, editingMetadata);
     if (!validation.isValid) {
@@ -74,21 +72,16 @@ export const EditorView: FC = () => {
       return;
     }
 
-    setIsSaving(true);
-    try {
-      if (state.songId && state.sourceFile) {
-        await saveSongChart(state.songId, state.sourceFile, 'correction', {
-          chords: editingChords, metadata: editingMetadata ?? undefined,
-        });
-      }
-      applyEditorSave(state.songId, state.editorState);
-      toast.success('Changes saved successfully');
-    } catch {
-      toast.error('Could not save to the local library. Export JSON to keep your edits.');
-    } finally {
-      setIsSaving(false);
-    }
-  }, [state, applyEditorSave]);
+    applyEditorSave();
+  };
+
+  const saveStatus = state.songSaves?.chart?.status;
+  const saveMessage = {
+    saving: 'Applied to this session. Saving to Song library…',
+    saved: 'Saved to Song library.',
+    failed: 'Song library save failed. Applied for this session only. Retry or export JSON to keep the chart.',
+    session: 'Applied for this session only. Export JSON to keep the chart.',
+  };
 
   const isDirty = state.editorState.isDirty;
 
@@ -106,11 +99,11 @@ export const EditorView: FC = () => {
             )}
             <Button 
               onClick={handleSave}
-              disabled={!isDirty || isSaving}
+              disabled={(!isDirty && saveStatus !== 'failed') || saveStatus === 'saving'}
               className="gap-2"
             >
               <Save className="h-4 w-4" />
-              Save Changes
+              {saveStatus === 'failed' && !isDirty ? 'Retry Save' : 'Save Changes'}
             </Button>
             <Button 
               onClick={handleExport}
@@ -123,6 +116,9 @@ export const EditorView: FC = () => {
             </Button>
           </div>
         </div>
+        <p role="status" className="text-sm text-muted-foreground">
+          {saveStatus && saveMessage[saveStatus]}
+        </p>
       </div>
 
       {state.latestAnalysis && (
