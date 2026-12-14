@@ -95,6 +95,8 @@ Navigator follows the recording when you seek or change playback speed. Use A/B 
 
 Use **Navigator position** to keep the exercise in one five-fret region: **Open** (0–4), **Low** (1–5), **Middle** (5–9), or **Upper** (12–16). **Follow fretboard** uses the current fretboard range or CAGED shape.
 
+Choose **Whole neck** for an exercise that moves through overlapping five-fret positions about every 30 seconds, then descends back to open position. Watch for **Next position** before each shift.
+
 In **Connect chords**, clear **Mute guide tone** to hear the generated notes as you play. **Guide volume** controls the tone separately from the recording. The guide follows playback, including seeking and A/B loops.
 
 When a chart has no saved key, the fretboard can suggest a scale from a clear chord progression. You can choose a different scale in Playback or use **Use suggested key** in the Editor and save it with the chart.

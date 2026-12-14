@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { navigatorPlayheadX, navigatorPositionWidth, navigatorScrollSpeed, type PracticeNote } from '../utils/practiceNavigator';
+import {
+  navigatorPlayheadX, navigatorPositionWidth, navigatorScrollSpeed, type NavigatorPositionChange, type PracticeNote,
+} from '../utils/practiceNavigator';
 import { startNavigatorGuide } from '../utils/navigatorGuide';
 import type { PracticeLoop } from '../types/state';
 
@@ -7,6 +9,7 @@ type PracticeNavigatorProps = {
   notes: readonly PracticeNote[];
   beats?: readonly number[];
   firstFret: number;
+  nextShift?: NavigatorPositionChange;
   currentTime: number;
   showFingerings: boolean;
   guideOutput?: GainNode;
@@ -18,7 +21,7 @@ const strings = ['e', 'B', 'G', 'D', 'A', 'E'];
 const height = 71;
 
 export function PracticeNavigator({
-  notes, beats, firstFret, currentTime, showFingerings, guideOutput, loop, mediaUrl,
+  notes, beats, firstFret, nextShift, currentTime, showFingerings, guideOutput, loop, mediaUrl,
 }: PracticeNavigatorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const upcoming = notes.find(note => note.time >= currentTime - 0.08);
@@ -140,6 +143,11 @@ export function PracticeNavigator({
         <span><strong>Navigator</strong> · Generated practice line</span>
         <span className="practice-navigator-position">Frets {firstFret}–{firstFret + navigatorPositionWidth - 1} · <span>Gold targets</span></span>
       </div>
+      {nextShift && nextShift.time - currentTime <= 4 && (
+        <div className="px-2 text-right text-xs text-amber-300" role="status">
+          Next position · Frets {nextShift.firstFret}–{nextShift.firstFret + navigatorPositionWidth - 1}
+        </div>
+      )}
       <canvas ref={canvasRef} className="practice-navigator-tab" data-testid="navigator-tab" role="img"
         aria-label={upcoming
           ? `Generated tablature. Upcoming ${upcoming.target ? 'chord target' : 'connecting note'} on string ${6 - upcoming.string}, fret ${upcoming.fret}.`

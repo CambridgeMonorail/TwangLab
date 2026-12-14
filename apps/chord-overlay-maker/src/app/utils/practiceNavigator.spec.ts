@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chordHarmony, pentatonic } from './fretboard';
-import { buildPracticeLine, navigatorRegisters } from './practiceNavigator';
+import { buildPracticeLine, buildWholeNeckLine, buildWholeNeckRoute, navigatorRegisters } from './practiceNavigator';
 
 const chart = [
   { name: 'F', time: 0 },
@@ -68,5 +68,30 @@ describe('Navigator practice lines', () => {
       chart: [{ name: 'C', time: 0 }, { name: 'F', time: 0 }, { name: 'G', time: 0.2 }],
     });
     expect(notes.map(note => [note.time, note.chord])).toEqual([[0, 'F'], [0.2, 'G']]);
+  });
+});
+
+describe('Whole-neck Navigator route', () => {
+  it('climbs to the 24th fret and returns to open position on a six-minute track', () => {
+    const route = buildWholeNeckRoute([], 367);
+    expect(route.map(change => change.firstFret)).toEqual([0, 4, 8, 12, 16, 20, 16, 12, 8, 4, 0]);
+    expect(route.map(change => change.time)).toEqual([0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300]);
+  });
+
+  it('favours nearby chord changes, then beats, and shortens the ascent on a shorter track', () => {
+    const route = buildWholeNeckRoute([{ name: 'Dm', time: 31 }], 100, [30, 59.5]);
+    expect(route).toEqual([
+      { firstFret: 0, time: 0 }, { firstFret: 4, time: 31 }, { firstFret: 0, time: 59.5 },
+    ]);
+  });
+
+  it('maps notes within each range and leaves space before a shift', () => {
+    const chart = [{ name: 'C', time: 29 }, { name: 'F', time: 29.75 }, { name: 'G', time: 30 }];
+    const route = [{ firstFret: 0, time: 0 }, { firstFret: 8, time: 30 }];
+    const notes = buildWholeNeckLine({ chart, scale, mode: 'connect', duration: 40 }, route);
+    expect(notes.map(({ time }) => time)).toEqual([29, 30]);
+    expect(notes[0].fret).toBeLessThanOrEqual(4);
+    expect(notes[1].fret).toBeGreaterThanOrEqual(8);
+    expect(notes[1].fret).toBeLessThanOrEqual(12);
   });
 });

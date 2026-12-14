@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PracticeNavigator } from './PracticeNavigator';
-import { buildPracticeLine, navigatorChart, navigatorPositionWidth, navigatorRegisters, type NavigatorMode } from '../utils/practiceNavigator';
+import {
+  buildPracticeLine, buildWholeNeckLine, buildWholeNeckRoute, navigatorChart, navigatorPositionWidth,
+  navigatorRegisters, type NavigatorMode,
+} from '../utils/practiceNavigator';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { suggestKey } from '../utils/keySuggestion';
 import {
@@ -34,7 +37,7 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
   const [showDegrees, setShowDegrees] = useState(false);
   const [showNavigator, setShowNavigator] = useState(false);
   const [navigatorMode, setNavigatorMode] = useState<NavigatorMode>('connect');
-  const [navigatorStart, setNavigatorStart] = useState<number>();
+  const [navigatorStart, setNavigatorStart] = useState<number | 'whole-neck'>();
   const guideAudio = useRef<{ context: AudioContext; output: GainNode }>(undefined);
   const [guideMuted, setGuideMuted] = useState(true);
   const [guideVolume, setGuideVolume] = useState(0.35);
@@ -102,12 +105,21 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
     : [];
 
   const navigatorVisible = enabled && open && showNavigator;
-  const positionStart = navigatorStart ?? (view === 'CAGED' ? Math.min(...shapeFrets) : rangeStart);
+  const fixedStart = typeof navigatorStart === 'number' ? navigatorStart
+    : view === 'CAGED' ? Math.min(...shapeFrets) : rangeStart;
   const navigatorStrings = view === 'Triads' ? firstString : undefined;
-  const practiceNotes = useMemo(() => navigatorVisible ? buildPracticeLine({
-    chart, scale, firstFret: positionStart, mode: navigatorMode, duration: state.duration,
-    beats: state.beats, stringGroup: navigatorStrings,
-  }) : [], [navigatorVisible, chart, scale, positionStart, navigatorMode, state.duration, state.beats, navigatorStrings]);
+  const route = useMemo(() => navigatorStart === 'whole-neck' && navigatorVisible
+    ? buildWholeNeckRoute(chart, state.duration, state.beats) : undefined,
+  [navigatorStart, navigatorVisible, chart, state.duration, state.beats]);
+  const practiceNotes = useMemo(() => {
+    if (!navigatorVisible) return [];
+    const options = { chart, scale, mode: navigatorMode, duration: state.duration,
+      beats: state.beats, stringGroup: navigatorStrings };
+    return route ? buildWholeNeckLine(options, route) : buildPracticeLine({ ...options, firstFret: fixedStart });
+  }, [navigatorVisible, chart, scale, fixedStart, navigatorMode, state.duration, state.beats, navigatorStrings, route]);
+  const nextShiftIndex = route?.findIndex(shift => shift.time > state.currentTime) ?? -1;
+  const positionStart = route?.[nextShiftIndex === -1 ? route.length - 1 : nextShiftIndex - 1]?.firstFret ?? fixedStart;
+  const nextShift = route?.[nextShiftIndex];
 
   const chordSummary = (label: string, symbol: string | undefined, harmony: typeof activeHarmony) => (
     <div className="flex flex-wrap items-baseline gap-x-2">
@@ -188,6 +200,7 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
       {navigatorVisible && (
         <PracticeNavigator notes={practiceNotes} beats={state.beats} firstFret={positionStart}
           currentTime={state.currentTime} showFingerings={state.diagramSettings.showDiagrams}
+          nextShift={nextShift}
           mediaUrl={state.videoUrl} loop={state.practiceLoop}
           guideOutput={navigatorMode === 'connect' && !guideMuted ? guideAudio.current?.output : undefined} />
       )}
@@ -290,8 +303,12 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
             </label>
             <label className="flex items-center gap-2">Navigator position
               <select className={selectClass} value={navigatorStart ?? ''}
-                onChange={event => setNavigatorStart(event.target.value === '' ? undefined : Number(event.target.value))}>
+                onChange={event => {
+                  const value = event.target.value;
+                  setNavigatorStart(value === 'whole-neck' ? value : value === '' ? undefined : Number(value));
+                }}>
                 <option value="">Follow fretboard</option>
+                <option value="whole-neck">Whole neck</option>
                 {navigatorRegisters.map(({ label, firstFret }) => (
                   <option key={firstFret} value={firstFret}>{label} ({firstFret}–{firstFret + navigatorPositionWidth - 1})</option>
                 ))}
