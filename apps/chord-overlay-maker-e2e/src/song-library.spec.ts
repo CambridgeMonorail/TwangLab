@@ -41,8 +41,10 @@ test('orders practice saves and recovers from a library transaction abort', asyn
   await editor.click();
   const chord = page.getByLabel('Chord 1 name', { exact: true });
   const saveChanges = page.getByRole('button', { name: 'Save Changes' });
-  await chord.fill('E7');
-  await chord.press('Tab');
+  await expect(chord).toHaveValue('Em7');
+  await chord.press('ControlOrMeta+a');
+  await chord.pressSequentially('E7');
+  await expect(chord).toHaveValue('E7');
   await saveChanges.click();
   await expect(page.getByText('Saved to Song library.', { exact: true })).toBeVisible();
 
@@ -95,8 +97,10 @@ test('orders practice saves and recovers from a library transaction abort', asyn
   await expect(speed).toHaveValue('0.75');
 
   await failNextWrite();
-  await chord.fill('Am7');
-  await chord.press('Tab');
+  await expect(chord).toHaveValue('E7');
+  await chord.press('ControlOrMeta+a');
+  await chord.pressSequentially('Am7');
+  await expect(chord).toHaveValue('Am7');
   await saveChanges.click();
   await expect(page.getByText(/Song library save failed. Applied for this session only/)).toBeVisible();
   await page.getByRole('tab', { name: 'Chords' }).click();
@@ -348,11 +352,14 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
     };
   });
 
+  const tutorialAudio = Buffer.concat([wav.subarray(0, 44), Buffer.alloc(16_000 * 10)]);
+  tutorialAudio.writeUInt32LE(tutorialAudio.length - 8, 4);
+  tutorialAudio.writeUInt32LE(tutorialAudio.length - 44, 40);
   await page.goto('/');
   await page.getByLabel('Song File (Audio/Video)').setInputFiles({
     name: 'Tutorial backing track.wav',
     mimeType: 'audio/wav',
-    buffer: wav,
+    buffer: tutorialAudio,
   });
   await page.getByLabel('Chord Data (Optional)').setInputFiles({
     name: 'tutorial.json',

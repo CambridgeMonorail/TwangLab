@@ -34,10 +34,18 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
         event.preventDefault();
         onPresentingChange(false);
         break;
-      case ' ':
+      case ' ': {
         event.preventDefault();
-        if (!event.repeat) setIsPlaying(!state.isPlaying);
+        const media = event.currentTarget.querySelector<HTMLMediaElement>('video, audio');
+        if (event.repeat || !media) break;
+        // Start playback within the key gesture so browser autoplay rules allow audio.
+        if (media.paused) {
+          void media.play().catch(() => setIsPlaying(false));
+        } else {
+          media.pause();
+        }
         break;
+      }
       case 'ArrowLeft':
       case 'ArrowRight': {
         event.preventDefault();
