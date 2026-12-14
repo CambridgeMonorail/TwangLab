@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { chordHarmony, pentatonic } from './fretboard';
+import { buildPracticeLine, navigatorRegisters } from './practiceNavigator';
+
+const chart = [
+  { name: 'F', time: 0 },
+  { name: 'G/B', time: 2 },
+  { name: 'N.C.', time: 4 },
+  { name: 'C', time: 5 },
+];
+const scale = pentatonic(0, 'major');
+const options = { chart, scale, firstFret: 0, duration: 6, beats: [1, 1.5, 2, 3, 4, 5] };
+
+describe('Navigator practice lines', () => {
+  it.each(navigatorRegisters)('generates playable targets in the $label position', ({ firstFret }) => {
+    const notes = buildPracticeLine({ ...options, mode: 'connect', firstFret, stringGroup: 3 });
+    const targets = notes.filter(note => note.target);
+    expect(targets.map(note => note.time)).toEqual([0, 2, 5]);
+    for (const note of notes) {
+      expect(note.fret).toBeGreaterThanOrEqual(firstFret);
+      expect(note.fret).toBeLessThanOrEqual(firstFret + 4);
+      expect(note.string).toBeGreaterThanOrEqual(3);
+    }
+    for (const note of targets) {
+      expect(chordHarmony(note.chord).triad).toContain(note.pitch);
+    }
+  });
+
+  it('places playable chord targets on the changes and connects them with scale notes', () => {
+    const notes = buildPracticeLine({ ...options, mode: 'connect' });
+    expect(notes).toEqual(buildPracticeLine({ ...options, mode: 'connect' }));
+    const targets = notes.filter(note => note.target);
+    expect(targets.map(note => note.time)).toEqual([0, 2, 5]);
+    for (const target of targets) {
+      expect(chordHarmony(target.chord).triad).toContain(target.pitch);
+    }
+    const connectors = notes.filter(note => !note.target);
+    expect(connectors.map(note => note.time)).toEqual([0.7]);
+    expect(connectors.every(note => scale.has(note.pitch))).toBe(true);
+    expect(notes.every(note => note.fret >= 0 && note.fret <= 4)).toBe(true);
+    expect(notes[0].pitch).toBe(5);
+    expect(scale.has(notes[0].pitch)).toBe(false);
+    expect(notes.some(note => note.time >= 4 && note.time < 5)).toBe(false);
+  });
+
+  it('leaves space after the opening pickup and answers with two later pickups', () => {
+    const notes = buildPracticeLine({
+      ...options, mode: 'connect', beats: [0.75, 3.2, 3.6],
+      chart: [{ name: 'F', time: 0 }, { name: 'G', time: 2 }, { name: 'C', time: 4 }],
+    });
+    expect(notes.filter(note => !note.target).map(note => note.time)).toEqual([0.75, 3.2, 3.6]);
+  });
+
+  it('offers root and triad patterns within the selected position and strings', () => {
+    const roots = buildPracticeLine({ ...options, mode: 'roots', firstFret: 5 });
+    expect(roots.map(note => [note.time, note.pitch])).toEqual([[0, 5], [2, 7], [5, 0]]);
+    expect(roots.every(note => note.fret >= 5 && note.fret <= 9)).toBe(true);
+
+    const triads = buildPracticeLine({ ...options, mode: 'triads', stringGroup: 3 });
+    const firstVoicing = triads.filter(note => note.time < 2);
+    expect(firstVoicing.map(note => note.pitch)).toEqual([5, 9, 0]);
+    expect(triads.every(note => note.string >= 3 && note.target)).toBe(true);
+  });
+
+  it('rests on rapid changes, replacing duplicate timestamps with the final chart entry', () => {
+    const notes = buildPracticeLine({
+      ...options, mode: 'connect', duration: 0.8,
+      chart: [{ name: 'C', time: 0 }, { name: 'F', time: 0 }, { name: 'G', time: 0.2 }],
+    });
+    expect(notes.map(note => [note.time, note.chord])).toEqual([[0, 'F'], [0.2, 'G']]);
+  });
+});

@@ -327,7 +327,12 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.addInitScript(() => {
     const context = CanvasRenderingContext2D.prototype;
-    const { clearRect, fillText, stroke, drawImage } = context;
+    const { clearRect, fillText, lineTo, stroke, drawImage } = context;
+    const lineX = new WeakMap<CanvasRenderingContext2D, number>();
+    context.lineTo = function (x, y) {
+      lineX.set(this, x);
+      lineTo.call(this, x, y);
+    };
     context.clearRect = function (...args) {
       this.canvas.dataset.chords = '';
       delete this.canvas.dataset.diagram;
@@ -335,12 +340,14 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
       clearRect.apply(this, args);
     };
     context.fillText = function (...args) {
+      const firstLabel = !this.canvas.dataset.chords;
       this.canvas.dataset.chords += `|${args[0]}`;
+      if (firstLabel) this.canvas.dataset.activeChordX = String(args[1]);
       fillText.apply(this, args);
     };
     context.stroke = function (...args) {
       if (this.strokeStyle === '#ffd700' && this.lineWidth === 3) {
-        this.canvas.dataset.playhead = 'visible';
+        this.canvas.dataset.playhead = String(lineX.get(this));
       }
       Reflect.apply(stroke, this, args);
     };
@@ -366,7 +373,10 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({
       metadata: { songName: 'Tutorial chart' },
-      chords: [{ name: 'G', time: 0 }, { name: 'G/D', time: 0.9 }, { name: 'C', time: 1.7 }],
+      chords: [
+        { name: 'G', time: 0 }, { name: 'G/D', time: 0.9 }, { name: 'C', time: 1.7 },
+        { name: 'Bm', time: 6.5 }, { name: 'Am', time: 7.4 },
+      ],
     })),
   });
   await page.getByRole('tab', { name: 'Playback' }).click();
@@ -386,14 +396,23 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
   await expect(page.getByRole('region', { name: 'Practice loop' })).toBeHidden();
   await expect(stage.getByTestId('video-container')).toHaveCSS('width', '1280px');
   await expect(stage.getByTestId('video-container')).toHaveCSS('height', '720px');
-  await expect(canvas).toHaveAttribute('data-chords', '|G|G/D|Next');
+  await expect(canvas).toHaveAttribute('data-chords', '|G|G/D|Next|C|Bm|Am');
   await expect(canvas).toHaveAttribute('data-diagram', 'G');
-  await expect(canvas).toHaveAttribute('data-playhead', 'visible');
+  await expect(canvas).toHaveAttribute('data-playhead', '128');
+  await expect(canvas).toHaveAttribute('data-active-chord-x', '128');
+
+  await page.setViewportSize({ width: 640, height: 360 });
+  await expect(stage.getByTestId('video-container')).toHaveCSS('width', '640px');
+  await expect(stage.getByTestId('video-container')).toHaveCSS('height', '360px');
+  await expect(canvas).toHaveAttribute('data-chords', '|G|G/D|Next|C');
+  await expect(canvas).toHaveAttribute('data-active-chord-x', '64');
+  await expect(canvas).toHaveAttribute('data-playhead', '64');
 
   await page.keyboard.press('ArrowRight');
-  await expect(canvas).toHaveAttribute('data-chords', '|G/D|C|Next');
+  await expect(canvas).toHaveAttribute('data-chords', '|G/D|C|Next|Bm');
   await expect(canvas).toHaveAttribute('data-diagram', 'G/D');
-  await expect(canvas).toHaveAttribute('data-playhead', 'visible');
+  await expect(canvas).toHaveAttribute('data-playhead', '64');
+  await expect(canvas).toHaveAttribute('data-active-chord-x', '64');
   await page.keyboard.press('ArrowLeft');
   await expect(canvas).toHaveAttribute('data-diagram', 'G');
 
@@ -405,6 +424,8 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
   await expect(audio).toHaveJSProperty('paused', false);
   await page.keyboard.press('Space');
   await expect(audio).toHaveJSProperty('paused', true);
+  await audio.evaluate((element: HTMLAudioElement) => { element.currentTime = 8; });
+  await expect(canvas).toHaveAttribute('data-chords', '|Am');
   await page.keyboard.press('Escape');
   await expect(entry).toBeFocused();
   await expect(page.getByTestId('playback-controls')).toBeVisible();
@@ -415,4 +436,181 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
   await expect(title).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(entry).toBeFocused();
+});
+
+test('shows chart tones outside the pentatonic scale across fretboard views and seeks', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/');
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name: 'Fretboard backing track.wav',
+    mimeType: 'audio/wav',
+    buffer: wav,
+  });
+  await page.getByLabel('Chord Data (Optional)').setInputFiles({
+    name: 'fretboard.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      metadata: { key: 'C' },
+      chords: [{ name: 'F', time: 0 }, { name: 'G/B', time: 0.8 }],
+    })),
+  });
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await expect(page.getByRole('heading', { name: 'TwangerWang', exact: true })).toHaveCount(0);
+  const videoFrame = page.getByTestId('video-container');
+  await expect.poll(() => videoFrame.evaluate(element => element.getBoundingClientRect().top + window.scrollY))
+    .toBeLessThan(85);
+  await page.getByRole('button', { name: 'Show practice fretboard' }).click();
+  const board = page.getByRole('region', { name: 'Practice fretboard settings', exact: true });
+  const neck = videoFrame.getByRole('region', { name: 'Scrollable fretboard' });
+  const legend = videoFrame.getByRole('group', { name: 'Fretboard legend' });
+  await expect(legend.getByText('Current tone')).toBeVisible();
+  await expect(legend.getByText('Next tone')).toBeVisible();
+  await expect(legend.getByText('* Outside the selected scale')).toBeVisible();
+  const currentF = neck.getByText('F, current Root, outside scale', { exact: true }).first();
+  await expect(currentF).toBeAttached();
+  await expect(neck.getByText('B, next Third, outside scale', { exact: true }).first()).toBeAttached();
+  const frame = await videoFrame.boundingBox();
+  const grid = await neck.boundingBox();
+  expect(frame).not.toBeNull();
+  expect(grid).not.toBeNull();
+  if (!frame || !grid) throw new Error('The fretboard overlay must be visible in the video frame.');
+  expect(grid.y - frame.y).toBeLessThan(32);
+  expect(frame.y + frame.height - (grid.y + grid.height)).toBeGreaterThan(165);
+  await expect.poll(() => page.getByTestId('playback-controls').evaluate(element => element.getBoundingClientRect().bottom))
+    .toBeLessThanOrEqual(390);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(844);
+
+  await board.getByRole('button', { name: 'CAGED' }).click();
+  await board.getByRole('combobox', { name: 'Shape', exact: true }).selectOption('E');
+  await expect(board.getByText('C major voicing')).toBeVisible();
+  await expect(neck.getByText(/voicing note/).first()).toBeAttached();
+  await expect(currentF).toBeAttached();
+
+  await board.getByRole('button', { name: 'Triads' }).click();
+  await board.getByRole('combobox', { name: 'Inversion' }).selectOption('1');
+  await expect(board.getByText('Frets, low to high · 2–1–1')).toBeVisible();
+
+  const slider = page.getByRole('slider', { name: 'Seek recording' });
+  await expect(slider).toBeEnabled();
+  await slider.press('End');
+  await expect(neck.getByText(/B, current Third, outside scale/).first()).toBeAttached();
+  await expect(neck.locator('[data-next="true"]')).toHaveCount(0);
+  await expect(board.getByText('Frets, low to high · 4–3–3')).toBeVisible();
+  await page.getByRole('button', { name: 'Open tutorial recording view' }).click();
+  await expect(page.getByRole('region', { name: 'Scrollable fretboard' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(neck.getByText(/B, current Third, outside scale/).first()).toBeAttached();
+});
+
+test('scrolls generated Navigator tab with playback, seeks and loops', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.addInitScript(() => {
+    const prototype = CanvasRenderingContext2D.prototype;
+    const { drawImage, fillRect, lineTo, stroke } = prototype;
+    const lineX = new WeakMap<CanvasRenderingContext2D, number>();
+    prototype.lineTo = function (x, y) {
+      lineX.set(this, x);
+      lineTo.call(this, x, y);
+    };
+    prototype.stroke = function (...args) {
+      if (this.canvas.dataset.testid === 'chord-overlay-canvas' && this.strokeStyle === '#ffd700' && this.lineWidth === 3) {
+        this.canvas.dataset.playhead = String(lineX.get(this));
+      }
+      Reflect.apply(stroke, this, args);
+    };
+    prototype.drawImage = function (image, ...args) {
+      if (this.canvas.dataset.testid === 'chord-overlay-canvas' && image instanceof HTMLImageElement && args.length === 4) {
+        const name = decodeURIComponent(image.src).match(/<tspan[^>]*>([^<]+)<\/tspan>/)?.[1];
+        if (args[0] + args[2] / 2 > this.canvas.width - 75) {
+          this.canvas.dataset.nextFingering = name;
+        } else {
+          this.canvas.dataset.fingering = name;
+          this.canvas.dataset.fingeringLeft = String(args[0]);
+        }
+      }
+      Reflect.apply(drawImage, this, [image, ...args]);
+    };
+    prototype.fillRect = function (x, y, width, height) {
+      if (this.canvas.dataset.testid === 'navigator-tab' && this.fillStyle === '#fbbf24' && width === 1 && height === 54) {
+        this.canvas.dataset.playhead = String(x);
+      }
+      fillRect.call(this, x, y, width, height);
+    };
+  });
+  await page.goto('/');
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name: 'Navigator backing track.wav', mimeType: 'audio/wav', buffer: wav,
+  });
+  await page.getByLabel('Chord Data (Optional)').setInputFiles({
+    name: 'navigator.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      metadata: { key: 'C' },
+      chords: [{ name: 'F', time: 0 }, { name: 'G/B', time: 0.8 }, { name: 'C', time: 1.6 }],
+    })),
+  });
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await page.getByRole('button', { name: 'Show practice fretboard' }).click();
+  await page.getByRole('checkbox', { name: 'Show Navigator practice tab' }).check();
+
+  const navigator = page.getByRole('region', { name: 'Navigator practice tab' });
+  await expect(navigator.getByText('Generated practice line', { exact: false })).toBeVisible();
+  const tab = navigator.getByTestId('navigator-tab');
+  await expect.poll(() => page.getByTestId('video-container').evaluate(frame => {
+    const tabCanvas = frame.querySelector<HTMLCanvasElement>('[data-testid="navigator-tab"]');
+    const chordCanvas = frame.querySelector<HTMLCanvasElement>('[data-testid="chord-overlay-canvas"]');
+    if (!tabCanvas?.dataset.playhead || !chordCanvas?.dataset.playhead) return Infinity;
+    const tabX = Number(tabCanvas.dataset.playhead) + tabCanvas.getBoundingClientRect().left;
+    const chordX = Number(chordCanvas.dataset.playhead) + chordCanvas.getBoundingClientRect().left;
+    return Math.abs(tabX - chordX);
+  })).toBeLessThan(1);
+  const chordCanvas = page.getByTestId('chord-overlay-canvas');
+  await expect(chordCanvas).toHaveAttribute('data-fingering', 'F');
+  await expect(chordCanvas).toHaveAttribute('data-next-fingering', 'G/B');
+  await expect.poll(() => page.getByTestId('video-container').evaluate(frame => {
+    const tabCanvas = frame.querySelector<HTMLCanvasElement>('[data-testid="navigator-tab"]');
+    const diagramCanvas = frame.querySelector<HTMLCanvasElement>('[data-testid="chord-overlay-canvas"]');
+    if (!tabCanvas || !diagramCanvas?.dataset.fingeringLeft) return false;
+    return tabCanvas.getBoundingClientRect().right
+      < diagramCanvas.getBoundingClientRect().left + Number(diagramCanvas.dataset.fingeringLeft);
+  })).toBe(true);
+  const picture = () => tab.evaluate((element: HTMLCanvasElement) => element.toDataURL());
+  const audio = page.getByTestId('audio-player');
+  await expect(page.getByRole('slider', { name: 'Seek recording' })).toBeEnabled();
+  await audio.evaluate((element: HTMLAudioElement) => { element.muted = true; });
+  const seek = (time: number) => audio.evaluate(async (element: HTMLAudioElement, seconds) => {
+    if (element.currentTime === seconds && !element.seeking) return;
+    await new Promise<void>(resolve => {
+      element.addEventListener('seeked', () => resolve(), { once: true });
+      element.currentTime = seconds;
+    });
+  }, time);
+
+  await seek(0.2);
+  const start = await picture();
+  await page.getByRole('button', { name: 'Set A', exact: true }).click();
+  await seek(1.2);
+  await expect(chordCanvas).toHaveAttribute('data-fingering', 'G/B');
+  await expect(chordCanvas).toHaveAttribute('data-next-fingering', 'C');
+  await expect.poll(picture).not.toBe(start);
+  await page.getByRole('button', { name: 'Set B', exact: true }).click();
+  await page.getByRole('button', { name: 'Loop', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Speed' }).selectOption('0.75');
+  await expect(audio).toHaveJSProperty('playbackRate', 0.75);
+  await seek(0.95);
+  await audio.evaluate((element: HTMLAudioElement) => {
+    element.addEventListener('seeked', () => {
+      element.dataset.loopedTo = element.currentTime.toFixed(2);
+    }, { once: true });
+  });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(async () => Math.abs(Number(await audio.getAttribute('data-looped-to') ?? Infinity) - 0.2))
+    .toBeLessThan(0.15);
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await seek(0.2);
+  await expect.poll(picture).toBe(start);
+
+  await page.getByRole('combobox', { name: 'Exercise' }).selectOption('roots');
+  await expect.poll(picture).not.toBe(start);
+  await page.getByRole('button', { name: 'Open tutorial recording view' }).click();
+  await expect(navigator).toHaveCount(0);
 });

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { VideoContainer } from './VideoContainer';
+import { InfoBox } from './InfoBox';
 import { PlaybackControls } from './PlaybackControls';
 import { PracticeLoopControls } from './PracticeLoopControls';
+import { PracticeFretboard } from './PracticeFretboard';
 import { useChordMaker } from '../context/ChordMakerContext';
 
 type PlaybackViewProps = {
@@ -64,16 +66,37 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
 
   return (
     <div className="flex flex-col items-center space-y-4">
-      <div className={presenting ? 'hidden' : 'w-full flex items-center justify-between gap-3'}>
-        <h2 className="font-display text-2xl font-semibold">Playback</h2>
-        <button
-          onClick={() => setActiveTab('setup')}
-          className="bg-muted hover:bg-muted/80 text-muted-foreground font-medium py-2 px-4 rounded-lg text-sm transition-colors duration-200"
-        >
-          Change files
-        </button>
-      </div>
-
+      <PracticeFretboard enabled={!presenting && state.chords.length > 0}>
+        {(overlay, navigatorVisible) => (
+          <>
+            <div
+              ref={recordingFrame}
+              data-testid={presenting ? 'tutorial-recording-view' : undefined}
+              role={presenting ? 'region' : undefined}
+              aria-label={presenting ? 'Tutorial recording view' : undefined}
+              aria-describedby={presenting ? 'recording-shortcuts' : undefined}
+              tabIndex={presenting ? 0 : undefined}
+              onKeyDown={presenting ? handleRecordingKey : undefined}
+              className={presenting ? 'fixed inset-0 z-50 !m-0 grid place-items-center bg-black outline-none' : 'w-full'}
+            >
+              <VideoContainer presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
+            </div>
+            {!presenting && <PlaybackControls className={overlay ? 'practice-landscape-transport' : undefined} />}
+          </>
+        )}
+      </PracticeFretboard>
+      {!presenting && (
+        <>
+          <PracticeLoopControls />
+          <div className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <InfoBox className="!mb-0" />
+            <button type="button" onClick={() => setActiveTab('setup')}
+              className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+              Change files
+            </button>
+          </div>
+        </>
+      )}
       {state.videoUrl && state.chords.length > 0 && (
         <section hidden={presenting} aria-label="Tutorial recording view" className="w-full rounded-lg border border-border bg-card p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -95,24 +118,6 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
           </p>
         </section>
       )}
-
-      <div
-        ref={recordingFrame}
-        data-testid={presenting ? 'tutorial-recording-view' : undefined}
-        role={presenting ? 'region' : undefined}
-        aria-label={presenting ? 'Tutorial recording view' : undefined}
-        aria-describedby={presenting ? 'recording-shortcuts' : undefined}
-        tabIndex={presenting ? 0 : undefined}
-        onKeyDown={presenting ? handleRecordingKey : undefined}
-        className={presenting ? 'fixed inset-0 z-50 !m-0 grid place-items-center bg-black outline-none' : 'w-full'}
-      >
-        <VideoContainer presenting={presenting} showTitle={showTitle} />
-      </div>
-
-      {!presenting && <>
-        <PlaybackControls />
-        <PracticeLoopControls />
-      </>}
     </div>
   );
 }

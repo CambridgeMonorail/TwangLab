@@ -145,11 +145,14 @@ Revisit when we start distributing chord JSON to people who may only have the pu
 - [x] Hide the workspace, transport, practice controls, and editing tools from the frame. Space plays or pauses, the arrow keys seek one second, and Esc restores Playback without reloading the recording.
 - [x] Verified G → G/D → G at 1280 × 720 and Bm → G/B → C at 960 × 540 during uninterrupted playback of the original GELLER MP4 in the integrated browser. Checked title on and off, paused seeking, and resuming before returning to Playback. [Verification details](ui-review.md#tutorial-recording-view-verification)
 
+- [x] Capture and reopen a 10–15 second external sample with song audio. On 14 Dec 2026, the 12.83-second 720p take passed framing and overlay checks, and waveform matching confirmed the song. Motion was choppy and perceptual A/V sync remains open. [Capture results](ui-review.md#external-recording-check)
+- [x] Expand the upcoming chord display in the tutorial recording view. The immediate next chord is marked Next, and later cues appear in playback order as space permits. Verified with the original GELLER MP4 at 1280 × 720 and 640 × 360. [Preview verification](ui-review.md#expanded-tutorial-chord-preview)
+
 ## Milestone 2 — Learn to Improvise
 
-- [ ] Add standard-tuning fretboard mapping, CAGED, triads and pentatonic display. Highlight current and upcoming chord tones, including tones outside the selected scale.
-- [ ] Add deterministic root and triad exercises and scrolling tablature driven by the media clock. Verify playable fingering, position constraints and sync through loops and seeks.
-- [ ] Add nearest-note voice leading, connecting phrases and guided and free improvisation. Verify chord-tone resolution, key changes and reproducibility from a saved seed.
+- [x] Add a standard-tuning practice fretboard above the chord strip in Playback, with CAGED, triad and pentatonic views. Highlight current and upcoming chord tones, including tones outside the selected scale. [Landscape verification](ui-review.md#landscape-practice-fretboard)
+- [x] Add deterministic root, triad and connecting exercises in the scrolling Navigator practice tab. The tab follows the recording clock and stays within the exercise position. [Navigator verification](ui-review.md#navigator-practice-tab)
+- [ ] Evolve Navigator through independent releases, beginning with starting-register selection and audible evaluation. [Incremental roadmap](navigator-incremental-roadmap.md) · [Full Navigator 2.0 brief](navigator-2-brief.md)
 
 ## Progress log
 

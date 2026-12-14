@@ -61,6 +61,35 @@ Questions skipped: the brief sets the implementation priorities and asks for one
 - Paused with Space, sought from about 0:04.324 to 0:05.324 with ArrowRight, resumed with Space, and pressed Esc while playing. Playback reopened with transport and practice controls and continued from the same position. ArrowLeft also sought back while paused.
 - The browser regression checks 1280 × 720 frame dimensions, the current and next chord drawings, a supported inversion diagram, the playhead, keyboard transport, title visibility, and focus restoration. It uses generated silent audio in memory. ESLint, all 48 app tests, all five Chrome Playwright checks, and the production build passed. Physical-device and screen-reader checks remain open.
 
+### Expanded tutorial chord preview
+
+- In the integrated browser, played the original GELLER – Initial Reaction MP4 from Downloads with the [supplied chart](fixtures/geller-initial-reaction-chordotomy.json), title hidden, and speed at 100%. At both 1280 × 720 and 640 × 360, paused seeks to 3:00, 3:01 and 3:02 and uninterrupted playback around those times showed Bm → G/B → C. The chart changes occur at 2:59.978, 3:00.791 and 3:01.626.
+- The active symbol, fingering and playhead shared the left anchor at x = 128 and x = 64 respectively. The Bm playback sample at about 3:00.23 showed the distinct Next G/B cue followed by C, G, D, B, C, A and C at 1280 × 720. At 640 × 360 the same sample showed Next G/B, C, G and D. The visible symbols were legible, in order and fully inside the frame. A seek to 4:40.1 showed the final active block with an empty preview.
+- The tutorial regression covers multiple cues at 1280 × 720, a shorter preview at 640 × 360, an advancing keyboard seek and a seek beyond the last chord. All 48 app tests, ESLint and the Vite production build passed. The full Playwright run across Chromium, Firefox and WebKit had 14 first-run passes and one Chromium practice-loop check that passed on retry. The tutorial regression passed on the first run in all three browsers.
+
+### External recording check
+
+- 14 Dec 2026. Fetched `origin/main` at PR #6 merge `85337fe`. The checkout matched its tracked tree and the Vite production build passed. Previewed that build at `localhost:4200` with the original Downloads MP4 and the existing chordotomy fixture.
+- Live framing and overlay readability passed at 1280 × 720 with the title hidden and speed set to 100%. Paused samples at 3:00.400, 3:01.400 and 3:02.400 showed Bm, G/B and C with their corresponding fingerings, the playhead and next cues G/B, C and G. The chart marks the changes at 2:59.978, 3:00.791 and 3:01.626.
+- The production build also passed all 48 app tests. Desktop Chrome loaded the same source and chart through the native file picker. Two ScreenCaptureKit takes with system-audio capture were effectively silent. The built-in macOS recorder stopped after 0.05 s with BlackHole selected.
+- The usable take is `geller-tutorial-720p.mov` (12.83 s, 1280 × 720, H.264 and stereo 48 kHz AAC). A local recorder used ScreenCaptureKit to crop the Chrome presentation, captured the installed BlackHole 2ch input through AVFoundation on the same timeline, and requested 30 fps. About 3 distinct frames per second reached the file, with no writer backpressure reported. The continuous take was trimmed at the end without re-encoding. External Headphones were restored before reopening the file in QuickTime Player.
+- Framing and overlay readability passed. There was no browser or desktop UI in the checked frames. Bm, G/B and C first appeared at approximately 1.35 s, 2.40 s and 3.12 s in the movie. The diagrams, next cues G/B, C and G, and the playhead agreed with the chart.
+- Song audio passed the signal check. The AAC track matched the source waveform at multiple points and measured −15.8 dBFS mean and −0.9 dBFS peak. QuickTime playback started successfully. Direct listening was unavailable in this session.
+- A/V sync is inconclusive by ear. The green lighting shift behind the band around the C change and a strong audio attack at about 2.76 s were recognizable markers for comparison against the source. Matching the picture and waveform independently estimated an audio lead of roughly 0.21 s, below the roughly 0.33 s interval between captured frames. That estimate is too coarse to establish perceptual sync. No app regression was reproduced.
+
+## Landscape practice fretboard
+
+- Playback opens with the recording and transport. The large title and tagline appear on Setup, and the other workspace tabs use compact navigation.
+- The optional fretboard sits across the top of the video in Playback. CAGED shows one of five movable major voicings and uses the relative major for a minor pentatonic selection. Triads show the charted chord’s root, third and fifth in the selected inversion and adjacent string group. Pentatonic shows the selected scale as notes or degrees. The legend beside the scale name explains filled current-tone markers, dashed next-tone outlines, and the asterisk for chord tones outside the selected scale.
+- In the integrated browser at 844 × 390, GELLER – Initial Reaction played with all six strings at the top and the chord strip and fingering at the bottom. Seeking and playing advanced the chart cues, and switching CAGED and Triads kept the same current and next chord context.
+- Automated coverage includes standard tuning, movable CAGED voicings, triad inversions, an outside-scale F and B, seek and end-of-chart behavior, and returning from the tutorial frame. The final legend regression passed in Chromium, Firefox and WebKit. All 52 app tests, ESLint and the Vite build passed. The full browser suite had 17 first-run passes and one WebKit editor seek check that passed on retry.
+
+### Navigator practice tab
+
+- In Playback, open the practice fretboard and enable **Show Navigator practice tab**. The six-string tab appears between the fretboard and chord strip. Both playheads share a left-side anchor and scroll at the same rate. Labeled Current and Next fingerings sit beside the right end of the tab so the player can prepare the next shape. The **Generated practice line** label identifies the notes as an exercise.
+- **Connect chords** uses selected pentatonic notes as pickups and resolves onto a charted triad tone at the change. The target may be outside the scale. **Follow roots** and **Follow triads** provide simpler exercises. The generator uses a five-fret span from the selected position, respects the selected strings in Triads view, and uses charted beat markers when available.
+- Verified with GELLER – Initial Reaction in the integrated browser at 844 × 390. The video, chord strip, fingering, practice tab and transport were visible together. The tab moved with the recording through playback and updated on paused seeks. The Navigator regression passed in Chromium, Firefox and WebKit, covering aligned playheads, current and next fingerings, seeks and loop wrap at 75% speed. All 55 app tests, ESLint and the Vite build passed.
+
 ## Remaining findings and coverage
 
 | Priority | Finding or coverage gap | Reproduction and follow-up |
