@@ -12,6 +12,14 @@ export interface SavedSong {
   beats?: number[];
 }
 
+export function preferredSongChart({ analysis, correction }: Pick<SavedSong, 'analysis' | 'correction'>) {
+  if (!correction || !analysis?.metadata) return correction ?? analysis;
+  const key = correction.metadata?.key ?? analysis.metadata.key;
+  const bpm = correction.metadata?.bpm ?? analysis.metadata.bpm;
+  if (key === undefined && bpm === undefined) return correction;
+  return { ...correction, metadata: { ...correction.metadata, key, bpm } };
+}
+
 const STORE = 'songs';
 const pendingWrites = new Map<string, Promise<SavedSong>>();
 

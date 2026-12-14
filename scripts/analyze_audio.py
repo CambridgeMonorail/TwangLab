@@ -6,6 +6,7 @@ import math
 import re
 import subprocess
 from pathlib import Path
+from statistics import median
 from tempfile import TemporaryDirectory
 
 QUALITIES = {
@@ -15,6 +16,9 @@ QUALITIES = {
     "maj(9)": "add9", "min(9)": "madd9",
 }
 NOTE = re.compile(r"[A-G][#b]?")
+KEY_LABEL = re.compile(r"([A-G])([#b]?):(maj|min)")
+KEY_ROOTS = ("C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B")
+NATURAL_PITCHES = dict(zip("CDEFGAB", (0, 2, 4, 5, 7, 9, 11)))
 
 
 def chord_name(segment):
@@ -35,6 +39,29 @@ def chord_name(segment):
 
 def timestamp(value):
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
+
+
+def estimated_key(value):
+    label = value.get("label") if isinstance(value, dict) else None
+    match = KEY_LABEL.fullmatch(label) if isinstance(label, str) else None
+    if not match:
+        return None
+    letter, accidental, quality = match.groups()
+    pitch = (NATURAL_PITCHES[letter] + {"": 0, "#": 1, "b": -1}[accidental]) % 12
+    root = KEY_ROOTS[pitch]
+    # Match the spellings available in the app's metadata editor.
+    return {"Ab": "G#"}.get(root, root) + "m" if quality == "min" else root
+
+
+def estimated_bpm(value, duration):
+    if not isinstance(value, list):
+        return None
+    beats = sorted({beat for beat in value if timestamp(beat) and beat <= duration})
+    if len(beats) < 4:
+        return None
+    bpm = 60 / median(b - a for a, b in zip(beats, beats[1:]))
+    # Only emit whole-number values accepted by the app's metadata validator.
+    return round(bpm) if 59.5 <= bpm <= 200.5 else None
 
 
 def overlay_chart(timeline, title):
@@ -60,7 +87,14 @@ def overlay_chart(timeline, title):
 
     # JavaScript validates title length in UTF-16 units.
     short_title = title.encode("utf-16-le")[:200].decode("utf-16-le", errors="ignore")
-    return {"metadata": {"songName": short_title}, "chords": chords}
+    metadata = {"songName": short_title}
+    key = estimated_key(timeline.get("global_key"))
+    bpm = estimated_bpm(timeline.get("beats"), duration)
+    if key is not None:
+        metadata["key"] = key
+    if bpm is not None:
+        metadata["bpm"] = bpm
+    return {"metadata": metadata, "chords": chords}
 
 
 def main():

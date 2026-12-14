@@ -2,7 +2,7 @@ import { FC, ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { Button } from '@chord-overlay-maker/ui';
 import { Chord, SongMetadata } from '../types';
-import { listSavedSongs, saveSongAnalysis, type SavedSong } from '../utils/songLibrary';
+import { listSavedSongs, preferredSongChart, saveSongAnalysis, type SavedSong } from '../utils/songLibrary';
 import { toast } from 'sonner';
 import { readBeatTimes } from '../utils/beatLoop';
 
@@ -79,14 +79,14 @@ export const SetupView: FC = () => {
           try {
             const saved = await saveSongAnalysis(songId, file, chart, beats);
             if (signal.aborted) return;
-            applyAnalysis(songId, saved.correction ?? chart, chart, saved.beats);
+            applyAnalysis(songId, preferredSongChart(saved) ?? chart, chart, saved.beats);
           } catch {
             if (signal.aborted) return;
             toast.error('Could not save to the local library. Export the chart to keep it.');
             const currentChart = state.chords.length > 0
               ? { chords: state.chords, metadata: state.metadata ?? undefined }
               : chart;
-            applyAnalysis(songId, currentChart, chart, beats);
+            applyAnalysis(songId, preferredSongChart({ correction: currentChart, analysis: chart }) ?? currentChart, chart, beats);
           }
           return;
         }

@@ -1,4 +1,4 @@
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useMemo } from 'react';
 import { useChordMaker } from '../../context/ChordMakerContext';
 import { SongMetadata } from '../../types/data';
 import { 
@@ -13,6 +13,7 @@ import {
   SelectItem 
 } from '@chord-overlay-maker/ui';
 import { MUSICAL_KEYS, MUSIC_GENRES, BPM_CONSTRAINTS, STRING_CONSTRAINTS, findKeyByDisplayName, isValidKey } from '../../constants/metadata';
+import { suggestKey } from '../../utils/keySuggestion';
 
 /**
  * MetadataEditor component provides form inputs for editing song metadata.
@@ -21,7 +22,9 @@ import { MUSICAL_KEYS, MUSIC_GENRES, BPM_CONSTRAINTS, STRING_CONSTRAINTS, findKe
  */
 export const MetadataEditor: FC = () => {
   const { state, setEditingMetadata, setEditorDirty } = useChordMaker();
-  const { editingMetadata } = state.editorState;
+  const { editingMetadata, editingChords } = state.editorState;
+  const key = editingMetadata?.key;
+  const suggestedKey = useMemo(() => suggestKey(editingChords, key), [editingChords, key]);
 
   const updateMetadata = useCallback((updates: Partial<SongMetadata>) => {
     const newMetadata = { ...editingMetadata, ...updates };
@@ -121,6 +124,12 @@ export const MetadataEditor: FC = () => {
               ))}
             </SelectContent>
           </Select>
+          {suggestedKey && (
+            <button type="button" className="text-sm underline underline-offset-2"
+              onClick={() => updateMetadata({ key: suggestedKey })}>
+              Use suggested key {MUSICAL_KEYS[suggestedKey]}
+            </button>
+          )}
           {editingMetadata?.key && !isKeyValid() && (
             <p className="text-xs text-destructive">
               Warning: "{editingMetadata.key}" is not a recognized key. Please select from the dropdown.
