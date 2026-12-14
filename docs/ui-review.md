@@ -1,0 +1,52 @@
+# TwangerWang interface review
+
+14 December 2026
+
+## Method
+
+Impeccable 4.13.14 was installed for Codex in this project with automatic hooks disabled. The critique used two independent reviewers before the technical audit. The child sessions could read source but had no integrated-browser access. The parent inspected the rendered app in Codex at 1280 and 390 CSS pixels with the local A-minor blues MP4 and annotated chart open. The source detector scanned the app and returned zero findings. The integrated browser exposes read-only evaluation, so the live detector overlay was unavailable.
+
+The critique scored 19/40 across Nielsen’s heuristics. In rubric order the scores were 2, 3, 1, 2, 2, 2, 2, 2, 2, 1. A/B terminology, the saved library and the latest-analysis disclosure fit the way musicians practise and correct charts. The main friction was alternation between listening and editing, followed by finding the right controls on a narrow screen.
+
+The technical audit scored 12/20. Accessibility 2, performance 3, theming 3, responsive layout 2, and implementation integrity 2. The interface has a recognisable dark practice surface, but disconnected tab semantics, invisible picker focus and nested interactive elements fail the integrity check. Each page fit within the measured 390 px document width, but the recording and song overlays visibly overlapped, and the Editor heading was squeezed by its toolbar.
+
+## Findings
+
+| Surface | Severity | Observation and reproduction | Proposed fix |
+| --- | --- | --- | --- |
+| Shared navigation | P1 | Inspect any tab. Radix controls point to missing panels. | Connect the five tab controls to their panels and use a named tab list. |
+| Shared layout | P2 | Open any page at 390 px. The masthead takes a large share of the first screen. | Retain the wordmark and tagline with less vertical space. |
+| Setup | P1 | Tab to either picker. The focused file input is transparent and its card has no focus cue. | Show a ring around the active picker and associate the format hint. |
+| Setup and library | P2 | Start empty, then open the blues MP4. The empty library precedes upload, and loaded media repeats generic readiness without a filename. | Put an empty library after setup, retain saved songs near the top, and show the actual recording name. |
+| Playback and Editor preview | P1 | Open the blues chart and recording at 390 px. Two title overlays collide and obscure the top of the video. | Give recording details their own space away from the song overlay. |
+| Playback and Editor preview | P1 | Tab to the seek slider. It has no accessible name and uses an 8 px track as its hit area. | Label the slider, announce elapsed time, and enlarge the target. |
+| Playback | P2 | Open Playback and try to practise a section for the first time. A/B controls provide little guidance. | Add a practice heading and a short instruction next to the controls. |
+| Chords | P1 | Activate a chord card. Playback remains out of view. A chart-only card makes the same promise without a recording. | Open Playback at the chord’s first occurrence when media is available. Keep chord-only cards available as reference. |
+| Chords | P2 | Open Chords before loading a chart. The copy refers to detection and only explains import. Development also shows diagnostic instructions. | Describe both ways to add chords, make the grid fluid and remove developer copy from the page. |
+| Editor | P1 | Open a loaded chart and inspect its timeline. The seek buttons contain timestamp buttons and inputs. | Make time editing and seeking sibling controls. |
+| Editor | P1 | Edit a chord, switch to Playback, then return to Editor. The draft is reset on mount. | Keep edits when switching tabs and clear the draft when replacing the source or chart. |
+| Editor and export dialog | P2 | Open Editor at 390 px, then Export JSON. The toolbar squeezes the heading. The modal lacks a description or explicit return focus. | Wrap the toolbar, describe the modal and restore focus when it closes. |
+| Help | P2 | Open Help while learning the app. It starts with the JSON format and omits practice and editing instructions. | Start with the musician’s workflow and keep the format examples below. |
+
+Questions skipped: the brief sets the implementation priorities and asks for one consolidated report.
+
+## Changes and verification
+
+- **Shared navigation and Setup.** All five pages now have labelled tab panels. Setup puts the recording picker ahead of the empty library, identifies the loaded file, shows keyboard focus on the pickers and retains import error messages. Checked ArrowRight tab navigation and the computed keyboard focus outline on the recording picker. Help starts with opening, practising and correcting a song.
+- **Playback and Chords.** Recording details sit above the player and the seek slider has a larger target and a spoken time value. Chords opens Playback at the requested timestamp. The local A-minor blues MP4 landed at 31.208 s from the E7 card, rendered the canvas, and advanced at 75%. At 1280 and 390 px, all five views had a matching labelled panel and no horizontal document overflow, both with the imported MP4 and the reopened MP3. No nested interactive controls remained in the Editor.
+- **Editor and export.** Imported the A-minor blues chart, changed the second chord, switched to Playback and returned to the retained draft. Saved the edit and verified the new value in the JSON preview. Escape closed the dialog and focus returned to Export JSON. Downloaded and reimported the corrected JSON and confirmed the second chord was still Am. Saving an invalid draft now gives the first validation error.
+- **GX10 and library.** In Codex, the Dm backing-track MP3 showed upload and analysis progress, opened in Editor and appeared in Song library. Playback restored beat-aligned markers at 0:04.458 and 0:08.824, 75% speed and an enabled loop after reopening. At 75%, the sampled audio clock advanced to 8.796 s, wrapped to 4.758 s and advanced again. The documented default GX10 listener returned an empty HTTP reply. Verification used a temporary local tunnel to the working GX10 listener on port 8767 and a separate app origin.
+- **Automated checks.** All 43 Vitest application tests and two Python adapter tests passed. The Playwright setup smoke test passed on Chromium, Firefox and WebKit against the production preview. Its scaffold assertion now checks the TwangerWang heading and selected Setup panel. The Vite production build passed with the existing bundle-size and Browserslist warnings. The Impeccable source detector again returned zero findings.
+
+## Remaining findings and coverage
+
+| Priority | Finding or coverage gap | Reproduction and follow-up |
+| --- | --- | --- |
+| Next task | The documented GX10 listener returned an empty HTTP reply. | Use the documented tunnel and send a status request to the default port. The alternate listener on GX10 port 8767 served a real MP3 analysis during the review. Restore the supported path and verify an MP4 job from the normal app address. |
+| P2 | Reloading immediately can interrupt writes for speed or loop settings. | Change speed or toggle Loop and reload before the library write finishes. Reopening can restore the previous value. Show when the save is pending, when it finishes and when it fails. |
+| P2 | Adjacent chord labels can collide in the narrow overlay. | Open the A-minor blues MP4 and seek to about 0:35 at 390 px. Preserve the active chord and reduce adjacent label density as the canvas narrows. |
+| Unverified | Physical touch and screen-reader workflows. | Test recording selection, seeking, A/B markers, active chord information, draft edits and export focus on a physical phone and with a screen reader. Prioritise any task blocker found. |
+| Unverified | Behaviour after many distinct chord diagrams have rendered. | Practise with several charts in one session and exercise the diagram limit. Confirm unavailable diagrams leave chord labels and seeking usable. |
+| Unverified | Storage quota failure when saving media, edits or practice settings. | Use a disposable browser profile with constrained storage. Verify recovery feedback and confirm an existing saved chart can still reopen after a failed write. |
+
+See the [roadmap](roadmap.md#next-task--restore-the-documented-gx10-analysis-path) for the order of work.

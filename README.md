@@ -5,7 +5,7 @@
 A modern, responsive web application for creating beautiful chord overlays on videos. Built with React, TypeScript, and Nx monorepo architecture.
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7.2-blue)
-![React](https://img.shields.io/badge/React-18.3.1-blue)
+![React](https://img.shields.io/badge/React-19.0.0-blue)
 ![Nx](https://img.shields.io/badge/Nx-21.2.1-purple)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.16-teal)
 ![pnpm](https://img.shields.io/badge/pnpm-9.0.0-orange)
@@ -27,8 +27,8 @@ A modern, responsive web application for creating beautiful chord overlays on vi
 
 ### Prerequisites
 
-- Node.js 20.18.0 or higher
-- pnpm 9.0.0 or higher
+- Node.js 24 LTS (use `nvm use` to select the version in `.nvmrc`)
+- pnpm 9.0.0
 
 ### Installation
 
@@ -53,6 +53,31 @@ A modern, responsive web application for creating beautiful chord overlays on vi
 
 4. **Open your browser**
    Navigate to `http://localhost:4200`
+
+## Automatic chord analysis
+
+TwangerWang can analyse local MP4, MP3, WAV, FLAC and OGG files on the GX10. For an MP4, the workstation uses FFmpeg to extract the first audio track and the app plays the original video with the generated chart. Start the workstation service and SSH tunnel using the [local analysis guide](docs/local-analysis.md), then start the app with `pnpm serve`.
+
+1. In **Setup**, select your recording under **Song File**.
+2. Select **Analyse chords** and wait for the workstation. The app opens the **Editor** with the resulting chart.
+3. Correct chord labels or timestamps, then use **Save Changes** to keep the edited chart. **Export JSON** creates a portable copy.
+
+Open an analysed song again from **Song library** in Setup. The library keeps the recording and charts in browser storage for this app address. To update the predictions, reopen the saved song, return to Setup, and select **Analyse again**. The Editor keeps your saved chart and shows the fresh predictions under **Latest analysis**.
+
+The workstation connection is configurable through `CHORD_ANALYSIS_TARGET` on the local web server. You can also play a recording or import chord JSON directly from Setup.
+
+The current development priority is making generated charts easier to correct and verify against local recordings. You can export charts as JSON today. YouTube playback and timing offsets are planned for when we start sharing charts with people who use the public video. [Development roadmap](docs/roadmap.md)
+
+## Practise a passage with A/B looping
+
+1. Open a song and switch to **Playback**. For a local MP3, select it under **Song File**, then choose **Analyse chords** to generate a chart and beat markers. The audio player shows the chord overlay and uses the same seek, speed, and loop controls as video.
+2. Seek to the start of the passage and select **Set A**. Seek to the end and select **Set B**.
+3. Select **Snap to beats** to move A and B to the nearest usable pair of detected beats. If the song has no beat markers, reopen it from the library and use **Analyse again** in Setup.
+4. Turn on **Loop**, then play. Playback returns to A when it reaches B.
+
+Use **Speed** to practise at 50%, 75% or 90%, or return to 100%. The player uses the browser’s pitch correction, and the chord overlay follows the recording’s playback clock at every speed.
+
+The library saves the markers, loop on/off setting, and playback speed with the song. Use **Loop** to turn repetition off while keeping the markers, or **Clear loop** to remove them.
 
 ## 📁 Project Structure
 
@@ -171,6 +196,8 @@ chord-overlay-maker/
   #### JSON Schema
 
   For developers and advanced users, a complete JSON Schema is available at [`docs/chord-data-schema.json`](docs/chord-data-schema.json). This schema can be used with JSON validators or IDEs that support JSON Schema for automatic validation and autocomplete when creating chord data files.
+
+In **Chords**, use **Seek to** on a chord card to open Playback at its first occurrence. In **Editor**, use each timeline card’s **Seek** button to listen at that timestamp. You can switch to Playback and return to Editor with your draft intact for the current song. Use **Save Changes** to store the correction in Song library.
 
 ### 2. Playback Controls
 

@@ -1,0 +1,51 @@
+{
+  "metadata": {
+    "songName": "Dm backing track - chordotomy DSP preview"
+  },
+  "chords": [
+    {
+      "name": "D",
+      "time": 0.116
+    },
+    {
+      "name": "Bb",
+      "time": 4.481
+    },
+    {
+      "name": "F",
+      "time": 8.847
+    },
+    {
+      "name": "Am",
+      "time": 13.212
+    },
+    {
+      "name": "D",
+      "time": 17.601
+    },
+    {
+      "name": "Bb",
+      "time": 21.943
+    },
+    {
+      "name": "F",
+      "time": 26.308
+    },
+    {
+      "name": "Am",
+      "time": 30.674
+    },
+    {
+      "name": "D",
+      "time": 35.039
+    },
+    {
+      "name": "Bb",
+      "time": 39.404
+    },
+    {
+      "name": "F",
+      "time": 43.77
+    }
+  ]
+}
