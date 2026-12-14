@@ -95,6 +95,8 @@ Use **Navigator position** to keep the exercise in one five-fret region: **Open*
 
 In **Connect chords**, clear **Mute guide tone** to hear the generated notes as you play. **Guide volume** controls the tone separately from the recording. The guide follows playback, including seeking and A/B loops.
 
+When a chart has no saved key, the fretboard can suggest a scale from a clear chord progression. You can choose a different scale in Playback or use **Use suggested key** in the Editor and save it with the chart.
+
 ## 📁 Project Structure
 
 ```text

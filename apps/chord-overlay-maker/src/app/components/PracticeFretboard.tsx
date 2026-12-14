@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PracticeNavigator } from './PracticeNavigator';
 import { buildPracticeLine, navigatorChart, navigatorPositionWidth, navigatorRegisters, type NavigatorMode } from '../utils/practiceNavigator';
 import { useChordMaker } from '../context/ChordMakerContext';
+import { suggestKey } from '../utils/keySuggestion';
 import {
   cagedShapeNames, cagedVoicing, chordHarmony, fretPitch, noteNames, pentatonic,
   scaleFromKey, standardTuning, triadVoicings, type CagedShape, type ScaleQuality,
@@ -79,7 +80,9 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
     if (open) overlayRef.current?.scrollIntoView({ block: 'start' });
   }, [open, showNavigator]);
 
-  const { tonic, quality } = selection ?? scaleFromKey(state.metadata?.key);
+  const savedKey = state.metadata?.key;
+  const suggestedKey = useMemo(() => suggestKey(state.chords, savedKey), [state.chords, savedKey]);
+  const { tonic, quality } = selection ?? scaleFromKey(savedKey?.trim() || suggestedKey);
   const scale = useMemo(() => pentatonic(tonic, quality), [tonic, quality]);
   const chart = useMemo(() => navigatorChart(state.chords), [state.chords]);
   const nextIndex = chart.findIndex(chord => chord.time > state.currentTime);
@@ -222,6 +225,11 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
               <option value="major">Major pentatonic</option>
               <option value="minor">Minor pentatonic</option>
             </select>
+            {!selection && !savedKey?.trim() && (
+              <span className="text-muted-foreground">
+                {suggestedKey ? 'Suggested from chord chart' : 'Choose a scale for this chart'}
+              </span>
+            )}
           </div>
         </div>
 
