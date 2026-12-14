@@ -8,7 +8,8 @@ const gap = 6;
 
 export function placeChordLabels<T extends ChordLabel>(
   labels: T[],
-  canvasWidth: number
+  canvasWidth: number,
+  orderedPreview = false
 ): (T & { isCue?: boolean })[] {
   const placed: (T & { isCue?: boolean })[] = [];
   const upcoming = labels.filter(label => label.state === 'upcoming').sort((a, b) => a.x - b.x);
@@ -21,7 +22,9 @@ export function placeChordLabels<T extends ChordLabel>(
   let nextLeft = gap;
   if (current) {
     const currentSpace = next ? innerWidth - nextWidth - gap : innerWidth;
-    const width = Math.min(current.width, currentSpace);
+    const width = orderedPreview
+      ? Math.min(current.width, Math.max(0, 2 * Math.min(current.x - gap, gap + currentSpace - current.x)))
+      : Math.min(current.width, currentSpace);
     const x = Math.max(gap + width / 2, Math.min(current.x, gap + currentSpace - width / 2));
     placed.push({ ...current, width, x });
     nextLeft = x + width / 2 + gap;
@@ -32,6 +35,17 @@ export function placeChordLabels<T extends ChordLabel>(
   if (next) {
     const x = Math.max(nextLeft + nextWidth / 2, Math.min(next.x, canvasWidth - gap - nextWidth / 2));
     placed.push({ ...next, width: nextWidth, x, isCue: x !== next.x });
+    nextLeft = x + nextWidth / 2 + gap;
+  }
+
+  if (orderedPreview) {
+    for (const label of later) {
+      const left = Math.max(nextLeft, label.x - label.width / 2);
+      if (left + label.width > canvasWidth - gap) break;
+      placed.push({ ...label, x: left + label.width / 2 });
+      nextLeft = left + label.width + gap;
+    }
+    return placed;
   }
 
   const past = labels.filter(label => label.state === 'past').sort((a, b) => b.x - a.x);
