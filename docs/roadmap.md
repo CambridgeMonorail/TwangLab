@@ -34,6 +34,11 @@ Status as of 14 December 2026. [PROJECT_SPEC.md](../PROJECT_SPEC.md) defines the
 - [x] Retested **GELLER – Initial Reaction** at 100% in 844 × 390 landscape. The immediate next chord stayed visible in the opening G → G/D → G and the Bm → G/B → C passage around 3:00.
 - [x] Added coverage for 100 ms chord changes and `Cmaj7#11/G` in touch-enabled landscape emulation. Physical phone and screen-reader checks remain open. [Verification details](ui-review.md#landscape-playback-verification)
 
+## Active chord fingering diagrams
+
+- [x] Playback and Editor preview draw the active fingering and refresh the paused overlay when it decodes. The decoded-image cache holds 12 recent results and works through one request at a time. The current and immediate next labels stay visible. Unsupported symbols remain readable with an empty diagram area.
+- [x] In 844 × 390 landscape, the original GELLER recording showed the opening and 3:00 chord changes at 100%, including distinct G/D and G/B shapes. The original A-minor blues recording reopened from Song library at 75%, showed E7 and Am7 at the saved cues, and wrapped to 0:28.793. [Measurements and remaining coverage](ui-review.md#active-chord-fingering-verification)
+
 ## Later work
 
 1. **Fix remaining practice issues found in regular use.** Run physical touch and screen-reader checks and move any task-blocking finding ahead of visual polish. [Remaining review findings](ui-review.md#remaining-findings-and-coverage)

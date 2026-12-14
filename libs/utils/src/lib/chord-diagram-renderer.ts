@@ -25,6 +25,7 @@ export type SVGuitarOptions = {
   height?: number;
   frets?: number;
   strings?: number;
+  strokeWidth?: number;
   colors?: {
     background?: string;
     barres?: string;
@@ -139,7 +140,7 @@ export class ChordDiagramRenderer {
             // EMERGENCY SAFETY: Limit the number of simultaneous DOM operations
             console.log(`🎸 Creating SVGuitar instance for "${symbol}"`);
             
-            // Create SVGuitar instance and render with timeout protection
+            // Create the diagram in an offscreen container
             const svguitarInstance = new SVGuitarChord(tempContainer);
             
             // Configure with safety limits and minimal SVG size
@@ -157,28 +158,14 @@ export class ChordDiagramRenderer {
               // Don't show title since we render it separately
               titleFontSize: 0,
               titleBottomMargin: 0,
-              // Minimal sizing to reduce SVG complexity
-              sidePadding: 0.05,
+              // Reserve room for mute marks and the starting-fret label.
+              sidePadding: (svguitarChord.position ?? 1) > 1 ? 0.18 : 0.08,
               fingerSize: 0.5, // Smaller for reduced SVG size
               fretSize: 1.0,   // Smaller for reduced SVG size
-              strokeWidth: 1,  // Thinner strokes
+              strokeWidth: renderOptions.strokeWidth ?? 1,
             });
             
-            // Add timeout protection for SVGuitar operations
-            const renderPromise = new Promise<void>((resolve, reject) => {
-              try {
-                svguitarInstance.chord(svguitarChord).draw();
-                resolve();
-              } catch (error) {
-                reject(error);
-              }
-            });
-            
-            const timeoutPromise = new Promise<void>((_, reject) => {
-              setTimeout(() => reject(new Error('SVGuitar render timeout')), 5000);
-            });
-            
-            await Promise.race([renderPromise, timeoutPromise]);
+            svguitarInstance.chord(svguitarChord).draw();
 
             // Extract the SVG from the temporary container
             const svgElement = tempContainer.querySelector('svg') as { outerHTML: string } | null;
@@ -225,14 +212,16 @@ export class ChordDiagramRenderer {
           }
         } catch (svguitarError) {
           console.warn(`SVGuitar failed for "${symbol}", falling back to placeholder:`, svguitarError);
-          // Fall through to placeholder generation only if SVGuitar completely fails
+          return {
+            svg: this.generateChordPlaceholder(symbol, fingering, renderOptions),
+            fromCache: false,
+            chordSymbol: symbol,
+            error: svguitarError instanceof Error ? svguitarError.message : 'SVGuitar failed to render',
+          };
         }
       }
       
-      // Fallback to manual placeholder SVG only when:
-      // 1. Not in browser environment (e.g., SSR, Node.js testing)
-      // 2. SVGuitar completely fails to render
-      // This provides a basic fretboard visualization as a last resort
+      // Provide a basic fretboard when rendering outside the browser.
       const svg = this.generateChordPlaceholder(symbol, fingering, renderOptions);
       
       // Cache the result
