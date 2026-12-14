@@ -1,8 +1,13 @@
-import { render, act } from '@testing-library/react';
+import { render, act, fireEvent } from '@testing-library/react';
 import { ChordMakerProvider } from '../context/ChordMakerContext';
 import { SetupView } from './SetupView';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { Chord } from '../types';
+
+function ActiveTab() {
+  const { state } = useChordMaker();
+  return <span>Active tab: {state.activeTab}</span>;
+}
 
 describe('SetupView', () => {
   const renderSetupView = () => {
@@ -23,7 +28,7 @@ describe('SetupView', () => {
     const input = getByLabelText('Song File (Audio/Video)') as HTMLInputElement;
     expect(input).toBeTruthy();
     expect(input.type).toBe('file');
-    expect(input.accept).toBe('video/mp4,video/webm,video/ogg,video/mov,video/quicktime,video/*');
+    expect(input.accept.split(',')).toEqual(expect.arrayContaining(['video/*', 'audio/*']));
   });
 
   it('should have accessible chord data input', () => {
@@ -34,7 +39,59 @@ describe('SetupView', () => {
     expect(input.accept).toBe('.json,application/json');
   });
 
-  describe('Auto-navigation behavior', () => {
+  it('opens playback after uploading a video without a chord chart', () => {
+    const { getByLabelText, getByRole, getByText } = render(
+      <ChordMakerProvider>
+        <SetupView />
+        <ActiveTab />
+      </ChordMakerProvider>
+    );
+    const video = new File([], 'song.mp4', { type: 'video/mp4' });
+    fireEvent.change(getByLabelText('Song File (Audio/Video)'), { target: { files: [video] } });
+
+    expect(getByText('song.mp4')).toBeInTheDocument();
+    fireEvent.click(getByRole('button', { name: 'Open playback' }));
+    expect(getByText('Active tab: playback')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['a bare array', [{ name: 'Am', time: 0 }]],
+    ['an object with metadata', { metadata: { songName: 'Song' }, chords: [{ name: 'Am', time: 0 }] }],
+  ])('imports chords from %s', async (_format, data) => {
+    const { getByLabelText, findByText } = renderSetupView();
+    const chart = new File([JSON.stringify(data)], 'chart.json', { type: 'application/json' });
+    fireEvent.change(getByLabelText('Chord Data (Optional)'), { target: { files: [chart] } });
+
+    expect(await findByText(/1 chord loaded/)).toBeInTheDocument();
+  });
+
+  it('guides audio selected through the chord-chart picker to the song picker', () => {
+    const { getByLabelText, getByRole } = renderSetupView();
+    const audio = new File(['audio'], 'track.mp3', { type: 'audio/mpeg' });
+    fireEvent.change(getByLabelText('Chord Data (Optional)'), { target: { files: [audio] } });
+
+    expect(getByRole('alert')).toHaveTextContent('Choose audio under Song File');
+  });
+
+  describe('Workstation analysis', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('keeps manual import and playback available when the workstation fails', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+        Response.json({ error: 'Workstation is busy.' }, { status: 409 })
+      ));
+      const { getByLabelText, getByRole, findByText } = renderSetupView();
+      const file = new File(['audio'], 'song.wav', { type: 'audio/wav' });
+      fireEvent.change(getByLabelText('Song File (Audio/Video)'), { target: { files: [file] } });
+      fireEvent.click(getByRole('button', { name: 'Analyse chords' }));
+
+      expect(await findByText('Workstation is busy.')).toBeInTheDocument();
+      expect(getByRole('button', { name: 'Open playback' })).toBeEnabled();
+      expect(getByLabelText('Chord Data (Optional)')).toBeEnabled();
+    });
+  });
+
+  describe('Manual playback navigation', () => {
     // Mock timer functions for testing
     beforeEach(() => {
       vi.useFakeTimers();
@@ -45,7 +102,7 @@ describe('SetupView', () => {
       vi.useRealTimers();
     });
 
-    it('should auto-navigate to playback tab when both files are loaded and user is on setup tab', async () => {
+    it('keeps the pickers visible when both files are loaded', async () => {
       const mockChords: Chord[] = [{ name: 'C', time: 0 }];
       let contextValue: ReturnType<typeof useChordMaker> | null = null;
       
@@ -67,15 +124,14 @@ describe('SetupView', () => {
         contextValue?.setActiveTab('setup');
       });
 
-      // Then add files which should trigger auto-navigation
+      // Add both files and leave the user in control of navigation.
       act(() => {
         contextValue?.setVideoUrl('test-video.mp4');
         contextValue?.setChords(mockChords);
       });
 
-      // Skip complex timer testing - this is better suited for e2e tests
-      // The auto-navigation feature works correctly in the browser
-      expect(true).toBe(true); // Placeholder to make test pass
+      act(() => vi.advanceTimersByTime(1000));
+      expect(contextValue?.state.activeTab).toBe('setup');
     });
 
     it('should not auto-navigate when user is not on setup tab', async () => {

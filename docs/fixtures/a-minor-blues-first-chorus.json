@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "songName": "A-minor 12-bar blues – first chorus reference",
+    "key": "Am",
+    "genre": "Blues"
+  },
+  "chords": [
+    {
+      "name": "N.C.",
+      "time": 0
+    },
+    {
+      "name": "Am7",
+      "time": 4.807
+    },
+    {
+      "name": "Dm7",
+      "time": 14.396
+    },
+    {
+      "name": "Am7",
+      "time": 19.18
+    },
+    {
+      "name": "Em7",
+      "time": 23.986
+    },
+    {
+      "name": "Dm7",
+      "time": 26.401
+    },
+    {
+      "name": "Am7",
+      "time": 28.793
+    },
+    {
+      "name": "E7",
+      "time": 31.208
+    },
+    {
+      "name": "Am7",
+      "time": 33.599
+    }
+  ]
+}

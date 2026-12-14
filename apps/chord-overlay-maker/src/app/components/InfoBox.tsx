@@ -2,8 +2,7 @@ import { FC } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 
 /**
- * InfoBox component renders video info (duration, resolution, file name, etc.) in the top right corner.
- * Styled to match the semi-transparent overlay style of SongTitleDisplay.
+ * InfoBox shows the file name, dimensions and duration above the media.
  */
 export type InfoBoxProps = {
   className?: string;
@@ -24,34 +23,15 @@ export const InfoBox: FC<InfoBoxProps> = ({ className = '' }) => {
     return `${m}:${s.toString().padStart(2, '0')}`;
   };
 
-  // Extract file name from URL (if blob, show generic)
-  let fileName = 'Video loaded';
-  try {
-    if (videoUrl.startsWith('blob:')) {
-      fileName = 'Video loaded';
-    } else {
-      const url = new URL(videoUrl);
-      fileName = decodeURIComponent(
-        url.pathname.split('/').pop() || 'Video loaded'
-      );
-    }
-  } catch {
-    fileName = 'Video loaded';
-  }
+  const fileName = state.sourceFile?.name ?? (videoUrl.startsWith('blob:')
+    ? 'Recording loaded'
+    : videoUrl.split('/').pop() || 'Recording loaded');
 
   return (
     <div
       data-testid="info-box"
-      className={`absolute top-2 right-2 z-30 rounded-lg font-sans min-w-[180px] max-w-xs whitespace-normal break-words px-4 py-2 ${className}`}
-      style={{
-        fontFamily: 'Inter, Roboto, Helvetica, Arial, sans-serif',
-        padding: '10px',
-        background: 'rgba(0, 0, 0, 0.5)',
-        color: '#FFFFFF',
-        border: '1px solid rgba(255, 255, 255, 0.5)',
-      }}
+      className={`mb-2 flex flex-wrap items-baseline gap-x-3 text-sm text-muted-foreground ${className}`}
     >
-      <div className="text-xs font-semibold mb-1">Video Info</div>
       <div className="text-sm font-medium truncate" title={fileName}>
         {fileName}
       </div>

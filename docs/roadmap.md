@@ -1,0 +1,165 @@
+# Chord Overlay Maker roadmap
+
+Status as of 14 December 2026. [PROJECT_SPEC.md](../PROJECT_SPEC.md) defines the product scope. Use this roadmap to track execution. When closing an item, add the date and a commit, test result, or benchmark report to the progress log.
+
+## Deployment priorities
+
+- **Short to medium term.** Build for our own use. Run analysis on the GX10, use the browser app on the local network, and prioritise reliable analysis, playback and editing.
+- **Long term.** Make the tool practical for other people to run. Keep the analysis host configurable, document how to run the stack and its hardware requirements, and retain portable chord JSON. Revisit packaging and distribution when the local workflow is stable.
+
+## Next task — improve practice save feedback
+
+- [ ] Show when changes to playback speed or loop settings are pending, saved or failed. Verify the feedback when reloading immediately after changing a setting. [Remaining review findings](ui-review.md#remaining-findings-and-coverage)
+
+## Verified A-minor blues turnaround correction
+
+- [x] The generated chart predicted **Em7** at **0:31.208**. Changed it to **E7** at the same time using the [first-chorus reference chart](fixtures/a-minor-blues-first-chorus.json). The next event stayed **Am7** at **0:33.599**.
+- [x] At 75% speed with a beat-aligned loop from **0:28.793** to **0:35.991**, the overlay highlighted **E7** at about 0:31.449 and **Am7** at about 0:33.942. The playback clock wrapped from 0:35.890 to 0:28.793.
+- [x] After reload and reopen from Song library, Editor still showed **E7** at **0:31.208** and Playback restored both markers, the enabled loop and 75% speed. **Analyse again** preserved the edit and practice settings. **Latest analysis** displayed the fresh **Em7** prediction at **0:31.208** and **Am7** at **0:33.599**.
+
+<a id="next-task--restore-the-documented-gx10-analysis-path"></a>
+
+## Restored GX10 analysis path
+
+- [x] Reproduced the empty HTTP reply through the original tunnel. GX10 port 8765 belonged to an orphaned Python analysis service whose stderr pipe had no visible reader. Python logs each response before it sends headers, which explains the empty reply. The supported SSH tunnel now maps Mac port 8765 to the existing GX10 listener on port 8767. [Setup and diagnosis](local-analysis.md#gx10-recovery-and-verification)
+- [x] Analysed the local A-minor blues MP4 from `http://localhost:4200` with the default Vite proxy. The integrated browser showed upload and analysis progress, opened the generated chart in Editor, and snapped practice markers to returned beats. After reloading, Song library restored the original MP4 and the same chart.
+
+## Later work
+
+1. **Fix remaining practice issues found in regular use.** Improve chord-label readability on narrow playback. Run physical touch and screen-reader checks and move any task-blocking finding ahead of visual polish. [Remaining review findings](ui-review.md#remaining-findings-and-coverage)
+2. **Close verification gaps for routine development.** Recheck the known TypeScript errors and CI baseline, then review dependencies and runtime upgrades in a separate change. Use the annotated benchmark recordings to validate model accuracy before broadening the corpus and analysis features.
+3. **Defer feature expansion.** Revisit YouTube playback when distributing shared charts becomes a priority. Keep lyrics, improvisation and broader analysis features behind the verified local workflow.
+
+## Completed interface review
+
+- [x] Installed project-scoped Impeccable and reviewed Setup, Playback, Chords, Editor, Help and shared surfaces. Improved keyboard and narrow-screen use, preserved Editor drafts between tabs, and verified the local practice workflow. [Design review and verification](ui-review.md)
+
+## Where we are
+
+The legacy browser detector has been removed. The GX10 has run both neural candidates on the same 45-second excerpt, and chordotomy is the first candidate for integration. The [local analysis workflow](local-analysis.md) now sends audio from Setup to the GX10 and opens the returned chart in the editor. The CLI also exports standalone chart JSON. Engine selection remains provisional until the models are tested on more annotated recordings.
+
+- [x] Saved and reviewed the project specification.
+- [x] Checked out `main` at `f4a74d0` with `origin/main` tracking. Verified fetch and authenticated push access with a dry run.
+- [x] Reviewed the application and the unmerged detector branch at `1c83e31`.
+- [ ] Verify the current playback and manual chord workflow in a running build. The application’s 34 Vitest tests and production build passed after removal. Chromium playback and seeking passed with the first benchmark excerpt and its imported chord chart. The TypeScript project build reports errors in the existing chord-fingering lookup and chart UI, which block clean declaration output.
+
+The main application is a React and TypeScript app in an Nx/pnpm workspace, built with Vite. The checked-in workflow uses local video and timestamped chord JSON. It has an HTML video player, a playback-driven Canvas overlay, chord editing and JSON import/export. The bundled [sample chord JSON](../Sample%20Video/talking-out-loud-chords.json) is a starting fixture for regression checks. No YouTube player integration was found in the application source.
+
+Before removal, the browser detector ran from video setup when a video had no companion chord JSON. The pipeline included Web Audio decoding, worker-based analysis and KissFFT/WASM experiments. The owner reports that automatic analysis is unusable, and the [checked-in test report](../test%20results/chord-detection-test-1751908753590.md) records low accuracy.
+
+The unmerged `origin/codex/external-chord-detector` branch already changes the app toward manual import and adds a standalone Python CLI, a shared TypeScript chord contract, and a synthetic smoke fixture. Its documented pipeline uses optional stem separation, Basic Pitch, chroma and chord inference. It still contains browser DSP code. Review its changes individually for reuse. The fixture can establish interoperability, while real recordings are needed to establish accuracy.
+
+## Legacy browser analysis removal
+
+- [ ] Establish the baseline with the package manager and Node versions used by CI. Run build, lint, typecheck and tests. Smoke-test local video, both legacy JSON shapes, chord edits, export/reimport, seeking and overlay timing.
+- [ ] Review the unmerged branch for the setup changes, contract tests and reusable fixture tooling. Identify imports shared by playback and detection, including media-file validation, before deleting analysis modules.
+- [x] Remove automatic analysis from video setup. Enable playback with a media file alone and keep manual chord JSON import available. Added regression coverage for video-only navigation and both legacy JSON formats.
+- [x] Removed the remaining detector test tab, workers, scripts, WASM assets, DSP workspace library and detection-only dependencies. Regenerated the lockfile with pnpm 9.0.0.
+- [x] Verified browser playback, seeking and Canvas rendering with the first benchmark excerpt and its imported chart.
+- [ ] Verify video-only playback, timing against a verified chart, edit/export/reimport and invalid-data handling in the browser. Manual imports intentionally stay in Setup until the user opens playback or the editor.
+
+## Toolchain and dependency review
+
+- [x] **Node 24 LTS.** Updated `.nvmrc` and the README from Node 20, which reached end of life. CI now reads the version from `.nvmrc`. Nx 21 supports Node 24 and the local application tests and production build passed on 24.21.0. [Node release schedule](https://nodejs.org/en/about/previous-releases) · [Nx compatibility matrix](https://nx.dev/docs/technologies/node/introduction)
+- [ ] Verify the full CI workflow on the Node 24 runner and resolve the existing TypeScript errors in the chord-fingering lookup and chart UI.
+- [ ] **Patch Vite after establishing the CI baseline.** The lockfile resolves Vite 6.3.5. Move to the latest compatible 6.4 patch for security backports and rerun the production build, Vitest and Playwright. [Vite support policy](https://vite.dev/releases)
+- [ ] **Migrate pnpm separately.** Evaluate a supported release on Node 24. Keep the exact pin in `package.json` as the version source for local development and CI. Review the lockfile diff and build-script settings, and verify a clean frozen install on Mac and CI before merging. [pnpm migration guide](https://pnpm.io/migration)
+- [ ] **Align Nx and upgrade compatible frontend tooling.** The repo mixes Nx 21.2.1 and 21.2.2 packages. Align them through Nx migrations, then select compatible Vite, Vitest and Playwright versions. Validate the production build and browser tests. [Nx release and migration policy](https://nx.dev/docs/reference/releases)
+- [ ] **Evaluate Node 26 LTS after the Nx upgrade.** Use current Node 24 patches in the meantime. Test Node 26 locally and in CI once the workspace is on a compatible Nx release and the frontend checks pass. [Nx compatibility matrix](https://nx.dev/docs/technologies/node/introduction#requirements)
+- [ ] **Review remaining packages after removing detector-only dependencies.** Audit the smaller lockfile and patch affected dependencies. React already runs on 19.0.0 even though the README badge says 18.3.1. Update the docs, keep React and React DOM aligned, and handle React Router, Storybook and Tailwind major changes as separate migrations with their own smoke tests.
+- [ ] **Benchmark GX10 dependency upgrades separately.** When changing Python, FFmpeg, PyTorch or chordotomy, run the annotated MP3 and MP4 benchmarks on the GX10. Compare chord labels, beat timing and runtime with the recorded baseline, and verify that reanalysis preserves saved corrections. [Model evaluation](model-evaluation.md)
+
+## Milestone 1 — Play Along
+
+- [ ] Complete discovery in `docs/current-state.md` and `docs/architecture.md`. Define the versioned song-analysis timeline in seconds, including chord intervals, no-chord state, source identity, provenance, offsets and manual corrections. Retain compatibility with existing JSON imports.
+- [ ] Build a small licensed or user-provided annotated corpus. Set pass targets for duration-weighted chord accuracy, boundary timing, runtime and memory before comparing candidates. Compare chordotomy and ChordMini first and include the existing CLI as a baseline if it runs. Record results in `docs/model-evaluation.md` and code and weight terms in `docs/licensing.md`. Check Mac CPU and GX10 ARM64/CUDA feasibility before choosing an engine.
+- [x] Added the local analysis CLI and ran it on the benchmark excerpt on the GX10. It exports compatible chord JSON with timestamped labels, slash chords for inversions and explicit no-chord events. Verified import, edit, save, download and reimport in the integrated browser.
+- [ ] Deliver the first end-to-end replacement using local audio. Analyse a real recording, normalise and export its timestamped chords, and import them into the existing editor and overlay. Add beat and key data as available. Validate the chord path independently of lyrics.
+- [x] Added browser-initiated analysis over the GX10 SSH tunnel with upload and job status. Verified that the full MP3 completed at the service and that a 45-second WAV opened directly in the editor in the integrated browser.
+- [x] Added a browser-local song library. Reopen analysed recordings without reprocessing, save manual corrections separately, and compare a rerun with the preserved editable chart.
+- [ ] Add server-side cancellation, caching and partial results to analysis jobs. Add optional lyrics analysis and independent reruns for each analysis stage. Extend the local library with analysis provenance and portable backups.
+- [x] Added saved A/B practice loops. In the integrated browser, GELLER wrapped from 3:45 back to 3:00 both before and after reopening it. The media clock and seek bar advanced together after each wrap, and the overlay highlighted Bm at the saved start.
+- [x] Added pitch-preserving playback speed and saved it with each song. In the integrated browser, GELLER’s 3:00–3:45 loop wrapped at 75% both before and after reopening, with the overlay visible and the playhead tracking the media clock.
+- [x] Added beat-aligned practice loops using beat timestamps from GX10 analysis. The song library restores both snapped markers and the beat data.
+- [x] Added native local audio playback with the shared chord overlay and practice controls. Verified seeking, beat snapping, 75% playback, and library restoration with the full Dm backing-track MP3 in the integrated browser.
+
+### First benchmark recording
+
+- [x] Registered the user-provided `Dm Pentatonic Backing Track _ Easy Lesson_128k.mp3`. The local source is in Downloads. It runs about **9:01** and is a stereo 48 kHz MP3.
+- [x] Recorded the expected repeating order supplied by the user, **Dm → B♭ → F → Am**.
+- [x] Ran the excerpt and the full track through chordotomy’s CPU-only DSP engine and exported an importable preview. See [model evaluation](model-evaluation.md) for results and provisional change times.
+- [x] Ran chordotomy and ChordMini on the GX10 using CPU PyTorch. Both recovered all 11 expected chords in the excerpt. Chordotomy is the first integration candidate. Its exported preview passed the browser playback and seek check.
+- [x] Ran chordotomy on the complete 9:01 track. It returned 124 chord segments in the expected order across 31 repetitions in 45.07 seconds on the GX10 CPU. Saved the [full-track import JSON](fixtures/dm-backing-track-model-full.json).
+- [ ] Verify the estimated change times by listening and repeat neural comparison on a varied, annotated corpus.
+
+### Full-band benchmark
+
+- [x] Benchmarked **GELLER – Initial Reaction** on the GX10 CPU. The full 4:40 recording took 24.33 s in chordotomy and 2.15 s in ChordMini, with 84.0% chord-label agreement and 88.4% root agreement over reported overlap. [Results and charts](model-evaluation.md#geller--initial-reaction-full-band-benchmark)
+- [x] Imported the original video and the 191-event chordotomy chart in TwangerWang. The user reviewed 3:00–3:45 and reported the chart looked fine.
+- [x] Added direct MP4 analysis on the GX10. In the integrated browser, the original GELLER MP4 produced 194 chord events and opened against the 4:40 video. Verified the overlay was visible at the 3:00 seek and that the library save succeeded.
+- [ ] Mark exact changes against an independent reference before scoring detector accuracy or timing.
+
+### A-minor 12-bar blues benchmark
+
+[YouTube reference supplied by the user](https://www.youtube.com/watch?v=wlgnfOttRoU)
+
+The user supplied **Minor Blues Backing Track in A minor – 12 Bar Blues** as a local MP4 in Downloads. The supplied screenshot gives the expected progression, with each cell representing one bar and each repeat sign expanded below.
+
+| Bars | Chords |
+| --- | --- |
+| 1–4 | Am7 · Am7 · Am7 · Am7 |
+| 5–8 | Dm7 · Dm7 · Am7 · Am7 |
+| 9–12 | Em7 · Dm7 · Am7 · E7 |
+
+- [x] Estimated the first chorus from GX10 beat timestamps and the supplied chord chart. The first downbeat is at **0:04.807** and the next chorus starts at **0:33.599**. Bar starts in seconds are 4.807, 7.198, 9.590, 12.005, 14.396, 16.788, 19.180, 21.595, 23.986, 26.401, 28.793, and 31.208. [Importable first-chorus chart](fixtures/a-minor-blues-first-chorus.json)
+- The reference uses the screenshot’s chord symbols. On the first turnaround at **0:31.208**, chordotomy reported **Em7** and the screenshot gives **E7**. Use that transition as an alignment checkpoint.
+- [x] Confirmed the YouTube watch page and its official embed preview play in the integrated browser. The embedded video reports **811.161 s** and the local MP4 is about **811.19 s**. Use **0.000 s** as the initial offset. A matched musical landmark is still needed to measure the offset.
+- The YouTube reference is available for the deferred chart-sharing work below.
+
+Keep audio and video files out of source control, including excerpts, converted audio, mixes, and stems. Store only documentation and derived chord timelines in the repository.
+
+## Later — YouTube playback for shared charts
+
+Revisit when we start distributing chord JSON to people who may only have the public video link. The current GX10 workflow starts with a local recording that can already play alongside its chart.
+
+- [ ] Pair shared chord JSON with an embeddable YouTube video and provide a saved manual timing offset. Use the A-minor blues reference to measure alignment and verify sync after seeking, speed changes, looping, and reopening.
+
+## Milestone 2 — Learn to Improvise
+
+- [ ] Add standard-tuning fretboard mapping, CAGED, triads and pentatonic display. Highlight current and upcoming chord tones, including tones outside the selected scale.
+- [ ] Add deterministic root and triad exercises and scrolling tablature driven by the media clock. Verify playable fingering, position constraints and sync through loops and seeks.
+- [ ] Add nearest-note voice leading, connecting phrases and guided and free improvisation. Verify chord-tone resolution, key changes and reproducibility from a saved seed.
+
+## Progress log
+
+| Date | Completed | Evidence |
+| --- | --- | --- |
+| 13 Dec 2026 | Specification saved and repository linked | [Project specification](../PROJECT_SPEC.md), local `main` tracking `origin/main`, successful dry-run push |
+| 13 Dec 2026 | Initial code and branch review recorded | `f4a74d0` on main and `1c83e31` on the external detector branch |
+| 13 Dec 2026 | Roadmap created and legacy browser analysis removal prioritised | Next slice and milestone checklists above |
+| 13 Dec 2026 | Browser analysis disconnected from song upload. Toolchain upgrade order recorded | 34 application tests passed and Vite production build succeeded on Node 24.21.0 |
+| 13 Dec 2026 | Removed remaining browser DSP and aligned local and CI Node versions | 34 app tests passed. Main production JS fell from 1,561 kB to 731 kB before gzip. |
+| 13 Dec 2026 | First real-audio benchmark candidate logged | User-supplied Dm–B♭–F–Am backing track. Change-time annotations pending. |
+| 13 Dec 2026 | First audio benchmark and chord JSON preview | [DSP results and neural platform blocker](model-evaluation.md) |
+| 13 Dec 2026 | Both neural candidates ran successfully on the GX10 | [Comparison and importable preview](model-evaluation.md#gx10-neural-comparison) |
+| 13 Dec 2026 | Full-track neural run completed and chart exported | 124 chord segments across 31 expected repetitions in 45.07 s on the GX10 CPU. [Full-track chart](fixtures/dm-backing-track-model-full.json) |
+| 13 Dec 2026 | GX10 analysis-to-editor workflow verified | [CLI setup and use](local-analysis.md). Changed the first Dm from 0.093 s to 0.193 s and verified the download and reimport preserved it. 36 app tests, two adapter tests and the production build passed. |
+| 13 Dec 2026 | Deployment priorities recorded | Local GX10 workflow first, with a path to distribution for other users. |
+| 13 Dec 2026 | Browser analysis and file-picker recovery verified | GX10 returned 125 events for the complete MP3, including the opening no-chord event. The excerpt opened directly in the Editor. [README](../README.md) and [setup guide](local-analysis.md) updated. |
+| 13 Dec 2026 | Logged a future full-band benchmark and excluded source media from Git | GELLER – Initial Reaction video remains in Downloads. Repository guidance and media ignore rules added. |
+| 13 Dec 2026 | Song library and correction preservation verified | GX10 excerpt analysed in Chromium. The 0.193 s Dm correction survived closing and reopening the tab and a rerun, while the latest prediction remained visible at 0.093 s. 39 app tests and the production build passed. |
+| 13 Dec 2026 | Completed the GELLER full-band comparison on the GX10 | Both models ran on the full track. Only benchmark notes and derived chord JSON are in the workspace. [Benchmark results](model-evaluation.md#geller--initial-reaction-full-band-benchmark) |
+| 13 Dec 2026 | User reviewed the GELLER comparison passage | The chordotomy chart for 3:00–3:45 looked fine to the user. No corrections were reported. |
+| 13 Dec 2026 | Direct MP4 analysis verified with GELLER | 194 returned events. Original video sought to 3:00 with the overlay visible. Library save confirmed. |
+| 13 Dec 2026 | Verified reopened GELLER playback in the integrated browser | Made per-frame overlay debug logging opt-in. The reopened video advanced from 3:00 to 3:06 with the chord overlay visible. |
+| 13 Dec 2026 | GELLER practice loop saved and verified | A 3:00 and B 3:45 with looping enabled survived reopening. Playback wrapped to A with the overlay visible. [README](../README.md#practise-a-passage-with-ab-looping) updated. |
+| 13 Dec 2026 | GELLER slow practice verified | The saved 75% rate and enabled 3:00–3:45 loop survived reopening. Playback wrapped to 3:00 with the overlay visible. README updated. |
+| 13 Dec 2026 | GELLER beat-aligned loop verified | GX10 reanalysis supplied the beat times. In the integrated browser, 3:00–3:45 snapped to 2:59.978–3:45.001. After reloading and reopening GELLER, both markers, looping, and 75% speed persisted. The video returned to 179.978 s with the overlay visible and the playhead at 180.0 s. |
+| 14 Dec 2026 | Dm backing-track MP3 playback verified | The 9:01 MP3 was analysed on the GX10. At 75%, seeking to 0:06 and 0:10 highlighted B♭ and F respectively. A nominal 0:01.300–0:17.400 loop snapped to 0:01.184–0:17.554 and returned to Dm. After a reload and reopening from Song library, both markers, the enabled loop, and 75% speed were restored, and playback wrapped again. |
+| 14 Dec 2026 | A-minor 12-bar blues reference logged | Verified the local MP4 is present in Downloads. Recorded the expected chord sequence from the user’s screenshot. |
+| 14 Dec 2026 | A-minor blues first-chorus chart and embed checked | GX10 beat timestamps place the first chorus at 0:04.807–0:33.599. Added an importable chart based on the supplied progression and verified that YouTube’s official embed preview plays. Timing calibration in TwangerWang is pending. |
+| 14 Dec 2026 | Local chart correction prioritised | Use the A-minor blues turnaround to test the correction workflow. Defer YouTube playback until chart sharing becomes a priority. |
+| 14 Dec 2026 | Completed the TwangerWang interface review | All five views revisited in Codex with a loaded MP4 and chart. GX10 MP3 analysis, library reopen, beat snapping, 75% playback and draft retention verified. 43 app tests, two adapter tests, three Playwright smoke checks and the production build passed. [Design review](ui-review.md) |
+| 14 Dec 2026 | Reprioritised follow-up work | Restore the normal GX10 analysis path first, then verify the saved A-minor blues correction across playback and reanalysis. |
+| 14 Dec 2026 | Restored the normal GX10 analysis path | Mac port 8765 now forwards to GX10 port 8767. At localhost:4200, the A-minor blues MP4 analysed successfully, beat snapping worked, and the original video and generated chart reopened together from Song library after reload. [Verification](local-analysis.md#gx10-recovery-and-verification) |
+| 14 Dec 2026 | Verified the A-minor blues turnaround correction | The overlay followed E7 and Am7 at 75% speed. The corrected chart and practice settings survived reopening and GX10 reanalysis, and the raw Em7 prediction remained visible separately. [Benchmark results](#verified-a-minor-blues-turnaround-correction) |

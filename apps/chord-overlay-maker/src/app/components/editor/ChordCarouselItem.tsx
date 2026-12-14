@@ -59,19 +59,14 @@ export const ChordCarouselItem: FC<ChordCarouselItemProps> = ({
       <CardContent className="p-3 space-y-3">
         {/* Time Display/Input */}
         <div className="text-center">
-          <button
-            type="button"
-            onClick={handleTimeClick}
-            className="text-sm font-mono text-muted-foreground hover:text-foreground transition-colors"
-            disabled={!onTimeClick}
-            aria-label={`Jump to ${chord.time.toFixed(1)} seconds`}
-          >
-            <TimeInput 
-              value={chord.time}
-              onChange={handleTimeChange}
-              className="text-center"
-            />
-          </button>
+          <TimeInput value={chord.time} onChange={handleTimeChange} />
+          {onTimeClick && (
+            <button type="button" onClick={handleTimeClick}
+              className="min-h-8 rounded px-2 text-xs text-primary hover:underline focus-visible:ring-2"
+              aria-label={`Seek to ${chord.time.toFixed(3)} seconds`}>
+              Seek
+            </button>
+          )}
         </div>
 
         {/* Chord Name */}
@@ -81,6 +76,7 @@ export const ChordCarouselItem: FC<ChordCarouselItemProps> = ({
             value={chord.name}
             onChange={handleChordNameChange}
             placeholder="Chord"
+            ariaLabel={`Chord ${index + 1} name`}
             className="text-center"
           />
         </div>

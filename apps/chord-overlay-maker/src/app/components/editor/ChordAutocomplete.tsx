@@ -8,6 +8,7 @@ type ChordAutocompleteProps = {
   className?: string;
   disabled?: boolean;
   placeholder?: string;
+  ariaLabel?: string;
 };
 
 /**
@@ -19,6 +20,7 @@ export const ChordAutocomplete: FC<ChordAutocompleteProps> = ({
   onChange, 
   className, 
   disabled = false,
+  ariaLabel = "Chord name",
   placeholder = "Enter chord name"
 }) => {
   const [chordService] = useState(() => new ChordMappingService());
@@ -32,12 +34,12 @@ export const ChordAutocomplete: FC<ChordAutocompleteProps> = ({
     'D', 'E', 'A', 'B',
     'Bm', 'Cm', 'C#m', 'Ebm', 'F#m', 'Gm', 'G#m',
     'Dsus2', 'Esus4', 'Asus2', 'Gsus4',
-    'Cadd9', 'Dadd9', 'Gadd9'
+    'Cadd9', 'Dadd9', 'Gadd9', 'N.C.'
   ], []);
 
   // Validate chord name using ChordMappingService
   const isValidChord = useMemo(() => {
-    if (!value.trim()) return true; // Empty is neutral
+    if (!value.trim() || value.trim().toUpperCase() === 'N.C.') return true;
     try {
       const fingering = chordService.getChordFingering(value);
       return fingering !== null;
@@ -58,9 +60,9 @@ export const ChordAutocomplete: FC<ChordAutocompleteProps> = ({
         onChange={handleChange}
         disabled={disabled}
         placeholder={placeholder}
+        aria-label={ariaLabel}
         className={`${!isValidChord ? 'border-destructive focus-visible:border-destructive' : 'border-green-500'} ${value.trim() && isValidChord ? 'border-green-500 focus-visible:border-green-500' : ''}`}
         list="chord-suggestions"
-        aria-label="Chord name input"
       />
       
       {/* Datalist for chord suggestions */}

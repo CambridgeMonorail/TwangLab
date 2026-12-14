@@ -2,183 +2,126 @@ import { FC, ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { Button } from '@chord-overlay-maker/ui';
 import { Chord, SongMetadata } from '../types';
-import { hasVideoExtension, getVideoFileAcceptString } from '../utils/chord-detection-integration';
-import { extractPCMForChordDetection } from '../utils/audio-processing';
-import { ChordWorkerMessage, ChordWorkerResult, ChordResult } from '../types/chord-detection';
+import { listSavedSongs, saveSongAnalysis, type SavedSong } from '../utils/songLibrary';
+import { toast } from 'sonner';
+import { readBeatTimes } from '../utils/beatLoop';
+
+async function readAnalysisResponse(response: Response) {
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('The analysis workstation is unavailable. You can still play the file or import a chart.');
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error ?? 'Chord analysis failed.');
+  return data;
+}
 
 export const SetupView: FC = () => {
-  const { state, setVideoUrl, setChords, setMetadata, setActiveTab } = useChordMaker();
-  const autoNavigationTriggeredRef = useRef(false);
-  const previousFilesStateRef = useRef({ hasVideo: false, hasChords: false });
-  const [hasFlipped, setHasFlipped] = useState(false);
-  
-  // Chord detection state
-  const [isDetectingChords, setIsDetectingChords] = useState(false);
-  const [detectionProgress, setDetectionProgress] = useState(0);
-  const [detectionStatus, setDetectionStatus] = useState<string>('');
+  const { state, setVideoUrl, setChords, setMetadata, setActiveTab, openSavedSong, applyAnalysis } = useChordMaker();
+  const [savedSongs, setSavedSongs] = useState<SavedSong[]>([]);
+  const [libraryError, setLibraryError] = useState('');
+  const [chartError, setChartError] = useState('');
+  const analysisRequest = useRef<AbortController | null>(null);
+  const [analysisStatus, setAnalysisStatus] = useState('');
+  const [isAnalysing, setIsAnalysing] = useState(false);
+  const canAnalyse = /\.(mp4|mp3|wav|flac|ogg)$/i.test(state.sourceFile?.name ?? '');
 
-  // Check if both files are present
-  const bothFilesPresent = !!state.videoUrl && state.chords.length > 0;
+  useEffect(() => () => analysisRequest.current?.abort(), []);
 
-  // Auto-switch to playback tab when both files are loaded, but only once per file loading session
-  // and only if user is currently on the setup tab
   useEffect(() => {
-    const hasVideo = !!state.videoUrl;
-    const hasChords = state.chords.length > 0;
-    const hadPreviousFiles = previousFilesStateRef.current.hasVideo && previousFilesStateRef.current.hasChords;
-    const isOnSetupTab = state.activeTab === 'setup';
-    
-    console.log('🔄 Auto-navigation check:', {
-      hasVideo,
-      hasChords,
-      hadPreviousFiles,
-      isOnSetupTab,
-      autoNavigationTriggered: autoNavigationTriggeredRef.current
-    });
+    let active = true;
+    listSavedSongs().then(
+      songs => { if (active) setSavedSongs(songs); },
+      () => { if (active) setLibraryError('The local song library is unavailable in this browser.'); },
+    );
+    return () => { active = false; };
+  }, []);
 
-    // Trigger flip animation when both files are present for the first time
-    if (hasVideo && hasChords && !hasFlipped) {
-      setHasFlipped(true);
-    }
+  const resetAnalysis = () => {
+    analysisRequest.current?.abort();
+    analysisRequest.current = null;
+    setIsAnalysing(false);
+    setAnalysisStatus('');
+  };
 
-    // Reset flip animation if files were cleared
-    if (!hasVideo || !hasChords) {
-      if (hadPreviousFiles) {
-        console.log('🔄 Files cleared, resetting auto-navigation flag and flip state');
-        autoNavigationTriggeredRef.current = false;
-        setHasFlipped(false);
-      }
-    }
-    
-    // Only auto-navigate if:
-    // 1. We have both files
-    // 2. Haven't already auto-navigated for this session
-    // 3. User is currently on the setup tab (not manually navigated away)
-    if (hasVideo && hasChords && !autoNavigationTriggeredRef.current && isOnSetupTab) {
-      console.log('✅ Auto-navigating to playback tab');
-      autoNavigationTriggeredRef.current = true;
-      
-      // Use setTimeout to avoid direct state update during render
-      // In test environment, run immediately to avoid timer issues
-      const delay = typeof process !== 'undefined' && process.env.NODE_ENV === 'test' ? 0 : 500;
-      const timer = setTimeout(() => {
-        setActiveTab('playback');
-      }, delay);
-      
-      // Update previous state
-      previousFilesStateRef.current = { hasVideo, hasChords };
-      
-      return () => clearTimeout(timer);
-    }
+  const analyseAudio = async () => {
+    const { sourceFile: file, songId } = state;
+    if (!file || !songId || analysisRequest.current) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    analysisRequest.current = controller;
+    setIsAnalysing(true);
+    setAnalysisStatus('Uploading recording…');
 
-    // Update previous state
-    previousFilesStateRef.current = { hasVideo, hasChords };
-    
-    return undefined;
-  }, [state.videoUrl, state.chords.length, state.activeTab, setActiveTab, hasFlipped]);
-
-  const detectChordsFromVideo = async (file: File): Promise<void> => {
-    setIsDetectingChords(true);
-    setDetectionProgress(0);
-    setDetectionStatus('Starting chord detection...');
-    
     try {
-      // Step 1: Extract audio from video file
-      setDetectionStatus('Extracting audio from video...');
-      setDetectionProgress(20);
-      
-      const audioData = await extractPCMForChordDetection(file);
-      
-      // Step 2: Initialize worker
-      setDetectionStatus('Initializing chord detection engine...');
-      setDetectionProgress(40);
-      
-      const worker = new Worker(new URL('../workers/chord-worker.ts', import.meta.url), { type: 'module' });
-      
-      // Step 3: Send audio data to worker
-      setDetectionStatus('Analyzing audio for chord patterns...');
-      setDetectionProgress(60);
-      
-      const workerPromise = new Promise<ChordWorkerResult>((resolve, reject) => {
-        worker.onmessage = (event) => {
-          const result = event.data as ChordWorkerResult;
-          if (Array.isArray(result)) {
-            // Success: result is an array of ChordResult objects
-            resolve(result);
-          } else if ('error' in result) {
-            // Error: result has an error property
-            reject(new Error(result.error || 'Chord detection failed'));
-          } else {
-            // Unknown format
-            reject(new Error('Unexpected worker response format'));
+      const response = await fetch('/api/chord-analysis', {
+        method: 'POST',
+        headers: { 'X-Audio-Filename': encodeURIComponent(file.name) },
+        body: file,
+        signal,
+      });
+      const job = await readAnalysisResponse(response);
+      if (signal.aborted) return;
+      if (typeof job.id !== 'string') throw new Error('The workstation did not return an analysis job.');
+      setAnalysisStatus('Waiting for the workstation…');
+
+      const deadline = Date.now() + 11 * 60 * 1000;
+      while (!signal.aborted && Date.now() < deadline) {
+        const result = await readAnalysisResponse(await fetch(
+          `/api/chord-analysis/${encodeURIComponent(job.id)}`, { signal },
+        ));
+        if (signal.aborted) return;
+        if (result.status === 'failed') {
+          throw new Error(typeof result.error === 'string' ? result.error : 'Chord analysis failed.');
+        }
+        if (result.status === 'complete') {
+          const chart = parseJsonChordData(JSON.stringify(result.chart));
+          const beats = readBeatTimes(result.beats);
+          try {
+            const saved = await saveSongAnalysis(songId, file, chart, beats);
+            if (signal.aborted) return;
+            applyAnalysis(songId, saved.correction ?? chart, chart, saved.beats);
+          } catch {
+            if (signal.aborted) return;
+            toast.error('Could not save to the local library. Export the chart to keep it.');
+            const currentChart = state.chords.length > 0
+              ? { chords: state.chords, metadata: state.metadata ?? undefined }
+              : chart;
+            applyAnalysis(songId, currentChart, chart, beats);
           }
-        };
-        
-        worker.onerror = (error) => {
-          reject(error);
-        };
-      });
-      
-      const message: ChordWorkerMessage = {
-        pcm: audioData.pcm,
-        sampleRate: audioData.sampleRate
-      };
-      
-      worker.postMessage(message);
-      
-      // Step 4: Process results
-      setDetectionStatus('Processing detected chords...');
-      setDetectionProgress(80);
-      
-      const result = await workerPromise;
-      worker.terminate();
-      
-      // Step 5: Convert to app format and set chords
-      setDetectionStatus('Finalizing chord data...');
-      setDetectionProgress(90);
-      
-      // Result is already an array of ChordResult objects with name and time properties
-      const chords: Chord[] = (result as ChordResult[]).map(chord => ({
-        name: chord.name,
-        time: chord.time
-      }));
-      
-      // Sort by time to ensure proper ordering
-      chords.sort((a, b) => a.time - b.time);
-      
-      setChords(chords);
-      
-      // Set basic metadata from file
-      const basicMetadata: SongMetadata = {
-        songName: file.name.replace(/\.[^/.]+$/, '') // Remove file extension
-      };
-      setMetadata(basicMetadata);
-      
-      setDetectionStatus(`Successfully detected ${chords.length} chords!`);
-      setDetectionProgress(100);
-      
-      console.log('✅ Chord detection completed:', {
-        chordCount: chords.length,
-        chords: chords.slice(0, 5), // Log first 5 chords
-        metadata: basicMetadata
-      });
-      
+          return;
+        }
+        if (result.status === 'extracting') {
+          setAnalysisStatus('Extracting audio on the workstation…');
+        } else if (result.status === 'analysing') {
+          setAnalysisStatus('Analysing chords on the workstation…');
+        } else {
+          throw new Error('The workstation returned an unknown job status.');
+        }
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      if (!signal.aborted) throw new Error('Analysis took too long. Try a shorter recording.');
     } catch (error) {
-      console.error('❌ Chord detection failed:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-      setDetectionStatus(`Detection failed: ${errorMessage}`);
-      alert(`Chord detection failed: ${errorMessage}`);
+      if (!signal.aborted) {
+        setAnalysisStatus(error instanceof Error && error.name !== 'TypeError'
+          ? error.message
+          : 'Could not reach the analysis workstation. You can still play the file or import a chart.');
+      }
     } finally {
-      // Reset detection state after a delay to show final status
-      setTimeout(() => {
-        setIsDetectingChords(false);
-        setDetectionProgress(0);
-        setDetectionStatus('');
-      }, 2000);
+      if (analysisRequest.current === controller) {
+        analysisRequest.current = null;
+        setIsAnalysing(false);
+      }
     }
   };
 
-  const handleVideoFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+  const reopenSong = (song: SavedSong) => {
+    resetAnalysis();
+    const url = URL.createObjectURL(song.media);
+    if (state.videoUrl?.startsWith('blob:')) URL.revokeObjectURL(state.videoUrl);
+    openSavedSong(url, song);
+  };
+
+  const handleVideoFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) {
       return;
@@ -192,7 +135,7 @@ export const SetupView: FC = () => {
     });
     
     // VALIDATION: Check if it's a video or audio file (NOT JSON - that goes in the chord data input)
-    const isVideoFile = file.type.startsWith('video/') || hasVideoExtension(file.name);
+    const isVideoFile = file.type.startsWith('video/') || /\.(mp4|webm|mov|ogg|avi|mkv)$/i.test(file.name);
     const isAudioFile = file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name);
     
     if (!isVideoFile && !isAudioFile) {
@@ -217,16 +160,8 @@ export const SetupView: FC = () => {
       // CREATE: URL for video/audio playback
       const videoUrl = URL.createObjectURL(file);
       console.log('✅ Created song file URL:', videoUrl);
-      setVideoUrl(videoUrl);
-      
-      // AUTO-DETECT: Only trigger automatic chord detection if user hasn't uploaded their own chord data
-      // This respects user's preference to provide their own chord data
-      if (state.chords.length === 0) {
-        console.log('🎵 Starting automatic chord detection for uploaded song (no existing chord data)');
-        await detectChordsFromVideo(file);
-      } else {
-        console.log('⏭️ Skipping automatic chord detection - user has already uploaded chord data');
-      }
+      resetAnalysis();
+      setVideoUrl(videoUrl, file);
       
     } catch (error) {
       console.error('❌ Error processing song file:', error);
@@ -241,34 +176,35 @@ export const SetupView: FC = () => {
     }
     
     // VALIDATION: Only accept JSON files for chord data
-    const isJsonFile = file.name.endsWith('.json') || file.type === 'application/json';
+    const isJsonFile = /\.json$/i.test(file.name) || file.type === 'application/json';
     if (!isJsonFile) {
-      alert('Please select a valid JSON (.json) file.');
+      setChartError('Choose audio under Song File. Chord Data accepts .json charts.');
+      event.target.value = '';
       return;
     }
     
-    // OVERRIDE: Manual chord data upload overrides any auto-detected chords
+    setChartError('');
+    resetAnalysis();
     const reader = new FileReader();
     reader.onload = (e) => {
       const content = e.target?.result as string;
       if (!content) {
-        alert('Failed to read file content.');
+        setChartError('Could not read the chord chart.');
         return;
       }
       try {
         const result = parseJsonChordData(content);
         console.log('🎵 Parsed chord data from JSON file:', result);
-        // This replaces any auto-detected chords with the manually uploaded ones
         setChords(result.chords);
         console.log('📊 Setting metadata from JSON file:', result.metadata);
         setMetadata(result.metadata || null);
       } catch (error) {
         console.error('Error parsing chord data:', error);
-        alert(`Failed to parse chord data: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        setChartError(`Could not import the chord chart. ${error instanceof Error ? error.message : ''}`);
       }
     };
     reader.onerror = () => {
-      alert('Failed to read the file.');
+      setChartError('Could not read the chord chart.');
     };
     reader.readAsText(file);
   };
@@ -388,26 +324,95 @@ export const SetupView: FC = () => {
     return chords.sort((a, b) => a.time - b.time);
   };
 
+  const songLibrary = (
+    <section aria-label="Song library" className="space-y-3">
+        <h3 className="text-xl font-display font-semibold">Song library</h3>
+        {libraryError && <p role="status">{libraryError}</p>}
+        {!libraryError && savedSongs.length === 0 && (
+          <p className="text-sm text-muted-foreground">Analysed songs and saved edits appear here.</p>
+        )}
+        <ul className="flex flex-wrap gap-2">
+          {savedSongs.map(song => (
+            <li key={song.id} className="min-w-0 max-w-full">
+              <Button type="button" variant="outline" className="h-auto min-h-9 max-w-full whitespace-normal text-left break-all" onClick={() => reopenSong(song)}>
+                Open {song.correction?.metadata?.songName || song.analysis?.metadata?.songName || song.media.name}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </section>
+  );
+
   return (
     <div
       data-testid="file-inputs"
-      className={`twang-panel rounded-2xl shadow-lg space-y-10 transition-all duration-600 ease-rubber ${
-        bothFilesPresent && hasFlipped ? 'animate-card-flip' : ''
-      }`}
+      className="twang-panel rounded-2xl space-y-6 min-w-0"
     >
-      <div className="text-center mb-8">
-        <h2 className="text-3xl font-display font-bold text-foreground mb-4">
-          Pick Your Tune & Let's TwangerWang!
+      <div>
+        <h2 className="text-2xl font-display font-bold text-foreground mb-2">
+          Set up your song
         </h2>
-        <p className="text-muted-foreground font-sans text-lg max-w-2xl mx-auto">
-          Upload your song file to play along with - TwangerWang will try to automatically detect chords (currently using demo data), or you can upload your own chord chart.
+        <p className="text-muted-foreground max-w-prose">
+          Upload a song to play it. Add a chord chart to follow the chords in sync.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Chord Data Input - First to encourage upload before auto-detection */}
-        <div className="space-y-6 flex flex-col" data-testid="chord-data-section">
-          <div className="flex items-center space-x-3 mb-4">
+      {(savedSongs.length > 0 || libraryError) && songLibrary}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Song File Input */}
+        <div className="space-y-3 flex min-w-0 flex-col" data-testid="song-file-section">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-neon-magenta rounded-xl flex items-center justify-center shadow-lg">
+              <svg className="w-6 h-6 text-off-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <label htmlFor="video-input" className="text-xl font-display font-semibold text-foreground">
+              Song File (Audio/Video)
+            </label>
+          </div>
+
+          <div className="relative group flex-1 flex flex-col">
+            <input
+              id="video-input"
+              data-testid="song-file-input"
+              type="file"
+              accept="video/*,.mp4,.webm,.mov,.avi,.mkv,audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac"
+              onChange={handleVideoFileChange}
+              aria-describedby="song-file-hint"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+            />
+            <div className="twang-upload-card rounded-xl flex-1 break-words">
+              <div>
+                <div className="mb-3">
+                  <svg className="mx-auto h-8 w-8 text-muted-foreground group-hover:text-neon-magenta transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <p className="text-muted-foreground font-display font-medium mb-2 text-lg">
+                  {state.videoUrl ? state.sourceFile?.name ?? 'Song file loaded' : 'Choose a recording'}
+                </p>
+                <p id="song-file-hint" className="text-sm text-muted-foreground">
+                  MP4, WebM, MOV videos or MP3, WAV, FLAC or OGG audio files
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {canAnalyse && (
+            <div className="space-y-2">
+              <Button type="button" onClick={analyseAudio} disabled={isAnalysing}>
+                {state.chords.length ? 'Analyse again' : 'Analyse chords'}
+              </Button>
+              {analysisStatus && <p role="status">{analysisStatus}</p>}
+            </div>
+          )}
+
+        </div>
+        {/* Chord Data Input */}
+        <div className="space-y-3 flex min-w-0 flex-col" data-testid="chord-data-section">
+          <div className="flex items-center space-x-3">
             <div className="w-10 h-10 bg-neon-magenta rounded-xl flex items-center justify-center shadow-lg">
               <svg className="w-6 h-6 text-off-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
@@ -425,138 +430,33 @@ export const SetupView: FC = () => {
               type="file"
               accept=".json,application/json"
               onChange={handleChordDataFileChange}
+              aria-describedby={chartError ? "chord-file-hint chord-file-error" : "chord-file-hint"}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
-            <div className="twang-upload-card rounded-xl flex-1 flex flex-col justify-between">
+            <div className="twang-upload-card rounded-xl flex-1 break-words">
               <div>
-                <div className="mb-6">
-                  <svg className="mx-auto h-16 w-16 text-muted-foreground group-hover:text-neon-magenta transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <div className="mb-3">
+                  <svg className="mx-auto h-8 w-8 text-muted-foreground group-hover:text-neon-magenta transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
                 </div>
                 <p className="text-muted-foreground font-display font-medium mb-2 text-lg">
-                  {state.chords.length > 0 ? `${state.chords.length} chords loaded` : 'Got your own chord chart? Upload it first to skip auto-detection!'}
+                  {state.chords.length > 0 ? `${state.chords.length} chord${state.chords.length === 1 ? '' : 's'} loaded` : 'Upload a chord chart'}
                 </p>
-                <p className="text-sm text-muted-foreground font-sans mb-3">
-                  JSON file with chord timing data and optional metadata (overrides auto-detection)
+                <p id="chord-file-hint" className="text-sm text-muted-foreground">
+                  JSON file with chord timing data and optional metadata
                 </p>
               </div>
-              <p className="text-xs text-muted-foreground italic font-sans">
-                <span role="img" aria-label="lightbulb">💡</span> Optional: Upload first to avoid auto-detection, or let TwangerWang detect chords automatically!
-              </p>
             </div>
           </div>
 
-          {state.chords.length > 0 && (
-            <div className="flex items-center space-x-2 p-3 bg-electric-lime/20 border border-electric-lime rounded-lg">
-              <svg className="w-5 h-5 text-electric-lime" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              <p className="text-sm font-display font-medium text-foreground">
-                {state.chords.length} chord{state.chords.length !== 1 ? 's' : ''} ready - That's TwangerWang!
-              </p>
-            </div>
-          )}
-        </div>
+          {chartError && <p id="chord-file-error" role="alert" className="text-destructive">{chartError}</p>}
 
-        {/* Song File Input - Second to trigger auto-detection after user has chance to upload chord data */}
-        <div className="space-y-6 flex flex-col" data-testid="song-file-section">
-          <div className="flex items-center space-x-3 mb-4">
-            <div className="w-10 h-10 bg-neon-magenta rounded-xl flex items-center justify-center shadow-lg">
-              <svg className="w-6 h-6 text-off-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <label htmlFor="video-input" className="text-xl font-display font-semibold text-foreground">
-              Song File (Audio/Video)
-            </label>
-          </div>
-
-          <div className="relative group flex-1 flex flex-col">
-            <input
-              id="video-input"
-              data-testid="song-file-input"
-              type="file"
-              accept={getVideoFileAcceptString()}
-              onChange={handleVideoFileChange}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-            />
-            <div className="twang-upload-card rounded-xl flex-1 flex flex-col justify-between">
-              <div>
-                <div className="mb-6">
-                  <svg className="mx-auto h-16 w-16 text-muted-foreground group-hover:text-neon-magenta transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                  </svg>
-                </div>
-                <p className="text-muted-foreground font-display font-medium mb-2 text-lg">
-                  {isDetectingChords 
-                    ? 'Analyzing your song for chords...' 
-                    : state.videoUrl 
-                      ? 'Song file loaded - demo chords generated automatically' 
-                      : 'Upload your song file and TwangerWang will try to detect chords automatically (demo mode)'}
-                </p>
-                <p className="text-sm text-muted-foreground font-sans mb-3">
-                  {isDetectingChords 
-                    ? `${detectionStatus} (${detectionProgress}%)`
-                    : 'MP4, WebM, MOV videos or MP3, WAV, OGG audio files'}
-                </p>
-              </div>
-              <p className="text-xs text-muted-foreground italic font-sans">
-                <span role="img" aria-label="musical note">🎵</span> Upload your favorite song to get started!
-              </p>
-            </div>
-          </div>
-
-          {/* Chord Detection Progress */}
-          {isDetectingChords && (
-            <div className="space-y-3 p-4 bg-neon-magenta/10 border border-neon-magenta/30 rounded-lg">
-              <div className="flex items-center space-x-2">
-                <svg className="w-5 h-5 text-neon-magenta animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  />
-                </svg>
-                <p className="text-sm font-display font-medium text-foreground">
-                  Detecting chords automatically
-                </p>
-              </div>
-              <div className="w-full bg-muted rounded-full h-2">
-                <div
-                  className="bg-neon-magenta h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${detectionProgress}%` }}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {detectionStatus}
-              </p>
-            </div>
-          )}
-
-          {state.videoUrl && !isDetectingChords && (
-            <div className="flex items-center space-x-2 p-3 bg-electric-lime/20 border border-electric-lime rounded-lg">
-              <svg className="w-5 h-5 text-electric-lime" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              <p className="text-sm font-display font-medium text-foreground">
-                That's TwangerWang! Song file ready
-              </p>
-            </div>
-          )}
         </div>
       </div>
 
       {/* Start Playing Button with new branding */}
-      {state.videoUrl && state.chords.length > 0 && (
+      {state.videoUrl && (
         <div className="text-center pt-6 border-t border-border">
           <Button
             onClick={() => setActiveTab('playback')}
@@ -564,13 +464,11 @@ export const SetupView: FC = () => {
             size="xl"
             className="mb-3"
           >
-            Load & Wang!
+            Open playback
           </Button>
-          <p className="text-sm text-muted-foreground font-sans">
-            Both files locked and loaded. Let's shred - that's TwangerWang!
-          </p>
         </div>
       )}
+      {savedSongs.length === 0 && !libraryError && songLibrary}
     </div>
   );
 };

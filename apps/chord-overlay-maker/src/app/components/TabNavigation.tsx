@@ -1,38 +1,28 @@
 import { FC } from 'react';
-import { Tabs, TabsList, TabsTrigger } from '@chord-overlay-maker/ui';
+import { TabsList, TabsTrigger } from '@chord-overlay-maker/ui';
 
-type TabValue = 'setup' | 'playback' | 'help' | 'chords' | 'editor' | 'test';
 
 type TabNavigationProps = {
-  activeTab: TabValue;
-  onTabChange: (tab: TabValue) => void;
-  hasFiles: boolean;
+  canPlay: boolean;
+  canEdit: boolean;
 };
 
 export const TabNavigation: FC<TabNavigationProps> = ({
-  activeTab,
-  onTabChange,
-  hasFiles,
+  canPlay,
+  canEdit,
 }) => {
   return (
-    <Tabs
-      value={activeTab}
-      onValueChange={(value) => onTabChange(value as TabValue)}
-      className="w-full"
-    >
-      <TabsList className="grid w-full grid-cols-6">
+    <TabsList aria-label="TwangerWang workspace" className="grid h-11 w-full grid-cols-5 p-1 [&_[aria-selected=true]]:bg-primary [&_[aria-selected=true]]:text-primary-foreground">
         <TabsTrigger value="setup">Setup</TabsTrigger>
-        <TabsTrigger value="playback" disabled={!hasFiles}>
+        <TabsTrigger value="playback" disabled={!canPlay}>
           Playback
         </TabsTrigger>
 
         <TabsTrigger value="chords">Chords</TabsTrigger>
-        <TabsTrigger value="editor" disabled={!hasFiles}>
+        <TabsTrigger value="editor" disabled={!canEdit}>
           Editor
         </TabsTrigger>
-        <TabsTrigger value="test">Test</TabsTrigger>
         <TabsTrigger value="help">Help</TabsTrigger>
       </TabsList>
-    </Tabs>
   );
 };

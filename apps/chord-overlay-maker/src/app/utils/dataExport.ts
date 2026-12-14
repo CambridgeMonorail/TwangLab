@@ -27,24 +27,19 @@ export const validateChordData = (
       errors.push(`Chord at position ${index + 1} is missing a name`);
     }
     
-    if (chord.time < 0) {
+    if (!Number.isFinite(chord.time) || chord.time < 0) {
       errors.push(`Chord "${chord.name}" has invalid time: ${chord.time}`);
     }
   });
 
-  // Check for duplicate times (within 0.1 seconds)
-  const timeMap = new Map<string, number>();
+  // Reject simultaneous events while preserving distinct model timestamps.
+  const timeMap = new Map<number, number>();
   chords.forEach((chord, index) => {
-    const roundedTime = Math.round(chord.time * 10) / 10;
-    const key = roundedTime.toString();
-    
-    if (timeMap.has(key)) {
-      const otherIndex = timeMap.get(key);
-      if (otherIndex !== undefined) {
-        errors.push(`Chords at positions ${otherIndex + 1} and ${index + 1} have similar times (${roundedTime}s)`);
-      }
+    const otherIndex = timeMap.get(chord.time);
+    if (otherIndex !== undefined) {
+      errors.push(`Chords at positions ${otherIndex + 1} and ${index + 1} have the same time (${chord.time}s)`);
     } else {
-      timeMap.set(key, index);
+      timeMap.set(chord.time, index);
     }
   });
 

@@ -1,0 +1,69 @@
+# Chord model evaluation
+
+## Backing-track smoke test
+
+Input is the user-supplied `Dm Pentatonic Backing Track _ Easy Lesson_128k.mp3`. The expected repeating order is Dm, B♭, F, Am. The source SHA-256 is `fdd62392ffe430713994fe48647808853f0f581e9d56fd2a1b2647fec3bf209c`. Use the first 45 seconds of the decoded track for initial comparison and the full track for runtime and consistency. Audio stays outside the repository.
+
+Chord-order agreement on one repeated progression is a smoke test. Before selecting an engine, score duration-weighted chord agreement and boundary error against independently verified timestamps on varied recordings. Record end-to-end runtime and whether model loading and compilation are included.
+
+## Platform findings
+
+| Candidate | Result on the Intel Mac |
+| --- | --- |
+| chordotomy 0.4.0, model engine | Installation failed. The model extra needs PyTorch 2.4 or newer and pip found no compatible macOS x86-64 distribution for Python 3.13. |
+| ChordMini, ChordNet checkpoint | The published setup pins PyTorch 2.9.1. The documented setup is blocked by the same platform constraint. |
+| chordotomy 0.4.0, DSP engine | Installed with prebuilt Python wheels in a temporary environment. CPU baseline only. |
+
+The [chordotomy setup](https://github.com/zeikar/chordotomy#quick-start) and [ChordMini dependencies](https://github.com/ptnghia-j/ChordMini/blob/main/requirements.txt) describe the two neural runtimes. See the [PyTorch Intel Mac build announcement](https://dev-discuss.pytorch.org/t/pytorch-macos-x86-builds-deprecation-starting-january-2024/1690). Run the neural comparison on a supported host, with the GX10 as the project's intended target. No engine selection has been made.
+
+## DSP results
+
+- **45-second excerpt.** 11 segments. The roots followed the supplied loop in all 11. Eight labels matched the expected chord quality. All three Dm passages were labelled D major. The first run took 52.86 seconds, including first-use startup and compilation.
+- **Full track.** 541.176 seconds of decoded audio produced 128 segments in 47.91 seconds after warm-up, with OpenBLAS set to one thread. The output included 22 D-major and 11 A-major segments, even though the supplied loop calls for minor chords on those roots. The excerpt and full-run timings represent different startup and threading conditions.
+
+### Provisional timing reference
+
+A chroma fit constrained to the user-supplied chord order estimated a first Dm onset at 0.12 seconds and a 4.36-second chord interval. The first two cycles begin at 0.12, 4.48, 8.84, 13.20, 17.56, 21.92, 26.28 and 30.64 seconds. Across the excerpt, the DSP start times differ from this fitted grid by a median of 28 ms and a maximum of 50 ms. These figures describe agreement with a provisional estimate derived from the same audio. Listening verification is still open.
+
+[Importable 45-second DSP preview](fixtures/dm-backing-track-dsp-preview.json). The conversion keeps the detected major/minor qualities and start times and spells A♯ as B♭ for display. Import it with the original track to preview its opening 45 seconds, or pair it with a clip beginning at the original start.
+
+## Overlay smoke test
+
+In local Chromium, importing the preview loaded 11 chords. The app played a temporary WebM containing the excerpt audio, accepted a seek to 14 seconds, and rendered the imported D, B♭, F and Am on the Canvas without an uncaught page error. The explicit **Open playback** button worked. Automatic navigation stayed on Setup after both files loaded. The temporary media is outside the repository.
+
+## GX10 neural comparison
+
+Ran both models on the same decoded 45-second WAV using Python 3.12.3 and PyTorch 2.9.1 CPU on the Linux ARM64 GX10. Both returned the 11 expected chord labels in order, including all three Dm passages.
+
+| Engine | Duration-weighted chord agreement | Median change-time difference | First-run wall time |
+| --- | ---: | ---: | ---: |
+| chordotomy 0.4.0 with lv-chordia 1.1.0 and Beat This! 1.1.0 | 99.80% | 8 ms | 33.56 s |
+| ChordMini ChordNet, checkpoint `2e1d_model_best.pth`, repository commit `aa6e3a8` | 98.55% | 74 ms | 7.00 s |
+
+The accuracy figures use the provisional audio-fitted grid from 0.12 to 45.00 seconds and normalise enharmonic names. The timing statistic uses each internal reference boundary's distance to the nearest predicted start. The first-run figures include model startup and first-use work. Chordotomy also fetched Beat This! weights on that invocation. They are unsuitable for comparing steady-state throughput.
+
+Chordotomy is the first candidate for an integration experiment because it produced the expected progression and already returns beats, chord intervals and model provenance. ChordMini remains a useful comparison for speed and chord quality. This repeated progression provides no evidence about performance across genres or complex harmony.
+
+[Importable neural-model preview](fixtures/dm-backing-track-model-preview.json)
+
+Chromium imported all 11 events from the neural preview, played the same benchmark excerpt, drew Dm, B♭, F and Am on the overlay, and accepted a seek to 14 seconds without an uncaught page error.
+
+On the complete 541.176-second recording, chordotomy took **45.07 seconds** on the GX10 CPU with model weights already cached. It emitted exactly **31 repetitions** of Dm, B♭, F and Am in order, for 124 segments. These full-track results verify progression consistency. Full-track boundary accuracy remains unscored.
+
+[Full-track chord JSON for the original MP3](fixtures/dm-backing-track-model-full.json)
+
+## GELLER – Initial Reaction full-band benchmark
+
+On 13 December 2026, both models analysed the full 280.126-second recording on the GX10 CPU using the same stereo 44.1 kHz PCM extracted from the original MP4. The models ran sequentially in the same environments as the backing-track comparison. Wall time is for each analysis command and includes model startup. The original MP4 and extracted WAV stayed outside the repository.
+
+| Engine | Wall time | Output segments |
+| --- | ---: | ---: |
+| chordotomy 0.4.0 with lv-chordia 1.1.0 and Beat This! 1.1.0 | 24.33 s | 193 |
+| ChordMini ChordNet at `aa6e3a8` | 2.15 s | 188 |
+
+The outputs overlap for 271.72 seconds, about 97% of the recording. Duration-weighted agreement over that shared time was **84.0% on the chord label** and **88.4% on the root**, after normalising enharmonic note names and implied major. In the 3:00–3:45 window, chord label agreement dropped to 77.4% while root agreement was 89.7%. This makes that window a useful target for reviewing chord qualities. No independent chord or timing annotations were available, so accuracy and boundary error remain unscored.
+
+- [Chordotomy chart for TwangerWang](fixtures/geller-initial-reaction-chordotomy.json) contains 191 events after adjacent identical display labels are merged.
+- [ChordMini prediction intervals](fixtures/geller-initial-reaction-chordmini.json) retain the predicted starts, ends and labels for comparison.
+
+A subsequent integrated-browser session loaded the original MP4 and all 191 chart events, and displayed the overlay. The user reviewed the chordotomy chart at 3:00–3:45 and reported that it looked fine. This is a qualitative acceptance of the passage. Independent chord annotations and exact boundary measurements remain open.

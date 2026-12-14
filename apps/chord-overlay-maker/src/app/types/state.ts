@@ -1,14 +1,27 @@
-import { Chord, SongMetadata } from './data';
+import { Chord, ChordData, SongMetadata } from './data';
 
-export type TabValue = 'setup' | 'playback' | 'help' | 'chords' | 'editor' | 'test';
+export type TabValue = 'setup' | 'playback' | 'help' | 'chords' | 'editor';
+
+export interface PracticeLoop {
+  start: number;
+  end?: number;
+  enabled: boolean;
+}
 
 // AppState interface provides a comprehensive blueprint for the entire global state
 // of the TwangerWang application
 export interface AppState {
   activeTab: TabValue;
   videoUrl: string | null; // URL of the selected video file or null if none selected
+  songId?: string;
+  practiceLoop?: PracticeLoop;
+  playbackRate?: number;
+  beats?: number[];
+  latestAnalysis?: ChordData;
+  sourceFile?: File; // Selected media for optional local analysis
   chords: Chord[]; // Array of chord data parsed from the input file
   metadata: SongMetadata | null; // Optional song metadata
+  seekRequest?: { time: number };
   currentTime: number; // Current video playback time in seconds
   duration: number; // Total video duration in seconds
   isPlaying: boolean; // Whether the video is currently playing
