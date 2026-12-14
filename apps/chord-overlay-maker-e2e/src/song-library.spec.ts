@@ -34,7 +34,7 @@ test('orders practice saves and recovers from a library transaction abort', asyn
   await page.getByLabel('Chord Data (Optional)').setInputFiles({
     name: 'chart.json',
     mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify([{ name: 'Em7', time: 0 }])),
+    buffer: Buffer.from(JSON.stringify([{ name: 'Em7', time: 0.5 }])),
   });
   await expect(page.getByText('1 chord loaded')).toBeVisible();
   const editor = page.getByRole('tab', { name: 'Editor' });
@@ -109,8 +109,14 @@ test('orders practice saves and recovers from a library transaction abort', asyn
   });
   await page.getByRole('button', { name: /Seek to Am7/ }).click();
   await expect(page.getByRole('tab', { name: 'Playback', selected: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect.poll(() => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0.1);
+  // Verify the corrected chord at a real media seek without relying on the
+  // headless runner's audio output to advance the playback clock.
+  const audio = page.locator('audio');
+  await expect.poll(() => audio.evaluate((element: HTMLAudioElement) =>
+    element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !element.seeking
+      ? element.currentTime
+      : -1,
+  )).toBeCloseTo(0.5, 2);
   await expect(page.locator('canvas[data-corrected-chord="Am7"]')).toBeVisible();
   await editor.click();
   await page.getByRole('button', { name: 'Export JSON' }).click();

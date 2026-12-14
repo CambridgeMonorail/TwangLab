@@ -2,7 +2,11 @@
 
 **Strum. Sing. Boom! — Twang it, Wang it… That's TwangerWang!**
 
-A modern, responsive web application for creating beautiful chord overlays on videos. Built with React, TypeScript, and Nx monorepo architecture.
+TwangerWang displays timestamped chords over local recordings so you can practise along.
+
+> **Early work in progress.** TwangerWang is changing quickly. For now, expect the full workflow to be difficult to run unless your setup closely matches mine, with a Mac running the web app and a GX10 workstation running chord analysis through an SSH tunnel. Local playback and JSON chart import can run without the GX10.
+>
+> The current priority is getting analysis, editing, and practice features working well on that setup. Broader hardware support and simpler installation are planned after the core workflow matures. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7.2-blue)
 ![React](https://img.shields.io/badge/React-19.0.0-blue)
