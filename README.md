@@ -91,6 +91,8 @@ The library saves the markers, loop on/off setting, and playback speed with the 
 
 Navigator follows the recording when you seek or change playback speed. Use A/B looping to repeat the same passage. [Navigator roadmap](docs/navigator-incremental-roadmap.md)
 
+Use **Navigator position** to keep the exercise in one five-fret region: **Open** (0–4), **Low** (1–5), **Middle** (5–9), or **Upper** (12–16). **Follow fretboard** uses the current fretboard range or CAGED shape.
+
 ## 📁 Project Structure
 
 ```text

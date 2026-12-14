@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PracticeNavigator } from './PracticeNavigator';
-import { buildPracticeLine, navigatorChart, type NavigatorMode } from '../utils/practiceNavigator';
+import { buildPracticeLine, navigatorChart, navigatorPositionWidth, navigatorRegisters, type NavigatorMode } from '../utils/practiceNavigator';
 import { useChordMaker } from '../context/ChordMakerContext';
 import {
   cagedShapeNames, cagedVoicing, chordHarmony, fretPitch, noteNames, pentatonic,
@@ -33,6 +33,7 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
   const [showDegrees, setShowDegrees] = useState(false);
   const [showNavigator, setShowNavigator] = useState(false);
   const [navigatorMode, setNavigatorMode] = useState<NavigatorMode>('connect');
+  const [navigatorStart, setNavigatorStart] = useState<number>();
 
   useEffect(() => {
     if (open) overlayRef.current?.scrollIntoView({ block: 'start' });
@@ -58,7 +59,7 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
     : [];
 
   const navigatorVisible = enabled && open && showNavigator;
-  const positionStart = view === 'CAGED' ? Math.min(...shapeFrets) : rangeStart;
+  const positionStart = navigatorStart ?? (view === 'CAGED' ? Math.min(...shapeFrets) : rangeStart);
   const navigatorStrings = view === 'Triads' ? firstString : undefined;
   const practiceNotes = useMemo(() => navigatorVisible ? buildPracticeLine({
     chart, scale, firstFret: positionStart, mode: navigatorMode, duration: state.duration,
@@ -227,7 +228,7 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
             <input type="checkbox" checked={showNavigator} onChange={event => setShowNavigator(event.target.checked)} />
             Show Navigator practice tab
           </label>
-          {showNavigator && (
+          {showNavigator && (<>
             <label className="flex items-center gap-2">Exercise
               <select className={selectClass} value={navigatorMode}
                 onChange={event => setNavigatorMode(event.target.value as NavigatorMode)}>
@@ -236,7 +237,16 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
                 <option value="triads">Follow triads</option>
               </select>
             </label>
-          )}
+            <label className="flex items-center gap-2">Navigator position
+              <select className={selectClass} value={navigatorStart ?? ''}
+                onChange={event => setNavigatorStart(event.target.value === '' ? undefined : Number(event.target.value))}>
+                <option value="">Follow fretboard</option>
+                {navigatorRegisters.map(({ label, firstFret }) => (
+                  <option key={firstFret} value={firstFret}>{label} ({firstFret}–{firstFret + navigatorPositionWidth - 1})</option>
+                ))}
+              </select>
+            </label>
+          </>)}
         </div>
 
         <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">

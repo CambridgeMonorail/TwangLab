@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chordHarmony, pentatonic } from './fretboard';
-import { buildPracticeLine } from './practiceNavigator';
+import { buildPracticeLine, navigatorRegisters } from './practiceNavigator';
 
 const chart = [
   { name: 'F', time: 0 },
@@ -12,6 +12,20 @@ const scale = pentatonic(0, 'major');
 const options = { chart, scale, firstFret: 0, duration: 6, beats: [1, 1.5, 2, 3, 4, 5] };
 
 describe('Navigator practice lines', () => {
+  it.each(navigatorRegisters)('generates playable targets in the $label position', ({ firstFret }) => {
+    const notes = buildPracticeLine({ ...options, mode: 'connect', firstFret, stringGroup: 3 });
+    const targets = notes.filter(note => note.target);
+    expect(targets.map(note => note.time)).toEqual([0, 2, 5]);
+    for (const note of notes) {
+      expect(note.fret).toBeGreaterThanOrEqual(firstFret);
+      expect(note.fret).toBeLessThanOrEqual(firstFret + 4);
+      expect(note.string).toBeGreaterThanOrEqual(3);
+    }
+    for (const note of targets) {
+      expect(chordHarmony(note.chord).triad).toContain(note.pitch);
+    }
+  });
+
   it('places playable chord targets on the changes and connects them with scale notes', () => {
     const notes = buildPracticeLine({ ...options, mode: 'connect' });
     expect(notes).toEqual(buildPracticeLine({ ...options, mode: 'connect' }));

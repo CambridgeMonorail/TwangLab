@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { navigatorPlayheadX, navigatorScrollSpeed, type PracticeNote } from '../utils/practiceNavigator';
+import { navigatorPlayheadX, navigatorPositionWidth, navigatorScrollSpeed, type PracticeNote } from '../utils/practiceNavigator';
 
 type PracticeNavigatorProps = {
   notes: readonly PracticeNote[];
@@ -124,7 +124,7 @@ export function PracticeNavigator({ notes, beats, firstFret, currentTime, showFi
     <section className={`practice-navigator${showFingerings ? ' practice-navigator-with-fingerings' : ''}`} aria-label="Navigator practice tab">
       <div className="practice-navigator-heading">
         <span><strong>Navigator</strong> · Generated practice line</span>
-        <span className="practice-navigator-position">Frets {firstFret}–{firstFret + 4} · <span>Gold targets</span></span>
+        <span className="practice-navigator-position">Frets {firstFret}–{firstFret + navigatorPositionWidth - 1} · <span>Gold targets</span></span>
       </div>
       <canvas ref={canvasRef} className="practice-navigator-tab" data-testid="navigator-tab" role="img"
         aria-label={upcoming

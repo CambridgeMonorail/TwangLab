@@ -16,6 +16,15 @@ export function navigatorChart(chart: readonly Chord[]) {
 
 export type NavigatorMode = 'connect' | 'roots' | 'triads';
 
+export const navigatorRegisters = [
+  { label: 'Open', firstFret: 0 },
+  { label: 'Low', firstFret: 1 },
+  { label: 'Middle', firstFret: 5 },
+  { label: 'Upper', firstFret: 12 },
+] as const;
+
+export const navigatorPositionWidth = 5;
+
 type Position = { string: number; fret: number; midi: number; pitch: number };
 export type PracticeNote = Position & { time: number; target: boolean; chord?: string };
 
@@ -57,7 +66,7 @@ export function buildPracticeLine({ chart, scale, firstFret, mode, duration, bea
   const notes: PracticeNote[] = [];
   const positions = standardTuning.flatMap(({ midi }, string) =>
     stringGroup !== undefined && (string < stringGroup || string > stringGroup + 2) ? []
-      : Array.from({ length: 5 }, (_, offset) => {
+      : Array.from({ length: navigatorPositionWidth }, (_, offset) => {
         const fret = firstFret + offset;
         return { string, fret, midi: midi + fret, pitch: fretPitch(string, fret) };
       })
@@ -73,7 +82,7 @@ export function buildPracticeLine({ chart, scale, firstFret, mode, duration, bea
     const preferred = tones[index % tones.length];
     const prior = previous;
     const position = bestPosition(positions.filter(note => tones.includes(note.pitch)), note =>
-      (prior ? movement(prior, note) : Math.abs(note.midi - 55))
+      (prior ? movement(prior, note) : Math.abs(note.midi - (55 + firstFret)))
       + (note.pitch === preferred ? 0 : 3)
     );
     previous = position;

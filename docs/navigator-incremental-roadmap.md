@@ -2,6 +2,8 @@
 
 The [full Navigator 2.0 brief](navigator-2-brief.md) preserves the original suggestions, examples, reference libraries and acceptance criteria. This roadmap orders them into changes that can be used and evaluated as soon as they land. Each row is a separate delivery candidate. The existing modes provide a baseline throughout.
 
+Full-track exercises should also make worthwhile YouTube play-along videos. Use an external screen recorder for capture. Judge the exercise over a complete backing track: introduce a recognisable idea, vary it as sections repeat, develop the rhythm or register where it serves the music, and finish with a clear resolution. A full-track listening pass should establish whether a mode stays interesting beyond its first loop.
+
 ## Starting point
 
 - [PracticeFretboard](../apps/chord-overlay-maker/src/app/components/PracticeFretboard.tsx) starts in Pentatonic view with a range start of zero. It passes that start to Navigator, or the selected shape minimum in CAGED view. Triads view also supplies a three-string group. The connecting scale comes from the user selection or song key metadata.
@@ -15,7 +17,7 @@ Start with a small change to the current Connect exercise. Alternate a sparse op
 
 | Slice | What the guitarist gets | Evidence to ship |
 | --- | --- | --- |
-| 1 · Starting register | Explicit fixed low, middle and upper positions. Keep open position available and choose the initial pitch relative to the selected region in the new register options. | Save before-and-after fret, pitch and open-string distributions across representative charts. Verify reachable chord tones, string constraints and deliberate open-position practice. Starts here. |
+| 1 · Starting register | Fixed Open (0–4), Low (1–5), Middle (5–9) and Upper (12–16) positions. Follow fretboard keeps the original range and CAGED controls available. The first pitch is scored relative to the selected region. | Verify reachable chord tones and string constraints in all four positions. |
 | 2 · Guide melody | A basic audible preview of the current exercise, with independent volume and mute. Schedule from the current note onsets, then consume proper durations when slice 3 lands. | Listen against the original recording where practical. Verify onset accuracy and that pause and seek clear stale scheduled notes. Can ship with the existing generator. |
 | 3 · Rhythm | An opt-in rhythmic exercise using a few reusable patterns with mixed durations, offbeat starts, rests and sustained targets. Add the timing fields this needs and show the essential duration and rest cues in tab. | Verify variable beat spacing, irregular chord lengths, section bounds and documented fallback when beats are missing. Derive bars only when there is reliable meter and downbeat information. Listen to both versions. |
 | 4 · Cross-chord phrases | One new melodic exercise that plans a destination across a chord change, then connects to it with playable notes. Start with triad fragments, pentatonic connections, common tones and semitone resolutions. | Use A–C–G–Em to check major and minor thirds, non-pentatonic targets and the distinction between a held note and a reattack. Verify the phrase can cross a change and try another candidate when the route is unplayable. |
