@@ -4,6 +4,8 @@ The [full Navigator 2.0 brief](navigator-2-brief.md) preserves the original sugg
 
 Full-track exercises should also make worthwhile YouTube play-along videos. Use an external screen recorder for capture. Judge the exercise over a complete backing track: introduce a recognisable idea, vary it as sections repeat, develop the rhythm or register where it serves the music, and finish with a clear resolution. A full-track listening pass should establish whether a mode stays interesting beyond its first loop.
 
+**Whole-neck mode** is a future option for full-track play-alongs. Let the player choose a starting position, then move through playable low, middle and upper positions as musical ideas develop. Start with a route through adjacent positions. Use repeated choruses or section changes as opportunities to revisit an idea in another register, stay with a phrase that needs room, or return to a familiar position for the ending. Give the player advance notice and enough time to shift. Evaluate the mode over a roughly six-minute backing track, listening for development across repeated sections and playing through each shift at the intended speed.
+
 ## Starting point
 
 - [PracticeFretboard](../apps/chord-overlay-maker/src/app/components/PracticeFretboard.tsx) starts in Pentatonic view with a range start of zero. It passes that start to Navigator, or the selected shape minimum in CAGED view. Triads view also supplies a three-string group. The connecting scale comes from the user selection or song key metadata.
