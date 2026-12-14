@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ChordMakerProvider, useChordMaker } from './context/ChordMakerContext';
 import { Toaster } from '@chord-overlay-maker/ui';
 import { MainLayout } from './components/MainLayout';
@@ -10,13 +11,15 @@ import { EditorView } from './components/editor/EditorView';
 function AppContent() {
   const { state, setActiveTab } = useChordMaker();
   const { activeTab, videoUrl, chords } = state;
+  const [recordingView, setRecordingView] = useState(false);
+  const presenting = activeTab === 'playback' && recordingView;
 
   const renderActiveTab = () => {
     switch (activeTab) {
       case 'setup':
         return <SetupView />;
       case 'playback':
-        return <PlaybackView />;
+        return <PlaybackView presenting={presenting} onPresentingChange={setRecordingView} />;
       case 'editor':
         return <EditorView />;
       case 'help':
@@ -29,14 +32,18 @@ function AppContent() {
   };
 
   return (
-    <MainLayout
-      activeTab={activeTab}
-      onTabChange={setActiveTab}
-      canPlay={!!videoUrl}
-      canEdit={!!videoUrl && chords.length > 0}
-    >
-      {renderActiveTab()}
-    </MainLayout>
+    <>
+      <MainLayout
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        canPlay={!!videoUrl}
+        canEdit={!!videoUrl && chords.length > 0}
+        presenting={presenting}
+      >
+        {renderActiveTab()}
+      </MainLayout>
+      {!presenting && <Toaster position="top-right" />}
+    </>
   );
 }
 
@@ -44,7 +51,6 @@ export function App() {
   return (
     <ChordMakerProvider>
       <AppContent />
-      <Toaster position="top-right" />
     </ChordMakerProvider>
   );
 }

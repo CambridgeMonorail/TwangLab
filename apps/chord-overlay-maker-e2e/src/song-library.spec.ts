@@ -41,8 +41,10 @@ test('orders practice saves and recovers from a library transaction abort', asyn
   await editor.click();
   const chord = page.getByLabel('Chord 1 name', { exact: true });
   const saveChanges = page.getByRole('button', { name: 'Save Changes' });
+  await expect(chord).toHaveValue('Em7');
   await chord.fill('E7');
-  await chord.press('Tab');
+  await expect(chord).toHaveValue('E7');
+  await expect(saveChanges).toBeEnabled();
   await saveChanges.click();
   await expect(page.getByText('Saved to Song library.', { exact: true })).toBeVisible();
 
@@ -95,8 +97,10 @@ test('orders practice saves and recovers from a library transaction abort', asyn
   await expect(speed).toHaveValue('0.75');
 
   await failNextWrite();
+  await expect(chord).toHaveValue('E7');
   await chord.fill('Am7');
-  await chord.press('Tab');
+  await expect(chord).toHaveValue('Am7');
+  await expect(saveChanges).toBeEnabled();
   await saveChanges.click();
   await expect(page.getByText(/Song library save failed. Applied for this session only/)).toBeVisible();
   await page.getByRole('tab', { name: 'Chords' }).click();
@@ -317,4 +321,98 @@ test('draws the active fingering on paused seeks beyond the diagram cache limit'
   await expect(canvas).not.toHaveAttribute('data-active-diagram', /.+/);
   await page.getByRole('button', { name: 'Show chord diagrams' }).press('Enter');
   await expect(canvas).toHaveAttribute('data-active-diagram', final ?? '');
+});
+
+test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.addInitScript(() => {
+    const context = CanvasRenderingContext2D.prototype;
+    const { clearRect, fillText, stroke, drawImage } = context;
+    context.clearRect = function (...args) {
+      this.canvas.dataset.chords = '';
+      delete this.canvas.dataset.diagram;
+      delete this.canvas.dataset.playhead;
+      clearRect.apply(this, args);
+    };
+    context.fillText = function (...args) {
+      this.canvas.dataset.chords += `|${args[0]}`;
+      fillText.apply(this, args);
+    };
+    context.stroke = function (...args) {
+      if (this.strokeStyle === '#ffd700' && this.lineWidth === 3) {
+        this.canvas.dataset.playhead = 'visible';
+      }
+      Reflect.apply(stroke, this, args);
+    };
+    context.drawImage = function (image, ...args) {
+      if (image instanceof HTMLImageElement) {
+        this.canvas.dataset.diagram = decodeURIComponent(image.src).match(/<tspan[^>]*>([^<]+)<\/tspan>/)?.[1];
+      }
+      Reflect.apply(drawImage, this, [image, ...args]);
+    };
+  });
+
+  const tutorialAudio = Buffer.concat([wav.subarray(0, 44), Buffer.alloc(16_000 * 10)]);
+  tutorialAudio.writeUInt32LE(tutorialAudio.length - 8, 4);
+  tutorialAudio.writeUInt32LE(tutorialAudio.length - 44, 40);
+  await page.goto('/');
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name: 'Tutorial backing track.wav',
+    mimeType: 'audio/wav',
+    buffer: tutorialAudio,
+  });
+  await page.getByLabel('Chord Data (Optional)').setInputFiles({
+    name: 'tutorial.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      metadata: { songName: 'Tutorial chart' },
+      chords: [{ name: 'G', time: 0 }, { name: 'G/D', time: 0.9 }, { name: 'C', time: 1.7 }],
+    })),
+  });
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await expect(page.getByRole('slider', { name: 'Seek recording' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Hide chord diagrams' }).click();
+
+  const entry = page.getByRole('button', { name: 'Open tutorial recording view' });
+  const stage = page.getByTestId('tutorial-recording-view');
+  const canvas = stage.getByTestId('chord-overlay-canvas');
+  const title = page.getByTestId('song-metadata-overlay');
+
+  await entry.click();
+  await expect(stage).toBeFocused();
+  await expect(title).toHaveText('Tutorial chart');
+  await expect(page.getByRole('tablist')).toBeHidden();
+  await expect(page.getByTestId('playback-controls')).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Practice loop' })).toBeHidden();
+  await expect(stage.getByTestId('video-container')).toHaveCSS('width', '1280px');
+  await expect(stage.getByTestId('video-container')).toHaveCSS('height', '720px');
+  await expect(canvas).toHaveAttribute('data-chords', '|G|G/D|Next');
+  await expect(canvas).toHaveAttribute('data-diagram', 'G');
+  await expect(canvas).toHaveAttribute('data-playhead', 'visible');
+
+  await page.keyboard.press('ArrowRight');
+  await expect(canvas).toHaveAttribute('data-chords', '|G/D|C|Next');
+  await expect(canvas).toHaveAttribute('data-diagram', 'G/D');
+  await expect(canvas).toHaveAttribute('data-playhead', 'visible');
+  await page.keyboard.press('ArrowLeft');
+  await expect(canvas).toHaveAttribute('data-diagram', 'G');
+
+  const audio = stage.getByTestId('audio-player');
+  // Exercise native transport without depending on an audio output device in headless CI.
+  await audio.evaluate((element: HTMLAudioElement) => { element.muted = true; });
+  await expect(audio).toHaveJSProperty('seeking', false);
+  await page.keyboard.press('Space');
+  await expect(audio).toHaveJSProperty('paused', false);
+  await page.keyboard.press('Space');
+  await expect(audio).toHaveJSProperty('paused', true);
+  await page.keyboard.press('Escape');
+  await expect(entry).toBeFocused();
+  await expect(page.getByTestId('playback-controls')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show chord diagrams' })).toBeVisible();
+
+  await page.getByRole('checkbox', { name: 'Show song title' }).uncheck();
+  await entry.click();
+  await expect(title).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(entry).toBeFocused();
 });

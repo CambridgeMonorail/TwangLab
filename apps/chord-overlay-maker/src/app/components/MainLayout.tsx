@@ -10,13 +10,14 @@ export type MainLayoutProps = {
   onTabChange: (tab: TabValue) => void;
   canPlay: boolean;
   canEdit: boolean;
+  presenting?: boolean;
 };
 
 /**
  * MainLayout component serves as the primary container for the application UI.
  * This component provides the main structural layout for TwangerWang with new branding.
  */
-export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChange, canPlay, canEdit }) => {
+export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChange, canPlay, canEdit, presenting = false }) => {
   return (
     <div
       data-testid="main-layout"
@@ -37,6 +38,7 @@ export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChan
 
       <div className="container mx-auto px-4 py-6 md:py-9 max-w-6xl relative z-10">
         <header
+          hidden={presenting}
           data-testid="app-header"
           className="mb-6 md:mb-8 text-center relative"
         >
@@ -49,7 +51,7 @@ export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChan
         </header>
 
         <Tabs value={activeTab} onValueChange={value => onTabChange(value as TabValue)}>
-          <TabNavigation canPlay={canPlay} canEdit={canEdit} />
+          {!presenting && <TabNavigation canPlay={canPlay} canEdit={canEdit} />}
 
           <main
             data-testid="main-content"

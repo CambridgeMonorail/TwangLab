@@ -31,36 +31,6 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
     loopRef.current = state.practiceLoop;
   }, [state.practiceLoop]);
 
-  // Effect to control play/pause based on the isPlaying state
-  useEffect(() => {
-    const video = mediaRef.current;
-    if (!video || !state.videoUrl) return;
-
-    if (state.isPlaying) {
-      // Check if video is ready to play
-      if (video.readyState >= 3) { // HAVE_FUTURE_DATA or higher
-        video.play().catch((error) => {
-          console.error('Failed to play video:', error);
-          setIsPlaying(false);
-        });
-      } else {
-        // Wait for video to be ready
-        const handleCanPlay = () => {
-          if (state.isPlaying) {
-            video.play().catch((error) => {
-              console.error('Failed to play video:', error);
-              setIsPlaying(false);
-            });
-          }
-          video.removeEventListener('canplay', handleCanPlay);
-        };
-        video.addEventListener('canplay', handleCanPlay);
-      }
-    } else {
-      video.pause();
-    }
-  }, [state.isPlaying, state.videoUrl, setIsPlaying]);
-
   // Effect to handle video URL changes and attach event listeners
   useEffect(() => {
     const video = mediaRef.current;
@@ -224,6 +194,26 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
       video.removeEventListener('waiting', () => console.warn('⏳ Video waiting for data'));
     };
   }, [state.videoUrl, setDuration, setCurrentTime, setIsPlaying, setVideoDimensions, completeSeek]);
+
+  // Effect to control play/pause based on the isPlaying state
+  useEffect(() => {
+    const video = mediaRef.current;
+    if (!video || !state.videoUrl) return;
+
+    if (!state.isPlaying) {
+      video.pause();
+      return;
+    }
+
+    if (video.paused) {
+      video.play().catch((error) => {
+        // A pause or subsequent load can interrupt a pending play request.
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        console.error('Failed to play video:', error);
+        setIsPlaying(false);
+      });
+    }
+  }, [state.isPlaying, state.videoUrl, setIsPlaying]);
 
   const { seekRequest, duration } = state;
   useEffect(() => {
