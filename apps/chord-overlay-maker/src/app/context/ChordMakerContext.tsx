@@ -1,7 +1,8 @@
 import { createContext, useState, useContext, useCallback, ReactNode } from 'react';
 import { AppState, Chord, ChordData, PracticeLoop, SongMetadata, TabValue } from '../types';
 import { INITIAL_APP_STATE } from '../state/initialState';
-import type { SavedSong } from '../utils/songLibrary';
+import { savePlaybackRate, savePracticeLoop, saveSongChart, type SavedSong } from '../utils/songLibrary';
+import type { SaveStatus, SongSaveStatuses } from '../types/state';
 
 // ChordMakerContextType defines the shape of the context value
 interface ChordMakerContextType {
@@ -12,7 +13,7 @@ interface ChordMakerContextType {
   setPlaybackRate: (playbackRate: number) => void;
   setPracticeLoop: (practiceLoop?: PracticeLoop) => void;
   applyAnalysis: (songId: string, chart: ChordData, latestAnalysis: ChordData, beats?: number[]) => void;
-  applyEditorSave: (songId: string | undefined, draft: AppState['editorState']) => void;
+  applyEditorSave: () => void;
   setChords: (chords: Chord[]) => void;
   setMetadata: (metadata: SongMetadata | null) => void;
   completeSeek: (request: NonNullable<AppState['seekRequest']>, time: number) => void;
@@ -43,7 +44,7 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
   const setVideoUrl = useCallback((videoUrl: string | null, sourceFile?: File) => {
     const songId = sourceFile ? crypto.randomUUID() : undefined;
     setState(prev => ({
-      ...prev, videoUrl, sourceFile, songId, latestAnalysis: undefined, practiceLoop: undefined, playbackRate: undefined, beats: undefined,
+      ...prev, videoUrl, sourceFile, songId, songSaves: undefined, latestAnalysis: undefined, practiceLoop: undefined, playbackRate: undefined, beats: undefined,
       seekRequest: undefined, editorState: INITIAL_APP_STATE.editorState,
       currentTime: 0, duration: 0, isPlaying: false, videoDimensions: null,
       ...(prev.sourceFile && sourceFile ? { chords: [], metadata: null } : {}),
@@ -56,6 +57,7 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
       videoUrl,
       sourceFile: song.media,
       songId: song.id,
+      songSaves: undefined,
       latestAnalysis: song.analysis,
       practiceLoop: song.practiceLoop,
       playbackRate: song.playbackRate,
@@ -68,29 +70,59 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
     }));
   }, []);
 
-  const setPlaybackRate = useCallback((playbackRate: number) => {
-    setState(prev => ({ ...prev, playbackRate }));
-  }, []);
+  const saveChange = (
+    field: keyof SongSaveStatuses,
+    changes: Partial<AppState>,
+    write?: () => Promise<SavedSong>,
+  ) => {
+    const request: { status: SaveStatus } = { status: write ? 'saving' : 'session' };
+    setState(prev => ({
+      ...prev,
+      ...changes,
+      songSaves: { ...prev.songSaves, [field]: request },
+    }));
 
-  const setPracticeLoop = useCallback((practiceLoop?: PracticeLoop) => {
-    setState(prev => ({ ...prev, practiceLoop }));
-  }, []);
+    const finish = (status: SaveStatus) => setState(prev => {
+      if (prev.songSaves?.[field] !== request) return prev;
+      return { ...prev, songSaves: { ...prev.songSaves, [field]: { status } } };
+    });
+    if (write) void write().then(() => finish('saved'), () => finish('failed'));
+  };
+
+  const { songId, sourceFile } = state;
+  const setPlaybackRate = (playbackRate: number) => {
+    saveChange('speed', { playbackRate }, songId && sourceFile
+      ? () => savePlaybackRate(songId, sourceFile, playbackRate)
+      : undefined);
+  };
+
+  const setPracticeLoop = (practiceLoop?: PracticeLoop) => {
+    saveChange('loop', { practiceLoop }, songId && sourceFile
+      ? () => savePracticeLoop(songId, sourceFile, practiceLoop)
+      : undefined);
+  };
 
   const applyAnalysis = useCallback((songId: string, chart: ChordData, latestAnalysis: ChordData, beats?: number[]) => {
     setState(prev => prev.songId === songId ? {
-      ...prev, chords: chart.chords, metadata: chart.metadata ?? null, latestAnalysis, beats: beats ?? prev.beats,
+      ...prev,
+      ...(prev.songSaves?.chart?.status === 'failed' ? {} : {
+        chords: chart.chords, metadata: chart.metadata ?? null,
+      }),
+      latestAnalysis, beats: beats ?? prev.beats,
       editorState: INITIAL_APP_STATE.editorState, activeTab: 'editor',
     } : prev);
   }, []);
 
-  const applyEditorSave = useCallback((songId: string | undefined, draft: AppState['editorState']) => {
-    setState(prev => prev.songId === songId ? {
-      ...prev, chords: draft.editingChords, metadata: draft.editingMetadata,
-      editorState: prev.editorState === draft ? { ...draft, isDirty: false } : prev.editorState,
-    } : prev);
-  }, []);
+  const applyEditorSave = () => {
+    const draft = state.editorState;
+    const { editingChords: chords, editingMetadata: metadata } = draft;
+    saveChange('chart', { chords, metadata, editorState: { ...draft, isDirty: false } },
+      songId && sourceFile
+        ? () => saveSongChart(songId, sourceFile, 'correction', { chords, metadata: metadata ?? undefined })
+        : undefined);
+  };
 
-  const setChords = useCallback((chords: Chord[]) => setState(prev => ({ ...prev, chords, editorState: INITIAL_APP_STATE.editorState })), []);
+  const setChords = useCallback((chords: Chord[]) => setState(prev => ({ ...prev, chords, songSaves: { ...prev.songSaves, chart: undefined }, editorState: INITIAL_APP_STATE.editorState })), []);
   const setMetadata = useCallback((metadata: SongMetadata | null) => setState(prev => ({ ...prev, metadata })), []);
   const completeSeek = useCallback((request: NonNullable<AppState['seekRequest']>, time: number) => {
     setState(prev => prev.seekRequest === request

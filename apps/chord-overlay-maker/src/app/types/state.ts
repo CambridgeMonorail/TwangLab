@@ -8,12 +8,16 @@ export interface PracticeLoop {
   enabled: boolean;
 }
 
+export type SaveStatus = 'saving' | 'saved' | 'failed' | 'session';
+export type SongSaveStatuses = Partial<Record<'speed' | 'loop' | 'chart', { status: SaveStatus }>>;
+
 // AppState interface provides a comprehensive blueprint for the entire global state
 // of the TwangerWang application
 export interface AppState {
   activeTab: TabValue;
   videoUrl: string | null; // URL of the selected video file or null if none selected
   songId?: string;
+  songSaves?: SongSaveStatuses;
   practiceLoop?: PracticeLoop;
   playbackRate?: number;
   beats?: number[];

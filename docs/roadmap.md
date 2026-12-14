@@ -7,9 +7,12 @@ Status as of 14 December 2026. [PROJECT_SPEC.md](../PROJECT_SPEC.md) defines the
 - **Short to medium term.** Build for our own use. Run analysis on the GX10, use the browser app on the local network, and prioritise reliable analysis, playback and editing.
 - **Long term.** Make the tool practical for other people to run. Keep the analysis host configurable, document how to run the stack and its hardware requirements, and retain portable chord JSON. Revisit packaging and distribution when the local workflow is stable.
 
-## Next task — improve practice save feedback
+## Song library save feedback
 
-- [ ] Show when changes to playback speed or loop settings are pending, saved or failed. Verify the feedback when reloading immediately after changing a setting. [Remaining review findings](ui-review.md#remaining-findings-and-coverage)
+- [x] Speed and loop controls show when a write is pending, saved or failed. In the integrated browser at `localhost:4200`, an immediate reload after selecting 90% restored the last saved 75%. Rapid speed changes and clearing, setting, snapping and toggling the loop showed pending and saved feedback. After Saved and reopen, the benchmark restored 75% and the enabled 0:28.793–0:35.991 loop.
+- [x] The original A-minor blues MP4 played at 75%. The canvas highlighted E7 at 0:31.208 and Am7 at 0:33.599, and the sampled playback clock wrapped from about 0:36.035 to 0:28.793. Saved E7 again in the Editor and reopened the song. GX10 reanalysis kept the correction and practice settings. Latest analysis showed Em7 at 0:31.208 and Am7 at 0:33.599.
+- [x] An isolated Playwright test held the first speed write and confirmed a later value won. It then aborted speed and chart transactions, verified the saved entry still reopened, verified the session-only correction on the Playback canvas, downloaded the corrected JSON, and retried the chart save. Reloading restored the retried chart. The regression uses silent generated PCM and verifies the media seek and canvas. Continuous playback was verified separately with the benchmark MP4. Listening under simulated storage failure and exhausting a real browser quota remain unverified.
+
 
 ## Verified A-minor blues turnaround correction
 
@@ -163,3 +166,4 @@ Revisit when we start distributing chord JSON to people who may only have the pu
 | 14 Dec 2026 | Reprioritised follow-up work | Restore the normal GX10 analysis path first, then verify the saved A-minor blues correction across playback and reanalysis. |
 | 14 Dec 2026 | Restored the normal GX10 analysis path | Mac port 8765 now forwards to GX10 port 8767. At localhost:4200, the A-minor blues MP4 analysed successfully, beat snapping worked, and the original video and generated chart reopened together from Song library after reload. [Verification](local-analysis.md#gx10-recovery-and-verification) |
 | 14 Dec 2026 | Verified the A-minor blues turnaround correction | The overlay followed E7 and Am7 at 75% speed. The corrected chart and practice settings survived reopening and GX10 reanalysis, and the raw Em7 prediction remained visible separately. [Benchmark results](#verified-a-minor-blues-turnaround-correction) |
+| 14 Dec 2026 | Added Song library save feedback and recovery | 43 Vitest tests, two Python adapter tests, six Playwright checks across Chromium, Firefox and WebKit, and the production build passed. Verified the original MP4, saved practice settings and GX10 reanalysis in the integrated browser. [Save verification](#song-library-save-feedback) |

@@ -1,8 +1,7 @@
-import { FC, ChangeEvent, useState } from 'react';
+import { FC, ChangeEvent } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { formatTime } from '../utils/time';
-import { savePlaybackRate } from '../utils/songLibrary';
-import { toast } from 'sonner';
+import { PracticeSaveStatus } from './PracticeSaveStatus';
 
 export type PlaybackControlsProps = {
   className?: string;
@@ -14,23 +13,6 @@ export type PlaybackControlsProps = {
  */
 export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) => {
   const { state, setIsPlaying, seekTo, setVolume, setShowDiagrams, setPlaybackRate } = useChordMaker();
-
-  const [savingSpeed, setSavingSpeed] = useState(false);
-
-  const handlePlaybackRate = async (event: ChangeEvent<HTMLSelectElement>) => {
-    const rate = Number(event.target.value);
-    setPlaybackRate(rate);
-    if (!state.songId || !state.sourceFile) return;
-
-    setSavingSpeed(true);
-    try {
-      await savePlaybackRate(state.songId, state.sourceFile, rate);
-    } catch {
-      toast.error('Speed changed for this session. The library could not save it.');
-    } finally {
-      setSavingSpeed(false);
-    }
-  };
 
   /**
    * Handles play/pause button click
@@ -188,20 +170,23 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
         )}
 
         {state.videoUrl && (
-          <label className="flex items-center gap-2 text-sm">
-            Speed
-            <select
-              className="rounded-md border border-border bg-background px-2 py-1 text-foreground"
-              value={state.playbackRate ?? 1}
-              onChange={handlePlaybackRate}
-              disabled={savingSpeed}
-            >
-              <option value={0.5}>50%</option>
-              <option value={0.75}>75%</option>
-              <option value={0.9}>90%</option>
-              <option value={1}>100%</option>
-            </select>
-          </label>
+          <div>
+            <label className="flex items-center gap-2 text-sm">
+              Speed
+              <select
+                className="rounded-md border border-border bg-background px-2 py-1 text-foreground"
+                value={state.playbackRate ?? 1}
+                onChange={event => setPlaybackRate(Number(event.target.value))}
+              >
+                <option value={0.5}>50%</option>
+                <option value={0.75}>75%</option>
+                <option value={0.9}>90%</option>
+                <option value={1}>100%</option>
+              </select>
+            </label>
+            <PracticeSaveStatus label="Speed" status={state.songSaves?.speed?.status}
+              retry={() => setPlaybackRate(state.playbackRate ?? 1)} />
+          </div>
         )}
 
         {/* Chord controls - show when chords are available */}

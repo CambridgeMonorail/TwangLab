@@ -2,7 +2,11 @@
 
 **Strum. Sing. Boom! — Twang it, Wang it… That's TwangerWang!**
 
-A modern, responsive web application for creating beautiful chord overlays on videos. Built with React, TypeScript, and Nx monorepo architecture.
+TwangerWang displays timestamped chords over local recordings so you can practise along.
+
+> **Early work in progress.** TwangerWang is changing quickly. For now, expect the full workflow to be difficult to run unless your setup closely matches mine, with a Mac running the web app and a GX10 workstation running chord analysis through an SSH tunnel. Local playback and JSON chart import can run without the GX10.
+>
+> The current priority is getting analysis, editing, and practice features working well on that setup. Broader hardware support and simpler installation are planned after the core workflow matures. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7.2-blue)
 ![React](https://img.shields.io/badge/React-19.0.0-blue)
@@ -77,7 +81,7 @@ The current development priority is making generated charts easier to correct an
 
 Use **Speed** to practise at 50%, 75% or 90%, or return to 100%. The player uses the browser’s pitch correction, and the chord overlay follows the recording’s playback clock at every speed.
 
-The library saves the markers, loop on/off setting, and playback speed with the song. Use **Loop** to turn repetition off while keeping the markers, or **Clear loop** to remove them.
+The library saves the markers, loop on/off setting, and playback speed with the song. Wait for **Saved** before reloading. If a save fails, your current settings still work and you can retry the write. Use **Loop** to turn repetition off while keeping the markers, or **Clear loop** to remove them.
 
 ## 📁 Project Structure
 
@@ -197,7 +201,7 @@ chord-overlay-maker/
 
   For developers and advanced users, a complete JSON Schema is available at [`docs/chord-data-schema.json`](docs/chord-data-schema.json). This schema can be used with JSON validators or IDEs that support JSON Schema for automatic validation and autocomplete when creating chord data files.
 
-In **Chords**, use **Seek to** on a chord card to open Playback at its first occurrence. In **Editor**, use each timeline card’s **Seek** button to listen at that timestamp. You can switch to Playback and return to Editor with your draft intact for the current song. Use **Save Changes** to store the correction in Song library.
+In **Chords**, use **Seek to** on a chord card to open Playback at its first occurrence. In **Editor**, use each timeline card’s **Seek** button to listen at that timestamp. You can switch to Playback and return to Editor with your draft intact for the current song. Use **Save Changes** to apply a valid correction immediately. The Editor confirms when the correction is saved to Song library. If the save fails, the correction stays available for this session and you can retry or keep a copy with **Export JSON**.
 
 ### 2. Playback Controls
 
