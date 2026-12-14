@@ -140,3 +140,67 @@ test('orders practice saves and recovers from a library transaction abort', asyn
   await expect(chord).toHaveValue('Am7');
   await expect(speed).toHaveValue('0.75');
 });
+
+test.describe('landscape practice overlay', () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, deviceScaleFactor: 2 });
+
+  test('prioritises a long active chord through rapid changes and resize', async ({ page }) => {
+    const longChord = 'Cmaj7#11/G';
+    const rapidChords = [
+      { name: 'Dm7', time: 0.4 },
+      { name: longChord, time: 0.5 },
+      { name: 'G7', time: 0.6 },
+      { name: 'Am7', time: 1.6 },
+    ];
+
+    await page.addInitScript(() => {
+      const clearRect = CanvasRenderingContext2D.prototype.clearRect;
+      CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+        this.canvas.dataset.activeChord = '';
+        this.canvas.dataset.chordLabels = '';
+        clearRect.apply(this, args);
+      };
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (...args) {
+        if (this.fillStyle === '#222222') this.canvas.dataset.activeChord = args[0];
+        if (args[3] !== undefined) this.canvas.dataset.chordLabels += ` ${args[0]}`;
+        fillText.apply(this, args);
+      };
+    });
+
+    await page.goto('/');
+    await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+      name: 'Fast changes.wav',
+      mimeType: 'audio/wav',
+      buffer: wav,
+    });
+    await page.getByLabel('Chord Data (Optional)').setInputFiles({
+      name: 'fast-changes.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(rapidChords)),
+    });
+    await page.getByRole('tab', { name: 'Editor' }).click();
+    await page.getByRole('button', { name: 'Seek to 0.500 seconds' }).press('Enter');
+
+    const canvas = page.locator('canvas');
+    await expect(canvas).toHaveAttribute('data-active-chord', longChord);
+    await expect(canvas).toHaveAttribute('data-chord-labels', /G7 Next/);
+    await expect(canvas).not.toHaveAttribute('data-chord-labels', /Dm7/);
+    await page.getByRole('button', { name: 'Hide chord diagrams' }).press('Space');
+    await expect(canvas).toHaveAttribute('data-active-chord', longChord);
+
+    await page.getByRole('tab', { name: 'Playback' }).click();
+    await expect(canvas).toHaveAttribute('data-active-chord', longChord);
+    await page.getByRole('button', { name: 'Set A', exact: true }).press('Enter');
+    await page.getByRole('tab', { name: 'Editor' }).click();
+    await page.getByRole('button', { name: 'Seek to 0.600 seconds' }).press('Enter');
+    await page.getByRole('tab', { name: 'Playback' }).click();
+    await expect(canvas).toHaveAttribute('data-active-chord', 'G7');
+    await page.getByRole('button', { name: 'Set B', exact: true }).tap();
+    await expect(page.getByText('A 0:00.500 · B 0:00.600')).toBeVisible();
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(canvas).toHaveAttribute('data-active-chord', 'G7');
+    await expect(canvas).toHaveAttribute('data-chord-labels', /Am7/);
+  });
+});

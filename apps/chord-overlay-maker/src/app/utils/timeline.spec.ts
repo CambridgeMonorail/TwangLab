@@ -90,6 +90,13 @@ describe('Timeline Utilities', () => {
   });
 
   describe('createTimelineConfig', () => {
+    it('uses a shorter steady window for a run of close chord changes', () => {
+      const chords = [0, 0.813, 1.649, 3, 5, 8, 13].map(time => ({ name: 'Am7', time }));
+      const config = createTimelineConfig(812, chords);
+      expect(config.windowSeconds).toBeLessThan(10);
+      expect(config.pixelsPerSecond * 0.813).toBeGreaterThan(70);
+    });
+
     it('should create valid configuration for typical scenario', () => {
       const chords: Chord[] = [
         { name: 'C', time: 0 },

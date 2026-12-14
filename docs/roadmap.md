@@ -27,9 +27,16 @@ Status as of 14 December 2026. [PROJECT_SPEC.md](../PROJECT_SPEC.md) defines the
 - [x] Reproduced the empty HTTP reply through the original tunnel. GX10 port 8765 belonged to an orphaned Python analysis service whose stderr pipe had no visible reader. Python logs each response before it sends headers, which explains the empty reply. The supported SSH tunnel now maps Mac port 8765 to the existing GX10 listener on port 8767. [Setup and diagnosis](local-analysis.md#gx10-recovery-and-verification)
 - [x] Analysed the local A-minor blues MP4 from `http://localhost:4200` with the default Vite proxy. The integrated browser showed upload and analysis progress, opened the generated chart in Editor, and snapped practice markers to returned beats. After reloading, Song library restored the original MP4 and the same chart.
 
+## Narrow playback chord labels
+
+- [x] Reopened the analysed blues MP4 from Song library in the integrated browser at `localhost:4200`. The old overlay collided around 0:34–0:35 at 390 CSS px and at 844 × 390 in landscape. The shared Playback and Editor overlay now reserves room for the whole active symbol, uses a shorter, steady time window for dense charts, and keeps the immediate next chord visible with a labelled cue when its timeline position cannot fit. It keeps the playhead visible above and below an active label it crosses.
+- [x] With the saved **0:28.793–0:35.991** loop at **75%**, the landscape Playback overlay followed the turnaround and the clock wrapped to **0:28.793**. Exact paused seeks in Editor displayed **E7 at 0:31.208** and **Am7 at 0:33.599**. Checked keyboard play/pause and paused seeking, diagrams on and off, resizing with the recording loaded, and desktop context. The saved chart and practice settings were left intact.
+- [x] Retested **GELLER – Initial Reaction** at 100% in 844 × 390 landscape. The immediate next chord stayed visible in the opening G → G/D → G and the Bm → G/B → C passage around 3:00.
+- [x] Added coverage for 100 ms chord changes and `Cmaj7#11/G` in touch-enabled landscape emulation. Physical phone and screen-reader checks remain open. [Verification details](ui-review.md#landscape-playback-verification)
+
 ## Later work
 
-1. **Fix remaining practice issues found in regular use.** Improve chord-label readability on narrow playback. Run physical touch and screen-reader checks and move any task-blocking finding ahead of visual polish. [Remaining review findings](ui-review.md#remaining-findings-and-coverage)
+1. **Fix remaining practice issues found in regular use.** Run physical touch and screen-reader checks and move any task-blocking finding ahead of visual polish. [Remaining review findings](ui-review.md#remaining-findings-and-coverage)
 2. **Close verification gaps for routine development.** Recheck the known TypeScript errors and CI baseline, then review dependencies and runtime upgrades in a separate change. Use the annotated benchmark recordings to validate model accuracy before broadening the corpus and analysis features.
 3. **Defer feature expansion.** Revisit YouTube playback when distributing shared charts becomes a priority. Keep lyrics, improvisation and broader analysis features behind the verified local workflow.
 
