@@ -38,6 +38,44 @@ type PracticeOptions = {
   stringGroup?: number;
 };
 
+export type NavigatorPositionChange = { time: number; firstFret: number };
+
+const wholeNeckFrets = [0, 4, 8, 12, 16, 20];
+const positionSeconds = 30;
+const shiftRest = 0.65;
+
+export function buildWholeNeckRoute(chart: readonly Chord[], duration: number, beats: readonly number[] = []) {
+  const maxStep = Math.max(0, Math.min(wholeNeckFrets.length - 1,
+    Math.floor((Math.floor(duration / positionSeconds) - 1) / 2)));
+  const ascent = wholeNeckFrets.slice(0, maxStep + 1);
+  const route = [...ascent, ...ascent.slice(0, -1).reverse()];
+  const chordChanges = navigatorChart(chart).filter(chord => chordHarmony(chord.name).root !== undefined);
+  const nearest = (times: readonly number[], target: number, tolerance: number) =>
+    times.reduce<number | undefined>((best, time) =>
+      time < duration && Math.abs(time - target) <= tolerance &&
+      (best === undefined || Math.abs(time - target) < Math.abs(best - target)) ? time : best, undefined);
+  const chordTimes = chordChanges.map(({ time }) => time);
+
+  return route.map((firstFret, index): NavigatorPositionChange => {
+    if (index === 0) return { firstFret, time: 0 };
+    const target = index * positionSeconds;
+    return { firstFret, time: nearest(chordTimes, target, 3) ?? nearest(beats, target, 1) ?? target };
+  });
+}
+
+export function buildWholeNeckLine(options: Omit<PracticeOptions, 'firstFret'>, route: readonly NavigatorPositionChange[]) {
+  return route.flatMap(({ firstFret, time }, index) => {
+    const nextShift = route[index + 1]?.time;
+    const duration = nextShift === undefined ? options.duration : nextShift - shiftRest;
+    return buildPracticeLine({
+      ...options,
+      chart: options.chart.filter(chord => chord.time >= time && chord.time < duration),
+      firstFret,
+      duration,
+    });
+  });
+}
+
 function movement(from: Position, to: Position) {
   return Math.abs(from.midi - to.midi)
     + Math.abs(from.string - to.string) * 0.75

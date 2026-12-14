@@ -526,13 +526,14 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
         } else {
           this.canvas.dataset.fingering = name;
           this.canvas.dataset.fingeringLeft = String(args[0]);
+          this.canvas.dataset.fingeringTop = String(args[1]);
         }
       }
       Reflect.apply(drawImage, this, [image, ...args]);
     };
     prototype.fillRect = function (x, y, width, height) {
-      if (this.canvas.dataset.testid === 'navigator-tab' && this.fillStyle === '#fbbf24' && width === 1 && height === 54) {
-        this.canvas.dataset.playhead = String(x);
+      if (this.canvas.dataset.testid === 'navigator-tab' && this.fillStyle === '#f8fafc' && width === 2) {
+        this.canvas.dataset.playhead = String(x + width / 2);
       }
       fillRect.call(this, x, y, width, height);
     };
@@ -553,7 +554,7 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   await page.getByRole('checkbox', { name: 'Show Navigator practice tab' }).check();
 
   const navigator = page.getByRole('region', { name: 'Navigator practice tab' });
-  await expect(navigator.getByText('Generated practice line', { exact: false })).toBeVisible();
+  await expect(navigator.getByText('Navigator', { exact: true })).toBeVisible();
   const tab = navigator.getByTestId('navigator-tab');
   await expect.poll(() => page.getByTestId('video-container').evaluate(frame => {
     const tabCanvas = frame.querySelector<HTMLCanvasElement>('[data-testid="navigator-tab"]');
@@ -598,7 +599,7 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   await expect(audio).toHaveJSProperty('playbackRate', 0.75);
   await seek(0.95);
   await audio.evaluate((element: HTMLAudioElement) => {
-    element.addEventListener('seeked', () => {
+    element.addEventListener('seeking', () => {
       element.dataset.loopedTo = element.currentTime.toFixed(2);
     }, { once: true });
   });
@@ -611,6 +612,18 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
 
   await page.getByRole('combobox', { name: 'Exercise' }).selectOption('roots');
   await expect.poll(picture).not.toBe(start);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(() => page.getByTestId('video-container').evaluate(frame => {
+    const panel = frame.querySelector('.practice-navigator');
+    const canvas = frame.querySelector<HTMLCanvasElement>('[data-testid="chord-overlay-canvas"]');
+    if (!panel || !canvas?.dataset.fingeringTop) return Infinity;
+    const canvasRect = canvas.getBoundingClientRect();
+    const imageTop = canvasRect.top + Number(canvas.dataset.fingeringTop) * canvasRect.height / canvas.height;
+    const panelRect = panel.getBoundingClientRect();
+    const scaleY = canvasRect.height / canvas.height;
+    const centeredImageTop = panelRect.top + (panelRect.height - 96 * scaleY) / 2 + (72 - 44 * 1.15) * scaleY;
+    return Math.abs(imageTop - centeredImageTop);
+  })).toBeLessThan(1);
   await page.getByRole('button', { name: 'Open tutorial recording view' }).click();
   await expect(navigator).toHaveCount(0);
 });

@@ -300,22 +300,23 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting
     ctx: CanvasRenderingContext2D,
     chord: TimelineChord,
     blockY: number,
-    blockWidth: number
+    blockWidth: number,
+    navigatorContentTop?: number
   ) => {
     const cache = diagramCache.current;
     const cached = cache.get(chord.name);
     const navigatorCenter = ctx.canvas.width - (chord.state === 'current' ? 105 : 42);
-    if (navigatorVisible) {
+    if (navigatorContentTop !== undefined) {
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#b9c1d0';
       ctx.font = '10px Inter, Roboto, Helvetica, Arial, sans-serif';
-      ctx.fillText(chord.state === 'current' ? 'Current' : 'Next', navigatorCenter, blockY - 91);
+      ctx.fillText(chord.state === 'current' ? 'Current' : 'Next', navigatorCenter, navigatorContentTop + 15);
       ctx.fillStyle = '#ffffff';
       ctx.font = '600 11px Inter, Roboto, Helvetica, Arial, sans-serif';
-      ctx.fillText(chord.name, navigatorCenter, blockY - 25, 58);
-      if (cached === null) ctx.fillText('—', navigatorCenter, blockY - 58);
+      ctx.fillText(chord.name, navigatorCenter, navigatorContentTop + 81, 58);
+      if (cached === null) ctx.fillText('—', navigatorCenter, navigatorContentTop + 48);
       ctx.restore();
     }
 
@@ -325,13 +326,14 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting
       if (cached) {
         const size = state.diagramSettings.diagramSize;
         const scale = size === 'small' ? 0.7 : size === 'large' ? 1.3 : 1;
-        const width = navigatorVisible ? 44 : presenting
+        const width = navigatorContentTop !== undefined ? 44 : presenting
           ? Math.min(blockWidth * 0.8, 55 * presentationScale)
           : Math.min(blockWidth * 0.8, 55) * scale;
         const height = width * 1.15;
         // The playhead arrow reaches 30px above the active label.
-        const center = navigatorVisible ? navigatorCenter : chord.x;
-        ctx.drawImage(cached, center - width / 2, blockY - height - 34, width, height);
+        const center = navigatorContentTop !== undefined ? navigatorCenter : chord.x;
+        const bottom = navigatorContentTop !== undefined ? navigatorContentTop + 72 : blockY - 34;
+        ctx.drawImage(cached, center - width / 2, bottom - height, width, height);
       }
       return;
     }
@@ -373,7 +375,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting
     };
 
     void load();
-  }, [chordMappingService, chordDiagramRenderer, state.diagramSettings.diagramSize, presentationScale, presenting, navigatorVisible]);
+  }, [chordMappingService, chordDiagramRenderer, state.diagramSettings.diagramSize, presentationScale, presenting]);
 
   /**
    * Renders individual chord blocks on the timeline with adaptive sizing.
@@ -418,9 +420,20 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting
       });
 
       const placedLabels = placeChordLabels(labels, canvas.width, presenting);
+      let navigatorContentTop: number | undefined;
       if (showDiagrams && navigatorVisible && placedLabels.length > 0) {
+        const navigatorRect = canvas.closest('[data-testid="video-container"]')
+          ?.querySelector('.practice-navigator')?.getBoundingClientRect();
+        const canvasRect = canvas.getBoundingClientRect();
+        const scaleY = canvasRect.height > 0 ? canvas.height / canvasRect.height : 1;
+        const navigatorTop = navigatorRect
+          ? (navigatorRect.top - canvasRect.top) * scaleY
+          : timelineBar.barY - 96;
+        const diagramPanelHeight = navigatorRect ? navigatorRect.height * scaleY : 87;
+        // The label, diagram, and chord name occupy a 96 px group including padding.
+        navigatorContentTop = navigatorTop + (diagramPanelHeight - 96) / 2;
         ctx.fillStyle = 'rgba(10, 17, 32, 0.92)';
-        drawRoundedRect(ctx, canvas.width - 138, timelineBar.barY - 96, 130, 87, 7);
+        drawRoundedRect(ctx, canvas.width - 138, navigatorTop, 130, diagramPanelHeight, 7);
         ctx.fill();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
         ctx.lineWidth = 1;
@@ -496,7 +509,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting
           }
 
           if (showDiagrams && (chord.state === 'current' || (navigatorVisible && chord.isNext))) {
-            renderChordDiagram(ctx, chord, blockY, blockWidth);
+            renderChordDiagram(ctx, chord, blockY, blockWidth, navigatorContentTop);
           }
 
           // Draw time indicator for upcoming chords
