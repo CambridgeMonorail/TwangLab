@@ -34,6 +34,46 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
   const [showNavigator, setShowNavigator] = useState(false);
   const [navigatorMode, setNavigatorMode] = useState<NavigatorMode>('connect');
   const [navigatorStart, setNavigatorStart] = useState<number>();
+  const guideAudio = useRef<{ context: AudioContext; output: GainNode }>(undefined);
+  const [guideMuted, setGuideMuted] = useState(true);
+  const [guideVolume, setGuideVolume] = useState(0.35);
+  const [guideError, setGuideError] = useState(false);
+
+  useEffect(() => () => {
+    void guideAudio.current?.context.close();
+  }, []);
+
+  const changeGuideMute = (muted: boolean) => {
+    if (muted) {
+      if (guideAudio.current) guideAudio.current.output.gain.value = 0;
+      setGuideMuted(true);
+      return;
+    }
+
+    try {
+      if (!guideAudio.current) {
+        const context = new AudioContext();
+        const output = context.createGain();
+        output.connect(context.destination);
+        guideAudio.current = { context, output };
+      }
+      const { context, output } = guideAudio.current;
+      output.gain.value = guideVolume;
+      setGuideError(false);
+      setGuideMuted(false);
+      void context.resume().catch(() => {
+        setGuideMuted(true);
+        setGuideError(true);
+      });
+    } catch {
+      setGuideError(true);
+    }
+  };
+
+  const changeGuideVolume = (volume: number) => {
+    setGuideVolume(volume);
+    if (guideAudio.current && !guideMuted) guideAudio.current.output.gain.value = volume;
+  };
 
   useEffect(() => {
     if (open) overlayRef.current?.scrollIntoView({ block: 'start' });
@@ -143,7 +183,10 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
         </table>
       </div>
       {navigatorVisible && (
-        <PracticeNavigator notes={practiceNotes} beats={state.beats} firstFret={positionStart} currentTime={state.currentTime} showFingerings={state.diagramSettings.showDiagrams} />
+        <PracticeNavigator notes={practiceNotes} beats={state.beats} firstFret={positionStart}
+          currentTime={state.currentTime} showFingerings={state.diagramSettings.showDiagrams}
+          mediaUrl={state.videoUrl} loop={state.practiceLoop}
+          guideOutput={navigatorMode === 'connect' && !guideMuted ? guideAudio.current?.output : undefined} />
       )}
     </div>
   ) : null;
@@ -248,6 +291,21 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
             </label>
           </>)}
         </div>
+
+        {showNavigator && navigatorMode === 'connect' && (
+          <div className="flex flex-wrap items-center gap-3 text-sm" role="group" aria-label="Navigator guide tone">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={guideMuted} onChange={event => changeGuideMute(event.target.checked)} />
+              Mute guide tone
+            </label>
+            <label className="flex items-center gap-2">
+              Guide volume
+              <input type="range" min={0} max={100} value={Math.round(guideVolume * 100)}
+                onChange={event => changeGuideVolume(Number(event.target.value) / 100)} />
+            </label>
+            {guideError && <span role="status">Guide audio could not start.</span>}
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
           {chordSummary('Current', current, activeHarmony)}
