@@ -7,15 +7,23 @@ export const HelpView: FC = () => {
   const sampleGenres = MUSIC_GENRES.slice(0, 5); // Show first 5 genres as examples
 
   return (
-    <div className="bg-card text-card-foreground rounded-2xl shadow-lg border border-border p-8 space-y-8">
-      <div className="bg-gradient-to-r from-accent/10 to-accent/30 border border-accent rounded-xl p-6">
-        <div className="flex items-start space-x-3">
-          <div className="flex-shrink-0">
+    <div className="bg-card text-card-foreground rounded-xl border border-border p-4 sm:p-6 space-y-6">
+      <section aria-labelledby="help-title" className="max-w-prose space-y-3">
+        <h2 id="help-title" className="font-display text-2xl font-semibold">Help</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
+          <li><strong className="text-foreground">Open a song.</strong> Choose a recording in Setup, then analyse it on the workstation or import a chord chart. Reopen saved recordings from Song library.</li>
+          <li><strong className="text-foreground">Practise a passage.</strong> In Playback, choose a speed, seek to each end to set A and B, then turn on Loop. Snap to beats when the recording has beat markers.</li>
+          <li><strong className="text-foreground">Correct a chart.</strong> In Editor, change chord names or times, then save your changes or export a JSON copy.</li>
+        </ol>
+      </section>
+      <div className="bg-gradient-to-r from-accent/10 to-accent/30 border border-accent rounded-xl p-3 sm:p-5">
+        <div className="flex items-start gap-3">
+          <div className="hidden shrink-0 sm:block">
             <svg className="w-6 h-6 text-accent-foreground mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <h3 className="text-lg font-semibold text-accent-foreground mb-3">
               JSON Chord Data Format Guide
             </h3>
@@ -29,7 +37,7 @@ export const HelpView: FC = () => {
                 Simple Format
               </h4>
               <div className="bg-card rounded-lg p-4 mb-3 border border-accent">
-                <code className="text-sm font-mono text-accent-foreground">
+                <code className="text-sm font-mono text-accent-foreground break-words">
                   {'[{"name": "C", "time": 0.5}, {"name": "Am", "time": 4.2}]'}
                 </code>
               </div>
@@ -44,7 +52,7 @@ export const HelpView: FC = () => {
                 Enhanced Format with Metadata
               </h4>
               <div className="bg-card rounded-lg p-4 mb-3 border border-accent">
-                <code className="text-sm font-mono text-accent-foreground whitespace-pre-wrap">
+                <code className="text-sm font-mono text-accent-foreground break-words whitespace-pre-wrap">
 {`{
   "metadata": {
     "songName": "My Song",
@@ -97,7 +105,7 @@ export const HelpView: FC = () => {
                 For developers and advanced users, a complete JSON Schema is available for automatic validation and IDE support.
               </p>
               <div className="bg-card rounded-lg p-3 border border-accent">
-                <code className="text-xs font-mono text-accent-foreground">
+                <code className="text-xs font-mono text-accent-foreground break-words">
                   docs/chord-data-schema.json
                 </code>
               </div>

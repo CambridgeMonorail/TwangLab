@@ -4,4 +4,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* You can add global styles to this file, and also import other style files */
+/* The file picker is transparent, so show its keyboard focus on the visible card. */
+input[type='file']:focus-visible + .twang-upload-card {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

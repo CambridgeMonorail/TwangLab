@@ -1,6 +1,8 @@
-import { FC, ChangeEvent } from 'react';
+import { FC, ChangeEvent, useState } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { formatTime } from '../utils/time';
+import { savePlaybackRate } from '../utils/songLibrary';
+import { toast } from 'sonner';
 
 export type PlaybackControlsProps = {
   className?: string;
@@ -11,7 +13,24 @@ export type PlaybackControlsProps = {
  * including play/pause, seek bar, time display, and volume control.
  */
 export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) => {
-  const { state, setIsPlaying, setCurrentTime, setVolume, setShowDiagrams } = useChordMaker();
+  const { state, setIsPlaying, seekTo, setVolume, setShowDiagrams, setPlaybackRate } = useChordMaker();
+
+  const [savingSpeed, setSavingSpeed] = useState(false);
+
+  const handlePlaybackRate = async (event: ChangeEvent<HTMLSelectElement>) => {
+    const rate = Number(event.target.value);
+    setPlaybackRate(rate);
+    if (!state.songId || !state.sourceFile) return;
+
+    setSavingSpeed(true);
+    try {
+      await savePlaybackRate(state.songId, state.sourceFile, rate);
+    } catch {
+      toast.error('Speed changed for this session. The library could not save it.');
+    } finally {
+      setSavingSpeed(false);
+    }
+  };
 
   /**
    * Handles play/pause button click
@@ -25,7 +44,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
    */
   const handleSeek = (event: ChangeEvent<HTMLInputElement>) => {
     const newTime = parseFloat(event.target.value);
-    setCurrentTime(newTime);
+    seekTo(newTime);
   };
 
   /**
@@ -50,7 +69,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
   return (
     <div
       data-testid="playback-controls"
-      className={`rounded-lg shadow-lg p-4 ${className}`}
+      className={`w-full rounded-lg p-4 ${className}`}
       style={{
         background: 'rgba(15, 23, 42, 0.95)', // Dark navy background to match the app theme
         color: '#f8fafc', // Light text color
@@ -58,7 +77,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
         border: '1px solid rgba(251, 191, 36, 0.2)', // Subtle golden border
       }}
     >
-      <div className="flex items-center space-x-4">
+      <div className="flex flex-wrap items-center gap-4">
         {/* Video controls - only show when video is loaded */}
         {state.videoUrl && (
           <>
@@ -108,21 +127,16 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
             <div className="flex-1 px-2">
               <input
                 data-testid="seek-bar"
+                aria-label="Seek recording"
+                aria-valuetext={formatTime(state.currentTime)}
+                disabled={!state.duration}
                 type="range"
                 min="0"
                 max={state.duration || 0}
                 step="0.1"
                 value={state.currentTime}
                 onChange={handleSeek}
-                className="w-full h-2 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2"
-                style={{
-                  background: `linear-gradient(to right, #fbbf24 0%, #fbbf24 ${
-                    (state.currentTime / (state.duration || 1)) * 100
-                  }%, rgba(148, 163, 184, 0.3) ${
-                    (state.currentTime / (state.duration || 1)) * 100
-                  }%, rgba(148, 163, 184, 0.3) 100%)`,
-                  focusRingColor: 'rgba(251, 191, 36, 0.4)',
-                }}
+                className="w-full h-8 cursor-pointer accent-primary focus-visible:ring-2"
               />
             </div>
 
@@ -161,13 +175,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
                 step="0.05"
                 value={state.volume}
                 onChange={handleVolumeChange}
-                className="flex-1 h-2 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2"
-                style={{
-                  background: `linear-gradient(to right, #fbbf24 0%, #fbbf24 ${
-                    state.volume * 100
-                  }%, rgba(148, 163, 184, 0.3) ${state.volume * 100}%, rgba(148, 163, 184, 0.3) 100%)`,
-                  focusRingColor: 'rgba(251, 191, 36, 0.4)',
-                }}
+                className="flex-1 h-7 cursor-pointer accent-primary focus-visible:ring-2"
                 aria-label="Volume"
               />
 
@@ -177,6 +185,23 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
               </div>
             </div>
           </>
+        )}
+
+        {state.videoUrl && (
+          <label className="flex items-center gap-2 text-sm">
+            Speed
+            <select
+              className="rounded-md border border-border bg-background px-2 py-1 text-foreground"
+              value={state.playbackRate ?? 1}
+              onChange={handlePlaybackRate}
+              disabled={savingSpeed}
+            >
+              <option value={0.5}>50%</option>
+              <option value={0.75}>75%</option>
+              <option value={0.9}>90%</option>
+              <option value={1}>100%</option>
+            </select>
+          </label>
         )}
 
         {/* Chord controls - show when chords are available */}

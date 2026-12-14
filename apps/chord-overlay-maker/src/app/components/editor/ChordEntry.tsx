@@ -54,19 +54,14 @@ export const ChordEntry: FC<ChordEntryProps> = ({
     >
       {/* Time Input */}
       <div className="flex-shrink-0">
-        <button
-          type="button"
-          onClick={handleTimeClick}
-          className="text-left"
-          disabled={!onTimeClick}
-          aria-label={`Jump to ${chord.time.toFixed(1)} seconds`}
-        >
-          <TimeInput 
-            value={chord.time}
-            onChange={handleTimeChange}
-            className="cursor-pointer"
-          />
-        </button>
+          <TimeInput value={chord.time} onChange={handleTimeChange} />
+        {onTimeClick && (
+          <button type="button" onClick={handleTimeClick}
+            className="min-h-8 rounded px-2 text-xs text-primary hover:underline focus-visible:ring-2"
+            aria-label={`Seek to ${chord.time.toFixed(3)} seconds`}>
+            Seek
+          </button>
+        )}
       </div>
 
       {/* Chord Name Input */}

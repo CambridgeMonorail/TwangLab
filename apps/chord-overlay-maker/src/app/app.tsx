@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { ChordMakerProvider, useChordMaker } from './context/ChordMakerContext';
 import { Toaster } from '@chord-overlay-maker/ui';
 import { MainLayout } from './components/MainLayout';
@@ -7,13 +6,10 @@ import { PlaybackView } from './components/PlaybackView';
 import { HelpView } from './components/HelpView';
 import { ChordsPage } from './components/chords/ChordsPage';
 import { EditorView } from './components/editor/EditorView';
-import { ChordDetectionTestPage } from './pages/ChordDetectionTestPage';
 
 function AppContent() {
   const { state, setActiveTab } = useChordMaker();
   const { activeTab, videoUrl, chords } = state;
-
-  const hasFiles = useMemo(() => !!videoUrl && chords.length > 0, [videoUrl, chords]);
 
   const renderActiveTab = () => {
     switch (activeTab) {
@@ -27,8 +23,6 @@ function AppContent() {
         return <HelpView />;
       case 'chords':
         return <ChordsPage />;
-      case 'test':
-        return <ChordDetectionTestPage />;
       default:
         return <SetupView />;
     }
@@ -38,7 +32,8 @@ function AppContent() {
     <MainLayout
       activeTab={activeTab}
       onTabChange={setActiveTab}
-      hasFiles={hasFiles}
+      canPlay={!!videoUrl}
+      canEdit={!!videoUrl && chords.length > 0}
     >
       {renderActiveTab()}
     </MainLayout>

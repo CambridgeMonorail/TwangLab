@@ -14,7 +14,7 @@ export const ChordListEditor: FC = () => {
     state, 
     setEditingChords, 
     setEditorDirty, 
-    setCurrentTime 
+    seekTo
   } = useChordMaker();
   
   const { editingChords } = state.editorState;
@@ -65,8 +65,8 @@ export const ChordListEditor: FC = () => {
   }, [editingChords, currentTime, setEditingChords, setEditorDirty]);
 
   const jumpToTime = useCallback((time: number) => {
-    setCurrentTime(time);
-  }, [setCurrentTime]);
+    seekTo(time);
+  }, [seekTo]);
 
   return (
     <Card className="h-full flex flex-col">

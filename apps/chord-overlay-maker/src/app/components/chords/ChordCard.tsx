@@ -141,7 +141,7 @@ const chordRenderQueue = new ChordRenderQueue();
 
 export type ChordCardProps = {
   chord: ChordInfo;
-  onSeek: (time: number) => void;
+  onSeek?: (time: number) => void;
 };
 
 export const ChordCard: FC<ChordCardProps> = ({ chord, onSeek }) => {
@@ -181,10 +181,6 @@ export const ChordCard: FC<ChordCardProps> = ({ chord, onSeek }) => {
     loadDiagram();
   }, [chord.name]);
 
-  const handleClick = () => {
-    onSeek(chord.firstSeenSec);
-  };
-
   const formatTime = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
@@ -192,18 +188,7 @@ export const ChordCard: FC<ChordCardProps> = ({ chord, onSeek }) => {
   };
 
   return (
-    <div 
-      className="rounded-xl shadow-sm bg-card p-4 cursor-pointer hover:shadow-md transition-shadow"
-      onClick={handleClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleClick();
-        }
-      }}
-    >
+    <div className="rounded-xl border border-border bg-card p-4">
       {/* Header */}
       <div className="text-xl font-bold mb-3 text-center text-foreground font-display">
         {chord.name}
@@ -218,8 +203,7 @@ export const ChordCard: FC<ChordCardProps> = ({ chord, onSeek }) => {
         ) : hasError ? (
           <div className="w-[120px] h-[140px] bg-muted border border-border rounded flex items-center justify-center">
             <div className="text-xs text-muted-foreground text-center font-sans">
-              Diagram<br />unavailable<br />
-              <span className="text-xs opacity-70">(safety limit)</span>
+              Diagram unavailable
             </div>
           </div>
         ) : svgDiagram ? (
@@ -239,6 +223,15 @@ export const ChordCard: FC<ChordCardProps> = ({ chord, onSeek }) => {
       {/* Stats */}
       <div className="text-sm text-muted-foreground text-center font-sans">
         First at {formatTime(chord.firstSeenSec)} • ×{chord.occurrences}
+        {onSeek && (
+          <div className="mt-2">
+            <button type="button" className="min-h-8 rounded px-2 text-primary hover:underline focus-visible:ring-2"
+              aria-label={`Seek to ${chord.name} at ${formatTime(chord.firstSeenSec)}`}
+              onClick={() => onSeek(chord.firstSeenSec)}>
+              Seek to {formatTime(chord.firstSeenSec)}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

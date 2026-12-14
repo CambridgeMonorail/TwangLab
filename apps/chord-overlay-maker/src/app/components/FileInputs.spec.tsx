@@ -21,7 +21,7 @@ describe('SetupView', () => {
     const input = getByLabelText('Song File (Audio/Video)') as HTMLInputElement;
     expect(input).toBeTruthy();
     expect(input.type).toBe('file');
-    expect(input.accept).toBe('video/mp4,video/webm,video/ogg,video/mov,video/quicktime,video/*');
+    expect(input.accept.split(',')).toEqual(expect.arrayContaining(['video/*', 'audio/*']));
   });
 
   it('should have accessible chord data input', () => {

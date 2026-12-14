@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 
 import App from './app';
@@ -24,4 +24,31 @@ describe('App', () => {
       getByText('Strum. Sing. Boom! Twang it, Wang it… That\'s TwangerWang!')
     ).toBeTruthy();
   });
+
+  it.each([
+    ['song.wav', 'audio/wav'],
+    ['song.mp4', 'video/mp4'],
+  ])('opens the chord editor after analysing %s', async (filename, type) => {
+    const fetchAnalysis = vi.fn()
+      .mockResolvedValueOnce(Response.json({ id: 'job' }, { status: 202 }))
+      .mockResolvedValueOnce(Response.json({
+        status: 'complete',
+        chart: { chords: [{ name: 'Dm', time: 0.1 }] },
+      }));
+    vi.stubGlobal('fetch', fetchAnalysis);
+    try {
+      const { getByLabelText, getByRole, findByRole } = render(
+        <BrowserRouter><App /></BrowserRouter>
+      );
+      const file = new File(['media'], filename, { type });
+      fireEvent.change(getByLabelText('Song File (Audio/Video)'), { target: { files: [file] } });
+      fireEvent.click(getByRole('button', { name: 'Analyse chords' }));
+
+      expect(await findByRole('heading', { name: 'Chord Editor' })).toBeInTheDocument();
+      expect(getByRole('combobox', { name: 'Chord 1 name' })).toHaveValue('Dm');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
 });

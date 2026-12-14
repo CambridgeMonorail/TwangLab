@@ -64,7 +64,7 @@ export const SongTitleDisplay: FC = () => {
     return (
       <div
         data-testid="song-metadata-overlay"
-        className="absolute top-2 left-2 z-30 rounded-lg font-sans min-w-[260px] max-w-md whitespace-normal break-words px-4 py-2"
+        className="absolute top-2 left-2 z-30 rounded-lg font-sans max-w-[calc(100%-1rem)] sm:max-w-md whitespace-normal break-words px-4 py-2"
         style={{
           fontFamily: 'Inter, Roboto, Helvetica, Arial, sans-serif',
           padding: '10px',
@@ -85,7 +85,7 @@ export const SongTitleDisplay: FC = () => {
         {secondLine && (
           <div
             data-testid="song-info-line"
-            className="text-lg font-bold leading-tight"
+            className="text-sm sm:text-lg font-bold leading-tight"
           >
             {secondLine}
           </div>

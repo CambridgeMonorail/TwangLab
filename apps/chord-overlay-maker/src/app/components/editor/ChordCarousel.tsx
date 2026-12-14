@@ -14,7 +14,7 @@ export const ChordCarousel: FC = () => {
     state, 
     setEditingChords, 
     setEditorDirty, 
-    setCurrentTime 
+    seekTo
   } = useChordMaker();
   
   const { editingChords } = state.editorState;
@@ -86,8 +86,8 @@ export const ChordCarousel: FC = () => {
   }, [editingChords, currentTime, setEditingChords, setEditorDirty]);
 
   const jumpToTime = useCallback((time: number) => {
-    setCurrentTime(time);
-  }, [setCurrentTime]);
+    seekTo(time);
+  }, [seekTo]);
 
   const scrollLeft = useCallback(() => {
     if (scrollContainerRef.current) {
