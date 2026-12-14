@@ -21,12 +21,20 @@ describe('Navigator practice lines', () => {
       expect(chordHarmony(target.chord).triad).toContain(target.pitch);
     }
     const connectors = notes.filter(note => !note.target);
-    expect(connectors.map(note => note.time)).toEqual([1, 1.5]);
+    expect(connectors.map(note => note.time)).toEqual([0.7]);
     expect(connectors.every(note => scale.has(note.pitch))).toBe(true);
     expect(notes.every(note => note.fret >= 0 && note.fret <= 4)).toBe(true);
     expect(notes[0].pitch).toBe(5);
     expect(scale.has(notes[0].pitch)).toBe(false);
     expect(notes.some(note => note.time >= 4 && note.time < 5)).toBe(false);
+  });
+
+  it('leaves space after the opening pickup and answers with two later pickups', () => {
+    const notes = buildPracticeLine({
+      ...options, mode: 'connect', beats: [0.75, 3.2, 3.6],
+      chart: [{ name: 'F', time: 0 }, { name: 'G', time: 2 }, { name: 'C', time: 4 }],
+    });
+    expect(notes.filter(note => !note.target).map(note => note.time)).toEqual([0.75, 3.2, 3.6]);
   });
 
   it('offers root and triad patterns within the selected position and strings', () => {

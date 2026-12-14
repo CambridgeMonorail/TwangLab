@@ -41,7 +41,7 @@ function bestPosition(positions: Position[], score: (position: Position) => numb
 }
 
 function placePickup(preferred: number, minimum: number, maximum: number, beats: readonly number[]) {
-  let closest = preferred;
+  let closest = Math.min(maximum, Math.max(minimum, preferred));
   let distance = 0.13;
   for (const beat of beats) {
     if (beat > maximum) break;
@@ -100,7 +100,8 @@ export function buildPracticeLine({ chart, scale, firstFret, mode, duration, bea
       }
     } else if (mode === 'connect' && next?.position) {
       const destination = next.position;
-      const fractions = span >= 1.35 ? [0.46, 0.74] : [0.58];
+      // Leave space after the opening idea, then answer with a later pickup.
+      const fractions = index % 2 === 0 ? [0.35] : span >= 1.35 ? [0.58, 0.82] : [0.72];
       let from = chord.position;
       let lastTime = chord.time;
       for (const fraction of fractions) {

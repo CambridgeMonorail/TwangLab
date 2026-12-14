@@ -83,6 +83,14 @@ Use **Speed** to practise at 50%, 75% or 90%, or return to 100%. The player uses
 
 The library saves the markers, loop on/off setting, and playback speed with the song. Wait for **Saved** before reloading. If a save fails, your current settings still work and you can retry the write. Use **Loop** to turn repetition off while keeping the markers, or **Clear loop** to remove them.
 
+## Practise with Navigator
+
+1. Open a recording with a chord chart and switch to **Playback**.
+2. Select **Show practice fretboard**, then enable **Show Navigator practice tab**.
+3. Choose **Connect chords**, **Follow roots**, or **Follow triads** and play along with the scrolling guitar tab. Gold notes mark chord targets. **Connect chords** adds pentatonic pickups and alternates sparser passages with later pickups into the next chord.
+
+Navigator follows the recording when you seek or change playback speed. Use A/B looping to repeat the same passage. [Navigator roadmap](docs/navigator-incremental-roadmap.md)
+
 ## 📁 Project Structure
 
 ```text

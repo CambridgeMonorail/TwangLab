@@ -152,7 +152,7 @@ Revisit when we start distributing chord JSON to people who may only have the pu
 
 - [x] Add a standard-tuning practice fretboard above the chord strip in Playback, with CAGED, triad and pentatonic views. Highlight current and upcoming chord tones, including tones outside the selected scale. [Landscape verification](ui-review.md#landscape-practice-fretboard)
 - [x] Add deterministic root, triad and connecting exercises in the scrolling Navigator practice tab. The tab follows the recording clock and stays within the exercise position. [Navigator verification](ui-review.md#navigator-practice-tab)
-- [ ] Add nearest-note voice leading, connecting phrases and guided and free improvisation. Verify chord-tone resolution, key changes and reproducibility from a saved seed.
+- [ ] Evolve Navigator through independent releases, beginning with starting-register selection and audible evaluation. [Incremental roadmap](navigator-incremental-roadmap.md) · [Full Navigator 2.0 brief](navigator-2-brief.md)
 
 ## Progress log
 
