@@ -1,5 +1,8 @@
 import type { PracticeLoop } from '../types/state';
 
+// Fired on the media element only when playback completes a practice loop.
+export const loopWrapEvent = 'practice-loop-wrap';
+
 export function readBeatTimes(value: unknown): number[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const beats = value.filter((beat): beat is number =>

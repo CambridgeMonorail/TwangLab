@@ -1,7 +1,7 @@
 import { usePlaybackTime } from '../context/playbackClock';
 import { chordsAt } from '../utils/timeline';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PracticeNavigator } from './PracticeNavigator';
+import { PracticeNavigator, type AnswerTab } from './PracticeNavigator';
 import {
   buildPracticeLine, buildWholeNeckLine, buildWholeNeckRoute, navigatorPositionWidth,
   navigatorRegisters, type NavigatorMode,
@@ -36,10 +36,13 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
   const [rangeStart, setRangeStart] = useState(0);
   const [firstString, setFirstString] = useState(3);
   const [inversion, setInversion] = useState(0);
+  const [showPentatonic, setShowPentatonic] = useState(false);
   const [showDegrees, setShowDegrees] = useState(false);
   const [showNavigator, setShowNavigator] = useState(false);
   const [navigatorMode, setNavigatorMode] = useState<NavigatorMode>('connect');
   const [navigatorStart, setNavigatorStart] = useState<number | 'whole-neck'>();
+  const [offbeats, setOffbeats] = useState(false);
+  const [answerTab, setAnswerTab] = useState<AnswerTab>('off');
   const guideAudio = useRef<{ context: AudioContext; output: GainNode }>(undefined);
   const [guideMuted, setGuideMuted] = useState(true);
   const [guideVolume, setGuideVolume] = useState(0.35);
@@ -107,6 +110,7 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
     ? triadVoicings(activeHarmony.triad, firstString, inversion, firstFret, lastFret)
     : [];
 
+  const scaleVisible = view === 'Pentatonic' || showPentatonic;
   const navigatorVisible = enabled && open && showNavigator;
   const fixedStart = typeof navigatorStart === 'number' ? navigatorStart
     : view === 'CAGED' ? Math.min(...shapeFrets) : rangeStart;
@@ -117,9 +121,9 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
   const practiceNotes = useMemo(() => {
     if (!navigatorVisible) return [];
     const options = { chart, scale, mode: navigatorMode, duration: state.duration,
-      beats: state.beats, stringGroup: navigatorStrings };
+      beats: state.beats, stringGroup: navigatorStrings, offbeats };
     return route ? buildWholeNeckLine(options, route) : buildPracticeLine({ ...options, firstFret: fixedStart });
-  }, [navigatorVisible, chart, scale, fixedStart, navigatorMode, state.duration, state.beats, navigatorStrings, route]);
+  }, [navigatorVisible, chart, scale, fixedStart, navigatorMode, state.duration, state.beats, navigatorStrings, route, offbeats]);
   const nextShiftIndex = route?.findIndex(shift => shift.time > currentTime) ?? -1;
   const positionStart = route?.[nextShiftIndex === -1 ? route.length - 1 : nextShiftIndex - 1]?.firstFret ?? fixedStart;
   const nextShift = route?.[nextShiftIndex];
@@ -171,7 +175,8 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
                     const upcoming = nextHarmony.tones.get(pitch);
                     const inShape = view === 'CAGED' ? caged[string] === fret
                       : voicings.some(voicing => voicing[string - firstString] === fret);
-                    const visible = active || upcoming || inShape || (view === 'Pentatonic' && degree);
+                    const scaleString = view !== 'Triads' || (string >= firstString && string < firstString + 3);
+                    const visible = active || upcoming || inShape || (scaleVisible && scaleString && degree);
                     const outside = (active || upcoming) && !degree;
                     const note = active?.name ?? upcoming?.name ?? noteNames[pitch];
                     const triadDegree = view === 'Triads' && inShape && active ? triadDegrees[active.role] : undefined;
@@ -185,7 +190,7 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
                           <span className="practice-neck-note" data-current={Boolean(active)}
                             data-next={Boolean(upcoming)} data-voicing={inShape} title={description}>
                             <span aria-hidden="true">
-                              {view === 'Pentatonic' && showDegrees && degree ? degree : note}{outside ? '*' : ''}
+                              {scaleVisible && showDegrees && degree ? degree : note}{outside ? '*' : ''}
                               {triadDegree && <sup className="ml-0.5 font-normal">{triadDegree}</sup>}
                             </span>
                             <span className="sr-only">{description}</span>
@@ -205,6 +210,7 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
           currentTime={currentTime} showFingerings={state.diagramSettings.showDiagrams}
           nextShift={nextShift}
           loop={state.practiceLoop}
+          answerTab={navigatorMode === 'connect' ? answerTab : 'off'}
           guideOutput={navigatorMode === 'connect' && !guideMuted ? guideAudio.current?.output : undefined} />
       )}
     </div>
@@ -282,7 +288,13 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
               </label>
             </>
           )}
-          {view === 'Pentatonic' && (
+          {view !== 'Pentatonic' && (
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={showPentatonic} onChange={event => setShowPentatonic(event.target.checked)} />
+              Show pentatonic notes
+            </label>
+          )}
+          {scaleVisible && (
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={showDegrees} onChange={event => setShowDegrees(event.target.checked)} />
               Show scale degrees
@@ -331,6 +343,27 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
               <input type="range" min={0} max={100} value={Math.round(guideVolume * 100)}
                 onChange={event => changeGuideVolume(Number(event.target.value) / 100)} />
             </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={offbeats} onChange={event => setOffbeats(event.target.checked)} />
+              Offbeat pickups
+            </label>
+            <label className="flex items-center gap-2">
+              Call and response
+              <select className={selectClass} value={answerTab}
+                onChange={event => setAnswerTab(event.target.value as AnswerTab)}>
+                <option value="off">Off</option>
+                <option value="full">Answer with full tab</option>
+                <option value="targets">Answer with targets</option>
+                <option value="ear">Answer by ear</option>
+              </select>
+            </label>
+            {answerTab !== 'off' && (
+              <p className="basis-full text-muted-foreground">
+                {state.practiceLoop?.enabled ? 'Alternate passes. The guide tone rests on your turn.'
+                  : 'Set A and B, then turn on Loop to take turns with Navigator.'}
+                {guideMuted && ' Clear Mute guide tone to hear the call.'}
+              </p>
+            )}
             {guideError && <span role="status">Guide audio could not start.</span>}
           </div>
         )}

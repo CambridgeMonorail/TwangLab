@@ -1,11 +1,18 @@
 
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { HelpView } from './HelpView';
 
 describe('HelpView', () => {
-  it('should render successfully', () => {
-    const { baseElement } = render(<HelpView />);
-    expect(baseElement).toBeTruthy();
+  it('explains how to combine triads and scale notes without opening the JSON reference', () => {
+    const { getByText } = render(<HelpView />);
+    const topic = getByText('Connect triads with pentatonic notes');
+    expect(topic.closest('details')).not.toHaveAttribute('open');
+    fireEvent.click(topic);
+    expect(topic.closest('details')).toHaveAttribute('open');
+    const lesson = getByText(/pick three adjacent strings/);
+    expect(lesson).toBeVisible();
+    expect(lesson).toHaveTextContent('Show pentatonic notes');
+    expect(getByText('Simple Format')).not.toBeVisible();
   });
 
   it('should display JSON format guide', () => {

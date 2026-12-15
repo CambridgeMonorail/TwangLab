@@ -31,6 +31,7 @@ type PracticeOptions = {
   duration: number;
   beats?: readonly number[];
   stringGroup?: number;
+  offbeats?: boolean;
 };
 
 export type NavigatorPositionChange = { time: number; firstFret: number };
@@ -161,11 +162,14 @@ function varyOpeningPhrase(
   return notes;
 }
 
-export function buildPracticeLine({ chart, scale, firstFret, mode, duration, beats = [], stringGroup }: PracticeOptions) {
+export function buildPracticeLine({ chart, scale, firstFret, mode, duration, beats = [], stringGroup, offbeats }: PracticeOptions) {
   const notes: PracticeNote[] = [];
   const positions = practicePositions(firstFret, stringGroup);
   const chords = chart.filter(({ time }) => time >= 0 && time < duration);
   const beatGrid = [...beats].sort((a, b) => a - b);
+  const pickupGrid = offbeats
+    ? beatGrid.slice(1).map((beat, i) => (beatGrid[i] + beat) / 2)
+    : beatGrid;
   const connecting = positions.filter(position => scale.has(position.pitch));
 
   let previous: Position | undefined;
@@ -211,6 +215,8 @@ export function buildPracticeLine({ chart, scale, firstFret, mode, duration, bea
       const destination = next.position;
       // Leave space after the opening idea, then answer with a later pickup.
       const fractions = index % 2 === 0 ? [0.35] : span >= 1.35 ? [0.58, 0.82] : [0.72];
+      // Keep pitch selection identical. Without a nearby beat pair use a four-beat subdivision.
+      const timing = offbeats ? (fractions.length === 2 ? [0.625, 0.875] : [index % 2 ? 0.875 : 0.375]) : fractions;
       let from = chord.position;
       let lastTime = chord.time;
       for (const [step, fraction] of fractions.entries()) {
@@ -226,7 +232,7 @@ export function buildPracticeLine({ chart, scale, firstFret, mode, duration, bea
           Math.abs(position.midi - desiredMidi) * 2 + movement(prior, position) + movement(position, destination)
         );
         if (note) {
-          const time = placePickup(chord.time + span * fraction, lastTime + 0.19, end - 0.19, beatGrid);
+          const time = placePickup(chord.time + span * timing[step], lastTime + 0.19, end - 0.19, pickupGrid);
           notes.push({ ...note, time, target: false });
           from = note;
           lastTime = time;

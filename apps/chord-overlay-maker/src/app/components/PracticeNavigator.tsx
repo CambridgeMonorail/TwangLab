@@ -1,5 +1,6 @@
 import { firstAfter } from '../utils/timeline';
-import { useEffect, useRef } from 'react';
+import { loopWrapEvent } from '../utils/beatLoop';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   navigatorPlayheadX, navigatorPositionWidth, navigatorScrollSpeed, type NavigatorPositionChange, type PracticeNote,
 } from '../utils/practiceNavigator';
@@ -8,7 +9,10 @@ import { watchMediaFrames } from '../utils/mediaFrames';
 import { startNavigatorGuide } from '../utils/navigatorGuide';
 import type { PracticeLoop } from '../types/state';
 
+export type AnswerTab = 'off' | 'full' | 'targets' | 'ear';
+
 type PracticeNavigatorProps = {
+  answerTab: AnswerTab;
   notes: readonly PracticeNote[];
   beats?: readonly number[];
   firstFret: number;
@@ -22,17 +26,32 @@ type PracticeNavigatorProps = {
 const strings = ['e', 'B', 'G', 'D', 'A', 'E'];
 
 export function PracticeNavigator({
-  notes, beats, firstFret, nextShift, currentTime, showFingerings, guideOutput, loop,
+  notes: line, answerTab, beats, firstFret, nextShift, currentTime, showFingerings, guideOutput, loop,
 }: PracticeNavigatorProps) {
   const { media, frame: videoFrame, setNavigatorPanel } = usePlaybackSurface();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const alternating = answerTab !== 'off' && loop?.enabled;
+  const [answering, setAnswering] = useState(false);
+  useLayoutEffect(() => {
+    setAnswering(false);
+    if (!alternating || !media) return;
+    const advance = () => setAnswering(previous => !previous);
+    media.addEventListener(loopWrapEvent, advance);
+    return () => media.removeEventListener(loopWrapEvent, advance);
+  }, [alternating, media, loop?.start, loop?.end]);
+
+  const notes = useMemo(() => {
+    if (answering && answerTab === 'ear') return [];
+    if (answering && answerTab === 'targets') return line.filter(note => note.target);
+    return line;
+  }, [answering, answerTab, line]);
   const upcoming = notes.find(note => note.time >= currentTime - 0.08);
   const showShift = nextShift !== undefined && nextShift.time - currentTime <= 4;
 
-  useEffect(() => {
-    if (!guideOutput || !media) return;
+  useLayoutEffect(() => {
+    if (!guideOutput || !media || answering) return;
     return startNavigatorGuide(media, guideOutput, notes, loop);
-  }, [guideOutput, loop, media, notes]);
+  }, [guideOutput, loop, media, notes, answering]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -157,9 +176,11 @@ export function PracticeNavigator({
   return (
     <section ref={setNavigatorPanel} className={`practice-navigator${showFingerings ? ' practice-navigator-with-fingerings' : ''}`} aria-label="Navigator practice tab">
       <div className="practice-navigator-heading">
-        <strong>Navigator</strong>
+        {alternating
+          ? <strong role="status" className="practice-turn">{answering ? 'Your turn' : 'Call'}</strong>
+          : <strong>Navigator</strong>}
         <span className="practice-navigator-position">
-          Frets {firstFret}–{firstFret + navigatorPositionWidth - 1}<span> · Gold targets</span>
+          Frets {firstFret}–{firstFret + navigatorPositionWidth - 1}{notes.length > 0 && <span> · Gold targets</span>}
         </span>
         <span className="practice-navigator-shift" role="status">
           {showShift && <>Next · Frets {nextShift.firstFret}–{nextShift.firstFret + navigatorPositionWidth - 1}</>}
