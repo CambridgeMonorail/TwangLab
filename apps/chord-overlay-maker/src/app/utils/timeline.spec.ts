@@ -1,4 +1,4 @@
-import { analyzeChordDensity, calculateOptimalTimelineWindow, createTimelineConfig } from './timeline';
+import { chordsAt, visibleChords, analyzeChordDensity, calculateOptimalTimelineWindow, createTimelineConfig } from './timeline';
 import type { Chord, SongMetadata } from '../types/data';
 
 describe('Timeline Utilities', () => {
@@ -143,4 +143,30 @@ describe('Timeline Utilities', () => {
       expect(margin).toBeGreaterThan(20);
     });
   });
+});
+
+describe('playback chord selection', () => {
+  const chart = [{ name: 'C', time: 1 }, { name: 'F', time: 1.023 }, { name: 'G', time: 4 }];
+  it.each([0, 1, 1.022, 1.023, 5])('keeps all views on the same chord at %s seconds', time => {
+    const { current, next } = chordsAt(chart, time);
+    expect(current).toBe(chart.filter(chord => chord.time <= time).at(-1));
+    expect(next).toBe(chart.find(chord => chord.time > time));
+    for (const mode of [
+      { anchorCurrent: false, hidePast: false },
+      { anchorCurrent: true, hidePast: false },
+      { anchorCurrent: true, hidePast: true },
+    ]) {
+      const labels = visibleChords(chart, time, { ...mode, width: 320, playheadX: 100, pixelsPerSecond: 90 });
+      expect(labels.find(label => label.state === 'current')?.name).toBe(current?.name);
+      expect(labels.find(label => label.isNext)?.name).toBe(next?.name);
+    }
+  });
+});
+
+it('keeps the active and next cues across long gaps and includes the exact left edge', () => {
+  const chart = [0, 10, 11, 12, 15, 100, 101].map(time => ({ time, name: 'C' }));
+  const layout = { width: 200, playheadX: 100, pixelsPerSecond: 100, anchorCurrent: false, hidePast: false };
+  expect(visibleChords(chart, 11, layout).map(chord => chord.time)).toEqual([10, 11, 12]);
+  expect(visibleChords(chart, 80, layout).map(chord => chord.time)).toEqual([15, 100]);
+  expect(visibleChords(chart, 200, layout).map(chord => chord.time)).toEqual([101]);
 });

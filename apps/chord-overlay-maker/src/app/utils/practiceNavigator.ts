@@ -9,11 +9,6 @@ export function navigatorScrollSpeed(frameWidth: number) {
   return Math.max(68, frameWidth / 6.2);
 }
 
-export function navigatorChart(chart: readonly Chord[]) {
-  const chordsByTime = new Map(chart.filter(chord => chord.name.trim()).map(chord => [chord.time, chord]));
-  return [...chordsByTime.values()].sort((a, b) => a.time - b.time);
-}
-
 export type NavigatorMode = 'connect' | 'roots' | 'triads';
 
 export const navigatorRegisters = [
@@ -49,7 +44,7 @@ export function buildWholeNeckRoute(chart: readonly Chord[], duration: number, b
     Math.floor((Math.floor(duration / positionSeconds) - 1) / 2)));
   const ascent = wholeNeckFrets.slice(0, maxStep + 1);
   const route = [...ascent, ...ascent.slice(0, -1).reverse()];
-  const chordChanges = navigatorChart(chart).filter(chord => chordHarmony(chord.name).root !== undefined);
+  const chordChanges = chart.filter(chord => chordHarmony(chord.name).root !== undefined);
   const nearest = (times: readonly number[], target: number, tolerance: number) =>
     times.reduce<number | undefined>((best, time) =>
       time < duration && Math.abs(time - target) <= tolerance &&
@@ -68,7 +63,7 @@ export function buildWholeNeckLine(options: Omit<PracticeOptions, 'firstFret'>, 
   return route.flatMap(({ firstFret, time }, index) => {
     const nextShift = route[index + 1]?.time;
     const duration = nextShift === undefined ? options.duration : nextShift - shiftRest;
-    const chart = navigatorChart(options.chart.filter(chord => chord.time >= time && chord.time < duration));
+    const chart = options.chart.filter(chord => chord.time >= time && chord.time < duration);
     const notes = buildPracticeLine({
       ...options,
       chart,
@@ -169,7 +164,7 @@ function varyOpeningPhrase(
 export function buildPracticeLine({ chart, scale, firstFret, mode, duration, beats = [], stringGroup }: PracticeOptions) {
   const notes: PracticeNote[] = [];
   const positions = practicePositions(firstFret, stringGroup);
-  const chords = navigatorChart(chart).filter(({ time }) => time >= 0 && time < duration);
+  const chords = chart.filter(({ time }) => time >= 0 && time < duration);
   const beatGrid = [...beats].sort((a, b) => a - b);
   const connecting = positions.filter(position => scale.has(position.pitch));
 

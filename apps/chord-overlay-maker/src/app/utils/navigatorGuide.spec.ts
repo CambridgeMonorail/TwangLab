@@ -39,6 +39,18 @@ function setup(loop?: { start: number; end: number; enabled: boolean }) {
 afterEach(() => vi.useRealTimers());
 
 describe('Navigator guide playback', () => {
+  it('stops the old media guide and ignores play events after disposal', () => {
+    const { media, emit, createOscillator, dispose } = setup();
+    media.paused = false;
+    emit('playing');
+    const voice = createOscillator.mock.results[0].value;
+    dispose();
+    expect(voice.disconnect).toHaveBeenCalled();
+    emit('playing');
+    vi.advanceTimersByTime(100);
+    expect(createOscillator).toHaveBeenCalledTimes(1);
+  });
+
   it('uses playback time and pitch, cancels pending notes on pause and skips past notes after seeking', () => {
     const { media, emit, audio, createOscillator, dispose } = setup();
     expect(createOscillator).not.toHaveBeenCalled();

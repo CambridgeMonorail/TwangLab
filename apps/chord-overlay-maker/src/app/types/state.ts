@@ -21,12 +21,12 @@ export interface AppState {
   practiceLoop?: PracticeLoop;
   playbackRate?: number;
   beats?: number[];
+  chartSource?: 'analysis' | 'import' | 'correction';
   latestAnalysis?: ChordData;
   sourceFile?: File; // Selected media for optional local analysis
   chords: Chord[]; // Array of chord data parsed from the input file
   metadata: SongMetadata | null; // Optional song metadata
   seekRequest?: { time: number };
-  currentTime: number; // Current video playback time in seconds
   duration: number; // Total video duration in seconds
   isPlaying: boolean; // Whether the video is currently playing
   volume: number; // Video volume (0-1)

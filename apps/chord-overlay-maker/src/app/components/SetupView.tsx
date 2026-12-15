@@ -1,42 +1,44 @@
 import { FC, ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { Button } from '@chord-overlay-maker/ui';
-import { Chord, SongMetadata } from '../types';
-import { listSavedSongs, preferredSongChart, saveSongAnalysis, type SavedSong } from '../utils/songLibrary';
+import { decodeChart } from '../utils/validation';
+import { listSavedSongs, saveSongAnalysis, type SavedSong } from '../utils/songLibrary';
 import { toast } from 'sonner';
-import { readBeatTimes } from '../utils/beatLoop';
-
-async function readAnalysisResponse(response: Response) {
-  if (!response.headers.get('content-type')?.includes('application/json')) {
-    throw new Error('The analysis workstation is unavailable. You can still play the file or import a chart.');
-  }
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error ?? 'Chord analysis failed.');
-  return data;
-}
+import { requestAnalysis } from '../utils/requestAnalysis';
 
 export const SetupView: FC = () => {
-  const { state, setVideoUrl, setChords, setMetadata, setActiveTab, openSavedSong, applyAnalysis } = useChordMaker();
+  const { state, setVideoUrl, importChart, setActiveTab, openSavedSong, applyAnalysis } = useChordMaker();
   const [savedSongs, setSavedSongs] = useState<SavedSong[]>([]);
   const [libraryError, setLibraryError] = useState('');
   const [chartError, setChartError] = useState('');
+  const chartReader = useRef<FileReader | null>(null);
   const analysisRequest = useRef<AbortController | null>(null);
   const [analysisStatus, setAnalysisStatus] = useState('');
   const [isAnalysing, setIsAnalysing] = useState(false);
   const canAnalyse = /\.(mp4|mp3|wav|flac|ogg)$/i.test(state.sourceFile?.name ?? '');
 
-  useEffect(() => () => analysisRequest.current?.abort(), []);
+  useEffect(() => () => {
+    analysisRequest.current?.abort();
+    chartReader.current?.abort();
+  }, []);
 
   useEffect(() => {
     let active = true;
     listSavedSongs().then(
-      songs => { if (active) setSavedSongs(songs); },
+      ({ songs, warnings }) => {
+        if (!active) return;
+        setSavedSongs(songs);
+        setLibraryError(warnings.join(' '));
+      },
       () => { if (active) setLibraryError('The local song library is unavailable in this browser.'); },
     );
     return () => { active = false; };
   }, []);
 
-  const resetAnalysis = () => {
+  const cancelPendingInput = () => {
+    chartReader.current?.abort();
+    chartReader.current = null;
+    setChartError('');
     analysisRequest.current?.abort();
     analysisRequest.current = null;
     setIsAnalysing(false);
@@ -46,60 +48,30 @@ export const SetupView: FC = () => {
   const analyseAudio = async () => {
     const { sourceFile: file, songId } = state;
     if (!file || !songId || analysisRequest.current) return;
+    cancelPendingInput();
     const controller = new AbortController();
     const { signal } = controller;
     analysisRequest.current = controller;
     setIsAnalysing(true);
     setAnalysisStatus('Uploading recording…');
 
-    try {
-      const response = await fetch('/api/chord-analysis', {
-        method: 'POST',
-        headers: { 'X-Audio-Filename': encodeURIComponent(file.name) },
-        body: file,
-        signal,
-      });
-      const job = await readAnalysisResponse(response);
+    const timeout = setTimeout(() => {
       if (signal.aborted) return;
-      if (typeof job.id !== 'string') throw new Error('The workstation did not return an analysis job.');
-      setAnalysisStatus('Waiting for the workstation…');
+      controller.abort();
+      setAnalysisStatus('Analysis took too long. Try a shorter recording.');
+    }, 11 * 60 * 1000);
 
-      const deadline = Date.now() + 11 * 60 * 1000;
-      while (!signal.aborted && Date.now() < deadline) {
-        const result = await readAnalysisResponse(await fetch(
-          `/api/chord-analysis/${encodeURIComponent(job.id)}`, { signal },
-        ));
+    try {
+      const { chart, beats } = await requestAnalysis(file, signal, setAnalysisStatus);
+      clearTimeout(timeout);
+      if (signal.aborted) return;
+      try {
+        await saveSongAnalysis(songId, file, chart, beats);
+      } catch {
         if (signal.aborted) return;
-        if (result.status === 'failed') {
-          throw new Error(typeof result.error === 'string' ? result.error : 'Chord analysis failed.');
-        }
-        if (result.status === 'complete') {
-          const chart = parseJsonChordData(JSON.stringify(result.chart));
-          const beats = readBeatTimes(result.beats);
-          try {
-            const saved = await saveSongAnalysis(songId, file, chart, beats);
-            if (signal.aborted) return;
-            applyAnalysis(songId, preferredSongChart(saved) ?? chart, chart, saved.beats);
-          } catch {
-            if (signal.aborted) return;
-            toast.error('Could not save to the local library. Export the chart to keep it.');
-            const currentChart = state.chords.length > 0
-              ? { chords: state.chords, metadata: state.metadata ?? undefined }
-              : chart;
-            applyAnalysis(songId, preferredSongChart({ correction: currentChart, analysis: chart }) ?? currentChart, chart, beats);
-          }
-          return;
-        }
-        if (result.status === 'extracting') {
-          setAnalysisStatus('Extracting audio on the workstation…');
-        } else if (result.status === 'analysing') {
-          setAnalysisStatus('Analysing chords on the workstation…');
-        } else {
-          throw new Error('The workstation returned an unknown job status.');
-        }
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        toast.error('Could not save to the local library. Export the chart to keep it.');
       }
-      if (!signal.aborted) throw new Error('Analysis took too long. Try a shorter recording.');
+      if (!signal.aborted) applyAnalysis(songId, chart, beats);
     } catch (error) {
       if (!signal.aborted) {
         setAnalysisStatus(error instanceof Error && error.name !== 'TypeError'
@@ -107,6 +79,7 @@ export const SetupView: FC = () => {
           : 'Could not reach the analysis workstation. You can still play the file or import a chart.');
       }
     } finally {
+      clearTimeout(timeout);
       if (analysisRequest.current === controller) {
         analysisRequest.current = null;
         setIsAnalysing(false);
@@ -115,7 +88,7 @@ export const SetupView: FC = () => {
   };
 
   const reopenSong = (song: SavedSong) => {
-    resetAnalysis();
+    cancelPendingInput();
     const url = URL.createObjectURL(song.media);
     if (state.videoUrl?.startsWith('blob:')) URL.revokeObjectURL(state.videoUrl);
     openSavedSong(url, song);
@@ -126,13 +99,6 @@ export const SetupView: FC = () => {
     if (!file) {
       return;
     }
-    
-    console.log('📁 Selected song file:', {
-      name: file.name,
-      size: file.size,
-      type: file.type,
-      lastModified: file.lastModified
-    });
     
     // VALIDATION: Check if it's a video or audio file (NOT JSON - that goes in the chord data input)
     const isVideoFile = file.type.startsWith('video/') || /\.(mp4|webm|mov|ogg|avi|mkv)$/i.test(file.name);
@@ -151,16 +117,9 @@ export const SetupView: FC = () => {
     }
     
     try {
-      // CLEANUP: Remove previous blob URL if it exists
-      if (state.videoUrl && state.videoUrl.startsWith('blob:')) {
-        console.log('🗑️ Cleaning up previous video blob URL');
-        URL.revokeObjectURL(state.videoUrl);
-      }
-      
-      // CREATE: URL for video/audio playback
       const videoUrl = URL.createObjectURL(file);
-      console.log('✅ Created song file URL:', videoUrl);
-      resetAnalysis();
+      if (state.sourceFile) cancelPendingInput();
+      if (state.videoUrl?.startsWith('blob:')) URL.revokeObjectURL(state.videoUrl);
       setVideoUrl(videoUrl, file);
       
     } catch (error) {
@@ -183,21 +142,18 @@ export const SetupView: FC = () => {
       return;
     }
     
-    setChartError('');
-    resetAnalysis();
+    cancelPendingInput();
     const reader = new FileReader();
+    chartReader.current = reader;
     reader.onload = (e) => {
-      const content = e.target?.result as string;
-      if (!content) {
+      const content = e.target?.result;
+      if (typeof content !== 'string' || !content) {
         setChartError('Could not read the chord chart.');
         return;
       }
       try {
-        const result = parseJsonChordData(content);
-        console.log('🎵 Parsed chord data from JSON file:', result);
-        setChords(result.chords);
-        console.log('📊 Setting metadata from JSON file:', result.metadata);
-        setMetadata(result.metadata || null);
+        const result = decodeChart(JSON.parse(content));
+        importChart(result);
       } catch (error) {
         console.error('Error parsing chord data:', error);
         setChartError(`Could not import the chord chart. ${error instanceof Error ? error.message : ''}`);
@@ -207,121 +163,6 @@ export const SetupView: FC = () => {
       setChartError('Could not read the chord chart.');
     };
     reader.readAsText(file);
-  };
-
-  const validateMetadata = (metadata: unknown): SongMetadata => {
-    if (!metadata || typeof metadata !== 'object') {
-      throw new Error('Metadata must be an object');
-    }
-    const meta = metadata as Record<string, unknown>;
-    const validated: SongMetadata = {};
-    if (meta.songName !== undefined) {
-      if (typeof meta.songName !== 'string') {
-        throw new Error('songName must be a string');
-      }
-      if (meta.songName.length > 100) {
-        throw new Error('songName must be 100 characters or less');
-      }
-      validated.songName = meta.songName;
-    }
-    if (meta.bandName !== undefined) {
-      if (typeof meta.bandName !== 'string') {
-        throw new Error('bandName must be a string');
-      }
-      if (meta.bandName.length > 100) {
-        throw new Error('bandName must be 100 characters or less');
-      }
-      validated.bandName = meta.bandName;
-    }
-    if (meta.key !== undefined) {
-      if (typeof meta.key !== 'string') {
-        throw new Error('key must be a string');
-      }
-      const keyPattern = /^[A-G][#b]?\s*(major|minor|m)?$/i;
-      if (!keyPattern.test(meta.key.trim())) {
-        throw new Error('key must be a valid musical key (e.g., "C", "Am", "G major")');
-      }
-      validated.key = meta.key;
-    }
-    if (meta.bpm !== undefined) {
-      if (typeof meta.bpm !== 'number') {
-        throw new Error('bpm must be a number');
-      }
-      if (meta.bpm < 60 || meta.bpm > 200) {
-        throw new Error('bpm must be between 60 and 200');
-      }
-      validated.bpm = meta.bpm;
-    }
-    if (meta.genre !== undefined) {
-      if (typeof meta.genre !== 'string') {
-        throw new Error('genre must be a string');
-      }
-      if (meta.genre.length > 50) {
-        throw new Error('genre must be 50 characters or less');
-      }
-      validated.genre = meta.genre;
-    }
-    return validated;
-  };
-
-  const parseJsonChordData = (content: string): { chords: Chord[]; metadata?: SongMetadata } => {
-    try {
-      console.log('🔍 Raw file content (first 500 chars):', content.substring(0, 500));
-      const jsonData = JSON.parse(content);
-      if (Array.isArray(jsonData)) {
-        return { chords: parseChordArray(jsonData) };
-      }
-      if (jsonData && typeof jsonData === 'object') {
-        let chords: Chord[];
-        let metadata: SongMetadata | undefined;
-        if (jsonData.metadata && jsonData.chords) {
-          if (!Array.isArray(jsonData.chords)) {
-            throw new Error('Enhanced format with metadata must contain a "chords" array');
-          }
-          console.log('🔍 Raw metadata from JSON:', jsonData.metadata);
-          metadata = validateMetadata(jsonData.metadata);
-          console.log('✅ Validated metadata:', metadata);
-          chords = parseChordArray(jsonData.chords);
-        }
-        else if (jsonData.chords) {
-          if (!Array.isArray(jsonData.chords)) {
-            throw new Error('Enhanced format must contain a "chords" array');
-          }
-          const { chords: chordsArray, ...rootMetadata } = jsonData;
-          if (Object.keys(rootMetadata).length > 0) {
-            metadata = validateMetadata(rootMetadata);
-          }
-          chords = parseChordArray(chordsArray);
-        }
-        else {
-          throw new Error('Object format must contain a "chords" property');
-        }
-        return { chords, metadata };
-      }
-      throw new Error('JSON file must contain either an array of chord objects or an object with "chords" property');
-    } catch (error) {
-      if (error instanceof SyntaxError) {
-        throw new Error('Invalid JSON format. Please check your file syntax.');
-      }
-      throw error;
-    }
-  };
-
-  const parseChordArray = (chordArray: unknown[]): Chord[] => {
-    const chords: Chord[] = chordArray.map((item, index) => {
-      if (typeof item !== 'object' || item === null) {
-        throw new Error(`Invalid chord object at index ${index}`);
-      }
-      const chordItem = item as Record<string, unknown>;
-      if (typeof chordItem.name !== 'string' || typeof chordItem.time !== 'number') {
-        throw new Error(`Invalid chord format at index ${index}. Expected: {name: string, time: number}`);
-      }
-      return {
-        name: chordItem.name,
-        time: chordItem.time
-      };
-    });
-    return chords.sort((a, b) => a.time - b.time);
   };
 
   const songLibrary = (

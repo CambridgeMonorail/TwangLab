@@ -58,3 +58,58 @@ python3 scripts/analyze_audio.py recording.wav \
 Bring the generated JSON back to the browser machine. In **Setup**, select the matching recording under **Song File** and the JSON under **Chord Data**. Open **Editor** to adjust the labels or timing, use **Save Changes** to apply edits to the loaded chart, and **Export JSON** to keep the corrected chart for future sessions. Choose a fresh output filename for any new analysis run.
 
 The adapter exports the current chart format with chord names and start times in seconds. It carries confirmed inversions as slash chords and uses `N.C.` for intervals without a chord. The web chart format carries neither beat intervals nor model provenance. The broader analysis schema and job interface are tracked in the [roadmap](roadmap.md).
+
+## Verified GX10 release · 15 December 2026
+
+The listener on GX10 loopback port 8767 runs the three Python modules from
+`92d5c6f` under `~/chord-analysis/releases/92d5c6f`. The model uses
+`~/.venvs/chord-overlay-analysis/bin/chordotomy`. This release uses the
+existing machine's Python 3.12 packages and shared model weights. See
+`environment.txt` in the release directory for installed versions.
+Check `~/chord-analysis-8767.log` for job failures. The process was started
+with nohup and needs a manual restart after a reboot.
+
+On the GX10, check the listener before restarting. Run the following start
+command only if the port is free.
+
+```sh
+ss -ltnp | grep ':8767 '
+cd "$HOME/chord-analysis/releases/92d5c6f"
+nohup python3 -B -u analysis_server.py --port 8767 \
+  --chordotomy "$HOME/.venvs/chord-overlay-analysis/bin/chordotomy" \
+  </dev/null >>"$HOME/chord-analysis-8767.log" 2>&1 &
+echo $! >live.pid
+```
+
+For rollback, first confirm that the PID in `live.pid` owns the listener
+and no upload, worker or result retrieval is in progress. Stopping the
+service clears in-memory results. Stop only that PID. Restart from
+`~/chord-analysis/releases/70d4e19` using the previous release's
+`analysis_server.py`, `analyze_audio.py` and `pitch_evidence.py`.
+Use the start command above with the rollback directory. Before promotion,
+the previous release successfully served a probe on a temporary port.
+
+Release `92d5c6f` uses `pitch_evidence.py` with `analysis_server.py` and
+`analyze_audio.py`. Install all three together. Eligible recordings share
+one FFmpeg mono decode for sevenths, thirds, [suspended resolutions](model-evaluation.md#suspended-resolutions),
+inversions, strums and boundary checks.
+The note check has a 15-second budget inside the existing job deadline.
+If decoding fails, the original qualities remain.
+
+### Live regression check
+
+With the tunnel open and a local production preview on port 4300, run
+the following from the Mac checkout. Use an idle workstation because
+the service has a single job slot.
+
+```sh
+CHORD_TEST_WORKSTATION=1 pnpm test:e2e workstation.spec.ts --project=chromium --workers=1 --retries=0 --trace=off
+```
+
+The test sends an invalid WAV, then a synthetic 12-second progression.
+It checks for the final C, saves a correction, reruns analysis, checks the
+ending again, reloads the library and starts playback. No personal recording or saved browser profile is required.
+A passing run verifies job recovery and editing. Evaluate model accuracy
+separately against annotated charts. A status response and a passing
+Python package check alone cannot confirm that the shared neural weights
+under `share/lv-chordia/cache_data` are installed.

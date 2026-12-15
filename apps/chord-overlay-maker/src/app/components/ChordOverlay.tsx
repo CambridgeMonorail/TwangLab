@@ -1,8 +1,9 @@
 import { FC, useRef, useEffect, useCallback, useMemo, useState } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
-import { navigatorChart, navigatorPlayheadX, navigatorScrollSpeed } from '../utils/practiceNavigator';
+import { navigatorPlayheadX, navigatorScrollSpeed } from '../utils/practiceNavigator';
+import { watchMediaFrames } from '../utils/mediaFrames';
 import { placeChordLabels } from '../utils/chordLabelLayout';
-import { createTimelineConfig, type TimelineConfig } from '../utils/timeline';
+import { createTimelineConfig, visibleChords, type TimelineChord } from '../utils/timeline';
 import { ChordMappingService, ChordDiagramRenderer } from '@chord-overlay-maker/utils';
 
 const DIAGRAM_CACHE_LIMIT = 12;
@@ -10,30 +11,22 @@ const DIAGRAM_CACHE_LIMIT = 12;
 const debugOverlay = import.meta.env.DEV && import.meta.env.VITE_DEBUG_OVERLAY === '1';
 
 export type ChordOverlayProps = {
+  media: HTMLMediaElement | null;
+  frame: HTMLDivElement | null;
+  navigatorPanel: HTMLElement | null;
   className?: string;
   presenting?: boolean;
   navigatorVisible?: boolean;
-};
-
-type TimelineChord = {
-  name: string;
-  time: number;
-  x: number;
-  state: 'past' | 'current' | 'upcoming';
-  timeUntil: number;
-  isNext: boolean;
-  visible: boolean;
 };
 
 /**
  * ChordOverlay component renders dynamic chord information over the video using HTML5 Canvas.
  * It synchronizes with the video playback to display the current chord prominently and upcoming chords as preview.
  */
-export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting = false, navigatorVisible = false }) => {
+export const ChordOverlay: FC<ChordOverlayProps> = ({ media, frame, navigatorPanel, className = '', presenting = false, navigatorVisible = false }) => {
   if (debugOverlay) console.debug('🚀 ChordOverlay component mounting/rendering');
   
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationFrameRef = useRef<number | null>(null);
   const { state } = useChordMaker();
   const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
   
@@ -46,184 +39,10 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting
   const chordMappingService = useMemo(() => new ChordMappingService(), []);
   const chordDiagramRenderer = useMemo(() => new ChordDiagramRenderer(), []);
 
-  // Debug logging to see what's happening with the chord data
-  useEffect(() => {
-    try {
-      if (debugOverlay) console.debug('🎵 ChordOverlay state debug START');
-      if (debugOverlay) console.debug('🎵 ChordOverlay state debug:', {
-        hasChords: state.chords.length > 0,
-        chordsCount: state.chords.length,
-        firstFewChords: state.chords.slice(0, 3),
-        hasVideoDimensions: !!state.videoDimensions,
-        videoDimensions: state.videoDimensions,
-        currentTime: state.currentTime,
-        isPlaying: state.isPlaying
-      });
-      if (debugOverlay) console.debug('🎵 ChordOverlay state debug END');
-    } catch (error) {
-      console.error('💥 Error in ChordOverlay state debug:', error);
-    }
-  }, [state.chords, state.videoDimensions, state.currentTime, state.isPlaying]);
-
-  // Calculate adaptive timeline configuration
-  const timelineConfig = useMemo((): TimelineConfig | null => {
-    try {
-      if (debugOverlay) console.debug('📐 Timeline config calculation START');
-      
-      if (state.chords.length === 0) {
-        if (debugOverlay) console.debug('🚫 Timeline config null because no chords available');
-        return null;
-      }
-
-      // Don't create config if canvas has no dimensions yet
-      if (canvasDimensions.width === 0 || canvasDimensions.height === 0) {
-        if (debugOverlay) console.debug('🚫 Timeline config null because canvas has no dimensions:', {
-          width: canvasDimensions.width,
-          height: canvasDimensions.height
-        });
-        return null;
-      }
-
-      if (debugOverlay) console.debug('✅ Creating timeline config with canvas dimensions:', {
-        width: canvasDimensions.width,
-        height: canvasDimensions.height,
-        chordsLength: state.chords.length
-      });
-
-      const config = createTimelineConfig(canvasDimensions.width, state.chords, state.metadata || undefined);
-      if (debugOverlay) console.debug('📐 Timeline config calculation END - SUCCESS');
-      return config;
-    } catch (error) {
-      console.error('💥 Error in timelineConfig calculation:', error);
-      return null;
-    }
+  const timelineConfig = useMemo(() => {
+    if (!state.chords.length || !canvasDimensions.width || !canvasDimensions.height) return null;
+    return createTimelineConfig(canvasDimensions.width, state.chords, state.metadata ?? undefined);
   }, [state.chords, state.metadata, canvasDimensions]);
-
-  // Debug the timeline configuration
-  useEffect(() => {
-    if (timelineConfig) {
-      if (debugOverlay) console.debug('📐 Timeline config:', timelineConfig);
-    } else {
-      if (debugOverlay) console.debug('❌ Timeline config is null', {
-        hasCanvas: !!canvasRef.current,
-        canvasWidth: canvasRef.current?.width,
-        hasChords: state.chords.length > 0,
-        chordsLength: state.chords.length
-      });
-    }
-  }, [timelineConfig, state.chords]);
-
-
-  const timelineChart = useMemo(
-    () => navigatorVisible ? navigatorChart(state.chords) : state.chords,
-    [navigatorVisible, state.chords],
-  );
-
-  /**
-   * Gets all chords with their positions using adaptive timeline scaling.
-   * Returns chords with calculated screen positions based on time.
-   */
-  const getTimelineChords = useCallback((playheadX: number): TimelineChord[] => {
-    try {
-      if (debugOverlay) console.debug('🎼 getTimelineChords START');
-      
-      if (state.chords.length === 0 || !timelineConfig) {
-        if (debugOverlay) console.debug('🚫 getTimelineChords early return:', {
-          hasChords: state.chords.length > 0,
-          hasTimelineConfig: !!timelineConfig
-        });
-        return [];
-      }
-
-      const canvas = canvasRef.current;
-      if (!canvas) {
-        if (debugOverlay) console.debug('🚫 getTimelineChords no canvas');
-        return [];
-      }
-
-      if (debugOverlay) console.debug('🎼 Processing chords, canvas size:', {
-        canvasWidth: canvas.width,
-        canvasHeight: canvas.height,
-        chordsCount: state.chords.length
-      });
-
-      // Read the media clock when the user follows the fixed playhead in real time.
-      const usesFixedAnchor = presenting || navigatorVisible;
-      const media = usesFixedAnchor
-        ? canvas.parentElement?.querySelector<HTMLMediaElement>('video, audio')
-        : null;
-      const time = media?.currentTime ?? state.currentTime;
-      let current = timelineChart.find(chord => chord.name && chord.time <= time);
-      let next = timelineChart.find(chord => chord.name && chord.time > time);
-      for (const chord of timelineChart) {
-        if (!chord.name) continue;
-        if (current && chord.time > current.time && chord.time <= time) current = chord;
-        if (next && chord.time < next.time && chord.time > time) next = chord;
-      }
-
-      // Calculate positions for all chords relative to current time
-      const pixelsPerSecond = navigatorVisible ? navigatorScrollSpeed(canvas.width) : timelineConfig.pixelsPerSecond;
-      const candidates = presenting
-        ? timelineChart.filter(chord => chord === current || (chord.name && chord.time > time))
-        : timelineChart;
-      const timelineChords = candidates.map((chord, index) => {
-        try {
-          if (debugOverlay) console.debug(`🎵 Processing chord ${index}:`, chord);
-          
-          // Skip chords without names
-          if (!chord?.name) {
-            if (debugOverlay) console.debug(`⚠️ Skipping chord ${index} - no name`);
-            return null;
-          }
-          
-          const timeDiff = chord.time - time;
-          const x = usesFixedAnchor && chord === current
-            ? playheadX
-            : playheadX + timeDiff * pixelsPerSecond;
-
-          // Determine chord state
-          let chordState: 'past' | 'current' | 'upcoming';
-          if (chord.time <= time) {
-            chordState = current === chord ? 'current' : 'past';
-          } else {
-            chordState = 'upcoming';
-          }
-
-          const result = {
-            name: chord.name,
-            time: chord.time,
-            x,
-            state: chordState,
-            timeUntil: chord.time - time,
-            isNext: chord === next,
-            visible: chordState === 'current' || chord === next || (x >= 0 && x <= canvas.width)
-          };
-          
-          if (debugOverlay) console.debug(`✅ Processed chord ${index}:`, result);
-          return result;
-        } catch (error) {
-          console.error(`💥 Error processing chord ${index}:`, error);
-          return null;
-        }
-      }).filter((chord): chord is TimelineChord => chord !== null && chord.visible);
-      
-      if (debugOverlay) console.debug('🎼 getTimelineChords result:', {
-        totalChords: state.chords.length,
-        visibleChords: timelineChords.length,
-        currentTime: time,
-        playheadX,
-        pixelsPerSecond,
-        canvasWidth: canvas.width,
-        firstFewVisible: timelineChords.slice(0, 3)
-      });
-      
-      if (debugOverlay) console.debug('🎼 getTimelineChords END - SUCCESS');
-      return timelineChords;
-    } catch (error) {
-      console.error('💥 Error in getTimelineChords:', error);
-      return [];
-    }
-  }, [state.chords, state.currentTime, timelineConfig, timelineChart, presenting, navigatorVisible]);
 
   /**
    * Helper function to draw rounded rectangles (for browser compatibility)
@@ -390,7 +209,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting
       const canvas = canvasRef.current;
       if (!canvas || !timelineConfig) {
         if (debugOverlay) console.debug('🚫 renderTimelineChords early return - no canvas or config');
-        return;
+        return false;
       }
 
       const nextFont = `600 ${10 * presentationScale}px Inter, Roboto, Helvetica, Arial, sans-serif`;
@@ -422,8 +241,7 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting
       const placedLabels = placeChordLabels(labels, canvas.width, presenting);
       let navigatorContentTop: number | undefined;
       if (showDiagrams && navigatorVisible && placedLabels.length > 0) {
-        const navigatorRect = canvas.closest('[data-testid="video-container"]')
-          ?.querySelector('.practice-navigator')?.getBoundingClientRect();
+        const navigatorRect = navigatorPanel?.getBoundingClientRect();
         const canvasRect = canvas.getBoundingClientRect();
         const scaleY = canvasRect.height > 0 ? canvas.height / canvasRect.height : 1;
         const navigatorTop = navigatorRect
@@ -538,89 +356,29 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting
       );
     } catch (error) {
       console.error('💥 Error in renderTimelineChords:', error);
+      return false;
     }
-  }, [timelineConfig, showDiagrams, state.diagramSettings.diagramSize, renderChordDiagram, presentationScale, presenting, navigatorVisible]);
+  }, [timelineConfig, showDiagrams, state.diagramSettings.diagramSize, renderChordDiagram, presentationScale, presenting, navigatorVisible, navigatorPanel]);
 
-  /**
-   * Main timeline rendering function that combines all timeline elements.
-   */
-  const renderTimeline = useCallback((ctx: CanvasRenderingContext2D) => {
-    try {
-      if (debugOverlay) console.debug('🎨 renderTimeline START');
-      
-      const canvas = canvasRef.current;
-      if (!canvas) {
-        if (debugOverlay) console.debug('🚫 renderTimeline: no canvas');
-        return;
-      }
-
-      if (debugOverlay) console.debug('🎨 renderTimeline called:', {
-        canvasWidth: canvas.width,
-        canvasHeight: canvas.height
-      });
-
-      // Clear the canvas
-      if (debugOverlay) console.debug('🧹 Clearing canvas');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Get timeline data
-      if (debugOverlay) console.debug('📊 Getting timeline chords');
-      const playheadX = presenting
-        ? Math.min(canvas.width / 2, Math.max(canvas.width * 0.1, 46 * presentationScale))
-        : navigatorVisible ? navigatorPlayheadX(canvas.width) : canvas.width / 2;
-      const timelineChords = getTimelineChords(playheadX);
-
-      // Render timeline components
-      if (debugOverlay) console.debug('🎨 Rendering timeline bar');
-      const timelineBar = renderTimelineBar(ctx);
-      if (timelineBar) {
-        if (debugOverlay) console.debug('📊 Rendering timeline bar and chords:', {
-          timelineBar,
-          chordsToRender: timelineChords.length
-        });
-        const activeLabelAtPlayhead = renderTimelineChords(ctx, timelineChords, timelineBar, playheadX);
-        if (debugOverlay) console.debug('🎯 Rendering playhead');
-        renderPlayhead(ctx, timelineBar, playheadX, Boolean(activeLabelAtPlayhead));
-      } else {
-        if (debugOverlay) console.debug('🚫 No timeline bar rendered');
-      }
-      
-      if (debugOverlay) console.debug('🎨 renderTimeline END - SUCCESS');
-    } catch (error) {
-      console.error('💥 Error in renderTimeline:', error);
-    }
-  }, [getTimelineChords, renderTimelineBar, renderTimelineChords, renderPlayhead, presenting, presentationScale, navigatorVisible]);
-
-  /**
-   * Main rendering loop that runs on each animation frame.
-   */
-  const renderLoop = useCallback(() => {
-    try {
-      if (debugOverlay) console.debug('🔄 renderLoop START');
-      
-      const canvas = canvasRef.current;
-      if (!canvas) {
-        if (debugOverlay) console.debug('🚫 renderLoop: no canvas');
-        return;
-      }
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        if (debugOverlay) console.debug('🚫 renderLoop: no context');
-        return;
-      }
-
-      if (debugOverlay) console.debug('🎨 Calling renderTimeline from renderLoop');
-      renderTimeline(ctx);
-
-      // Continue the animation loop
-      if (debugOverlay) console.debug('🔄 Scheduling next animation frame');
-      animationFrameRef.current = requestAnimationFrame(renderLoop);
-      if (debugOverlay) console.debug('🔄 renderLoop END');
-    } catch (error) {
-      console.error('💥 Error in renderLoop:', error);
-    }
-  }, [renderTimeline]);
+  const renderTimeline = useCallback((ctx: CanvasRenderingContext2D, time: number) => {
+    const { width, height } = ctx.canvas;
+    ctx.clearRect(0, 0, width, height);
+    if (!timelineConfig) return;
+    const playheadX = presenting
+      ? Math.min(width / 2, Math.max(width * 0.1, 46 * presentationScale))
+      : navigatorVisible ? navigatorPlayheadX(width) : width / 2;
+    const chords = visibleChords(state.chords, time, {
+      width, playheadX,
+      anchorCurrent: presenting || navigatorVisible,
+      hidePast: presenting,
+      pixelsPerSecond: navigatorVisible ? navigatorScrollSpeed(width) : timelineConfig.pixelsPerSecond,
+    });
+    const bar = renderTimelineBar(ctx);
+    if (!bar) return;
+    const covered = renderTimelineChords(ctx, chords, bar, playheadX);
+    renderPlayhead(ctx, bar, playheadX, covered);
+  }, [state.chords, timelineConfig, renderTimelineBar, renderTimelineChords, renderPlayhead,
+    presenting, presentationScale, navigatorVisible]);
 
   useEffect(() => {
     const cache = diagramCache.current;
@@ -630,204 +388,30 @@ export const ChordOverlay: FC<ChordOverlayProps> = ({ className = '', presenting
     };
   }, []);
 
-  // Match the canvas to the displayed media or its container.
   useEffect(() => {
-    try {
-      if (debugOverlay) console.debug('📐 Canvas sizing effect START');
-      
-      const canvas = canvasRef.current;
-      if (!canvas) {
-        if (debugOverlay) console.debug('🚫 Canvas sizing effect: no canvas ref');
-        return;
-      }
+    if (!frame) return;
+    const resize = () => setCanvasDimensions({ width: frame.clientWidth, height: frame.clientHeight });
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [frame]);
 
-      // Function to update canvas size to match the video's displayed size or container
-      const updateCanvasSize = () => {
-        try {
-          if (debugOverlay) console.debug('📐 updateCanvasSize START');
-          
-          // First try to get the video element to match its display size
-          const videoElement = document.querySelector('[data-testid="video-player"]') as HTMLVideoElement;
-          let displayWidth: number;
-          let displayHeight: number;
-
-          if (videoElement) {
-            if (debugOverlay) console.debug('📺 Found video element, using its dimensions');
-            // Use video element dimensions if available
-            const rect = videoElement.getBoundingClientRect();
-            displayWidth = Math.floor(rect.width);
-            displayHeight = Math.floor(rect.height);
-            if (debugOverlay) console.debug('📺 Video element dimensions:', { displayWidth, displayHeight });
-          } else {
-            if (debugOverlay) console.debug('📦 No video element, trying container');
-            // Fallback to video container dimensions if no video element (e.g., no video loaded)
-            const containerElement = document.querySelector('[data-testid="video-container"]') as HTMLElement;
-            if (containerElement) {
-              if (debugOverlay) console.debug('📦 Found container element');
-              const rect = containerElement.getBoundingClientRect();
-              displayWidth = Math.floor(rect.width);
-              displayHeight = Math.floor(rect.height);
-              if (debugOverlay) console.debug('📦 Container dimensions:', { displayWidth, displayHeight });
-            } else {
-              if (debugOverlay) console.debug('🏗️ No container, trying canvas parent');
-              // Final fallback to canvas parent dimensions
-              const parent = canvas.parentElement;
-              if (parent) {
-                const rect = parent.getBoundingClientRect();
-                displayWidth = Math.floor(rect.width);
-                displayHeight = Math.floor(rect.height);
-                if (debugOverlay) console.debug('🏗️ Parent dimensions:', { displayWidth, displayHeight });
-              } else {
-                if (debugOverlay) console.debug('🎯 Using default dimensions');
-                // If all else fails, use a reasonable default
-                displayWidth = 800;
-                displayHeight = 450; // 16:9 aspect ratio
-              }
-            }
-          }
-
-          // Only update if dimensions are reasonable
-          if (displayWidth > 0 && displayHeight > 0) {
-            if (debugOverlay) console.debug('✅ Setting canvas dimensions:', { displayWidth, displayHeight });
-            canvas.width = displayWidth;
-            canvas.height = displayHeight;
-
-            // Update canvas dimensions state immediately after setting canvas size
-            setCanvasDimensions({ width: displayWidth, height: displayHeight });
-
-            if (debugOverlay) console.debug('📐 Canvas size updated:', {
-              width: displayWidth,
-              height: displayHeight,
-              source: videoElement ? 'video-element' : 'container-fallback'
-            });
-          } else {
-            console.warn('⚠️ Invalid canvas dimensions:', { displayWidth, displayHeight });
-          }
-          
-          if (debugOverlay) console.debug('📐 updateCanvasSize END');
-        } catch (error) {
-          console.error('💥 Error in updateCanvasSize:', error);
-        }
-      };
-
-      // Initial size update
-      if (debugOverlay) console.debug('📐 Running initial canvas size update');
-      updateCanvasSize();
-
-      // Update size when window resizes
-      const handleResize = () => {
-        if (debugOverlay) console.debug('📐 Window resize detected, updating canvas size');
-        updateCanvasSize();
-      };
-      window.addEventListener('resize', handleResize);
-
-      // Use ResizeObserver if available for more precise updates
-      let resizeObserver: ResizeObserver | null = null;
-      const videoElement = document.querySelector('[data-testid="video-player"]') as HTMLVideoElement;
-      const containerElement = document.querySelector('[data-testid="video-container"]') as HTMLElement;
-      const observeTarget = videoElement || containerElement;
-      
-      if (observeTarget && window.ResizeObserver) {
-        if (debugOverlay) console.debug('👁️ Setting up ResizeObserver for:', observeTarget);
-        resizeObserver = new ResizeObserver(() => {
-          if (debugOverlay) console.debug('👁️ ResizeObserver triggered, updating canvas size');
-          updateCanvasSize();
-        });
-        resizeObserver.observe(observeTarget);
-      }
-
-      if (debugOverlay) console.debug('📐 Canvas sizing effect setup complete');
-
-      return () => {
-        if (debugOverlay) console.debug('📐 Canvas sizing effect cleanup');
-        window.removeEventListener('resize', handleResize);
-        if (resizeObserver) {
-          resizeObserver.disconnect();
-        }
-      };
-    } catch (error) {
-      console.error('💥 Error in canvas sizing effect:', error);
-    }
-  }, []); // Remove dependency to ensure this runs immediately when component mounts
-
-
-  // Effect to start/stop the rendering loop based on video playback or chord availability
   useEffect(() => {
-    try {
-      if (debugOverlay) console.debug('🔄 Rendering loop effect START');
-      if (debugOverlay) console.debug('🔄 Rendering conditions:', {
-        hasChords: state.chords.length > 0,
-        chordsCount: state.chords.length,
-        canvasWidth: canvasDimensions.width,
-        canvasHeight: canvasDimensions.height,
-        isPlaying: state.isPlaying
-      });
-      
-      // Render if we have chords and canvas dimensions, regardless of video state
-      if (state.chords.length > 0 && canvasDimensions.width > 0 && canvasDimensions.height > 0) {
-        if (debugOverlay) console.debug('✅ Conditions met for rendering');
-        
-        if (state.isPlaying) {
-          if (debugOverlay) console.debug('▶️ Video is playing, starting continuous rendering loop');
-          // Start the continuous rendering loop when playing
-          renderLoop();
-        } else {
-          if (debugOverlay) console.debug('⏸️ Video is paused, stopping loop and rendering single frame');
-          // Stop the rendering loop when paused
-          if (animationFrameRef.current) {
-            cancelAnimationFrame(animationFrameRef.current);
-            animationFrameRef.current = null;
-          }
-          
-          // Render one frame to show current state when paused
-          const canvas = canvasRef.current;
-          const ctx = canvas?.getContext('2d');
-          if (canvas && ctx) {
-            if (debugOverlay) console.debug('🎨 Rendering single frame while paused');
-            renderTimeline(ctx);
-          } else {
-            if (debugOverlay) console.debug('🚫 No canvas or context for single frame render');
-          }
-        }
-      } else {
-        if (debugOverlay) console.debug('🚫 Conditions not met for rendering, stopping any active loop');
-        // Stop rendering if no chords or no canvas dimensions
-        if (animationFrameRef.current) {
-          cancelAnimationFrame(animationFrameRef.current);
-          animationFrameRef.current = null;
-        }
-      }
+    if (!media || !timelineConfig) return;
+    const context = canvasRef.current?.getContext('2d');
+    if (!context) return;
+    return watchMediaFrames(media, time => renderTimeline(context, time));
+  }, [media, timelineConfig, renderTimeline, diagramRevision]);
 
-      // Cleanup function
-      return () => {
-        if (debugOverlay) console.debug('🧹 Rendering loop effect cleanup');
-        if (animationFrameRef.current) {
-          cancelAnimationFrame(animationFrameRef.current);
-          animationFrameRef.current = null;
-        }
-      };
-    } catch (error) {
-      console.error('💥 Error in rendering loop effect:', error);
-    }
-  }, [state.isPlaying, state.chords.length, canvasDimensions, renderLoop, renderTimeline, diagramRevision]);
+  if (!state.chords.length) return null;
 
-  if (debugOverlay) console.debug('🎯 ChordOverlay render decision:', {
-    hasVideoDimensions: !!state.videoDimensions,
-    hasChords: state.chords.length > 0,
-    shouldRender: !(!state.videoDimensions && state.chords.length === 0)
-  });
-
-  if (!state.videoDimensions && state.chords.length === 0) {
-    if (debugOverlay) console.debug('🚫 ChordOverlay returning null - no video dimensions and no chords');
-    // Only hide the overlay if we have neither video nor chords
-    return null;
-  }
-
-  if (debugOverlay) console.debug('✅ ChordOverlay rendering canvas element');
   return (
     <canvas
       data-testid="chord-overlay-canvas"
       ref={canvasRef}
+      width={canvasDimensions.width}
+      height={canvasDimensions.height}
       className={`absolute top-0 left-0 w-full h-full pointer-events-none z-20 ${className}`}
     />
   );

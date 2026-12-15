@@ -1,7 +1,10 @@
+import { firstAfter } from '../utils/timeline';
 import { useEffect, useRef } from 'react';
 import {
   navigatorPlayheadX, navigatorPositionWidth, navigatorScrollSpeed, type NavigatorPositionChange, type PracticeNote,
 } from '../utils/practiceNavigator';
+import { usePlaybackSurface } from './PlaybackSurface';
+import { watchMediaFrames } from '../utils/mediaFrames';
 import { startNavigatorGuide } from '../utils/navigatorGuide';
 import type { PracticeLoop } from '../types/state';
 
@@ -14,32 +17,27 @@ type PracticeNavigatorProps = {
   showFingerings: boolean;
   guideOutput?: GainNode;
   loop?: PracticeLoop;
-  mediaUrl: string | null;
 };
 
 const strings = ['e', 'B', 'G', 'D', 'A', 'E'];
 
 export function PracticeNavigator({
-  notes, beats, firstFret, nextShift, currentTime, showFingerings, guideOutput, loop, mediaUrl,
+  notes, beats, firstFret, nextShift, currentTime, showFingerings, guideOutput, loop,
 }: PracticeNavigatorProps) {
+  const { media, frame: videoFrame, setNavigatorPanel } = usePlaybackSurface();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const upcoming = notes.find(note => note.time >= currentTime - 0.08);
   const showShift = nextShift !== undefined && nextShift.time - currentTime <= 4;
 
   useEffect(() => {
-    if (!guideOutput || !mediaUrl) return;
-    const media = canvasRef.current?.closest('[data-testid="video-container"]')
-      ?.querySelector<HTMLMediaElement>('video, audio');
-    if (media) return startNavigatorGuide(media, guideOutput, notes, loop);
-  }, [guideOutput, loop, mediaUrl, notes]);
+    if (!guideOutput || !media) return;
+    return startNavigatorGuide(media, guideOutput, notes, loop);
+  }, [guideOutput, loop, media, notes]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d');
-    const videoFrame = canvas?.closest<HTMLElement>('[data-testid="video-container"]');
-    const media = videoFrame?.querySelector<HTMLMediaElement>('video, audio');
     if (!canvas || !context || !videoFrame || !media) return;
-    let frame = 0;
     let width = 0;
     let height = 0;
     let playhead = 0;
@@ -52,9 +50,8 @@ export function PracticeNavigator({
       nextByString[note.string] = note.time;
     }
 
-    const paint = () => {
+    const paint = (time: number) => {
       if (!width || !height) return;
-      const time = media.currentTime;
       const leftEdge = 24;
       const topString = height < 100 ? 19 : 23;
       const rowSpacing = (height - topString - 9) / (strings.length - 1);
@@ -81,8 +78,11 @@ export function PracticeNavigator({
       const gridTop = topString - 6;
       const gridHeight = height - gridTop - 2;
       context.fillStyle = '#64748b55';
-      for (const beat of beats ?? []) {
-        const x = xAt(beat);
+      const leftTime = time + (leftEdge - playhead) / speed;
+      const grid = beats ?? [];
+      for (let i = Math.max(0, firstAfter(grid, leftTime) - 1); i < grid.length; i++) {
+        const x = xAt(grid[i]);
+        if (x > width) break;
         if (x >= leftEdge && x <= width) context.fillRect(x, gridTop, 1, gridHeight);
       }
       context.fillStyle = '#f8fafc';
@@ -95,7 +95,8 @@ export function PracticeNavigator({
 
       const previousTimes = strings.map(() => -Infinity);
       let chordRight = leftEdge;
-      for (const [index, note] of notes.entries()) {
+      for (let index = firstAfter(notes, leftTime); index < notes.length; index++) {
+        const note = notes[index];
         const x = Math.round(xAt(note.time));
         if (x < leftEdge + 12) continue;
         if (x > width - 12) break;
@@ -129,16 +130,6 @@ export function PracticeNavigator({
       }
     };
 
-    const animate = () => {
-      paint();
-      frame = !media.paused && !media.ended ? requestAnimationFrame(animate) : 0;
-    };
-
-    const sync = () => {
-      cancelAnimationFrame(frame);
-      animate();
-    };
-
     const resize = () => {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
@@ -149,24 +140,22 @@ export function PracticeNavigator({
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      paint();
+      paint(media.currentTime);
     };
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    const events = ['play', 'pause', 'timeupdate', 'seeking', 'seeked', 'ended'] as const;
-    events.forEach(event => media.addEventListener(event, sync));
+    observer.observe(videoFrame);
     resize();
-    sync();
+    const stop = watchMediaFrames(media, paint);
     return () => {
-      cancelAnimationFrame(frame);
+      stop();
       observer.disconnect();
-      events.forEach(event => media.removeEventListener(event, sync));
     };
-  }, [beats, mediaUrl, notes]);
+  }, [beats, media, videoFrame, notes]);
 
   return (
-    <section className={`practice-navigator${showFingerings ? ' practice-navigator-with-fingerings' : ''}`} aria-label="Navigator practice tab">
+    <section ref={setNavigatorPanel} className={`practice-navigator${showFingerings ? ' practice-navigator-with-fingerings' : ''}`} aria-label="Navigator practice tab">
       <div className="practice-navigator-heading">
         <strong>Navigator</strong>
         <span className="practice-navigator-position">

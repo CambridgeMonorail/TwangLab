@@ -26,7 +26,7 @@ class ChordRenderQueue {
     if (this.completedChords.has(chordName)) {
       const cachedResult = this.completedChords.get(chordName);
       console.log(`📦 Returning cached diagram for ${chordName}`);
-      return cachedResult;
+      return cachedResult ?? null;
     }
 
     // Check if this chord is already being processed

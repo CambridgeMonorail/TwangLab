@@ -11,9 +11,8 @@ import {
   DialogFooter
 } from '@chord-overlay-maker/ui';
 import { toast } from 'sonner';
-import { 
-  validateChordData, 
-  exportChordDataAsJson, 
+import { validateChordData } from '../../utils/validation';
+import {
   downloadFile, 
   generateExportFilename 
 } from '../../utils/dataExport';
@@ -40,7 +39,7 @@ export const EditorView: FC = () => {
     const { editingChords, editingMetadata } = state.editorState;
     
     // Validate data
-    const validation = validateChordData(editingChords, editingMetadata);
+    const validation = validateChordData({ chords: editingChords, metadata: editingMetadata });
     setValidationErrors(validation.errors);
     
     if (!validation.isValid) {
@@ -49,7 +48,7 @@ export const EditorView: FC = () => {
     }
     
     // Generate JSON preview
-    const jsonData = exportChordDataAsJson(editingChords, editingMetadata);
+    const jsonData = JSON.stringify(validation.chart, null, 2);
     setExportPreview(jsonData);
     setShowExportDialog(true);
   }, [state.editorState]);
@@ -66,13 +65,13 @@ export const EditorView: FC = () => {
 
   const handleSave = () => {
     const { editingChords, editingMetadata } = state.editorState;
-    const validation = validateChordData(editingChords, editingMetadata);
+    const validation = validateChordData({ chords: editingChords, metadata: editingMetadata });
     if (!validation.isValid) {
       toast.error('Could not save the chart', { description: validation.errors[0] });
       return;
     }
 
-    applyEditorSave();
+    applyEditorSave(validation.chart);
   };
 
   const saveStatus = state.songSaves?.chart?.status;

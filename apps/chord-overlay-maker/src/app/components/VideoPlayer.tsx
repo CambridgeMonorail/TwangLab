@@ -3,21 +3,24 @@ import { useChordMaker } from '../context/ChordMakerContext';
 
 export type VideoPlayerProps = {
   className?: string;
+  onMediaChange: (element: HTMLMediaElement | null) => void;
 };
 
 /**
  * VideoPlayer component handles video playback and synchronizes with the application state.
  * It uses a native HTML5 video element with React hooks for lifecycle management.
  */
-export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
+export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChange }) => {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
+  const metadataHandled = useRef(false);
   const attachMedia = useCallback((element: HTMLMediaElement | null) => {
     mediaRef.current = element;
-  }, []);
+    onMediaChange(element);
+  }, [onMediaChange]);
   const {
     state,
     setIsPlaying,
-    setCurrentTime,
+    clock,
     completeSeek,
     setDuration,
     setVideoDimensions
@@ -36,65 +39,25 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
     const video = mediaRef.current;
     if (!video || !state.videoUrl) return;
 
-    console.log('🎬 Loading video source:', state.videoUrl);
-    
-    // Set new video source
+    // Local files must be seekable before the first play gesture.
+    metadataHandled.current = false;
     video.src = state.videoUrl;
-    
-    // Load the video explicitly
     video.load();
 
-    // Preserve the playhead when the same recording is mounted in another tab.
-    const initialTime = state.seekRequest?.time ?? state.currentTime;
-
-    // Event listeners
-    const handleLoadedMetadata = () => {
-      console.log('Media metadata loaded:', {
-        duration: video.duration,
-        readyState: video.readyState,
-        networkState: video.networkState
-      });
-      
-      setDuration(video.duration);
-      video.currentTime = Math.min(initialTime, video.duration);
-      if (state.seekRequest) {
-        completeSeek(state.seekRequest, video.currentTime);
-      } else {
-        setCurrentTime(video.currentTime);
-      }
-
-      // Set video dimensions for the overlay
-      if (video instanceof HTMLVideoElement && video.videoWidth > 0 && video.videoHeight > 0) {
-        console.log('✅ Setting video dimensions:', { width: video.videoWidth, height: video.videoHeight });
-        setVideoDimensions({
-          width: video.videoWidth,
-          height: video.videoHeight,
-        });
-      } else {
-        setVideoDimensions(null);
-      }
-
+    const initialTime = clock.read();
+    const updateDimensions = () => {
+      setVideoDimensions(video instanceof HTMLVideoElement && video.videoWidth && video.videoHeight
+        ? { width: video.videoWidth, height: video.videoHeight }
+        : null);
     };
 
-    const handleLoadedData = () => {
-      if (!(video instanceof HTMLVideoElement)) return;
-      console.log('Video data loaded:', {
-        readyState: video.readyState
-      });
-      
-      // Set dimensions if they weren't set in loadedmetadata
-      if (video instanceof HTMLVideoElement && video.videoWidth > 0 && video.videoHeight > 0) {
-        console.log('✅ Setting video dimensions from loadeddata:', { width: video.videoWidth, height: video.videoHeight });
-        setVideoDimensions({
-          width: video.videoWidth,
-          height: video.videoHeight,
-        });
-      } else {
-        console.error('❌ Video dimensions still not available after loadeddata event');
-        // Fallback: set default dimensions
-        console.log('Setting fallback dimensions');
-        setVideoDimensions({ width: 1920, height: 1080 });
-      }
+    const handleLoadedMetadata = () => {
+      metadataHandled.current = true;
+      setDuration(video.duration);
+      const time = Math.min(initialTime, video.duration);
+      if (time !== video.currentTime) video.currentTime = time;
+      clock.publish(video.currentTime);
+      updateDimensions();
     };
 
     const activeLoop = () => {
@@ -103,6 +66,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
           loop.start >= 0 && loop.start < loop.end && loop.end <= video.duration) {
         return { start: loop.start, end: loop.end };
       }
+      return undefined;
     };
 
     const handleTimeUpdate = () => {
@@ -111,7 +75,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
           (video.currentTime < loop.start || video.currentTime >= loop.end)) {
         video.currentTime = loop.start;
       }
-      setCurrentTime(video.currentTime);
+      clock.publish(video.currentTime);
     };
 
     const handlePlay = () => {
@@ -127,12 +91,12 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
       const loop = activeLoop();
       if (!loop) return;
       video.currentTime = loop.start;
-      setCurrentTime(loop.start);
+      clock.publish(loop.start);
       video.play().catch(() => setIsPlaying(false));
     };
 
     const handleSeeked = () => {
-      setCurrentTime(video.currentTime);
+      clock.publish(video.currentTime);
     };
 
     const handleError = (event: Event) => {
@@ -150,7 +114,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
       setIsPlaying(false);
       setVideoDimensions(null);
       setDuration(0);
-      setCurrentTime(0);
+      clock.publish(0);
       
       // Show user-friendly error message
       alert(`Media loading failed. Error: ${videoElement.error?.message || 'Unknown error'}. Please try a different audio or video file.`);
@@ -158,7 +122,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
 
     // Attach event listeners
     video.addEventListener('loadedmetadata', handleLoadedMetadata);
-    video.addEventListener('loadeddata', handleLoadedData);
+    video.addEventListener('resize', updateDimensions);
     video.addEventListener('timeupdate', handleTimeUpdate);
     video.addEventListener('play', handlePlay);
     video.addEventListener('pause', handlePause);
@@ -166,34 +130,18 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
     video.addEventListener('seeked', handleSeeked);
     video.addEventListener('error', handleError);
     
-    // Additional debugging events
-    video.addEventListener('loadstart', () => console.log('🔄 Video load started'));
-    video.addEventListener('canplay', () => console.log('✅ Video can start playing'));
-    video.addEventListener('canplaythrough', () => console.log('✅ Video can play through'));
-    video.addEventListener('progress', () => console.log('📊 Video loading progress'));
-    video.addEventListener('stalled', () => console.warn('⚠️ Video loading stalled'));
-    video.addEventListener('waiting', () => console.warn('⏳ Video waiting for data'));
-
     // Cleanup function
     return () => {
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      video.removeEventListener('loadeddata', handleLoadedData);
+      video.removeEventListener('resize', updateDimensions);
       video.removeEventListener('timeupdate', handleTimeUpdate);
       video.removeEventListener('play', handlePlay);
       video.removeEventListener('pause', handlePause);
       video.removeEventListener('ended', handleEnded);
       video.removeEventListener('seeked', handleSeeked);
       video.removeEventListener('error', handleError);
-      
-      // Remove debug event listeners
-      video.removeEventListener('loadstart', () => console.log('🔄 Video load started'));
-      video.removeEventListener('canplay', () => console.log('✅ Video can start playing'));
-      video.removeEventListener('canplaythrough', () => console.log('✅ Video can play through'));
-      video.removeEventListener('progress', () => console.log('📊 Video loading progress'));
-      video.removeEventListener('stalled', () => console.warn('⚠️ Video loading stalled'));
-      video.removeEventListener('waiting', () => console.warn('⏳ Video waiting for data'));
     };
-  }, [state.videoUrl, setDuration, setCurrentTime, setIsPlaying, setVideoDimensions, completeSeek]);
+  }, [state.videoUrl, setDuration, clock, setIsPlaying, setVideoDimensions]);
 
   // Effect to control play/pause based on the isPlaying state
   useEffect(() => {
@@ -215,14 +163,27 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
     }
   }, [state.isPlaying, state.videoUrl, setIsPlaying]);
 
-  const { seekRequest, duration } = state;
+  const { seekRequest } = state;
   useEffect(() => {
-    const video = mediaRef.current;
-    if (!video || !seekRequest || !duration || video.readyState < 1) return;
+    const media = mediaRef.current;
+    if (!media || !seekRequest) return;
 
-    video.currentTime = Math.min(seekRequest.time, duration);
-    completeSeek(seekRequest, video.currentTime);
-  }, [seekRequest, duration, completeSeek]);
+    const seek = () => {
+      const target = Math.min(seekRequest.time, media.duration);
+      if (media.currentTime !== target) media.currentTime = target;
+      clock.publish(media.currentTime);
+      completeSeek(seekRequest);
+    };
+
+    // readyState can advance before loadedmetadata restores the tab position.
+    // Apply the latest seek after that restoration so it always wins.
+    if (metadataHandled.current) {
+      seek();
+      return;
+    }
+    media.addEventListener('loadedmetadata', seek, { once: true });
+    return () => media.removeEventListener('loadedmetadata', seek);
+  }, [seekRequest, state.videoUrl, clock, completeSeek]);
 
   useEffect(() => {
     const video = mediaRef.current;
@@ -272,7 +233,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
   }
 
   if (isAudio) {
-    return <audio data-testid="audio-player" ref={attachMedia} preload="metadata" />;
+    return <audio data-testid="audio-player" ref={attachMedia} preload="auto" />;
   }
 
   return (
@@ -282,7 +243,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '' }) => {
       className={`w-full h-auto block ${className}`}
       controls={false} // We'll implement custom controls later
       playsInline
-      preload="metadata"
+      preload="auto"
       onContextMenu={(e) => e.preventDefault()} // Disable right-click menu
     >
       Your browser does not support the video tag.

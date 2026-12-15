@@ -76,10 +76,10 @@ describe('Navigator practice lines', () => {
     expect(triads.every(note => note.string >= 3 && note.target)).toBe(true);
   });
 
-  it('rests on rapid changes, replacing duplicate timestamps with the final chart entry', () => {
+  it('rests on rapid changes', () => {
     const notes = buildPracticeLine({
       ...options, mode: 'connect', duration: 0.8,
-      chart: [{ name: 'C', time: 0 }, { name: 'F', time: 0 }, { name: 'G', time: 0.2 }],
+      chart: [{ name: 'F', time: 0 }, { name: 'G', time: 0.2 }],
     });
     expect(notes.map(note => [note.time, note.chord])).toEqual([[0, 'F'], [0.2, 'G']]);
   });

@@ -1,0 +1,332 @@
+{
+  "cadence-c": {
+    "seconds": 5.526,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "C",
+        "time": 0.023
+      },
+      {
+        "name": "F",
+        "time": 2.995
+      },
+      {
+        "name": "G",
+        "time": 5.991
+      },
+      {
+        "name": "C",
+        "time": 8.986
+      }
+    ]
+  },
+  "rest-c": {
+    "seconds": 3.761,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "N.C.",
+        "time": 0.023
+      },
+      {
+        "name": "F",
+        "time": 2.763
+      },
+      {
+        "name": "G",
+        "time": 5.991
+      },
+      {
+        "name": "N.C.",
+        "time": 8.266
+      }
+    ]
+  },
+  "rock-d": {
+    "seconds": 3.605,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "D",
+        "time": 0.023
+      },
+      {
+        "name": "A",
+        "time": 1.997
+      },
+      {
+        "name": "Bm",
+        "time": 3.994
+      },
+      {
+        "name": "G",
+        "time": 5.991
+      },
+      {
+        "name": "D",
+        "time": 7.988
+      }
+    ]
+  },
+  "pop-eb": {
+    "seconds": 3.763,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "D#",
+        "time": 0.023
+      },
+      {
+        "name": "Bb",
+        "time": 1.997
+      },
+      {
+        "name": "Cm",
+        "time": 3.994
+      },
+      {
+        "name": "G#",
+        "time": 5.991
+      },
+      {
+        "name": "D#",
+        "time": 7.988
+      }
+    ]
+  },
+  "blues-a": {
+    "seconds": 3.866,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "A7",
+        "time": 0.023
+      },
+      {
+        "name": "D7",
+        "time": 1.997
+      },
+      {
+        "name": "A7",
+        "time": 3.994
+      },
+      {
+        "name": "E7",
+        "time": 5.991
+      },
+      {
+        "name": "D7",
+        "time": 7.988
+      },
+      {
+        "name": "A7",
+        "time": 10.495
+      }
+    ]
+  },
+  "jazz-f": {
+    "seconds": 4.006,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "Gm7",
+        "time": 0.023
+      },
+      {
+        "name": "C7",
+        "time": 2.995
+      },
+      {
+        "name": "Fmaj7",
+        "time": 5.991
+      }
+    ]
+  },
+  "minor-e": {
+    "seconds": 3.549,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "Em",
+        "time": 0.023
+      },
+      {
+        "name": "Am",
+        "time": 1.997
+      },
+      {
+        "name": "B7",
+        "time": 3.994
+      },
+      {
+        "name": "Em",
+        "time": 5.991
+      }
+    ]
+  },
+  "suspension-g": {
+    "seconds": 3.823,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "G",
+        "time": 0.023
+      },
+      {
+        "name": "C",
+        "time": 1.997
+      },
+      {
+        "name": "Dsus4",
+        "time": 3.994
+      },
+      {
+        "name": "D",
+        "time": 5.991
+      },
+      {
+        "name": "G",
+        "time": 7.988
+      }
+    ]
+  },
+  "dm-excerpt": {
+    "seconds": 7.063,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "Dm",
+        "time": 0.093
+      },
+      {
+        "name": "Bb",
+        "time": 4.458
+      },
+      {
+        "name": "F",
+        "time": 8.824
+      },
+      {
+        "name": "Am",
+        "time": 13.189
+      },
+      {
+        "name": "Dm",
+        "time": 17.554
+      },
+      {
+        "name": "Bb",
+        "time": 21.92
+      },
+      {
+        "name": "F",
+        "time": 26.285
+      },
+      {
+        "name": "Am",
+        "time": 30.65
+      },
+      {
+        "name": "Dm",
+        "time": 35.016
+      },
+      {
+        "name": "Bb",
+        "time": 39.358
+      },
+      {
+        "name": "F",
+        "time": 43.723
+      }
+    ]
+  },
+  "am-blues": {
+    "seconds": 7.132,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "N.C.",
+        "time": 0.023
+      },
+      {
+        "name": "Em7",
+        "time": 2.392
+      },
+      {
+        "name": "Am7",
+        "time": 4.807
+      },
+      {
+        "name": "Am7",
+        "time": 7.198
+      },
+      {
+        "name": "Dm7",
+        "time": 14.396
+      },
+      {
+        "name": "Am7",
+        "time": 19.18
+      },
+      {
+        "name": "Em7",
+        "time": 23.986
+      },
+      {
+        "name": "Dm7",
+        "time": 26.401
+      },
+      {
+        "name": "Am7",
+        "time": 28.793
+      },
+      {
+        "name": "E7",
+        "time": 31.184
+      },
+      {
+        "name": "Am7",
+        "time": 33.599
+      },
+      {
+        "name": "Am7",
+        "time": 35.991
+      },
+      {
+        "name": "Dm7",
+        "time": 43.189
+      }
+    ]
+  }
+}

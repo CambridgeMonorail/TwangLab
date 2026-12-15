@@ -1,0 +1,19 @@
+{
+  "id": "app-imports",
+  "title": "App imports",
+  "extractor": {
+    "sources": [
+      ".github/projections/app-imports/extract.mjs"
+    ],
+    "access": "files",
+    "command": [
+      "node",
+      ".github/projections/app-imports/extract.mjs"
+    ]
+  },
+  "execution": { "scope": ["apps/chord-overlay-maker/src/app"] },
+  "renderer": "graph",
+  "tokens": {
+    "estimator": "1"
+  }
+}

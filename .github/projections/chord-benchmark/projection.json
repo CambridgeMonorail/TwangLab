@@ -1,0 +1,19 @@
+{
+  "id": "chord-benchmark",
+  "title": "Dm loop · DSP vs neural",
+  "extractor": {
+    "sources": [
+      ".github/projections/chord-benchmark/extract.mjs"
+    ],
+    "access": "files",
+    "command": [
+      "node",
+      ".github/projections/chord-benchmark/extract.mjs"
+    ]
+  },
+  "execution": { "scope": ["docs/fixtures"] },
+  "renderer": "graph",
+  "tokens": {
+    "estimator": "1"
+  }
+}

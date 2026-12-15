@@ -1,3 +1,5 @@
+import { PLAYBACK_RATES } from '../constants';
+import { usePlaybackTime } from '../context/playbackClock';
 import { FC, ChangeEvent } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { formatTime } from '../utils/time';
@@ -12,7 +14,8 @@ export type PlaybackControlsProps = {
  * including play/pause, seek bar, time display, and volume control.
  */
 export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) => {
-  const { state, setIsPlaying, seekTo, setVolume, setShowDiagrams, setPlaybackRate } = useChordMaker();
+  const { state, clock, setIsPlaying, seekTo, setVolume, setShowDiagrams, setPlaybackRate } = useChordMaker();
+  const currentTime = usePlaybackTime(clock);
 
   /**
    * Handles play/pause button click
@@ -102,7 +105,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
               className="text-sm font-mono min-w-[3rem]"
               style={{ color: '#fbbf24' }} // Golden color to match theme
             >
-              {formatTime(state.currentTime)}
+              {formatTime(currentTime)}
             </div>
 
             {/* Seek Bar */}
@@ -110,13 +113,13 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
               <input
                 data-testid="seek-bar"
                 aria-label="Seek recording"
-                aria-valuetext={formatTime(state.currentTime)}
+                aria-valuetext={formatTime(currentTime)}
                 disabled={!state.duration}
                 type="range"
                 min="0"
                 max={state.duration || 0}
                 step="0.1"
-                value={state.currentTime}
+                value={currentTime}
                 onChange={handleSeek}
                 className="w-full h-8 cursor-pointer accent-primary focus-visible:ring-2"
               />
@@ -178,10 +181,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
                 value={state.playbackRate ?? 1}
                 onChange={event => setPlaybackRate(Number(event.target.value))}
               >
-                <option value={0.5}>50%</option>
-                <option value={0.75}>75%</option>
-                <option value={0.9}>90%</option>
-                <option value={1}>100%</option>
+                {PLAYBACK_RATES.map(rate => <option key={rate} value={rate}>{rate * 100}%</option>)}
               </select>
             </label>
             <PracticeSaveStatus label="Speed" status={state.songSaves?.speed?.status}
@@ -199,7 +199,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
             <button
               data-testid="diagram-toggle-button"
               onClick={handleDiagramToggle}
-              className="flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2"
+              className="flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:ring-offset-2"
               style={{
                 background: state.diagramSettings.showDiagrams 
                   ? '#fbbf24' 
@@ -207,7 +207,6 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
                 color: state.diagramSettings.showDiagrams 
                   ? '#1e293b' 
                   : '#fbbf24',
-                focusRingColor: 'rgba(251, 191, 36, 0.4)',
                 transform: state.diagramSettings.showDiagrams ? 'scale(1.05)' : 'scale(1)',
                 boxShadow: state.diagramSettings.showDiagrams 
                   ? '0 4px 12px rgba(251, 191, 36, 0.3)' 

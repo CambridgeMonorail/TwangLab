@@ -1,44 +1,5 @@
 import { get as getChord } from '@tonaljs/chord';
-import { findGuitarChord } from 'chord-fingering';
-
-/**
- * Types for the chord-fingering library data structure
- */
-interface ChordPosition {
-  stringNote: string;
-  stringIndex: number;
-  fret: number;
-  note: string;
-}
-
-interface ChordBarre {
-  fret: number;
-  stringIndices: number[];
-}
-
-interface ChordFingeringEntry {
-  positions: ChordPosition[];
-  barre: ChordBarre | null;
-  positionString: string;
-  difficulty: number;
-}
-
-interface ChordFingeringResult {
-  input: string;
-  symbol: string;
-  symbols: string[];
-  altSymbols: string[];
-  intervals: string[];
-  optionalIntervals: string[];
-  requiredIntervals: string[];
-  tonic: string;
-  notes: string[];
-  optionalNotes: string[];
-  requiredNotes: string[];
-  bass: string;
-  description: string;
-  fingerings: ChordFingeringEntry[];
-}
+import { findGuitarChord, type ChordFingeringEntry } from 'chord-fingering';
 
 /**
  * ChordFingering type definition for SVGuitar integration
@@ -71,83 +32,36 @@ export class ChordMappingService {
   getChordFingering(symbol: string): ChordFingering | null {
     const normalizedSymbol = this.normalizeChordSymbol(symbol);
     
-    console.log('🔍 ChordMappingService.getChordFingering:', {
-      originalSymbol: symbol,
-      normalizedSymbol,
-      cacheHit: this.cache.has(normalizedSymbol)
-    });
-    
-    // Check cache first
-    if (this.cache.has(normalizedSymbol)) {
-      const cached = this.cache.get(normalizedSymbol) || null;
-      console.log('📦 Returning cached result:', cached ? 'found' : 'null');
-      return cached;
-    }
+    if (this.cache.has(normalizedSymbol)) return this.cache.get(normalizedSymbol) ?? null;
 
     try {
-      // Try to get fingering data from chord-fingering library
-      console.log('🔎 Calling findGuitarChord with:', normalizedSymbol);
-      const fingeringData = findGuitarChord(normalizedSymbol)
-        ?? (normalizedSymbol.includes('M7') ? findGuitarChord(normalizedSymbol.replace('M7', 'maj7')) : null);
-      console.log('📋 findGuitarChord result:', {
-        found: !!fingeringData,
-        type: typeof fingeringData,
-        isArray: Array.isArray(fingeringData),
-        data: fingeringData
-      });
-      
-      // Handle different return types from chord-fingering library
-      if (fingeringData && fingeringData.fingerings && fingeringData.fingerings.length > 0) {
-        // Convert first fingering to our format
-        const firstFingering = fingeringData.fingerings[0];
-        const chordFingering = this.convertToChordFingering(firstFingering, normalizedSymbol);
-        
-        console.log('✅ Converted fingering:', chordFingering);
-        
-        // Cache the result
-        this.setCachedFingering(normalizedSymbol, chordFingering);
-        return chordFingering;
-      }
-
-      // Fallback: try to analyze with @tonaljs/chord for alternative representations
-      console.log('🔄 Trying @tonaljs/chord fallback for:', normalizedSymbol);
-      const tonalChord = getChord(normalizedSymbol);
-      console.log('🎵 Tonal chord analysis:', {
-        valid: !!tonalChord,
-        notes: tonalChord?.notes || [],
-        tonic: tonalChord?.tonic,
-        quality: tonalChord?.quality
-      });
-      
-      if (tonalChord.notes.length > 0 && !normalizedSymbol.includes('/')) {
-        // Try common alternative chord representations
-        const alternatives = this.getAlternativeChordSymbols(tonalChord);
-        console.log('🔀 Trying alternatives:', alternatives);
-        
-        for (const alt of alternatives) {
-          // A quality label alone does not distinguish a triad from an extended chord.
-          if (getChord(alt).chroma !== tonalChord.chroma) continue;
-          console.log('🔎 Trying alternative:', alt);
-          const altFingeringData = findGuitarChord(alt);
-          if (altFingeringData && altFingeringData.fingerings && altFingeringData.fingerings.length > 0) {
-            console.log('✅ Found alternative fingering for:', alt);
-            const chordFingering = this.convertToChordFingering(altFingeringData.fingerings[0], normalizedSymbol);
-            this.setCachedFingering(normalizedSymbol, chordFingering);
-            return chordFingering;
-          }
-        }
-      }
-
-      console.log('❌ No fingering found for:', symbol);
-      // Cache null result to avoid repeated failed lookups
-      this.setCachedFingering(normalizedSymbol, null);
-      return null;
-
+      const entry = this.findFingering(normalizedSymbol);
+      const result = entry ? this.convertToChordFingering(entry, normalizedSymbol) : null;
+      this.setCachedFingering(normalizedSymbol, result);
+      return result;
     } catch (error) {
       console.warn(`Failed to get chord fingering for "${symbol}":`, error);
-      this.setCachedFingering(normalizedSymbol, null);
       return null;
     }
+  }
+
+  private findFingering(symbol: string): ChordFingeringEntry | undefined {
+    const direct = findGuitarChord(symbol)?.fingerings[0];
+    if (direct) return direct;
+    if (symbol.includes('M7')) {
+      const alias = findGuitarChord(symbol.replace('M7', 'maj7'))?.fingerings[0];
+      if (alias) return alias;
+    }
+
+    // Preserve slash bass and extended chord tones when looking up alternatives.
+    const chord = getChord(symbol);
+    if (!chord.notes.length || symbol.includes('/')) return undefined;
+    for (const alternative of this.getAlternativeChordSymbols(chord)) {
+      if (getChord(alternative).chroma !== chord.chroma) continue;
+      const entry = findGuitarChord(alternative)?.fingerings[0];
+      if (entry) return entry;
+    }
+    return undefined;
   }
 
   /**
@@ -243,124 +157,30 @@ export class ChordMappingService {
    * @param symbol - Original chord symbol
    * @returns Formatted ChordFingering object
    */
-  private convertToChordFingering(fingeringData: ChordFingeringEntry, symbol: string): ChordFingering {
-    console.log('🔧 Converting fingering data for:', symbol, fingeringData);
-    
-    const fingering: ChordFingering = {
-      fingers: [],
-      title: symbol,
-    };
+  private convertToChordFingering({ positions, barre }: ChordFingeringEntry, symbol: string): ChordFingering {
+    const frets = positions.map(({ fret }) => fret).filter(fret => fret > 0);
+    const lowest = frets.length ? Math.min(...frets) : 1;
+    const highest = Math.max(0, ...frets);
+    const position = Math.min(20, Math.max(1, highest - lowest > 4 ? lowest - 1 : lowest));
 
-    // Work with the fingering object from chord-fingering library
-    // It contains 'positions' array with objects {stringIndex, fret, note, stringNote}
-    if (fingeringData.positions && Array.isArray(fingeringData.positions) && fingeringData.positions.length > 0) {
-      console.log('📍 Processing positions array');
-      
-      // Calculate the minimum and maximum frets used for position calculation
-      let minFret = Infinity;
-      let maxFret = 0;
-      const usedFrets: number[] = [];
-      
-      // First pass: collect all fret numbers to calculate position
-      fingeringData.positions.forEach((pos: ChordPosition) => {
-        if (pos.fret > 0) {
-          usedFrets.push(pos.fret);
-          minFret = Math.min(minFret, pos.fret);
-          maxFret = Math.max(maxFret, pos.fret);
-        }
-      });
-      
-      // Calculate appropriate position for SVGuitar fretboard
-      // SVGuitar displays 4-5 frets by default, position sets the starting fret
-      let calculatedPosition = 1; // Default position
-      
-      if (minFret !== Infinity && minFret > 1) {
-        // For high-fret chords, set position to show the chord properly
-        if (maxFret - minFret <= 4) {
-          // Chord spans 4 frets or less, position at minFret
-          calculatedPosition = minFret;
-        } else {
-          // Chord spans more than 4 frets, position to show most frets
-          calculatedPosition = Math.max(1, minFret - 1);
-        }
-        
-        // Validate position - SVGuitar typically supports up to fret 24
-        if (calculatedPosition > 20) {
-          console.warn(`⚠️ Very high position (${calculatedPosition}) for chord ${symbol}, capping at 20`);
-          calculatedPosition = 20;
-        }
-      }
-      
-      fingering.position = calculatedPosition;
-      console.log(`🎯 Calculated position: ${calculatedPosition} (minFret: ${minFret}, maxFret: ${maxFret}, span: ${maxFret - minFret + 1} frets)`);
-      
-      // Validate that all frets will fit in the display
-      if (maxFret > calculatedPosition + 4) {
-        console.warn(`⚠️ Chord ${symbol} may not display correctly: maxFret ${maxFret} > position ${calculatedPosition} + 4 frets`);
-      }
-      
-      // Process finger positions
-      console.log('📍 Processing positions:', fingeringData.positions);
-      
-      // The positions array contains position objects with stringIndex and fret
-      // stringIndex: 0 = Low E (6th string), 5 = High E (1st string)
-      // SVGuitar expects: String 1 = High E, String 6 = Low E
-      // IMPORTANT: SVGuitar finger positions are RELATIVE to the position parameter
-      fingeringData.positions.forEach((pos: ChordPosition) => {
-        const { stringIndex, fret } = pos;
-        if (fret > 0) {
-          // Convert stringIndex: 0->6, 1->5, 2->4, 3->3, 4->2, 5->1
-          const svguitarString = 6 - stringIndex;
-          // Convert absolute fret to relative fret (relative to position)
-          const relativeFret = fret - calculatedPosition + 1;
-          const fingerEntry: [number, number | string, string?] = [svguitarString, relativeFret];
-          fingering.fingers.push(fingerEntry);
-          console.log(`   string ${stringIndex} -> SVGuitar string ${svguitarString}, absolute fret ${fret} -> relative fret ${relativeFret} (position ${calculatedPosition})`);
-        } else if (fret === 0) {
-          // Open string - add to fingers array
-          const svguitarString = 6 - stringIndex;
-          const fingerEntry: [number, number | string, string?] = [svguitarString, 0];
-          fingering.fingers.push(fingerEntry);
-          console.log(`   string ${stringIndex} -> SVGuitar string ${svguitarString}, open`);
-        }
-      });
-
-      // SVGuitar needs explicit mute marks for strings absent from the voicing.
-      for (let string = 6; string >= 1; string--) {
-        if (!fingering.fingers.some(([playedString]) => playedString === string)) {
-          fingering.fingers.push([string, 'x']);
-        }
-      }
-
-      // Process barre information
-      if (fingeringData.barre && fingeringData.barre.fret) {
-        console.log('🎯 Processing barre:', fingeringData.barre);
-        const barre = fingeringData.barre;
-        
-        // Convert absolute fret to relative fret (relative to position)
-        const relativeFret = barre.fret - calculatedPosition + 1;
-        
-        // Convert string indices to SVGuitar format
-        const fromStringIndex = Math.max(...barre.stringIndices);
-        const toStringIndex = Math.min(...barre.stringIndices);
-        const fromString = 6 - fromStringIndex; // Convert to SVGuitar format
-        const toString = 6 - toStringIndex;     // Convert to SVGuitar format
-        
-        fingering.barres = [{
-          fromString: Math.max(fromString, toString), // SVGuitar expects fromString > toString
-          toString: Math.min(fromString, toString),
-          fret: relativeFret,
-          text: '1' // Usually the index finger
-        }];
-        
-        console.log(`   Barre: strings ${fromString}-${toString}, absolute fret ${barre.fret} -> relative fret ${relativeFret} (position ${calculatedPosition})`);
-      }
-    } else {
-      console.log('❌ No positions array found in fingeringData');
-      console.log('🤷 Available properties:', Object.keys(fingeringData));
+    // SVGuitar numbers strings from high E and frets relative to the displayed position.
+    const fingers: ChordFingering['fingers'] = [];
+    for (const { stringIndex, fret } of positions) {
+      if (fret >= 0) fingers.push([6 - stringIndex, fret === 0 ? 0 : fret - position + 1]);
+    }
+    for (let string = 6; string >= 1; string--) {
+      if (!fingers.some(([played]) => played === string)) fingers.push([string, 'x']);
     }
 
-    console.log('✅ Final converted fingering:', fingering);
+    const fingering: ChordFingering = { fingers, title: symbol, position };
+    if (barre?.fret) {
+      fingering.barres = [{
+        fromString: 6 - Math.min(...barre.stringIndices),
+        toString: 6 - Math.max(...barre.stringIndices),
+        fret: barre.fret - position + 1,
+        text: '1',
+      }];
+    }
     return fingering;
   }
 

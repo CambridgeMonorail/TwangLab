@@ -1,3 +1,5 @@
+import { chordsAt } from '../../utils/timeline';
+import { usePlaybackTime } from '../../context/playbackClock';
 import { FC, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useChordMaker } from '../../context/ChordMakerContext';
 import { Chord } from '../../types/data';
@@ -10,15 +12,8 @@ import { Plus, ChevronLeft, ChevronRight } from 'lucide-react';
  * Displays chords in chronological order with smooth scrolling and auto-centering.
  */
 export const ChordCarousel: FC = () => {
-  const { 
-    state, 
-    setEditingChords, 
-    setEditorDirty, 
-    seekTo
-  } = useChordMaker();
-  
+  const { state, clock, setEditingChords, seekTo } = useChordMaker();
   const { editingChords } = state.editorState;
-  const { currentTime } = state;
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   // Sort chords by time for display
@@ -26,13 +21,7 @@ export const ChordCarousel: FC = () => {
     return [...editingChords].sort((a, b) => a.time - b.time);
   }, [editingChords]);
 
-  // Find currently active chord based on video time
-  const activeChordIndex = useMemo(() => {
-    return sortedChords.findIndex((chord, index) => {
-      const nextChord = sortedChords[index + 1];
-      return chord.time <= currentTime && (!nextChord || currentTime < nextChord.time);
-    });
-  }, [sortedChords, currentTime]);
+  const activeChordIndex = usePlaybackTime(clock, time => chordsAt(sortedChords, time).index);
 
   // Auto-scroll to active chord
   useEffect(() => {
@@ -63,31 +52,24 @@ export const ChordCarousel: FC = () => {
     if (actualIndex !== -1) {
       newChords[actualIndex] = updatedChord;
       setEditingChords(newChords);
-      setEditorDirty(true);
     }
-  }, [editingChords, sortedChords, setEditingChords, setEditorDirty]);
+  }, [editingChords, sortedChords, setEditingChords]);
 
   const deleteChord = useCallback((index: number) => {
     const chordToDelete = sortedChords[index];
     const newChords = editingChords.filter(chord => chord !== chordToDelete);
     setEditingChords(newChords);
-    setEditorDirty(true);
-  }, [editingChords, sortedChords, setEditingChords, setEditorDirty]);
+  }, [editingChords, sortedChords, setEditingChords]);
 
   const addChord = useCallback(() => {
     const newChord: Chord = {
       name: '',
-      time: currentTime
+      time: clock.read()
     };
     
     const newChords = [...editingChords, newChord];
     setEditingChords(newChords);
-    setEditorDirty(true);
-  }, [editingChords, currentTime, setEditingChords, setEditorDirty]);
-
-  const jumpToTime = useCallback((time: number) => {
-    seekTo(time);
-  }, [seekTo]);
+  }, [editingChords, clock, setEditingChords]);
 
   const scrollLeft = useCallback(() => {
     if (scrollContainerRef.current) {
@@ -185,7 +167,7 @@ export const ChordCarousel: FC = () => {
                   isActive={index === activeChordIndex}
                   onUpdate={updateChord}
                   onDelete={deleteChord}
-                  onTimeClick={jumpToTime}
+                  onTimeClick={seekTo}
                 />
               ))}
             </div>

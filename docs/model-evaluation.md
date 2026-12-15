@@ -1,5 +1,7 @@
 # Chord model evaluation
 
+See the [repeatable chord benchmark](benchmarks/README.md) for saved GX10 scores, reference limitations and candidate comparisons.
+
 ## Backing-track smoke test
 
 Input is the user-supplied `Dm Pentatonic Backing Track _ Easy Lesson_128k.mp3`. The expected repeating order is Dm, B♭, F, Am. The source SHA-256 is `fdd62392ffe430713994fe48647808853f0f581e9d56fd2a1b2647fec3bf209c`. Use the first 45 seconds of the decoded track for initial comparison and the full track for runtime and consistency. Audio stays outside the repository.
@@ -67,3 +69,155 @@ The outputs overlap for 271.72 seconds, about 97% of the recording. Duration-wei
 - [ChordMini prediction intervals](fixtures/geller-initial-reaction-chordmini.json) retain the predicted starts, ends and labels for comparison.
 
 A subsequent integrated-browser session loaded the original MP4 and all 191 chart events, and displayed the overlay. The user reviewed the chordotomy chart at 3:00–3:45 and reported that it looked fine. This is a qualitative acceptance of the passage. Independent chord annotations and exact boundary measurements remain open.
+
+## Final chord recovery
+
+On 15 December 2026 the raw GX10 neural timeline for a synthetic C–F–G–C
+progression ended with `N` from 8.220 to 12.000 seconds. Its second choice
+was C major. The adapter correctly rendered `N` as no chord. Appending
+one, three or five seconds of silence failed to restore the C and also
+lost the opening chord. A DSP-only pass recognised the ending but called
+the opening F.
+
+The [live regression](../apps/chord-overlay-maker-e2e/src/workstation.spec.ts)
+generates four three-second triads in memory at 16 kHz. The MP4 comparison
+used the same audio encoded to AAC with a 160×90 black video at 10 fps,
+then the service's FFmpeg extraction. The intended last change is at 9 s.
+
+| Input | Original last event | Revised last event | Absolute onset error |
+| --- | --- | --- | --- |
+| WAV | N.C. at 8.220 s | C at 8.986 s | 14 ms |
+| Fragmented MP4 | N.C. at 8.290 s | C at 9.056 s | 56 ms |
+| WAV with the last triad replaced by digital silence | N.C. at 8.266 s | N.C. at 8.266 s | 734 ms |
+
+The silence control preserves the label but still enters silence early.
+Both musical examples finished in about six seconds each on the staged
+GX10 listener, measured by polling once per second.
+
+### Decision rule
+
+The CLI and server share `analyze_recording`. Only a terminal no-chord
+segment with a distinct second choice qualifies. DSP must agree with that
+choice and the preceding chord, with the preceding start and the new beat
+within 100 ms of the neural grid. The correction can extend the previous
+chord by at most one beat and must leave another beat for the new chord.
+The chart uses the original beat time. Earlier events, metadata, the raw
+timeline and stored user corrections remain separate. If DSP fails, times
+out or disagrees, the original chart stands.
+
+Replaying the saved Dm excerpt, complete Dm backing track and GELLER
+neural timelines triggered no changes. These are regression controls.
+They provide no independent estimate of accuracy on real endings. The
+next useful evaluation is a set of independently timed final changes,
+fades, rests and sustained chords from different recordings.
+
+## Checking proposed sevenths
+
+The production adapter considers root-position major and minor triads lasting
+at least 1.5 seconds. The model's second choice must retain the root and
+third, adding only a minor or major seventh. This excludes changes to the
+third, existing sevenths, inversions and unrelated alternatives.
+
+For each candidate, the adapter checks up to 24 half-second frames of
+4 kHz mono audio. A Hann window and Goertzel power estimate test the target
+pitch in three octaves. The peak must be at least nine times as powerful
+as both adjacent semitones. Each frame contributes at most one vote.
+The normal thresholds are 5% of frame power and 60% of sampled frames.
+For a seventh already recognised in two separate runs in the original
+timeline, the thresholds are 0.05% and one third of frames to accommodate
+quiet accompaniment. Both paths require at least three votes across the two
+halves. Corrections do not become evidence for further corrections.
+
+These thresholds are empirical. A recurring melody note can still resemble
+a seventh, and a quiet or short voicing can be missed. Keep the [benchmark
+controls](benchmarks/README.md) and check new real recordings before
+relaxing them. Timing, beat data and existing saved edits are unchanged.
+
+## Distinguishing major and minor thirds
+
+The neural model offered both Em7 and E7 at two different points in the
+A-minor blues. Both passages contain G and G♯. A root or key alone cannot
+distinguish them. The analyser only considers alternatives from the original
+model with the same root and the same seventh. It skips inversions and
+segments shorter than 1.5 seconds. A confirmed seventh extension takes priority
+so a segment cannot acquire both a new third and a new seventh in one pass.
+
+A normal third change uses the strong sustained-note test (5% frame power,
+60% coverage). The proposed third must beat the original third by a factor
+of nine in power across the three checked octaves. Checking only neighbouring
+frequencies within one octave caused a false switch in a mixed-third control.
+
+For a minor seventh with a dominant seventh alternative immediately followed
+by a minor chord a perfect fourth above, the analyser also checks the first
+1.5 seconds for a doubled major third. Two consecutive half-second windows
+at a 250 ms hop must share two octaves where the major third reaches 0.2%
+of frame power and beats the minor third by a factor of three. The combined
+major-third power must also exceed the combined minor-third power by that
+factor. This lets a later melody note disagree with the initial voicing.
+The interval and thresholds are heuristics. The [benchmark](benchmarks/README.md)
+records the result and limitations.
+
+## Suspended resolutions
+
+The model called the whole four-second Dsus4–D passage D major. It also
+suggested Dsus4 for Dsus2–D and plain D. The analyser therefore uses a
+same-root suspension alternative to trigger an audio check. It only
+examines root-position major or minor segments between three and six seconds.
+
+Each half-second frame must show the root and fifth plus a distinct second,
+minor third, major third or fourth. The middle note must have at least 5%
+of frame power and nine times the power of its closest competitor among
+those choices. The check requires at least three frames of a second or fourth
+followed by three or more frames of the model's third. One ambiguous frame
+may straddle the change. Silence, a brief passing note, a competing third
+throughout, or a missing beat leaves the segment unsplit.
+
+A confirmed suspension starts at the original onset. The original triad
+returns on the nearest existing beat within 150 ms of the estimated change.
+The beat grid remains unchanged. This recovers one resolution inside an
+otherwise merged segment. Short ornaments, unresolved suspensions and
+several changes within one segment are outside this check.
+
+## Fifth inversions
+
+The [GuitarSet audit](benchmarks/guitarset-audit.md) found repeated E/B
+predictions even with E2 sustained below B2. The adapter can now remove a
+slash fifth while preserving the model's chord quality, event time and beats.
+This uses the existing optional PCM pass and its deadline. It never adds a
+bass note or changes a third or seventh inversion.
+
+The check considers major and minor triads, major and minor sevenths and
+dominant sevenths lasting at least 1.5 seconds. It only considers roots E,
+F, F♯, G and G♯ in octave 2. For these roots the next lower fifth is below
+a standard guitar's E2. At A2 and above a quiet low string is easier to miss.
+An earlier broader test would have removed 9 of 177 annotated inversions,
+including two Am/E passages with sustained low E.
+
+For each sampled half-second frame, reject the correction if either lower
+fifth (5 or 17 semitones below the tested root) has power at least 0.02%
+of the frame energy. Require the root to exceed both adjacent semitones
+by a factor of nine in power. A root with at least 5% of the frame energy
+qualifies directly. A weaker root needs at least 0.1% and an octave with at
+least 0.5%. The octave alone never suffices. Require at least three qualifying
+frames covering at least 60% of the sample and spanning both halves.
+These are empirical thresholds. A filtered bass instrument, nonstandard tuning
+or a very short bass attack between frames can still mislead the check.
+
+### Replaying documented inversions
+
+With the [GuitarSet archives](benchmarks/guitarset.md) outside the checkout
+and FFmpeg available, run the following from the repository root.
+
+```sh
+python3 -B scripts/check_guitarset_inversions.py "$HOME/chord-analysis/benchmarks/guitarset"
+```
+
+This constructs model-like segments from the performed chord layer on the
+148 remaining accompaniment takes after excluding the benchmark and both
+known timing issues. Of 177 plain fifth inversions of supported qualities
+lasting at least 1.5 seconds, 51 passed the root filter and none were removed.
+The script fails if any are removed or no eligible segments are checked.
+This isolates the correction stage. It cannot measure the neural engine's
+inversion recall. The broader experiment informed the root filter, so this
+set now serves as a regression control. Test other instruments and full mixes
+before broadening the rule.

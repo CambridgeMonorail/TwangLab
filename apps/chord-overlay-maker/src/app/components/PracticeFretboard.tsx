@@ -1,7 +1,9 @@
+import { usePlaybackTime } from '../context/playbackClock';
+import { chordsAt } from '../utils/timeline';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PracticeNavigator } from './PracticeNavigator';
 import {
-  buildPracticeLine, buildWholeNeckLine, buildWholeNeckRoute, navigatorChart, navigatorPositionWidth,
+  buildPracticeLine, buildWholeNeckLine, buildWholeNeckRoute, navigatorPositionWidth,
   navigatorRegisters, type NavigatorMode,
 } from '../utils/practiceNavigator';
 import { useChordMaker } from '../context/ChordMakerContext';
@@ -24,7 +26,7 @@ type PracticeFretboardProps = {
 };
 
 export function PracticeFretboard({ enabled, children }: PracticeFretboardProps) {
-  const { state } = useChordMaker();
+  const { state, clock } = useChordMaker();
   const [open, setOpen] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
 
@@ -87,10 +89,11 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
   const suggestedKey = useMemo(() => suggestKey(state.chords, savedKey), [state.chords, savedKey]);
   const { tonic, quality } = selection ?? scaleFromKey(savedKey?.trim() || suggestedKey);
   const scale = useMemo(() => pentatonic(tonic, quality), [tonic, quality]);
-  const chart = useMemo(() => navigatorChart(state.chords), [state.chords]);
-  const nextIndex = chart.findIndex(chord => chord.time > state.currentTime);
-  const current = chart[nextIndex === -1 ? chart.length - 1 : nextIndex - 1]?.name;
-  const next = nextIndex === -1 ? undefined : chart[nextIndex].name;
+  const currentTime = usePlaybackTime(clock, time => enabled && open ? time : 0);
+  const chart = state.chords;
+  const { current: activeChord, next: nextChord } = chordsAt(chart, currentTime);
+  const current = activeChord?.name;
+  const next = nextChord?.name;
   const activeHarmony = useMemo(() => chordHarmony(current), [current]);
   const nextHarmony = useMemo(() => chordHarmony(next), [next]);
 
@@ -117,7 +120,7 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
       beats: state.beats, stringGroup: navigatorStrings };
     return route ? buildWholeNeckLine(options, route) : buildPracticeLine({ ...options, firstFret: fixedStart });
   }, [navigatorVisible, chart, scale, fixedStart, navigatorMode, state.duration, state.beats, navigatorStrings, route]);
-  const nextShiftIndex = route?.findIndex(shift => shift.time > state.currentTime) ?? -1;
+  const nextShiftIndex = route?.findIndex(shift => shift.time > currentTime) ?? -1;
   const positionStart = route?.[nextShiftIndex === -1 ? route.length - 1 : nextShiftIndex - 1]?.firstFret ?? fixedStart;
   const nextShift = route?.[nextShiftIndex];
 
@@ -199,9 +202,9 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
       </div>
       {navigatorVisible && (
         <PracticeNavigator notes={practiceNotes} beats={state.beats} firstFret={positionStart}
-          currentTime={state.currentTime} showFingerings={state.diagramSettings.showDiagrams}
+          currentTime={currentTime} showFingerings={state.diagramSettings.showDiagrams}
           nextShift={nextShift}
-          mediaUrl={state.videoUrl} loop={state.practiceLoop}
+          loop={state.practiceLoop}
           guideOutput={navigatorMode === 'connect' && !guideMuted ? guideAudio.current?.output : undefined} />
       )}
     </div>

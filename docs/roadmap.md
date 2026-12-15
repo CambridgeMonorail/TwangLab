@@ -41,6 +41,7 @@ Status as of 14 December 2026. [PROJECT_SPEC.md](../PROJECT_SPEC.md) defines the
 
 ## Later work
 
+- [ ] Evaluate optional stem separation during track preparation for practice backing mixes. Try reducing or removing guitar on representative tracks, compare bleed and audible artifacts, and verify the alternate mix stays aligned with the original chart and lyrics. Keep the original available and generated stems outside source control. [Project specification](../PROJECT_SPEC.md#35-potential-extensions)
 1. **Fix remaining practice issues found in regular use.** Run physical touch and screen-reader checks and move any task-blocking finding ahead of visual polish. [Remaining review findings](ui-review.md#remaining-findings-and-coverage)
 2. **Close verification gaps for routine development.** Recheck the known TypeScript errors and CI baseline, then review dependencies and runtime upgrades in a separate change. Use the annotated benchmark recordings to validate model accuracy before broadening the corpus and analysis features.
 3. **Defer feature expansion.** Revisit YouTube playback when distributing shared charts becomes a priority. Keep lyrics, improvisation and broader analysis features behind the verified local workflow.

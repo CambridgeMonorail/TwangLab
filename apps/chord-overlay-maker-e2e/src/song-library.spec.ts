@@ -23,6 +23,18 @@ const test = base.extend<{ libraryPage: Page }>({
   },
 });
 
+test('keeps long recording names inside narrow playback screens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const name = 'long-recording-name-'.repeat(6) + '.wav';
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name, mimeType: 'audio/wav', buffer: wav,
+  });
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await expect(page.getByTestId('info-box').getByTitle(name)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test('orders practice saves and recovers from a library transaction abort', async ({ libraryPage: page }) => {
   test.setTimeout(60_000);
   await page.goto('/');
@@ -388,8 +400,10 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
   const canvas = stage.getByTestId('chord-overlay-canvas');
   const title = page.getByTestId('song-metadata-overlay');
 
+  const originalMedia = await page.getByTestId('audio-player').elementHandle();
   await entry.click();
   await expect(stage).toBeFocused();
+  expect(await stage.getByTestId('audio-player').evaluate((node, original) => node === original, originalMedia)).toBe(true);
   await expect(title).toHaveText('Tutorial chart');
   await expect(page.getByRole('tablist')).toBeHidden();
   await expect(page.getByTestId('playback-controls')).toBeHidden();
@@ -428,6 +442,7 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
   await expect(canvas).toHaveAttribute('data-chords', '|Am');
   await page.keyboard.press('Escape');
   await expect(entry).toBeFocused();
+  expect(await page.getByTestId('audio-player').evaluate((node, original) => node === original, originalMedia)).toBe(true);
   await expect(page.getByTestId('playback-controls')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show chord diagrams' })).toBeVisible();
 

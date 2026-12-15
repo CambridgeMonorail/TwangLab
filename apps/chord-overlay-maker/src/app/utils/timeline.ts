@@ -193,3 +193,56 @@ export const detectPotentialOverlaps = (
 
   return overlaps;
 };
+
+// Chords, practice notes and beat times are ordered at their input boundaries.
+export function firstAfter(events: readonly (number | { time: number })[], time: number) {
+  let low = 0;
+  let high = events.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    const event = events[middle];
+    if ((typeof event === 'number' ? event : event.time) <= time) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+export function chordsAt(chart: readonly Chord[], time: number) {
+  const index = firstAfter(chart, time) - 1;
+  return { index, current: chart[index], next: chart[index + 1] };
+}
+
+export type TimelineChord = Chord & {
+  x: number;
+  state: 'past' | 'current' | 'upcoming';
+  timeUntil: number;
+  isNext: boolean;
+};
+
+export function visibleChords(chart: readonly Chord[], time: number, layout: {
+  width: number;
+  playheadX: number;
+  pixelsPerSecond: number;
+  anchorCurrent: boolean;
+  hidePast: boolean;
+}): TimelineChord[] {
+  const { index, current, next } = chordsAt(chart, time);
+  const visible: TimelineChord[] = [];
+  // Include the event on or just before the left edge. It can still be
+  // the active chord even when it began far outside the visible window.
+  const leftTime = time - layout.playheadX / layout.pixelsPerSecond;
+  const start = layout.hidePast ? index : firstAfter(chart, leftTime) - 1;
+  for (let i = Math.max(0, start); i < chart.length; i++) {
+    const chord = chart[i];
+    const state = chord === current ? 'current' : chord.time > time ? 'upcoming' : 'past';
+    const timeUntil = chord.time - time;
+    const x = layout.anchorCurrent && chord === current
+      ? layout.playheadX : layout.playheadX + timeUntil * layout.pixelsPerSecond;
+    if (chord !== current && chord !== next) {
+      if (x < 0) continue;
+      if (x > layout.width) break;
+    }
+    visible.push({ ...chord, state, x, timeUntil, isNext: chord === next });
+  }
+  return visible;
+}

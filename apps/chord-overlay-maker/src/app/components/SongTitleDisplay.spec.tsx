@@ -1,33 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { SongTitleDisplay } from './SongTitleDisplay';
 import { ChordMakerProvider } from '../context/ChordMakerContext';
-import { ChordMakerContext } from '../context/ChordMakerContext';
-import { useState } from 'react';
-import { AppState, SongMetadata } from '../types';
 import { INITIAL_APP_STATE } from '../state/initialState';
-
-// Test provider to allow custom state injection
-function TestProvider({ partialState, children }: { partialState: Partial<AppState>; children: React.ReactNode }) {
-  const [state, setState] = useState<AppState>({
-    ...INITIAL_APP_STATE,
-    ...partialState,
-  });
-  const contextValue = {
-    state,
-    setActiveTab: () => void 0,
-    setVideoUrl: () => void 0,
-    setChords: () => void 0,
-    setMetadata: (metadata: SongMetadata | null) => setState((prev: AppState) => ({ ...prev, metadata })),
-    setCurrentTime: () => void 0,
-    setDuration: () => void 0,
-    setIsPlaying: () => void 0,
-    setVolume: () => void 0,
-    setVideoDimensions: () => void 0,
-    setShowDiagrams: () => void 0,
-    setDiagramSize: () => void 0,
-  };
-  return <ChordMakerContext.Provider value={contextValue}>{children}</ChordMakerContext.Provider>;
-}
 
 describe('SongTitleDisplay', () => {
   const renderSongTitleDisplay = () => {
@@ -61,9 +35,9 @@ describe('SongTitleDisplay', () => {
     };
 
     render(
-      <TestProvider partialState={{ metadata }}>
+      <ChordMakerProvider initialState={{ ...INITIAL_APP_STATE, metadata }}>
         <SongTitleDisplay />
-      </TestProvider>
+      </ChordMakerProvider>
     );
 
     // Should find the song title display element
@@ -85,9 +59,9 @@ describe('SongTitleDisplay', () => {
     };
 
     render(
-      <TestProvider partialState={{ metadata }}>
+      <ChordMakerProvider initialState={{ ...INITIAL_APP_STATE, metadata }}>
         <SongTitleDisplay />
-      </TestProvider>
+      </ChordMakerProvider>
     );
 
     const titleDisplay = screen.getByTestId('song-metadata-overlay');
@@ -111,9 +85,9 @@ describe('SongTitleDisplay', () => {
     };
 
     render(
-      <TestProvider partialState={{ metadata }}>
+      <ChordMakerProvider initialState={{ ...INITIAL_APP_STATE, metadata }}>
         <SongTitleDisplay />
-      </TestProvider>
+      </ChordMakerProvider>
     );
 
     const titleDisplay = screen.queryByTestId('song-metadata-overlay');

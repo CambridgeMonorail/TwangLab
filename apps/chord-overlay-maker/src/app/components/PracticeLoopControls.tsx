@@ -1,3 +1,4 @@
+import { usePlaybackTime } from '../context/playbackClock';
 import { Button } from '@chord-overlay-maker/ui';
 import { PracticeSaveStatus } from './PracticeSaveStatus';
 import { useChordMaker } from '../context/ChordMakerContext';
@@ -12,8 +13,9 @@ function formatMarker(time: number) {
 }
 
 export function PracticeLoopControls() {
-  const { state, setPracticeLoop } = useChordMaker();
-  const { practiceLoop: loop, duration, currentTime } = state;
+  const { state, clock, setPracticeLoop } = useChordMaker();
+  const currentTime = usePlaybackTime(clock);
+  const { practiceLoop: loop, duration } = state;
 
   if (!state.videoUrl) return null;
 

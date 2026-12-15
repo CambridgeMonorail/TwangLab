@@ -6,6 +6,8 @@ Full-track exercises should also make worthwhile YouTube play-along videos. Use 
 
 **Whole-neck mode** is a future option for full-track play-alongs. Let the player choose a starting position, then move through playable low, middle and upper positions as musical ideas develop. Start with a route through adjacent positions. Use repeated choruses or section changes as opportunities to revisit an idea in another register, stay with a phrase that needs room, or return to a familiar position for the ending. Give the player advance notice and enough time to shift. Evaluate the mode over a roughly six-minute backing track, listening for development across repeated sections and playing through each shift at the intended speed.
 
+For the first route, aim for about 30 seconds in each position before stepping up to the next one. At the top, reverse the route and descend through the same positions. Align shifts to a nearby phrase or section boundary where possible, with an upcoming fret-range cue before each shift. On a longer track, start another ascent after returning to the starting position when there is room for another phrase.
+
 ## Starting point
 
 - [PracticeFretboard](../apps/chord-overlay-maker/src/app/components/PracticeFretboard.tsx) starts in Pentatonic view with a range start of zero. It passes that start to Navigator, or the selected shape minimum in CAGED view. Triads view also supplies a three-string group. The connecting scale comes from the user selection or song key metadata.
@@ -26,6 +28,12 @@ Start with a small change to the current Connect exercise. Alternate a sparse op
 | 5 · Motif and answer | Repeat a recognisable idea with an altered ending. Add phrase selection, preview and looping once phrase boundaries are available. | Verify rhythm or interval identity survives the variation and the new ending fits the destination harmony. Compare both phrases by ear and verify looping and seeking against playback. |
 
 ## Follow-on slices
+
+The [target-note navigation brief](navigator-target-note-brief.md) proposes an educational progression from following roots to choosing your own route. Start with one small, audible exercise that deliberately targets the next chord’s third. In A minor pentatonic over Am–F–C–G, check that it lands on B over G while using the pentatonic scale for the connecting notes. Use C → B at the C-to-G change to verify a semitone resolution. Keep the target playable in the current position and use the existing Connect fallback when the third is out of reach.
+
+Add common-tone, whole-tone and short pentatonic connections individually once the destination is easy to hear. Then try a target-only mode that shows the destination note, arrival time and fret range, with the existing tab available as a suggested route. The phrase variation work provides a way to carry a recognisable idea across positions. Horizontal routes, CAGED connections, strong- and weak-beat exercises and articulation can build on that without being prerequisites.
+
+**Key suggestion for charts without metadata.** Use the analysed chord progression to suggest a key when the evidence is clear, and label the suggestion in Playback and the Editor. A saved key or manual scale choice takes precedence. On ambiguous progressions, ask the player to choose a scale. Use *I Wanna Be a Bluesman* as a regression case: B♭m recurs and closes the chart, with E♭m and Fm as the iv and v. The blank key currently falls back to C major pentatonic.
 
 | Slice | Scope and dependency | Brief sections |
 | --- | --- | --- |

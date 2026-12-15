@@ -4,6 +4,18 @@
 
 TwangerWang displays timestamped chords over local recordings so you can practise along.
 
+**Launch**
+
+Choose a recording and optionally load a chord chart. Saved songs appear in the library below.
+
+![TwangerWang on first launch with the Setup tab selected, recording and chord chart uploads, and an empty song library](docs/screenshots/launch.png)
+
+**Playback**
+
+![TwangerWang playing After Hours at 0:16 with Dm highlighted, E7 up next and the Navigator tab above the timeline](docs/screenshots/playback.png)
+
+Follow the current chord in gold while the recording plays. The fretboard shows where the next chord lands, and Navigator scrolls a practice phrase in time with the song. [See the chord editor](#automatic-chord-analysis).
+
 > **Early work in progress.** TwangerWang is changing quickly. For now, expect the full workflow to be difficult to run unless your setup closely matches mine, with a Mac running the web app and a GX10 workstation running chord analysis through an SSH tunnel. Local playback and JSON chart import can run without the GX10.
 >
 > The current priority is getting analysis, editing, and practice features working well on that setup. Broader hardware support and simpler installation are planned after the core workflow matures. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
@@ -33,20 +45,21 @@ TwangerWang displays timestamped chords over local recordings so you can practis
 
 - Node.js 24 LTS (use `nvm use` to select the version in `.nvmrc`)
 - pnpm 9.0.0
+- Python 3.12 for the analysis tests in CI
 
 ### Installation
 
 1. **Clone the repository**
 
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/CambridgeMonorail/chord-overlay-maker.git
    cd chord-overlay-maker
    ```
 
 2. **Install dependencies**
 
    ```bash
-   pnpm install
+   pnpm install --frozen-lockfile
    ```
 
 3. **Start the development server**
@@ -65,6 +78,8 @@ TwangerWang can analyse local MP4, MP3, WAV, FLAC and OGG files on the GX10. For
 1. In **Setup**, select your recording under **Song File**.
 2. Select **Analyse chords** and wait for the workstation. The app opens the **Editor** with the resulting chart.
 3. Correct chord labels or timestamps, then use **Save Changes** to keep the edited chart. **Export JSON** creates a portable copy.
+
+![Chord Editor showing the Dm change at 15 seconds, neighbouring chords and song settings for After Hours in A minor](docs/screenshots/editor.png)
 
 Open an analysed song again from **Song library** in Setup. The library keeps the recording and charts in browser storage for this app address. To update the predictions, reopen the saved song, return to Setup, and select **Analyse again**. The Editor keeps your saved chart and shows the fresh predictions under **Latest analysis**.
 
@@ -257,12 +272,26 @@ pnpm lint
 # Type check
 pnpm typecheck
 
-# Run all validations (lint, typecheck, test, build)
+# Check the app, shared utilities and analysis service, then build
 pnpm validate
+
+# Score saved chord predictions offline (see docs/benchmarks/README.md)
+pnpm benchmark:chords
+pnpm benchmark:chords --guitarset
+
+# Run browser tests separately
+pnpm exec playwright install
+pnpm test:e2e
 
 # Generate dependency graph
 pnpm graph
 ```
+
+For an optional playback check, stop any existing preview on port 4300. Set
+`CHORD_TEST_MEDIA` and `CHORD_TEST_CHART` to absolute paths for a recording
+and its JSON chart, then run `pnpm test:e2e recording.spec.ts --project=chromium`.
+Use a browser with the right codec for the recording. Keep recordings outside
+the checkout. The test opens localhost and disables traces and video capture.
 
 ### Code Quality
 

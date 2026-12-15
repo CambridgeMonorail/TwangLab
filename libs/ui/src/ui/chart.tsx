@@ -200,7 +200,7 @@ function ChartTooltipContent({
           dataKey?: string;
           payload?: Record<string, unknown>;
           fill?: string;
-        }, index: number) => {
+        }) => {
           const key = `${nameKey || item.name || item.dataKey || "value"}`
           const itemConfig = getPayloadConfigFromPayload(config, item, key)
           const indicatorColor = color || item.payload?.fill || item.color
@@ -253,11 +253,9 @@ function ChartTooltipContent({
                         {itemConfig?.label || (typeof item.name === 'string' ? item.name : String(item.name))}
                       </span>
                     </div>
-                    {item.value && (
+                    {item.value != null && (
                       <span className="text-foreground font-mono font-medium tabular-nums">
-                        {typeof item.value === 'number' || typeof item.value === 'string' 
-                          ? String(item.value) 
-                          : String(item.value)}
+                        {String(item.value)}
                       </span>
                     )}
                   </div>
