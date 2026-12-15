@@ -162,3 +162,11 @@ describe('playback chord selection', () => {
     }
   });
 });
+
+it('keeps the active and next cues across long gaps and includes the exact left edge', () => {
+  const chart = [0, 10, 11, 12, 15, 100, 101].map(time => ({ time, name: 'C' }));
+  const layout = { width: 200, playheadX: 100, pixelsPerSecond: 100, anchorCurrent: false, hidePast: false };
+  expect(visibleChords(chart, 11, layout).map(chord => chord.time)).toEqual([10, 11, 12]);
+  expect(visibleChords(chart, 80, layout).map(chord => chord.time)).toEqual([15, 100]);
+  expect(visibleChords(chart, 200, layout).map(chord => chord.time)).toEqual([101]);
+});

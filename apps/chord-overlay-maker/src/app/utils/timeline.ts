@@ -194,17 +194,22 @@ export const detectPotentialOverlaps = (
   return overlaps;
 };
 
-// Return the first event strictly after the playhead. At either end the
-// missing neighbour is undefined, including before the first chord starts.
-export function chordsAt(chart: readonly Chord[], time: number) {
+// Chords, practice notes and beat times are ordered at their input boundaries.
+export function firstAfter(events: readonly (number | { time: number })[], time: number) {
   let low = 0;
-  let high = chart.length;
+  let high = events.length;
   while (low < high) {
     const middle = Math.floor((low + high) / 2);
-    if (chart[middle].time <= time) low = middle + 1;
+    const event = events[middle];
+    if ((typeof event === 'number' ? event : event.time) <= time) low = middle + 1;
     else high = middle;
   }
-  return { index: low - 1, current: chart[low - 1], next: chart[low] };
+  return low;
+}
+
+export function chordsAt(chart: readonly Chord[], time: number) {
+  const index = firstAfter(chart, time) - 1;
+  return { index, current: chart[index], next: chart[index + 1] };
 }
 
 export type TimelineChord = Chord & {
@@ -221,11 +226,15 @@ export function visibleChords(chart: readonly Chord[], time: number, layout: {
   anchorCurrent: boolean;
   hidePast: boolean;
 }): TimelineChord[] {
-  const { current, next } = chordsAt(chart, time);
+  const { index, current, next } = chordsAt(chart, time);
   const visible: TimelineChord[] = [];
-  for (const chord of chart) {
+  // Include the event on or just before the left edge. It can still be
+  // the active chord even when it began far outside the visible window.
+  const leftTime = time - layout.playheadX / layout.pixelsPerSecond;
+  const start = layout.hidePast ? index : firstAfter(chart, leftTime) - 1;
+  for (let i = Math.max(0, start); i < chart.length; i++) {
+    const chord = chart[i];
     const state = chord === current ? 'current' : chord.time > time ? 'upcoming' : 'past';
-    if (layout.hidePast && state === 'past') continue;
     const timeUntil = chord.time - time;
     const x = layout.anchorCurrent && chord === current
       ? layout.playheadX : layout.playheadX + timeUntil * layout.pixelsPerSecond;

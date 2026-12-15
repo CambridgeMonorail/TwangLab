@@ -1,3 +1,4 @@
+import { firstAfter } from '../utils/timeline';
 import { useEffect, useRef } from 'react';
 import {
   navigatorPlayheadX, navigatorPositionWidth, navigatorScrollSpeed, type NavigatorPositionChange, type PracticeNote,
@@ -77,8 +78,11 @@ export function PracticeNavigator({
       const gridTop = topString - 6;
       const gridHeight = height - gridTop - 2;
       context.fillStyle = '#64748b55';
-      for (const beat of beats ?? []) {
-        const x = xAt(beat);
+      const leftTime = time + (leftEdge - playhead) / speed;
+      const grid = beats ?? [];
+      for (let i = Math.max(0, firstAfter(grid, leftTime) - 1); i < grid.length; i++) {
+        const x = xAt(grid[i]);
+        if (x > width) break;
         if (x >= leftEdge && x <= width) context.fillRect(x, gridTop, 1, gridHeight);
       }
       context.fillStyle = '#f8fafc';
@@ -91,7 +95,8 @@ export function PracticeNavigator({
 
       const previousTimes = strings.map(() => -Infinity);
       let chordRight = leftEdge;
-      for (const [index, note] of notes.entries()) {
+      for (let index = firstAfter(notes, leftTime); index < notes.length; index++) {
+        const note = notes[index];
         const x = Math.round(xAt(note.time));
         if (x < leftEdge + 12) continue;
         if (x > width - 12) break;
