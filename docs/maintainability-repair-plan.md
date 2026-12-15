@@ -77,3 +77,47 @@ The 24 browser cases passed across Chromium, Firefox and WebKit before the
 filename fix. The new regression passed separately on all three after the fix.
 A local MP4 in WebKit and WAV in Chromium both played, paused and retained their
 position through 390×844, 844×390, 1024×768 and 1280×900 viewports.
+
+## Release verification · 15 December 2026
+
+Reviewed the browser-to-GX10 request lifecycle, recording replacement,
+playback restoration and cold-checkout validation with the repository's
+deep maintainability review. The earlier release checklist is updated below.
+
+| Severity | Evidence and remedy |
+| --- | --- |
+| High | In `components/SetupView.tsx` the deadline was tested only between requests. A stalled upload or response could hold the UI indefinitely. `utils/requestAnalysis.ts` now owns the protocol. Setup owns cancellation, the eleven-minute deadline and saving. Fake-timer regressions exercise retry after both stalls. |
+| High | In `components/VideoPlayer.tsx` a seek could be overwritten when the browser reached HAVE_METADATA before delivering loadedmetadata. Firefox exposed a seek stuck at zero. The unit regression failed on the old implementation. The player now restores the tab position before applying the latest pending seek. |
+| Medium | On a clean install, ESLint skipped Nx module boundaries 138 times because the project graph was absent. The root lint command now generates it first. A clean graph followed by lint produced no skipped-rule warnings. |
+| Medium | The GX10 listener and model environment lived in temporary storage. Both now run under the user's home directory. Staging exposed missing shared weights even though pip check and all Python tests passed. Include real inference in every workstation rollout. |
+
+### Evidence and limits
+
+- A fresh checkout of `ff2c716` installed offline from the local pnpm 9 store
+  with the frozen lockfile. The package cache reported side-effect write
+  warnings. The install, tests and production build completed. The revised
+  working tree passed validation with 103 app, 23 utility and 11 Python tests.
+  All 27 standard Playwright checks passed on the revised production build
+  across Chromium, Firefox and WebKit with retries disabled.
+- On the GX10, an incomplete upload returned HTTP 400. An invalid WAV failed
+  and the next valid job completed. The live browser regression passed.
+  Both synthetic WAV and MP4 produced C, F, G and then no chord instead of
+  the last C. See [workstation operations](local-analysis.md#verified-gx10-release--15-december-2026).
+- On Chromium, 20 reloads of the local 34 MB WAV and chart retained one active
+  media URL and one player. Repeated Playwright file selection increased DOM
+  counts. Reusing the same File objects in the page held at 597 nodes and
+  235 listeners from swaps 5 through 20. Collected JS heap grew from 5.75 MB
+  to 6.20 MB in that control. During a separate 61-second Navigator run it
+  moved from 6.70 MB to 6.80 MB. These short samples exclude native decoder
+  memory and cannot establish long-session stability.
+
+### Standard for future changes
+
+Keep protocol parsing out of view components and media ordering in the player.
+For each asynchronous fix, cover failure, retry and stale completion where
+applicable. Exercise cold installation after tooling changes. Run `pnpm validate`
+and the affected browser workflows without retries. Run the live check for
+workstation changes and keep personal recordings out of fixtures and traces.
+
+The reviewed changes clear the structural maintainability bar. Physical device
+testing, a longer memory run, model accuracy review and hosted CI remain open.

@@ -10,7 +10,7 @@
     "build:nx": "nx build chord-overlay-maker",
     "build:all": "nx run-many -t build",
     "build-all": "nx run-many -t build --all",
-    "lint": "eslint apps/chord-overlay-maker/src libs/utils/src libs/ui/src apps/chord-overlay-maker-e2e/src",
+    "lint": "nx show projects && eslint apps/chord-overlay-maker/src libs/utils/src libs/ui/src apps/chord-overlay-maker-e2e/src",
     "lint:nx": "nx lint chord-overlay-maker",
     "lint:all": "nx run-many -t lint",
     "typecheck": "tsc -b apps/chord-overlay-maker/tsconfig.json",
