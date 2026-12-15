@@ -6,6 +6,28 @@ with `python3 -B scripts/score_chords.py`. No audio, tunnel or model is needed f
 
 Run `pnpm benchmark:chords --guitarset` for the separate [30-recording acoustic guitar benchmark](guitarset.md).
 
+## Recognition edit planning · 15 December 2026
+
+We ran fresh inference on GX10 for `2de8023` and the edit planning refactor
+with the same installed chordotomy 0.4.0 model and separate temporary directories.
+For the two suites we used `run_chord_benchmark.py` and captured the chart
+and beats returned by `analyze_recording` before the runner discarded metadata
+and beats. We compared ordered events before scoring, excluding elapsed time.
+
+| Inputs | Events per revision | Changed events |
+| --- | ---: | ---: |
+| 10 development cases | 70 | 0 |
+| 30 GuitarSet recordings | 456 | 0 |
+| Three full recordings listed below | 447 | 0 |
+| Additional Talking Out Loud mix | 126 | 0 |
+
+All 4,431 beat timestamps and all chart metadata matched across the 44 inputs.
+The three full charts also matched the earlier exports. To reproduce the
+128-event Talking Out Loud result, use the **LANDR Warm-Medium** master of
+the Stomp & Holler Mix (WAV SHA-256
+`2cd964bf2819e962c543a3d35d690b5aa362900f9cc39caaa292e90440de1b46`).
+The WAV without the LANDR mastering produced 126 events on both revisions.
+
 ## Full-recording comparison on 15 December 2026
 
 We ran the same three complete recordings through the GX10 command-line

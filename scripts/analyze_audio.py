@@ -346,10 +346,8 @@ def fifth_transition(previous, current, beats):
     return beat, root, 4 if target == "maj" else 3
 
 
-def check_qualities(model, audio, stage, ffmpeg, deadline):
-    """Return time-to-label edits from one PCM pass. None removes a moved event."""
-    segments = model["segments"]
-    beats = beat_times(model)
+def edit_candidates(segments, beats):
+    """Select segment indices and possible moves from the original timeline."""
     transitions = {}
     for i in range(1, len(segments)):
         candidate = fifth_transition(segments[i - 1], segments[i], beats)
@@ -358,38 +356,49 @@ def check_qualities(model, audio, stage, ffmpeg, deadline):
     proposals = [i for i, s in enumerate(segments)
                  if seventh_candidate(s) or third_candidate(s) or suspension_candidate(s)
                  or fifth_inversion_root(s) is not None or interior_rest(segments, i)]
-    if (not proposals and not transitions) or monotonic() >= deadline:
-        return {}
+    return proposals, transitions
+
+
+def plan_edits(pcm, segments, beats, proposals, transitions, deadline):
+    """Resolve labels before moves. None deletes the old start of a moved event."""
     # Adjacent segments with the same label are a single musical occurrence.
     counts = Counter(label for label, _ in groupby(s["chord"] for s in segments))
+    updates = {}
+    for i in proposals:
+        if monotonic() >= deadline:
+            return {}
+        segment = segments[i]
+        if segment["chord"] == "N":
+            updates.update(strum_events(pcm, segment, beats, counts))
+            continue
+        following = segments[i + 1] if i + 1 < len(segments) else None
+        updates.update(quality_events(pcm, segment, following, counts, beats))
+    for i, (beat, root, third) in transitions.items():
+        if monotonic() >= deadline:
+            return {}
+        start = segments[i]["start_time"]
+        # Never move an event that another evidence check has changed.
+        if start in updates or segments[i - 1]["start_time"] in updates:
+            continue
+        if delayed_fifth_attack(pcm, start, beat, root, third):
+            updates[start] = None
+            updates[beat] = chord_name(segments[i])
+    return updates
+
+
+def check_qualities(segments, beats, audio, stage, ffmpeg, deadline):
+    """Decode mono audio once if any evidence checks are needed."""
+    proposals, transitions = edit_candidates(segments, beats)
+    if (not proposals and not transitions) or monotonic() >= deadline:
+        return {}
     path = stage / "notes.pcm"
     subprocess.run(
         [ffmpeg, "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file,pipe",
          "-i", str(audio), "-map", "0:a:0", "-ac", "1", "-ar", str(RATE),
          "-f", "s16le", str(path)], check=True, timeout=max(0.1, deadline - monotonic()),
     )
-    updates = {}
     with path.open("rb") as pcm:
-        for i in proposals:
-            if monotonic() >= deadline:
-                return {}
-            segment = segments[i]
-            if segment["chord"] == "N":
-                updates.update(strum_events(pcm, segment, beats, counts))
-                continue
-            following = segments[i + 1] if i + 1 < len(segments) else None
-            updates.update(quality_events(pcm, segment, following, counts, beats))
-        for i, (beat, root, third) in transitions.items():
-            if monotonic() >= deadline:
-                return {}
-            start = segments[i]["start_time"]
-            # Never move an event that another evidence check has changed.
-            if start in updates or segments[i - 1]["start_time"] in updates:
-                continue
-            if delayed_fifth_attack(pcm, start, beat, root, third):
-                updates[start] = None
-                updates[beat] = chord_name(segments[i])
-    return updates
+        return plan_edits(pcm, segments, beats, proposals, transitions, deadline)
 
 
 def analyze_recording(audio, title, chordotomy, stage, deadline=None, ffmpeg="ffmpeg"):
@@ -418,7 +427,7 @@ def analyze_recording(audio, title, chordotomy, stage, deadline=None, ffmpeg="ff
     if deadline is not None:
         limit = min(limit, deadline)
     try:
-        updates = check_qualities(model, audio, stage, ffmpeg, limit)
+        updates = check_qualities(model["segments"], beats, audio, stage, ffmpeg, limit)
         if updates:
             events = {event["time"]: event["name"] for event in chart["chords"]}
             events.update(updates)

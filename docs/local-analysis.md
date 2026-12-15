@@ -113,3 +113,18 @@ A passing run verifies job recovery and editing. Evaluate model accuracy
 separately against annotated charts. A status response and a passing
 Python package check alone cannot confirm that the shared neural weights
 under `share/lv-chordia/cache_data` are installed.
+
+## Evidence edits and timeout behaviour
+
+In `scripts/analyze_audio.py`, `edit_candidates` selects checks from the original
+segments and beat grid. `plan_edits` accepts a seekable mono PCM stream, so
+`scripts/test_recognition_edits.py` can exercise competing rules in memory.
+Quality and strum edits run first. A timing change skips both corrected
+chords and chords whose predecessor was corrected. An accepted move deletes
+the original start and inserts the label at the later beat.
+
+The existing deadline is checked before decoding and between candidates.
+If a check sees an expired budget, the pass discards all pending edits and
+keeps any separately confirmed DSP ending. The decoder timeout has a 100 ms
+minimum and the last candidate can finish after the deadline without another
+clock check. These are limits of the current timeout policy.
