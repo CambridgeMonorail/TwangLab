@@ -150,3 +150,5 @@ The changes are selection, formatting, chord notation and time precision as desc
 See also Xi et al., *GuitarSet: A Dataset for Guitar Transcription*, ISMIR 2018.
 
 See the [note-level investigation](guitarset-audit.md) for bass, chord quality and funk timing findings.
+
+See the [funk timing investigation](funk-timing.md) for the beat grid, note attacks and shift experiment.
