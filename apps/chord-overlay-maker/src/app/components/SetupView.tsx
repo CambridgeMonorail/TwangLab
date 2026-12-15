@@ -4,16 +4,7 @@ import { Button } from '@chord-overlay-maker/ui';
 import { decodeChart } from '../utils/validation';
 import { listSavedSongs, saveSongAnalysis, type SavedSong } from '../utils/songLibrary';
 import { toast } from 'sonner';
-import { readBeatTimes } from '../utils/beatLoop';
-
-async function readAnalysisResponse(response: Response) {
-  if (!response.headers.get('content-type')?.includes('application/json')) {
-    throw new Error('The analysis workstation is unavailable. You can still play the file or import a chart.');
-  }
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error ?? 'Chord analysis failed.');
-  return data;
-}
+import { requestAnalysis } from '../utils/requestAnalysis';
 
 export const SetupView: FC = () => {
   const { state, setVideoUrl, importChart, setActiveTab, openSavedSong, applyAnalysis } = useChordMaker();
@@ -64,49 +55,23 @@ export const SetupView: FC = () => {
     setIsAnalysing(true);
     setAnalysisStatus('Uploading recording…');
 
-    try {
-      const response = await fetch('/api/chord-analysis', {
-        method: 'POST',
-        headers: { 'X-Audio-Filename': encodeURIComponent(file.name) },
-        body: file,
-        signal,
-      });
-      const job = await readAnalysisResponse(response);
+    const timeout = setTimeout(() => {
       if (signal.aborted) return;
-      if (typeof job.id !== 'string') throw new Error('The workstation did not return an analysis job.');
-      setAnalysisStatus('Waiting for the workstation…');
+      controller.abort();
+      setAnalysisStatus('Analysis took too long. Try a shorter recording.');
+    }, 11 * 60 * 1000);
 
-      const deadline = Date.now() + 11 * 60 * 1000;
-      while (!signal.aborted && Date.now() < deadline) {
-        const result = await readAnalysisResponse(await fetch(
-          `/api/chord-analysis/${encodeURIComponent(job.id)}`, { signal },
-        ));
+    try {
+      const { chart, beats } = await requestAnalysis(file, signal, setAnalysisStatus);
+      clearTimeout(timeout);
+      if (signal.aborted) return;
+      try {
+        await saveSongAnalysis(songId, file, chart, beats);
+      } catch {
         if (signal.aborted) return;
-        if (result.status === 'failed') {
-          throw new Error(typeof result.error === 'string' ? result.error : 'Chord analysis failed.');
-        }
-        if (result.status === 'complete') {
-          const chart = decodeChart(result.chart);
-          const beats = readBeatTimes(result.beats);
-          try {
-            await saveSongAnalysis(songId, file, chart, beats);
-          } catch {
-            if (signal.aborted) return;
-            toast.error('Could not save to the local library. Export the chart to keep it.');
-          }
-          if (!signal.aborted) applyAnalysis(songId, chart, beats);
-          return;
-        }
-        if (result.status === 'extracting') {
-          setAnalysisStatus('Extracting audio on the workstation…');
-        } else if (result.status === 'analysing') {
-          setAnalysisStatus('Analysing chords on the workstation…');
-        } else {
-          throw new Error('The workstation returned an unknown job status.');
-        }
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        toast.error('Could not save to the local library. Export the chart to keep it.');
       }
-      if (!signal.aborted) throw new Error('Analysis took too long. Try a shorter recording.');
+      if (!signal.aborted) applyAnalysis(songId, chart, beats);
     } catch (error) {
       if (!signal.aborted) {
         setAnalysisStatus(error instanceof Error && error.name !== 'TypeError'
@@ -114,6 +79,7 @@ export const SetupView: FC = () => {
           : 'Could not reach the analysis workstation. You can still play the file or import a chart.');
       }
     } finally {
+      clearTimeout(timeout);
       if (analysisRequest.current === controller) {
         analysisRequest.current = null;
         setIsAnalysing(false);

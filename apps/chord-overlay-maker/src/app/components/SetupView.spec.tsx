@@ -111,6 +111,32 @@ describe('SetupView', () => {
       vi.restoreAllMocks();
     });
 
+    it.each(['upload', 'poll'])('allows retry after a stalled %s', async phase => {
+      const request = vi.fn();
+      if (phase === 'poll') request.mockResolvedValueOnce(Response.json({ id: 'test' }));
+      request.mockImplementationOnce((url, { signal }) => new Promise((_, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason));
+      }));
+      request.mockResolvedValueOnce(Response.json({ error: 'Busy' }, { status: 409 }));
+      vi.stubGlobal('fetch', request);
+      const { getByLabelText, getByRole, getByText, findByText } = await renderSetupView();
+      const file = new File(['audio'], 'song.wav', { type: 'audio/wav' });
+      fireEvent.change(getByLabelText('Song File (Audio/Video)'), { target: { files: [file] } });
+      const analyse = getByRole('button', { name: 'Analyse chords' });
+      vi.useFakeTimers();
+      try {
+        fireEvent.click(analyse);
+        await act(async () => { await vi.advanceTimersByTimeAsync(11 * 60 * 1000); });
+        expect(request).toHaveBeenCalledTimes(phase === 'poll' ? 2 : 1);
+        expect(getByText(/Analysis took too long/)).toBeVisible();
+        expect(analyse).toBeEnabled();
+      } finally {
+        vi.useRealTimers();
+      }
+      fireEvent.click(analyse);
+      expect(await findByText('Busy')).toBeVisible();
+    });
+
     it.each(['success', 'failure'])('preserves the draft after an analysis write %s', async outcome => {
       const media = new File(['audio'], 'song.wav', { type: 'audio/wav' });
       const analysis = { chords: [{ name: 'G', time: 0 }] };
