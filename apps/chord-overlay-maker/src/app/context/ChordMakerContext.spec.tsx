@@ -22,7 +22,6 @@ describe('reanalysis', () => {
     act(() => {
       view.current.setEditingChords(edit.chords);
       view.current.setEditingMetadata({ songName: 'Draft' });
-      view.current.setEditorDirty(true);
       view.current.setActiveTab('setup');
     });
     const draft = view.current.state.editorState;

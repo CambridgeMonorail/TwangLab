@@ -1,3 +1,4 @@
+import { usePlaybackTime } from '../context/playbackClock';
 import { FC, ChangeEvent } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { formatTime } from '../utils/time';
@@ -12,7 +13,8 @@ export type PlaybackControlsProps = {
  * including play/pause, seek bar, time display, and volume control.
  */
 export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) => {
-  const { state, setIsPlaying, seekTo, setVolume, setShowDiagrams, setPlaybackRate } = useChordMaker();
+  const { state, clock, setIsPlaying, seekTo, setVolume, setShowDiagrams, setPlaybackRate } = useChordMaker();
+  const currentTime = usePlaybackTime(clock);
 
   /**
    * Handles play/pause button click
@@ -102,7 +104,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
               className="text-sm font-mono min-w-[3rem]"
               style={{ color: '#fbbf24' }} // Golden color to match theme
             >
-              {formatTime(state.currentTime)}
+              {formatTime(currentTime)}
             </div>
 
             {/* Seek Bar */}
@@ -110,13 +112,13 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
               <input
                 data-testid="seek-bar"
                 aria-label="Seek recording"
-                aria-valuetext={formatTime(state.currentTime)}
+                aria-valuetext={formatTime(currentTime)}
                 disabled={!state.duration}
                 type="range"
                 min="0"
                 max={state.duration || 0}
                 step="0.1"
-                value={state.currentTime}
+                value={currentTime}
                 onChange={handleSeek}
                 className="w-full h-8 cursor-pointer accent-primary focus-visible:ring-2"
               />

@@ -12,7 +12,7 @@ type PlaybackViewProps = {
 };
 
 export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewProps) {
-  const { state, setActiveTab, setIsPlaying, seekTo } = useChordMaker();
+  const { state, clock, setActiveTab, setIsPlaying, seekTo } = useChordMaker();
   const [showTitle, setShowTitle] = useState(true);
   const [media, setMedia] = useState<HTMLMediaElement | null>(null);
   const recordingFrame = useRef<HTMLDivElement>(null);
@@ -55,7 +55,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
       case 'ArrowRight': {
         event.preventDefault();
         if (!state.duration) break;
-        const time = state.seekRequest?.time ?? media?.currentTime ?? state.currentTime;
+        const time = state.seekRequest?.time ?? media?.currentTime ?? clock.read();
         const step = event.key === 'ArrowLeft' ? -1 : 1;
         seekTo(Math.max(0, Math.min(state.duration, time + step)));
         break;

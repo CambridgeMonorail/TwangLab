@@ -21,7 +21,7 @@ import { suggestKey } from '../../utils/keySuggestion';
  * Uses single source of truth for metadata constraints and provides validation feedback.
  */
 export const MetadataEditor: FC = () => {
-  const { state, setEditingMetadata, setEditorDirty } = useChordMaker();
+  const { state, setEditingMetadata } = useChordMaker();
   const { editingMetadata, editingChords } = state.editorState;
   const key = editingMetadata?.key;
   const suggestedKey = useMemo(() => suggestKey(editingChords, key), [editingChords, key]);
@@ -29,8 +29,7 @@ export const MetadataEditor: FC = () => {
   const updateMetadata = useCallback((updates: Partial<SongMetadata>) => {
     const newMetadata = { ...editingMetadata, ...updates };
     setEditingMetadata(newMetadata);
-    setEditorDirty(true);
-  }, [editingMetadata, setEditingMetadata, setEditorDirty]);
+  }, [editingMetadata, setEditingMetadata]);
 
   const handleInputChange = useCallback((field: keyof SongMetadata) => (
     event: React.ChangeEvent<HTMLInputElement>

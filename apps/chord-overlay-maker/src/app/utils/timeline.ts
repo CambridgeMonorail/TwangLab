@@ -204,7 +204,7 @@ export function chordsAt(chart: readonly Chord[], time: number) {
     if (chart[middle].time <= time) low = middle + 1;
     else high = middle;
   }
-  return { current: chart[low - 1], next: chart[low] };
+  return { index: low - 1, current: chart[low - 1], next: chart[low] };
 }
 
 export type TimelineChord = Chord & {

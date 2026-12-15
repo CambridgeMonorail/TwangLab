@@ -1,3 +1,4 @@
+import { usePlaybackTime } from '../context/playbackClock';
 import { fireEvent, render } from '@testing-library/react';
 import { ChordMakerProvider, useChordMaker } from '../context/ChordMakerContext';
 import { INITIAL_APP_STATE } from '../state/initialState';
@@ -15,13 +16,14 @@ beforeEach(() => {
 it('applies only the latest early seek when a remounted recording has the same duration', () => {
   const onMediaChange = vi.fn();
   function Player() {
-    const { seekTo, state } = useChordMaker();
+    const { seekTo, state, clock } = useChordMaker();
+    const currentTime = usePlaybackTime(clock);
     return (
       <>
         <button onClick={() => seekTo(1)}>First</button>
         <button onClick={() => seekTo(2)}>Second</button>
         <VideoPlayer onMediaChange={onMediaChange} />
-        <output>{state.seekRequest ? 'pending' : state.currentTime}</output>
+        <output>{state.seekRequest ? 'pending' : currentTime}</output>
       </>
     );
   }
@@ -44,13 +46,14 @@ it('detaches the old player when switching from audio to video', () => {
   const onMediaChange = vi.fn();
 
   function Player() {
-    const { state, setVideoUrl } = useChordMaker();
+    const { clock, setVideoUrl } = useChordMaker();
+    const currentTime = usePlaybackTime(clock);
     return (
       <>
         <button onClick={() => setVideoUrl('blob:audio', new File([], 'one.wav'))}>Audio</button>
         <button onClick={() => setVideoUrl('blob:video', new File([], 'two.mp4'))}>Video</button>
         <VideoPlayer onMediaChange={onMediaChange} />
-        <output>{state.currentTime}</output>
+        <output>{currentTime}</output>
       </>
     );
   }

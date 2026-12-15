@@ -19,7 +19,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
   const {
     state,
     setIsPlaying,
-    setCurrentTime,
+    clock,
     completeSeek,
     setDuration,
     setVideoDimensions
@@ -42,7 +42,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
     video.src = state.videoUrl;
     video.load();
 
-    const initialTime = state.currentTime;
+    const initialTime = clock.read();
     const updateDimensions = () => {
       setVideoDimensions(video instanceof HTMLVideoElement && video.videoWidth && video.videoHeight
         ? { width: video.videoWidth, height: video.videoHeight }
@@ -53,7 +53,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
       setDuration(video.duration);
       const time = Math.min(initialTime, video.duration);
       if (time !== video.currentTime) video.currentTime = time;
-      setCurrentTime(video.currentTime);
+      clock.publish(video.currentTime);
       updateDimensions();
     };
 
@@ -72,7 +72,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
           (video.currentTime < loop.start || video.currentTime >= loop.end)) {
         video.currentTime = loop.start;
       }
-      setCurrentTime(video.currentTime);
+      clock.publish(video.currentTime);
     };
 
     const handlePlay = () => {
@@ -88,12 +88,12 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
       const loop = activeLoop();
       if (!loop) return;
       video.currentTime = loop.start;
-      setCurrentTime(loop.start);
+      clock.publish(loop.start);
       video.play().catch(() => setIsPlaying(false));
     };
 
     const handleSeeked = () => {
-      setCurrentTime(video.currentTime);
+      clock.publish(video.currentTime);
     };
 
     const handleError = (event: Event) => {
@@ -111,7 +111,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
       setIsPlaying(false);
       setVideoDimensions(null);
       setDuration(0);
-      setCurrentTime(0);
+      clock.publish(0);
       
       // Show user-friendly error message
       alert(`Media loading failed. Error: ${videoElement.error?.message || 'Unknown error'}. Please try a different audio or video file.`);
@@ -138,7 +138,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
       video.removeEventListener('seeked', handleSeeked);
       video.removeEventListener('error', handleError);
     };
-  }, [state.videoUrl, setDuration, setCurrentTime, setIsPlaying, setVideoDimensions]);
+  }, [state.videoUrl, setDuration, clock, setIsPlaying, setVideoDimensions]);
 
   // Effect to control play/pause based on the isPlaying state
   useEffect(() => {
@@ -168,7 +168,8 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
     const seek = () => {
       const target = Math.min(seekRequest.time, media.duration);
       if (media.currentTime !== target) media.currentTime = target;
-      completeSeek(seekRequest, media.currentTime);
+      clock.publish(media.currentTime);
+      completeSeek(seekRequest);
     };
 
     // A remounted player may still be loading even when the previous player
@@ -179,7 +180,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
     }
     media.addEventListener('loadedmetadata', seek, { once: true });
     return () => media.removeEventListener('loadedmetadata', seek);
-  }, [seekRequest, state.videoUrl, completeSeek]);
+  }, [seekRequest, state.videoUrl, clock, completeSeek]);
 
   useEffect(() => {
     const video = mediaRef.current;
