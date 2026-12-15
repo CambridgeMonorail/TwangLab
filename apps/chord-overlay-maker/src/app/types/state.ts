@@ -21,6 +21,7 @@ export interface AppState {
   practiceLoop?: PracticeLoop;
   playbackRate?: number;
   beats?: number[];
+  chartSource?: 'analysis' | 'import' | 'correction';
   latestAnalysis?: ChordData;
   sourceFile?: File; // Selected media for optional local analysis
   chords: Chord[]; // Array of chord data parsed from the input file

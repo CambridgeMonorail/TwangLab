@@ -14,6 +14,7 @@ type PlaybackViewProps = {
 export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewProps) {
   const { state, setActiveTab, setIsPlaying, seekTo } = useChordMaker();
   const [showTitle, setShowTitle] = useState(true);
+  const [media, setMedia] = useState<HTMLMediaElement | null>(null);
   const recordingFrame = useRef<HTMLDivElement>(null);
   const entryButton = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
@@ -38,7 +39,6 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
         break;
       case ' ': {
         event.preventDefault();
-        const media = event.currentTarget.querySelector<HTMLMediaElement>('video, audio');
         if (event.repeat || !media) break;
         // Start playback within the key gesture so browser autoplay rules allow audio.
         if (media.paused) {
@@ -55,7 +55,6 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
       case 'ArrowRight': {
         event.preventDefault();
         if (!state.duration) break;
-        const media = event.currentTarget.querySelector<HTMLMediaElement>('video, audio');
         const time = state.seekRequest?.time ?? media?.currentTime ?? state.currentTime;
         const step = event.key === 'ArrowLeft' ? -1 : 1;
         seekTo(Math.max(0, Math.min(state.duration, time + step)));
@@ -79,7 +78,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
               onKeyDown={presenting ? handleRecordingKey : undefined}
               className={presenting ? 'fixed inset-0 z-50 !m-0 grid place-items-center bg-black outline-none' : 'w-full'}
             >
-              <VideoContainer presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
+              <VideoContainer onMediaChange={setMedia} presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
             </div>
             {!presenting && <PlaybackControls className={overlay ? 'practice-landscape-transport' : undefined} />}
           </>

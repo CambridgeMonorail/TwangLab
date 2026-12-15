@@ -3,8 +3,7 @@ import { vi } from 'vitest';
 import { VideoContainer } from './VideoContainer';
 import { AppState } from '../types/state';
 import { INITIAL_APP_STATE } from '../state/initialState';
-import { ChordMakerContext } from '../context/ChordMakerContext';
-import React, { useState } from 'react';
+import { ChordMakerProvider } from '../context/ChordMakerContext';
 
 // Mock VideoPlayer and ChordOverlay to avoid real video/audio API usage
 vi.mock('./VideoPlayer', () => ({
@@ -26,30 +25,11 @@ const TEST_STATE: Partial<AppState> = {
   metadata: TEST_METADATA,
 };
 
-function TestProvider({ partialState, children }: { partialState: Partial<AppState>; children: React.ReactNode }) {
-  const [state, setState] = useState<AppState>({
-    ...INITIAL_APP_STATE,
-    ...partialState,
-  });
-  const contextValue = {
-    state,
-    setVideoUrl: (url: string | null) => setState((prev: AppState) => ({ ...prev, videoUrl: url })),
-    setChords: (chords: AppState['chords']) => setState((prev: AppState) => ({ ...prev, chords })),
-    setMetadata: (metadata: AppState['metadata']) => setState((prev: AppState) => ({ ...prev, metadata })),
-    setCurrentTime: (currentTime: number) => setState((prev: AppState) => ({ ...prev, currentTime })),
-    setDuration: (duration: number) => setState((prev: AppState) => ({ ...prev, duration })),
-    setIsPlaying: (isPlaying: boolean) => setState((prev: AppState) => ({ ...prev, isPlaying })),
-    setVolume: (volume: number) => setState((prev: AppState) => ({ ...prev, volume })),
-    setVideoDimensions: (videoDimensions: AppState['videoDimensions']) => setState((prev: AppState) => ({ ...prev, videoDimensions })),
-  };
-  return <ChordMakerContext.Provider value={contextValue}>{children}</ChordMakerContext.Provider>;
-}
-
 function renderWithState(partialState: Partial<AppState>) {
   return render(
-    <TestProvider partialState={partialState}>
+    <ChordMakerProvider initialState={{ ...INITIAL_APP_STATE, ...partialState }}>
       <VideoContainer />
-    </TestProvider>
+    </ChordMakerProvider>
   );
 }
 

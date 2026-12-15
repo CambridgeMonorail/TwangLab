@@ -12,10 +12,9 @@ interface ChordMakerContextType {
   openSavedSong: (url: string, song: SavedSong) => void;
   setPlaybackRate: (playbackRate: number) => void;
   setPracticeLoop: (practiceLoop?: PracticeLoop) => void;
-  applyAnalysis: (songId: string, chart: ChordData, latestAnalysis: ChordData, beats?: number[]) => void;
-  applyEditorSave: () => void;
-  setChords: (chords: Chord[]) => void;
-  setMetadata: (metadata: SongMetadata | null) => void;
+  applyAnalysis: (songId: string, analysis: ChordData, beats?: number[]) => void;
+  applyEditorSave: (chart: ChordData) => void;
+  importChart: (chart: ChordData) => void;
   completeSeek: (request: NonNullable<AppState['seekRequest']>, time: number) => void;
   seekTo: (time: number) => void;
   setCurrentTime: (time: number) => void;
@@ -36,8 +35,11 @@ interface ChordMakerContextType {
 const ChordMakerContext = createContext<ChordMakerContextType | undefined>(undefined);
 
 // ChordMakerProvider component provides the state and updater functions
-export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
-  const [state, setState] = useState<AppState>(INITIAL_APP_STATE);
+export const ChordMakerProvider = ({ children, initialState = INITIAL_APP_STATE }: {
+  children: ReactNode;
+  initialState?: AppState;
+}) => {
+  const [state, setState] = useState<AppState>(initialState);
 
   // Setter functions that update specific parts of the state
   const setActiveTab = useCallback((activeTab: TabValue) => setState(prev => ({ ...prev, activeTab })), []);
@@ -47,7 +49,7 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
       ...prev, videoUrl, sourceFile, songId, songSaves: undefined, latestAnalysis: undefined, practiceLoop: undefined, playbackRate: undefined, beats: undefined,
       seekRequest: undefined, editorState: INITIAL_APP_STATE.editorState,
       currentTime: 0, duration: 0, isPlaying: false, videoDimensions: null,
-      ...(prev.sourceFile && sourceFile ? { chords: [], metadata: null } : {}),
+      ...(prev.sourceFile && sourceFile ? { chords: [], metadata: null, chartSource: undefined } : {}),
     }));
   }, []);
   const openSavedSong = useCallback((videoUrl: string, song: SavedSong) => {
@@ -59,10 +61,11 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
       songId: song.id,
       songSaves: undefined,
       latestAnalysis: song.analysis,
+      chartSource: song.correction ? 'correction' : song.analysis ? 'analysis' : undefined,
       practiceLoop: song.practiceLoop,
       playbackRate: song.playbackRate,
       beats: song.beats,
-      chords: chart?.chords ?? [],
+      chords: [...(chart?.chords ?? [])].sort((a, b) => a.time - b.time),
       metadata: chart?.metadata ?? null,
       activeTab: chart?.chords.length ? 'editor' : 'playback',
       seekRequest: undefined, editorState: INITIAL_APP_STATE.editorState,
@@ -102,28 +105,46 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
       : undefined);
   };
 
-  const applyAnalysis = useCallback((songId: string, chart: ChordData, latestAnalysis: ChordData, beats?: number[]) => {
-    setState(prev => prev.songId === songId ? {
-      ...prev,
-      ...(prev.songSaves?.chart?.status === 'failed' ? {} : {
-        chords: chart.chords, metadata: chart.metadata ?? null,
-      }),
-      latestAnalysis, beats: beats ?? prev.beats,
-      editorState: INITIAL_APP_STATE.editorState, activeTab: 'editor',
-    } : prev);
+  const applyAnalysis = useCallback((songId: string, analysis: ChordData, beats?: number[]) => {
+    setState(prev => {
+      if (prev.songId !== songId) return prev;
+      // The active chart belongs to the user after an import or correction,
+      // even when persistence failed or is still pending.
+      const correction = prev.chartSource === 'correction' || prev.chartSource === 'import'
+        ? { chords: prev.chords, metadata: prev.metadata ?? undefined }
+        : undefined;
+      const chart = preferredSongChart({ analysis, correction }) ?? analysis;
+      return {
+        ...prev,
+        chords: chart.chords,
+        metadata: chart.metadata ?? null,
+        chartSource: correction ? prev.chartSource : 'analysis',
+        latestAnalysis: analysis,
+        beats: beats ?? prev.beats,
+        editorState: prev.editorState.isDirty ? prev.editorState : INITIAL_APP_STATE.editorState,
+        activeTab: 'editor',
+      };
+    });
   }, []);
 
-  const applyEditorSave = () => {
-    const draft = state.editorState;
-    const { editingChords: chords, editingMetadata: metadata } = draft;
-    saveChange('chart', { chords, metadata, editorState: { ...draft, isDirty: false } },
-      songId && sourceFile
-        ? () => saveSongChart(songId, sourceFile, 'correction', { chords, metadata: metadata ?? undefined })
-        : undefined);
+  const applyEditorSave = (chart: ChordData) => {
+    const { chords, metadata = null } = chart;
+    saveChange('chart', {
+      chords, metadata, chartSource: 'correction',
+      editorState: { editingChords: chords, editingMetadata: metadata, isDirty: false },
+    }, songId && sourceFile
+      ? () => saveSongChart(songId, sourceFile, 'correction', chart)
+      : undefined);
   };
 
-  const setChords = useCallback((chords: Chord[]) => setState(prev => ({ ...prev, chords, songSaves: { ...prev.songSaves, chart: undefined }, editorState: INITIAL_APP_STATE.editorState })), []);
-  const setMetadata = useCallback((metadata: SongMetadata | null) => setState(prev => ({ ...prev, metadata })), []);
+  const importChart = useCallback(({ chords, metadata }: ChordData) => setState(prev => ({
+    ...prev,
+    chords,
+    metadata: metadata ?? null,
+    chartSource: 'import',
+    songSaves: { ...prev.songSaves, chart: undefined },
+    editorState: INITIAL_APP_STATE.editorState,
+  })), []);
   const completeSeek = useCallback((request: NonNullable<AppState['seekRequest']>, time: number) => {
     setState(prev => prev.seekRequest === request
       ? { ...prev, seekRequest: undefined, currentTime: time }
@@ -181,8 +202,7 @@ export const ChordMakerProvider = ({ children }: { children: ReactNode }) => {
       setPlaybackRate,
       applyAnalysis,
       applyEditorSave,
-      setChords,
-      setMetadata,
+      importChart,
       completeSeek,
       seekTo,
       setCurrentTime,

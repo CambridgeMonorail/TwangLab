@@ -1,7 +1,8 @@
+import { chordsAt } from '../utils/timeline';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PracticeNavigator } from './PracticeNavigator';
 import {
-  buildPracticeLine, buildWholeNeckLine, buildWholeNeckRoute, navigatorChart, navigatorPositionWidth,
+  buildPracticeLine, buildWholeNeckLine, buildWholeNeckRoute, navigatorPositionWidth,
   navigatorRegisters, type NavigatorMode,
 } from '../utils/practiceNavigator';
 import { useChordMaker } from '../context/ChordMakerContext';
@@ -87,10 +88,10 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
   const suggestedKey = useMemo(() => suggestKey(state.chords, savedKey), [state.chords, savedKey]);
   const { tonic, quality } = selection ?? scaleFromKey(savedKey?.trim() || suggestedKey);
   const scale = useMemo(() => pentatonic(tonic, quality), [tonic, quality]);
-  const chart = useMemo(() => navigatorChart(state.chords), [state.chords]);
-  const nextIndex = chart.findIndex(chord => chord.time > state.currentTime);
-  const current = chart[nextIndex === -1 ? chart.length - 1 : nextIndex - 1]?.name;
-  const next = nextIndex === -1 ? undefined : chart[nextIndex].name;
+  const chart = state.chords;
+  const { current: activeChord, next: nextChord } = chordsAt(chart, state.currentTime);
+  const current = activeChord?.name;
+  const next = nextChord?.name;
   const activeHarmony = useMemo(() => chordHarmony(current), [current]);
   const nextHarmony = useMemo(() => chordHarmony(next), [next]);
 
@@ -201,7 +202,7 @@ export function PracticeFretboard({ enabled, children }: PracticeFretboardProps)
         <PracticeNavigator notes={practiceNotes} beats={state.beats} firstFret={positionStart}
           currentTime={state.currentTime} showFingerings={state.diagramSettings.showDiagrams}
           nextShift={nextShift}
-          mediaUrl={state.videoUrl} loop={state.practiceLoop}
+          loop={state.practiceLoop}
           guideOutput={navigatorMode === 'connect' && !guideMuted ? guideAudio.current?.output : undefined} />
       )}
     </div>

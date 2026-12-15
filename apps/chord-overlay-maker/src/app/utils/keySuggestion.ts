@@ -1,13 +1,12 @@
 import { isValidKey, MUSICAL_KEYS, type MusicalKey } from '../constants/metadata';
 import type { Chord } from '../types/data';
 import { chordHarmony, noteNames, scaleFromKey } from './fretboard';
-import { navigatorChart } from './practiceNavigator';
 
 export function suggestKey(chart: readonly Chord[], savedKey?: string): MusicalKey | undefined {
   if (savedKey?.trim()) return;
 
   // Skip unrecognised or incomplete chords and voicings without a major or minor triad.
-  const triads = navigatorChart(chart).flatMap(({ name }) => {
+  const triads = [...chart].sort((a, b) => a.time - b.time).flatMap(({ name }) => {
     const { triad } = chordHarmony(name);
     if (!triad) return [];
     const [root, third, fifth] = triad;

@@ -199,7 +199,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
             <button
               data-testid="diagram-toggle-button"
               onClick={handleDiagramToggle}
-              className="flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2"
+              className="flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:ring-offset-2"
               style={{
                 background: state.diagramSettings.showDiagrams 
                   ? '#fbbf24' 
@@ -207,7 +207,6 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
                 color: state.diagramSettings.showDiagrams 
                   ? '#1e293b' 
                   : '#fbbf24',
-                focusRingColor: 'rgba(251, 191, 36, 0.4)',
                 transform: state.diagramSettings.showDiagrams ? 'scale(1.05)' : 'scale(1)',
                 boxShadow: state.diagramSettings.showDiagrams 
                   ? '0 4px 12px rgba(251, 191, 36, 0.3)' 

@@ -19,3 +19,12 @@ Object.defineProperty(window, 'matchMedia', {
 // Mock URL.createObjectURL and URL.revokeObjectURL for file tests
 global.URL.createObjectURL = vi.fn(() => 'blob:test-url');
 global.URL.revokeObjectURL = vi.fn();
+
+// jsdom has no layout engine. Browser tests exercise actual resize callbacks.
+if (!globalThis.ResizeObserver) {
+  globalThis.ResizeObserver = class {
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+  };
+}

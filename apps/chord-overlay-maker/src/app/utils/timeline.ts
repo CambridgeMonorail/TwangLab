@@ -193,3 +193,47 @@ export const detectPotentialOverlaps = (
 
   return overlaps;
 };
+
+// Return the first event strictly after the playhead. At either end the
+// missing neighbour is undefined, including before the first chord starts.
+export function chordsAt(chart: readonly Chord[], time: number) {
+  let low = 0;
+  let high = chart.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (chart[middle].time <= time) low = middle + 1;
+    else high = middle;
+  }
+  return { current: chart[low - 1], next: chart[low] };
+}
+
+export type TimelineChord = Chord & {
+  x: number;
+  state: 'past' | 'current' | 'upcoming';
+  timeUntil: number;
+  isNext: boolean;
+};
+
+export function visibleChords(chart: readonly Chord[], time: number, layout: {
+  width: number;
+  playheadX: number;
+  pixelsPerSecond: number;
+  anchorCurrent: boolean;
+  hidePast: boolean;
+}): TimelineChord[] {
+  const { current, next } = chordsAt(chart, time);
+  const visible: TimelineChord[] = [];
+  for (const chord of chart) {
+    const state = chord === current ? 'current' : chord.time > time ? 'upcoming' : 'past';
+    if (layout.hidePast && state === 'past') continue;
+    const timeUntil = chord.time - time;
+    const x = layout.anchorCurrent && chord === current
+      ? layout.playheadX : layout.playheadX + timeUntil * layout.pixelsPerSecond;
+    if (chord !== current && chord !== next) {
+      if (x < 0) continue;
+      if (x > layout.width) break;
+    }
+    visible.push({ ...chord, state, x, timeUntil, isNext: chord === next });
+  }
+  return visible;
+}

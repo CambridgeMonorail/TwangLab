@@ -1,24 +1,24 @@
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 
 import App from './app';
 
 describe('App', () => {
-  it('should render successfully', () => {
-    const { baseElement } = render(
+  it('should render successfully', async () => {
+    const { baseElement } = await act(async () => render(
       <BrowserRouter>
         <App />
       </BrowserRouter>
-    );
+    ));
     expect(baseElement).toBeTruthy();
   });
 
-  it('should have a greeting as the title', () => {
-    const { getByText } = render(
+  it('should have a greeting as the title', async () => {
+    const { getByText } = await act(async () => render(
       <BrowserRouter>
         <App />
       </BrowserRouter>
-    );
+    ));
     expect(getByText('TwangerWang')).toBeTruthy();
     expect(
       getByText('Strum. Sing. Boom! Twang it, Wang it… That\'s TwangerWang!')
@@ -35,6 +35,8 @@ describe('App', () => {
         status: 'complete',
         chart: { chords: [{ name: 'Dm', time: 0.1 }] },
       }));
+    const load = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
     vi.stubGlobal('fetch', fetchAnalysis);
     try {
       const { getByLabelText, getByRole, findByRole } = render(
@@ -47,6 +49,8 @@ describe('App', () => {
       expect(await findByRole('heading', { name: 'Chord Editor' })).toBeInTheDocument();
       expect(getByRole('combobox', { name: 'Chord 1 name' })).toHaveValue('Dm');
     } finally {
+      load.mockRestore();
+      pause.mockRestore();
       vi.unstubAllGlobals();
     }
   });

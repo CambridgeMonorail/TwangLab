@@ -27,6 +27,13 @@ describe('ChordMappingService', () => {
   });
 
   describe('Basic chord recognition', () => {
+    it('resolves major-seventh aliases without falling back to a major triad', () => {
+      const seventh = service.getChordFingering('Cmaj7');
+      expect(seventh).not.toBeNull();
+      expect(seventh?.fingers).not.toEqual(service.getChordFingering('C')?.fingers);
+      expect(service.getChordFingering('CM7')).toEqual(seventh);
+    });
+
     it('should recognize major chords', () => {
       const chords = ['C', 'D', 'E', 'F', 'G', 'A'];
       

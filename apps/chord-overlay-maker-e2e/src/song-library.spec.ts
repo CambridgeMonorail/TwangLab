@@ -388,8 +388,10 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
   const canvas = stage.getByTestId('chord-overlay-canvas');
   const title = page.getByTestId('song-metadata-overlay');
 
+  const originalMedia = await page.getByTestId('audio-player').elementHandle();
   await entry.click();
   await expect(stage).toBeFocused();
+  expect(await stage.getByTestId('audio-player').evaluate((node, original) => node === original, originalMedia)).toBe(true);
   await expect(title).toHaveText('Tutorial chart');
   await expect(page.getByRole('tablist')).toBeHidden();
   await expect(page.getByTestId('playback-controls')).toBeHidden();
@@ -428,6 +430,7 @@ test('presents a 16:9 tutorial frame with keyboard-only transport', async ({ pag
   await expect(canvas).toHaveAttribute('data-chords', '|Am');
   await page.keyboard.press('Escape');
   await expect(entry).toBeFocused();
+  expect(await page.getByTestId('audio-player').evaluate((node, original) => node === original, originalMedia)).toBe(true);
   await expect(page.getByTestId('playback-controls')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show chord diagrams' })).toBeVisible();
 

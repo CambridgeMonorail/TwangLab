@@ -1,4 +1,4 @@
-import { analyzeChordDensity, calculateOptimalTimelineWindow, createTimelineConfig } from './timeline';
+import { chordsAt, visibleChords, analyzeChordDensity, calculateOptimalTimelineWindow, createTimelineConfig } from './timeline';
 import type { Chord, SongMetadata } from '../types/data';
 
 describe('Timeline Utilities', () => {
@@ -142,5 +142,23 @@ describe('Timeline Utilities', () => {
       const margin = chordSpacing - config.minChordSpacing;
       expect(margin).toBeGreaterThan(20);
     });
+  });
+});
+
+describe('playback chord selection', () => {
+  const chart = [{ name: 'C', time: 1 }, { name: 'F', time: 1.023 }, { name: 'G', time: 4 }];
+  it.each([0, 1, 1.022, 1.023, 5])('keeps all views on the same chord at %s seconds', time => {
+    const { current, next } = chordsAt(chart, time);
+    expect(current).toBe(chart.filter(chord => chord.time <= time).at(-1));
+    expect(next).toBe(chart.find(chord => chord.time > time));
+    for (const mode of [
+      { anchorCurrent: false, hidePast: false },
+      { anchorCurrent: true, hidePast: false },
+      { anchorCurrent: true, hidePast: true },
+    ]) {
+      const labels = visibleChords(chart, time, { ...mode, width: 320, playheadX: 100, pixelsPerSecond: 90 });
+      expect(labels.find(label => label.state === 'current')?.name).toBe(current?.name);
+      expect(labels.find(label => label.isNext)?.name).toBe(next?.name);
+    }
   });
 });

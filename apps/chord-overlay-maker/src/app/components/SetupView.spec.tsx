@@ -1,8 +1,8 @@
 import { render, act, fireEvent } from '@testing-library/react';
-import { ChordMakerProvider } from '../context/ChordMakerContext';
+import { ChordMakerProvider, useChordMaker } from '../context/ChordMakerContext';
 import { SetupView } from './SetupView';
-import { useChordMaker } from '../context/ChordMakerContext';
-import { Chord } from '../types';
+import * as library from '../utils/songLibrary';
+import { INITIAL_APP_STATE } from '../state/initialState';
 
 function ActiveTab() {
   const { state } = useChordMaker();
@@ -10,42 +10,42 @@ function ActiveTab() {
 }
 
 describe('SetupView', () => {
-  const renderSetupView = () => {
-    return render(
+  const renderSetupView = async () => {
+    return act(async () => render(
       <ChordMakerProvider>
         <SetupView />
       </ChordMakerProvider>
-    );
+    ));
   };
 
-  it('should render successfully', () => {
-    const { baseElement } = renderSetupView();
+  it('should render successfully', async () => {
+    const { baseElement } = await renderSetupView();
     expect(baseElement).toBeTruthy();
   });
 
-  it('should have accessible video file input', () => {
-    const { getByLabelText } = renderSetupView();
+  it('should have accessible video file input', async () => {
+    const { getByLabelText } = await renderSetupView();
     const input = getByLabelText('Song File (Audio/Video)') as HTMLInputElement;
     expect(input).toBeTruthy();
     expect(input.type).toBe('file');
     expect(input.accept.split(',')).toEqual(expect.arrayContaining(['video/*', 'audio/*']));
   });
 
-  it('should have accessible chord data input', () => {
-    const { getByLabelText } = renderSetupView();
+  it('should have accessible chord data input', async () => {
+    const { getByLabelText } = await renderSetupView();
     const input = getByLabelText('Chord Data (Optional)') as HTMLInputElement;
     expect(input).toBeTruthy();
     expect(input.type).toBe('file');
     expect(input.accept).toBe('.json,application/json');
   });
 
-  it('opens playback after uploading a video without a chord chart', () => {
-    const { getByLabelText, getByRole, getByText } = render(
+  it('opens playback after uploading a video without a chord chart', async () => {
+    const { getByLabelText, getByRole, getByText } = await act(async () => render(
       <ChordMakerProvider>
         <SetupView />
         <ActiveTab />
       </ChordMakerProvider>
-    );
+    ));
     const video = new File([], 'song.mp4', { type: 'video/mp4' });
     fireEvent.change(getByLabelText('Song File (Audio/Video)'), { target: { files: [video] } });
 
@@ -58,15 +58,29 @@ describe('SetupView', () => {
     ['a bare array', [{ name: 'Am', time: 0 }]],
     ['an object with metadata', { metadata: { songName: 'Song' }, chords: [{ name: 'Am', time: 0 }] }],
   ])('imports chords from %s', async (_format, data) => {
-    const { getByLabelText, findByText } = renderSetupView();
+    const { getByLabelText, findByText } = await renderSetupView();
     const chart = new File([JSON.stringify(data)], 'chart.json', { type: 'application/json' });
     fireEvent.change(getByLabelText('Chord Data (Optional)'), { target: { files: [chart] } });
 
     expect(await findByText(/1 chord loaded/)).toBeInTheDocument();
   });
 
-  it('guides audio selected through the chord-chart picker to the song picker', () => {
-    const { getByLabelText, getByRole } = renderSetupView();
+  it('rejects simultaneous chords without replacing a previously loaded chart', async () => {
+    const { getByLabelText, findByRole, findByText, getByText } = await renderSetupView();
+    const input = getByLabelText('Chord Data (Optional)');
+    const upload = (names: string[]) => {
+      const chart = names.map(name => ({ name, time: 0 }));
+      fireEvent.change(input, { target: { files: [new File([JSON.stringify(chart)], 'chart.json')] } });
+    };
+    upload(['C']);
+    await findByText(/1 chord loaded/);
+    upload(['F', 'G']);
+    expect(await findByRole('alert')).toHaveTextContent('positions 1 and 2');
+    expect(getByText(/1 chord loaded/)).toBeInTheDocument();
+  });
+
+  it('guides audio selected through the chord-chart picker to the song picker', async () => {
+    const { getByLabelText, getByRole } = await renderSetupView();
     const audio = new File(['audio'], 'track.mp3', { type: 'audio/mpeg' });
     fireEvent.change(getByLabelText('Chord Data (Optional)'), { target: { files: [audio] } });
 
@@ -74,13 +88,47 @@ describe('SetupView', () => {
   });
 
   describe('Workstation analysis', () => {
-    afterEach(() => vi.unstubAllGlobals());
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it.each(['success', 'failure'])('preserves the draft after an analysis write %s', async outcome => {
+      const media = new File(['audio'], 'song.wav', { type: 'audio/wav' });
+      const analysis = { chords: [{ name: 'G', time: 0 }] };
+      const write = vi.spyOn(library, 'saveSongAnalysis');
+      if (outcome === 'success') write.mockResolvedValue({ id: 'one', updatedAt: 0, media, analysis });
+      else write.mockRejectedValue(new Error('quota'));
+      vi.stubGlobal('fetch', vi.fn()
+        .mockResolvedValueOnce(Response.json({ id: 'job' }))
+        .mockResolvedValueOnce(Response.json({ status: 'complete', chart: analysis })));
+
+      function EditorSummary() {
+        const { state } = useChordMaker();
+        const { editingChords, isDirty } = state.editorState;
+        return <output>{editingChords[0]?.name} {isDirty ? 'dirty' : 'clean'} / {state.latestAnalysis?.chords[0].name}</output>;
+      }
+
+      const { getByRole, findByText } = render(
+        <ChordMakerProvider initialState={{
+          ...INITIAL_APP_STATE, songId: 'one', sourceFile: media, videoUrl: 'blob:test',
+          chords: [{ name: 'C', time: 0 }], chartSource: 'analysis',
+          editorState: { editingChords: [{ name: 'Dm', time: 0 }], editingMetadata: null, isDirty: true },
+        }}>
+          <SetupView />
+          <EditorSummary />
+        </ChordMakerProvider>
+      );
+      fireEvent.click(getByRole('button', { name: 'Analyse again' }));
+      expect(await findByText('Dm dirty / G')).toBeInTheDocument();
+      expect(write).toHaveBeenCalledTimes(1);
+    });
 
     it('keeps manual import and playback available when the workstation fails', async () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
         Response.json({ error: 'Workstation is busy.' }, { status: 409 })
       ));
-      const { getByLabelText, getByRole, findByText } = renderSetupView();
+      const { getByLabelText, getByRole, findByText } = await renderSetupView();
       const file = new File(['audio'], 'song.wav', { type: 'audio/wav' });
       fireEvent.change(getByLabelText('Song File (Audio/Video)'), { target: { files: [file] } });
       fireEvent.click(getByRole('button', { name: 'Analyse chords' }));
@@ -102,127 +150,25 @@ describe('SetupView', () => {
       vi.useRealTimers();
     });
 
-    it('keeps the pickers visible when both files are loaded', async () => {
-      const mockChords: Chord[] = [{ name: 'C', time: 0 }];
-      let contextValue: ReturnType<typeof useChordMaker> | null = null;
-      
-      // Create a test component to capture and control the context
-      const TestHelper = () => {
-        contextValue = useChordMaker();
-        return null;
-      };
-
-      render(
-        <ChordMakerProvider>
+    it.each([
+      { video: true, chart: true, tab: 'setup' },
+      { video: true, chart: true, tab: 'playback' },
+      { video: true, chart: false, tab: 'setup' },
+      { video: false, chart: true, tab: 'setup' },
+    ] as const)('stays on $tab with video=$video and chart=$chart', async ({ video, chart, tab }) => {
+      const { getByText } = render(
+        <ChordMakerProvider initialState={{
+          ...INITIAL_APP_STATE,
+          activeTab: tab,
+          videoUrl: video ? 'test-video.mp4' : null,
+          chords: chart ? [{ name: 'C', time: 0 }] : [],
+        }}>
           <SetupView />
-          <TestHelper />
+          <ActiveTab />
         </ChordMakerProvider>
       );
-
-      // Start with setup tab active
-      act(() => {
-        contextValue?.setActiveTab('setup');
-      });
-
-      // Add both files and leave the user in control of navigation.
-      act(() => {
-        contextValue?.setVideoUrl('test-video.mp4');
-        contextValue?.setChords(mockChords);
-      });
-
-      act(() => vi.advanceTimersByTime(1000));
-      expect(contextValue?.state.activeTab).toBe('setup');
-    });
-
-    it('should not auto-navigate when user is not on setup tab', async () => {
-      const mockChords: Chord[] = [{ name: 'C', time: 0 }];
-      let contextValue: ReturnType<typeof useChordMaker> | null = null;
-      
-      const TestHelper = () => {
-        contextValue = useChordMaker();
-        return null;
-      };
-
-      render(
-        <ChordMakerProvider>
-          <SetupView />
-          <TestHelper />
-        </ChordMakerProvider>
-      );
-
-      // Set up the state but start on playback tab
-      act(() => {
-        contextValue?.setVideoUrl('test-video.mp4');
-        contextValue?.setChords(mockChords);
-        contextValue?.setActiveTab('playback'); // Start on playback tab
-      });
-
-      // Fast-forward through any timers
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-
-      // Should remain on playback tab (not trigger auto-navigation)
-      expect(contextValue?.state.activeTab).toBe('playback');
-    });
-
-    it('should not auto-navigate when only video is loaded', async () => {
-      let contextValue: ReturnType<typeof useChordMaker> | null = null;
-      
-      const TestHelper = () => {
-        contextValue = useChordMaker();
-        return null;
-      };
-
-      render(
-        <ChordMakerProvider>
-          <SetupView />
-          <TestHelper />
-        </ChordMakerProvider>
-      );
-
-      // Set up state with only video
-      act(() => {
-        contextValue?.setVideoUrl('test-video.mp4');
-        contextValue?.setActiveTab('setup');
-      });
-
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-
-      // Should remain on setup tab
-      expect(contextValue?.state.activeTab).toBe('setup');
-    });
-
-    it('should not auto-navigate when only chords are loaded', async () => {
-      const mockChords: Chord[] = [{ name: 'C', time: 0 }];
-      let contextValue: ReturnType<typeof useChordMaker> | null = null;
-      
-      const TestHelper = () => {
-        contextValue = useChordMaker();
-        return null;
-      };
-
-      render(
-        <ChordMakerProvider>
-          <SetupView />
-          <TestHelper />
-        </ChordMakerProvider>
-      );
-
-      // Set up state with only chords
-      act(() => {
-        contextValue?.setChords(mockChords);
-        contextValue?.setActiveTab('setup');
-      });
-
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-
-      // Should remain on setup tab
-      expect(contextValue?.state.activeTab).toBe('setup');
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      expect(getByText(`Active tab: ${tab}`)).toBeInTheDocument();
     });
   });
 });
