@@ -166,3 +166,44 @@ def isolated_pitches(pcm, at):
              if power[n] >= max(0.004 * energy, 12 * max(power[n - 1], power[n + 1]))]
     strong = {n % 12 for n in peaks if power[n] >= 0.01 * energy}
     return energy, peaks if len(strong) >= 3 else ()
+
+
+def attack_energy(pcm, at):
+    """Mean square over 50 ms, short enough to separate muted strums."""
+    count = RATE // 20
+    pcm.seek(2 * round(at * RATE))
+    data = pcm.read(2 * count)
+    if len(data) != 2 * count:
+        raise EOFError("Incomplete attack samples")
+    return sum(x * x for x in struct.unpack(f"<{count}h", data)) / count
+
+
+def delayed_fifth_attack(pcm, start, beat, root, third):
+    """Check for a repeated root/fifth dyad followed by a fresh triad attack."""
+    # A held note decaying across the original boundary is insufficient.
+    levels = [attack_energy(pcm, start + i * 0.05) for i in range(8)]
+    if not any(levels[i] > 4 * max(1, levels[i - 1]) for i in range(2, 7)):
+        return False
+    # Reject anticipated strums. Allow small onset jitter around the next beat.
+    quiet = max(attack_energy(pcm, beat - offset) for offset in (0.15, 0.1))
+    onset = max(attack_energy(pcm, beat), attack_energy(pcm, beat + 0.05))
+    if min(onset, max(levels)) < 4 * max(1, quiet):
+        return False
+
+    def strengths(at):
+        samples, energy = read_frame(pcm, round(at * RATE))
+        return [max(tone_power(samples, f) for f in frequencies((root + step) % 12))
+                / max(1, energy) for step in (0, 7, 7 + third, 14)]
+
+    # Relative dominance handles different guitar voicings and mic levels.
+    # Veto incoming tones on either side of the disputed beat.
+    outgoing, shared, new_third, new_fifth = strengths(start)
+    if min(outgoing, shared) < max(0.005, 3 * max(new_third, new_fifth)):
+        return False
+    outgoing, shared, new_third, new_fifth = strengths(beat - FRAME / RATE)
+    # Short, loud notes leak into neighbouring pitch bins. Scale the
+    # rejection threshold only when both outgoing notes remain strong.
+    if max(new_third, new_fifth) > max(0.005, 0.1 * min(outgoing, shared)):
+        return False
+    outgoing, shared, new_third, new_fifth = strengths(beat - 0.15)
+    return min(shared, new_third, new_fifth) >= max(0.004, 3 * outgoing)

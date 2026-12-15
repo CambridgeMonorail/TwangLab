@@ -44,7 +44,7 @@ count as attacks. A matching root pair can still have different voicings.
 | 05 | 22.041 → 22.639 | Both fall in a rest. The next group starts around 23.27. |
 | 05 | 29.388 → 30.000 | The D, F♯ and A attacks support the predicted time. |
 
-## Decision
+## Decision at `49d3cb3`
 
 Keep the beat grid and chord timing unchanged. On the current six takes,
 moving all internal predicted boundaries one nominal beat earlier reduced
@@ -58,17 +58,66 @@ after a proposed change and the incoming chord first sounds on the next beat.
 Use player 01 as a positive case and player 05 at 30.000 as a control.
 Check this on new recordings before adopting a timing rule.
 
+## Local correction after the investigation
+
+The adapter now tests a narrower case. An inverted major or minor triad
+must be followed immediately by a root-position triad whose root was the
+previous bass and perfect fifth. The original change must already be on a
+model beat. The next two beat intervals must each be 0.5–0.75 seconds long
+and contained in the incoming segment. If another note check edits either
+chord, leave its timing alone.
+
+The detector uses the existing mono PCM pass. In 50 ms windows it looks for
+a fresh rise within the disputed beat, a quiet interval and a new attack on
+the next beat. It compares pitch strengths in half-second windows. The old
+root and shared fifth must dominate the incoming third and fifth. The new
+attack must support all three incoming notes while the old root recedes.
+Only then can the original event move to the next existing beat.
+
+On `01_Funk1-97-C_comp` the C/G → G boundary moved from 19.180 to 19.807,
+13 ms after the sheet change. The original grid and all labels were retained.
+Root agreement rose from 97.63% to 99.65% and change F1 from 50% to 62.5%.
+Exact label agreement edged down from 83.16% to 83.12%. The sheet has C
+where the recogniser has C/G. Extending C/G does not earn exact agreement,
+and the last 13 ms now overlap the sheet's G. The string attacks support
+the later boundary. The rule does not try to infer a new bass.
+
+### Transfer checks
+
+Run the following with the external archives and FFmpeg.
+
+```sh
+python3 -B scripts/check_guitarset_boundaries.py "$HOME/chord-analysis/benchmarks/guitarset"
+```
+
+Outside the 30 benchmark takes and two known timing issues, 50 recordings
+provided 240 sheet transitions with eligible root relationships, qualities
+and tempi. The probe bypasses the model inversion requirement to challenge
+the audio check directly. It left all 240 on-grid placements unchanged.
+It also left eight anticipated placements unchanged. These controls require
+all three incoming pitch classes to start within 75 ms of a point a sixteenth
+or eighth note before the sheet change.
+
+Of 240 deliberately early placements, only two moved back to the sheet beat.
+Both had all incoming triad notes in the string annotations within 100 ms.
+They were at 12.245 seconds on `01_Funk3-98-A_comp` and 19.200 seconds on
+`01_SS1-100-C#_comp`. Both are the same player as the development example.
+The probe informed threshold selection and the artificial offsets need not
+match real model errors. Evidence of benefit on other players is still missing.
+
 ## Reproduce
 
 Use the [GuitarSet archives and environment](guitarset.md#reproduce-on-the-analysis-workstation).
-The offline report reads the annotation archive and the saved grids. Pitch
+The offline report reads the annotation archive and the saved grids. Use the
+archived charts to reproduce the table above. Pitch
 classes use C = 0. Offsets are prediction minus sheet. A near miss must be
 outside 150 ms and within 50 ms of one nominal beat in either direction.
 The nearest edge diagnostic does not change the benchmark's matching rules.
 
 ```sh
 data="$HOME/chord-analysis/benchmarks/guitarset"
-python3 -B scripts/audit_funk_timing.py --annotations "$data/annotation.zip"
+git show 49d3cb3:docs/benchmarks/guitarset-gx10.json > "$data/before-timing.json"
+python3 -B scripts/audit_funk_timing.py --annotations "$data/annotation.zip" --predictions "$data/before-timing.json"
 git show 85b5f4f:docs/benchmarks/guitarset-gx10.json > "$data/original.json"
 python3 -B scripts/audit_funk_timing.py --annotations "$data/annotation.zip" --predictions "$data/original.json"
 ```

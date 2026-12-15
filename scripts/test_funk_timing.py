@@ -2,7 +2,7 @@ import json
 import unittest
 
 from audit_funk_timing import GRIDS, attacks, audit, classify, grid_errors
-from guitarset import references
+from guitarset import BASELINE, references
 
 
 class FunkTimingTest(unittest.TestCase):
@@ -35,6 +35,16 @@ class FunkTimingTest(unittest.TestCase):
         self.assertEqual(result["max_error_ms"], 0)
         self.assertEqual(result["misses"][0]["offset_beats"], -1)
         self.assertEqual(result["shift_f1"]["1"], 1)
+
+    def test_saved_boundary_uses_next_beat_and_preserves_late_d_attack(self):
+        charts = json.loads(BASELINE.read_text())
+        grids = json.loads(GRIDS.read_text())
+        key = "01_Funk1-97-C_comp"
+        self.assertIn(19.18, grids[key])
+        self.assertIn(19.807, grids[key])
+        self.assertEqual([event["time"] for event in charts[key]["chords"] if event["name"] == "G"],
+                         [19.807])
+        self.assertIn({"time": 30, "name": "D/A"}, charts["05_Funk3-98-A_comp"]["chords"])
 
     def test_saved_grids_cover_six_takes(self):
         grids = json.loads(GRIDS.read_text())

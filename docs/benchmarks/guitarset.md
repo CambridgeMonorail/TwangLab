@@ -5,6 +5,16 @@ with the [instructed chords](guitarset-references.json) offline. Keep this repor
 separate from the [ten development cases](README.md). The same [metrics](README.md#reading-the-metrics)
 and per-case regression limits apply. The summary gives each recording equal weight.
 
+## Local timing update on 15 December 2026
+
+The [boundary check](funk-timing.md#local-correction-after-the-investigation)
+moved G from 19.180 to 19.807 seconds on `01_Funk1-97-C_comp`. The other
+39 benchmark cases kept identical chord events. Compared with `340585f`,
+mean root agreement rose from 87.90% to 87.97% and mean change F1 from
+71.46% to 71.87%. Mean exact agreement rounds to 48.43% in both runs.
+On the affected take it declined by 0.044 percentage points because
+the preceding C/G still differs from the supplied C.
+
 ## Isolated strums on 15 December 2026
 
 Compared with `40be9d3`, only `05_Funk3-98-A_comp` changed across the 40

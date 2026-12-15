@@ -6,6 +6,7 @@ import logging
 import math
 import re
 import subprocess
+from bisect import bisect_left
 from collections import Counter
 from itertools import groupby
 from pathlib import Path
@@ -14,7 +15,8 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from pitch_evidence import (
-    FRAME, MIN_FRAMES, RATE, doubled_major_third, isolated_pitches, root_below_fifth, suspension_resolution, sustained,
+    FRAME, MIN_FRAMES, RATE, delayed_fifth_attack, doubled_major_third, isolated_pitches,
+    root_below_fifth, suspension_resolution, sustained,
 )
 
 QUALITIES = {
@@ -321,12 +323,42 @@ def strum_events(pcm, gap, beats, counts):
     return updates
 
 
+def fifth_transition(previous, current, beats):
+    """Only consider an inverted triad resolving to its bass as a new root."""
+    start = current["start_time"]
+    if (previous["end_time"] != start or previous.get("inversion") in (None, "root")
+            or current.get("inversion") not in (None, "root")):
+        return None
+    old, _, quality = previous["chord"].partition(":")
+    new, _, target = current["chord"].partition(":")
+    if quality not in ("maj", "min") or target not in ("maj", "min") or previous.get("bass") != new:
+        return None
+    root = pitch_class(old[0], old[1:])
+    if (pitch_class(new[0], new[1:]) - root) % 12 != 7:
+        return None
+    index = bisect_left(beats, start)
+    if index + 2 >= len(beats) or beats[index] != start:
+        return None
+    beat, following = beats[index + 1:index + 3]
+    if not (0.5 <= beat - start <= 0.75 and 0.5 <= following - beat <= 0.75
+            and following <= current["end_time"]):
+        return None
+    return beat, root, 4 if target == "maj" else 3
+
+
 def check_qualities(model, audio, stage, ffmpeg, deadline):
+    """Return time-to-label edits from one PCM pass. None removes a moved event."""
     segments = model["segments"]
+    beats = beat_times(model)
+    transitions = {}
+    for i in range(1, len(segments)):
+        candidate = fifth_transition(segments[i - 1], segments[i], beats)
+        if candidate:
+            transitions[i] = candidate
     proposals = [i for i, s in enumerate(segments)
                  if seventh_candidate(s) or third_candidate(s) or suspension_candidate(s)
                  or fifth_inversion_root(s) is not None or interior_rest(segments, i)]
-    if not proposals or monotonic() >= deadline:
+    if (not proposals and not transitions) or monotonic() >= deadline:
         return {}
     # Adjacent segments with the same label are a single musical occurrence.
     counts = Counter(label for label, _ in groupby(s["chord"] for s in segments))
@@ -337,7 +369,6 @@ def check_qualities(model, audio, stage, ffmpeg, deadline):
          "-f", "s16le", str(path)], check=True, timeout=max(0.1, deadline - monotonic()),
     )
     updates = {}
-    beats = beat_times(model)
     with path.open("rb") as pcm:
         for i in proposals:
             if monotonic() >= deadline:
@@ -348,6 +379,16 @@ def check_qualities(model, audio, stage, ffmpeg, deadline):
                 continue
             following = segments[i + 1] if i + 1 < len(segments) else None
             updates.update(quality_events(pcm, segment, following, counts, beats))
+        for i, (beat, root, third) in transitions.items():
+            if monotonic() >= deadline:
+                return {}
+            start = segments[i]["start_time"]
+            # Never move an event that another evidence check has changed.
+            if start in updates or segments[i - 1]["start_time"] in updates:
+                continue
+            if delayed_fifth_attack(pcm, start, beat, root, third):
+                updates[start] = None
+                updates[beat] = chord_name(segments[i])
     return updates
 
 
@@ -381,7 +422,7 @@ def analyze_recording(audio, title, chordotomy, stage, deadline=None, ffmpeg="ff
         if updates:
             events = {event["time"]: event["name"] for event in chart["chords"]}
             events.update(updates)
-            chart["chords"] = [{"name": events[t], "time": t} for t in sorted(events)]
+            chart["chords"] = [{"name": events[t], "time": t} for t in sorted(events) if events[t] is not None]
     except (OSError, EOFError, subprocess.SubprocessError) as error:
         logging.warning("Keeping original qualities after note check failed: %s", error)
     return chart, beats
