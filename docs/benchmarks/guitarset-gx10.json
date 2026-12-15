@@ -1,0 +1,1960 @@
+{
+  "00_BN1-129-Eb_comp": {
+    "seconds": 4.502,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "D#maj7",
+        "time": 0.023
+      },
+      {
+        "name": "D#maj7/Bb",
+        "time": 1.393
+      },
+      {
+        "name": "D#maj7",
+        "time": 2.345
+      },
+      {
+        "name": "D#maj7/Bb",
+        "time": 3.274
+      },
+      {
+        "name": "D#maj7",
+        "time": 5.573
+      },
+      {
+        "name": "G#",
+        "time": 7.454
+      },
+      {
+        "name": "D#",
+        "time": 11.169
+      },
+      {
+        "name": "D#maj7",
+        "time": 13.026
+      },
+      {
+        "name": "D#maj7/Bb",
+        "time": 13.955
+      },
+      {
+        "name": "Bb",
+        "time": 15.348
+      },
+      {
+        "name": "G#",
+        "time": 17.229
+      },
+      {
+        "name": "D#",
+        "time": 18.622
+      },
+      {
+        "name": "Bb",
+        "time": 19.551
+      },
+      {
+        "name": "Gm",
+        "time": 20.457
+      },
+      {
+        "name": "Gm/Bb",
+        "time": 21.409
+      }
+    ]
+  },
+  "01_BN1-147-Gb_comp": {
+    "seconds": 4.352,
+    "chords": [
+      {
+        "name": "F#/C#",
+        "time": 0.0
+      },
+      {
+        "name": "F#/Bb",
+        "time": 2.461
+      },
+      {
+        "name": "F#",
+        "time": 3.274
+      },
+      {
+        "name": "B",
+        "time": 6.525
+      },
+      {
+        "name": "F#",
+        "time": 9.799
+      },
+      {
+        "name": "C#",
+        "time": 13.05
+      },
+      {
+        "name": "C#",
+        "time": 13.886
+      },
+      {
+        "name": "B",
+        "time": 14.698
+      },
+      {
+        "name": "F#",
+        "time": 16.324
+      },
+      {
+        "name": "F#/C#",
+        "time": 18.785
+      }
+    ]
+  },
+  "02_BN2-131-B_comp": {
+    "seconds": 4.856,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "Em",
+        "time": 0.023
+      },
+      {
+        "name": "A",
+        "time": 1.834
+      },
+      {
+        "name": "D",
+        "time": 3.669
+      },
+      {
+        "name": "G",
+        "time": 5.503
+      },
+      {
+        "name": "C#",
+        "time": 7.314
+      },
+      {
+        "name": "F#",
+        "time": 9.172
+      },
+      {
+        "name": "Bm",
+        "time": 10.983
+      },
+      {
+        "name": "Em",
+        "time": 14.675
+      },
+      {
+        "name": "A",
+        "time": 16.509
+      },
+      {
+        "name": "D/A",
+        "time": 18.321
+      },
+      {
+        "name": "G",
+        "time": 20.178
+      },
+      {
+        "name": "C#/G#",
+        "time": 21.989
+      },
+      {
+        "name": "F#",
+        "time": 23.8
+      },
+      {
+        "name": "B",
+        "time": 25.635
+      }
+    ]
+  },
+  "03_BN2-166-Ab_comp": {
+    "seconds": 4.548,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "C#m7/G#",
+        "time": 0.023
+      },
+      {
+        "name": "F#7",
+        "time": 1.091
+      },
+      {
+        "name": "B7",
+        "time": 2.879
+      },
+      {
+        "name": "E/G#",
+        "time": 3.971
+      },
+      {
+        "name": "E",
+        "time": 4.69
+      },
+      {
+        "name": "Bbm7b5",
+        "time": 5.782
+      },
+      {
+        "name": "D#7",
+        "time": 6.85
+      },
+      {
+        "name": "G#m7",
+        "time": 8.684
+      },
+      {
+        "name": "C#m7/G#",
+        "time": 11.935
+      },
+      {
+        "name": "F#7",
+        "time": 13.003
+      },
+      {
+        "name": "Bmaj7",
+        "time": 14.443
+      },
+      {
+        "name": "E/G#",
+        "time": 15.557
+      },
+      {
+        "name": "E",
+        "time": 16.254
+      },
+      {
+        "name": "Bbm7b5",
+        "time": 17.345
+      },
+      {
+        "name": "D#7",
+        "time": 18.437
+      },
+      {
+        "name": "G#m7",
+        "time": 20.225
+      }
+    ]
+  },
+  "04_BN3-119-G_comp": {
+    "seconds": 5.662,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "Gmaj7",
+        "time": 0.023
+      },
+      {
+        "name": "Dmaj7",
+        "time": 1.509
+      },
+      {
+        "name": "Em7",
+        "time": 4.04
+      },
+      {
+        "name": "Bm7",
+        "time": 5.55
+      },
+      {
+        "name": "C",
+        "time": 8.081
+      },
+      {
+        "name": "G/B",
+        "time": 9.613
+      },
+      {
+        "name": "G",
+        "time": 10.588
+      },
+      {
+        "name": "C",
+        "time": 12.121
+      },
+      {
+        "name": "D",
+        "time": 13.63
+      },
+      {
+        "name": "G",
+        "time": 16.138
+      },
+      {
+        "name": "D",
+        "time": 17.647
+      },
+      {
+        "name": "Em",
+        "time": 20.178
+      },
+      {
+        "name": "Bm7",
+        "time": 22.198
+      },
+      {
+        "name": "Cmaj7",
+        "time": 24.242
+      },
+      {
+        "name": "Gmaj7",
+        "time": 25.751
+      },
+      {
+        "name": "Cmaj7",
+        "time": 28.259
+      },
+      {
+        "name": "D",
+        "time": 29.768
+      }
+    ]
+  },
+  "05_BN3-154-E_comp": {
+    "seconds": 4.601,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "E",
+        "time": 0.023
+      },
+      {
+        "name": "E",
+        "time": 1.161
+      },
+      {
+        "name": "E/B",
+        "time": 2.322
+      },
+      {
+        "name": "C#m7",
+        "time": 3.111
+      },
+      {
+        "name": "C#m7/G#",
+        "time": 3.901
+      },
+      {
+        "name": "G#m7",
+        "time": 5.062
+      },
+      {
+        "name": "A7",
+        "time": 6.223
+      },
+      {
+        "name": "B7",
+        "time": 10.519
+      },
+      {
+        "name": "E7",
+        "time": 12.469
+      },
+      {
+        "name": "B7",
+        "time": 14.42
+      },
+      {
+        "name": "C#m7",
+        "time": 15.581
+      },
+      {
+        "name": "C#m7/G#",
+        "time": 16.37
+      },
+      {
+        "name": "C#m7",
+        "time": 17.16
+      },
+      {
+        "name": "G#m7",
+        "time": 17.926
+      },
+      {
+        "name": "A7",
+        "time": 18.692
+      },
+      {
+        "name": "A7/E",
+        "time": 20.248
+      },
+      {
+        "name": "A7",
+        "time": 21.827
+      },
+      {
+        "name": "B7",
+        "time": 23.382
+      }
+    ]
+  },
+  "00_Funk1-114-Ab_comp": {
+    "seconds": 4.608,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "G#",
+        "time": 0.046
+      },
+      {
+        "name": "C#/G#",
+        "time": 7.384
+      },
+      {
+        "name": "C#",
+        "time": 10.008
+      },
+      {
+        "name": "G#",
+        "time": 12.121
+      },
+      {
+        "name": "D#7/Bb",
+        "time": 16.858
+      },
+      {
+        "name": "F#7",
+        "time": 17.903
+      },
+      {
+        "name": "C#7/G#",
+        "time": 18.971
+      },
+      {
+        "name": "C#7",
+        "time": 20.016
+      },
+      {
+        "name": "G#",
+        "time": 21.595
+      }
+    ]
+  },
+  "01_Funk1-97-C_comp": {
+    "seconds": 4.902,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "C",
+        "time": 0.023
+      },
+      {
+        "name": "C/G",
+        "time": 1.231
+      },
+      {
+        "name": "C",
+        "time": 3.088
+      },
+      {
+        "name": "C/G",
+        "time": 4.969
+      },
+      {
+        "name": "C",
+        "time": 6.177
+      },
+      {
+        "name": "F",
+        "time": 9.915
+      },
+      {
+        "name": "C",
+        "time": 14.861
+      },
+      {
+        "name": "C/G",
+        "time": 17.949
+      },
+      {
+        "name": "G",
+        "time": 19.18
+      },
+      {
+        "name": "F",
+        "time": 22.291
+      },
+      {
+        "name": "C",
+        "time": 24.752
+      }
+    ]
+  },
+  "02_Funk2-108-Eb_comp": {
+    "seconds": 5.827,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "G#",
+        "time": 0.023
+      },
+      {
+        "name": "C#",
+        "time": 2.229
+      },
+      {
+        "name": "F#",
+        "time": 4.458
+      },
+      {
+        "name": "B",
+        "time": 6.664
+      },
+      {
+        "name": "F",
+        "time": 8.893
+      },
+      {
+        "name": "Bb",
+        "time": 11.122
+      },
+      {
+        "name": "D#",
+        "time": 13.328
+      },
+      {
+        "name": "G#",
+        "time": 17.81
+      },
+      {
+        "name": "C#",
+        "time": 20.016
+      },
+      {
+        "name": "F#",
+        "time": 22.245
+      },
+      {
+        "name": "B",
+        "time": 24.451
+      },
+      {
+        "name": "Bdim/F",
+        "time": 27.237
+      },
+      {
+        "name": "Bb",
+        "time": 28.909
+      },
+      {
+        "name": "D#",
+        "time": 31.115
+      },
+      {
+        "name": "N.C.",
+        "time": 34.992
+      }
+    ]
+  },
+  "03_Funk2-119-G_comp": {
+    "seconds": 5.606,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "N.C.",
+        "time": 0.023
+      },
+      {
+        "name": "D#",
+        "time": 0.534
+      },
+      {
+        "name": "Am7b5",
+        "time": 2.554
+      },
+      {
+        "name": "Bb7/G#",
+        "time": 4.063
+      },
+      {
+        "name": "D#",
+        "time": 6.06
+      },
+      {
+        "name": "Am7b5",
+        "time": 7.57
+      },
+      {
+        "name": "Bb",
+        "time": 12.098
+      },
+      {
+        "name": "G#7",
+        "time": 16.138
+      },
+      {
+        "name": "Am7b5",
+        "time": 18.669
+      },
+      {
+        "name": "Bb",
+        "time": 20.155
+      },
+      {
+        "name": "D#",
+        "time": 22.175
+      },
+      {
+        "name": "G#7",
+        "time": 23.197
+      },
+      {
+        "name": "F#m7b5",
+        "time": 26.239
+      },
+      {
+        "name": "Bb",
+        "time": 28.259
+      },
+      {
+        "name": "Bb/F",
+        "time": 29.768
+      },
+      {
+        "name": "Bb",
+        "time": 31.3
+      }
+    ]
+  },
+  "04_Funk3-112-C#_comp": {
+    "seconds": 5.724,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "C#/G#",
+        "time": 0.023
+      },
+      {
+        "name": "G#",
+        "time": 1.091
+      },
+      {
+        "name": "G#maj7",
+        "time": 2.694
+      },
+      {
+        "name": "Bbm7/G#",
+        "time": 4.319
+      },
+      {
+        "name": "G#",
+        "time": 6.455
+      },
+      {
+        "name": "F#maj7",
+        "time": 8.591
+      },
+      {
+        "name": "C#maj7/G#",
+        "time": 10.728
+      },
+      {
+        "name": "F#maj7",
+        "time": 12.864
+      },
+      {
+        "name": "G#7",
+        "time": 15.023
+      },
+      {
+        "name": "C#maj7/G#",
+        "time": 17.16
+      },
+      {
+        "name": "G#maj7",
+        "time": 18.762
+      },
+      {
+        "name": "Bbm7",
+        "time": 21.455
+      },
+      {
+        "name": "G#7",
+        "time": 23.591
+      },
+      {
+        "name": "Bbm",
+        "time": 25.728
+      },
+      {
+        "name": "C#7/G#",
+        "time": 27.33
+      },
+      {
+        "name": "C#maj7/G#",
+        "time": 28.398
+      },
+      {
+        "name": "F#maj7",
+        "time": 30.023
+      },
+      {
+        "name": "G#7",
+        "time": 32.16
+      }
+    ]
+  },
+  "05_Funk3-98-A_comp": {
+    "seconds": 6.018,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "N.C.",
+        "time": 0.023
+      },
+      {
+        "name": "A",
+        "time": 1.207
+      },
+      {
+        "name": "E/G#",
+        "time": 3.065
+      },
+      {
+        "name": "N.C.",
+        "time": 4.876
+      },
+      {
+        "name": "A",
+        "time": 13.444
+      },
+      {
+        "name": "Bm",
+        "time": 15.906
+      },
+      {
+        "name": "E7",
+        "time": 17.74
+      },
+      {
+        "name": "N.C.",
+        "time": 19.574
+      },
+      {
+        "name": "A",
+        "time": 20.805
+      },
+      {
+        "name": "E/G#",
+        "time": 22.639
+      },
+      {
+        "name": "A",
+        "time": 25.078
+      },
+      {
+        "name": "C#m/G#",
+        "time": 27.539
+      },
+      {
+        "name": "D/A",
+        "time": 30.0
+      },
+      {
+        "name": "A",
+        "time": 31.811
+      },
+      {
+        "name": "N.C.",
+        "time": 34.9
+      },
+      {
+        "name": "E/G#",
+        "time": 37.361
+      }
+    ]
+  },
+  "00_Jazz1-130-D_comp": {
+    "seconds": 4.553,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "D7/A",
+        "time": 0.023
+      },
+      {
+        "name": "G",
+        "time": 7.384
+      },
+      {
+        "name": "Am",
+        "time": 11.076
+      },
+      {
+        "name": "D",
+        "time": 12.934
+      },
+      {
+        "name": "A",
+        "time": 14.791
+      },
+      {
+        "name": "Dm",
+        "time": 16.625
+      },
+      {
+        "name": "D/A",
+        "time": 18.483
+      }
+    ]
+  },
+  "01_Jazz1-200-B_comp": {
+    "seconds": 3.953,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "B",
+        "time": 0.023
+      },
+      {
+        "name": "E/G#",
+        "time": 4.807
+      },
+      {
+        "name": "B",
+        "time": 7.198
+      },
+      {
+        "name": "F#",
+        "time": 9.59
+      },
+      {
+        "name": "E",
+        "time": 10.797
+      },
+      {
+        "name": "B",
+        "time": 12.005
+      }
+    ]
+  },
+  "02_Jazz2-110-Bb_comp": {
+    "seconds": 5.827,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "D#m",
+        "time": 0.023
+      },
+      {
+        "name": "G#",
+        "time": 2.229
+      },
+      {
+        "name": "C#",
+        "time": 4.389
+      },
+      {
+        "name": "F#",
+        "time": 6.548
+      },
+      {
+        "name": "Cm",
+        "time": 8.731
+      },
+      {
+        "name": "F/C",
+        "time": 10.913
+      },
+      {
+        "name": "F/A",
+        "time": 12.028
+      },
+      {
+        "name": "Bbm",
+        "time": 13.119
+      },
+      {
+        "name": "D#m",
+        "time": 17.485
+      },
+      {
+        "name": "G#",
+        "time": 19.691
+      },
+      {
+        "name": "C#",
+        "time": 21.827
+      },
+      {
+        "name": "F#",
+        "time": 24.009
+      },
+      {
+        "name": "Cm",
+        "time": 26.192
+      },
+      {
+        "name": "F/C",
+        "time": 28.398
+      },
+      {
+        "name": "Bb",
+        "time": 30.557
+      },
+      {
+        "name": "Bbm",
+        "time": 31.626
+      }
+    ]
+  },
+  "03_Jazz2-187-F#_comp": {
+    "seconds": 4.458,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "Bm7",
+        "time": 0.023
+      },
+      {
+        "name": "E7",
+        "time": 1.277
+      },
+      {
+        "name": "Amaj7/G#",
+        "time": 2.577
+      },
+      {
+        "name": "Dmaj7/A",
+        "time": 4.505
+      },
+      {
+        "name": "G#m7b5",
+        "time": 5.132
+      },
+      {
+        "name": "C#7",
+        "time": 6.432
+      },
+      {
+        "name": "F#m7",
+        "time": 7.709
+      },
+      {
+        "name": "Bm7/A",
+        "time": 10.263
+      },
+      {
+        "name": "E7",
+        "time": 11.564
+      },
+      {
+        "name": "Amaj7/G#",
+        "time": 12.841
+      },
+      {
+        "name": "Dmaj7",
+        "time": 14.745
+      },
+      {
+        "name": "G#m7",
+        "time": 15.395
+      },
+      {
+        "name": "C#7",
+        "time": 17.369
+      },
+      {
+        "name": "F#m",
+        "time": 18.019
+      }
+    ]
+  },
+  "04_Jazz3-137-Eb_comp": {
+    "seconds": 4.705,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "D#maj7",
+        "time": 0.023
+      },
+      {
+        "name": "Bbmaj7",
+        "time": 1.324
+      },
+      {
+        "name": "Bbmaj7/A",
+        "time": 2.183
+      },
+      {
+        "name": "Cm7/Bb",
+        "time": 3.483
+      },
+      {
+        "name": "Gm7",
+        "time": 5.248
+      },
+      {
+        "name": "G#maj7",
+        "time": 7.012
+      },
+      {
+        "name": "D#maj7",
+        "time": 8.754
+      },
+      {
+        "name": "G#maj7",
+        "time": 10.495
+      },
+      {
+        "name": "Bb7",
+        "time": 12.237
+      },
+      {
+        "name": "D#maj7",
+        "time": 14.002
+      },
+      {
+        "name": "Bb7",
+        "time": 15.766
+      },
+      {
+        "name": "Cm7",
+        "time": 17.508
+      },
+      {
+        "name": "Gm7",
+        "time": 19.249
+      },
+      {
+        "name": "G#maj7",
+        "time": 21.037
+      },
+      {
+        "name": "D#maj7",
+        "time": 22.779
+      },
+      {
+        "name": "G#maj7",
+        "time": 24.102
+      },
+      {
+        "name": "Bb7",
+        "time": 26.285
+      },
+      {
+        "name": "Bb7",
+        "time": 27.167
+      }
+    ]
+  },
+  "05_Jazz3-150-C_comp": {
+    "seconds": 4.636,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "Cmaj7",
+        "time": 0.023
+      },
+      {
+        "name": "G7",
+        "time": 1.579
+      },
+      {
+        "name": "Am7",
+        "time": 3.181
+      },
+      {
+        "name": "Fmaj7",
+        "time": 6.385
+      },
+      {
+        "name": "Fmaj7",
+        "time": 7.198
+      },
+      {
+        "name": "Cmaj7",
+        "time": 7.988
+      },
+      {
+        "name": "Fmaj7/A",
+        "time": 9.59
+      },
+      {
+        "name": "G7",
+        "time": 11.192
+      },
+      {
+        "name": "Cmaj7",
+        "time": 13.189
+      },
+      {
+        "name": "G7",
+        "time": 14.791
+      },
+      {
+        "name": "G7",
+        "time": 15.581
+      },
+      {
+        "name": "Am7",
+        "time": 16.393
+      },
+      {
+        "name": "Am7/E",
+        "time": 23.197
+      },
+      {
+        "name": "Am7",
+        "time": 23.986
+      },
+      {
+        "name": "G#m7b5",
+        "time": 24.799
+      }
+    ]
+  },
+  "00_Rock1-130-A_comp": {
+    "seconds": 4.56,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "A",
+        "time": 0.023
+      },
+      {
+        "name": "D/A",
+        "time": 7.361
+      },
+      {
+        "name": "A",
+        "time": 11.053
+      },
+      {
+        "name": "E",
+        "time": 14.768
+      },
+      {
+        "name": "D/A",
+        "time": 16.625
+      },
+      {
+        "name": "A",
+        "time": 18.46
+      }
+    ]
+  },
+  "01_Rock1-90-C#_comp": {
+    "seconds": 5.651,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "C#",
+        "time": 0.023
+      },
+      {
+        "name": "F#",
+        "time": 10.008
+      },
+      {
+        "name": "F#/C#",
+        "time": 13.351
+      },
+      {
+        "name": "C#",
+        "time": 15.999
+      },
+      {
+        "name": "G#",
+        "time": 21.339
+      },
+      {
+        "name": "F#",
+        "time": 24.009
+      },
+      {
+        "name": "F#",
+        "time": 25.333
+      },
+      {
+        "name": "C#",
+        "time": 26.657
+      }
+    ]
+  },
+  "02_Rock2-142-D_comp": {
+    "seconds": 4.854,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "G",
+        "time": 0.023
+      },
+      {
+        "name": "C",
+        "time": 1.718
+      },
+      {
+        "name": "F",
+        "time": 3.39
+      },
+      {
+        "name": "F",
+        "time": 4.249
+      },
+      {
+        "name": "Bb",
+        "time": 5.062
+      },
+      {
+        "name": "E",
+        "time": 7.198
+      },
+      {
+        "name": "A",
+        "time": 8.475
+      },
+      {
+        "name": "Dm/A",
+        "time": 10.194
+      },
+      {
+        "name": "G",
+        "time": 13.56
+      },
+      {
+        "name": "C",
+        "time": 15.232
+      },
+      {
+        "name": "F",
+        "time": 16.927
+      },
+      {
+        "name": "Bb",
+        "time": 19.04
+      },
+      {
+        "name": "E",
+        "time": 20.317
+      },
+      {
+        "name": "A",
+        "time": 21.989
+      },
+      {
+        "name": "Dm/A",
+        "time": 24.126
+      }
+    ]
+  },
+  "03_Rock2-85-F_comp": {
+    "seconds": 6.278,
+    "chords": [
+      {
+        "name": "Bbm",
+        "time": 0.0
+      },
+      {
+        "name": "D#7",
+        "time": 2.067
+      },
+      {
+        "name": "G#",
+        "time": 4.899
+      },
+      {
+        "name": "C#",
+        "time": 8.429
+      },
+      {
+        "name": "Gdim",
+        "time": 11.262
+      },
+      {
+        "name": "Em7b5",
+        "time": 14.118
+      },
+      {
+        "name": "F/C",
+        "time": 16.231
+      },
+      {
+        "name": "F",
+        "time": 19.017
+      },
+      {
+        "name": "Bbm",
+        "time": 22.547
+      },
+      {
+        "name": "D#7",
+        "time": 25.379
+      },
+      {
+        "name": "G#",
+        "time": 28.212
+      },
+      {
+        "name": "C#",
+        "time": 31.045
+      },
+      {
+        "name": "C#",
+        "time": 32.461
+      },
+      {
+        "name": "Gdim/C#",
+        "time": 33.878
+      },
+      {
+        "name": "Gdim",
+        "time": 35.271
+      },
+      {
+        "name": "Edim",
+        "time": 36.688
+      },
+      {
+        "name": "C/E",
+        "time": 38.801
+      },
+      {
+        "name": "F/C",
+        "time": 39.52
+      },
+      {
+        "name": "F",
+        "time": 44.489
+      }
+    ]
+  },
+  "04_Rock3-117-Bb_comp": {
+    "seconds": 5.768,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "Bb",
+        "time": 0.023
+      },
+      {
+        "name": "F",
+        "time": 2.067
+      },
+      {
+        "name": "Gm",
+        "time": 4.11
+      },
+      {
+        "name": "Dm",
+        "time": 6.153
+      },
+      {
+        "name": "D#/Bb",
+        "time": 8.22
+      },
+      {
+        "name": "Bb",
+        "time": 10.263
+      },
+      {
+        "name": "D#/Bb",
+        "time": 12.33
+      },
+      {
+        "name": "D#",
+        "time": 13.351
+      },
+      {
+        "name": "F",
+        "time": 14.35
+      },
+      {
+        "name": "Bb",
+        "time": 16.417
+      },
+      {
+        "name": "Bb",
+        "time": 17.438
+      },
+      {
+        "name": "F",
+        "time": 18.46
+      },
+      {
+        "name": "Gm",
+        "time": 20.503
+      },
+      {
+        "name": "Dm/A",
+        "time": 22.57
+      },
+      {
+        "name": "D#/Bb",
+        "time": 24.613
+      },
+      {
+        "name": "D#",
+        "time": 25.635
+      },
+      {
+        "name": "Bb",
+        "time": 26.657
+      },
+      {
+        "name": "D#/Bb",
+        "time": 28.746
+      },
+      {
+        "name": "F",
+        "time": 30.79
+      }
+    ]
+  },
+  "05_Rock3-148-C_comp": {
+    "seconds": 4.758,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "C",
+        "time": 0.023
+      },
+      {
+        "name": "G",
+        "time": 1.602
+      },
+      {
+        "name": "Am",
+        "time": 3.228
+      },
+      {
+        "name": "Em",
+        "time": 4.853
+      },
+      {
+        "name": "F/A",
+        "time": 6.502
+      },
+      {
+        "name": "F/A",
+        "time": 7.314
+      },
+      {
+        "name": "C",
+        "time": 8.104
+      },
+      {
+        "name": "Am",
+        "time": 9.334
+      },
+      {
+        "name": "F",
+        "time": 9.729
+      },
+      {
+        "name": "G",
+        "time": 11.355
+      },
+      {
+        "name": "Am",
+        "time": 12.957
+      },
+      {
+        "name": "G",
+        "time": 14.582
+      },
+      {
+        "name": "Am",
+        "time": 16.208
+      },
+      {
+        "name": "G",
+        "time": 17.833
+      },
+      {
+        "name": "F/A",
+        "time": 19.435
+      },
+      {
+        "name": "C",
+        "time": 21.06
+      },
+      {
+        "name": "F/A",
+        "time": 22.686
+      },
+      {
+        "name": "G",
+        "time": 24.311
+      }
+    ]
+  },
+  "00_SS1-100-C#_comp": {
+    "seconds": 4.967,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "C#",
+        "time": 0.023
+      },
+      {
+        "name": "C#/F",
+        "time": 3.019
+      },
+      {
+        "name": "F#",
+        "time": 9.613
+      },
+      {
+        "name": "F#",
+        "time": 10.797
+      },
+      {
+        "name": "C#/G#",
+        "time": 14.396
+      },
+      {
+        "name": "C#",
+        "time": 18.019
+      },
+      {
+        "name": "G#",
+        "time": 19.226
+      },
+      {
+        "name": "F#/C#",
+        "time": 21.595
+      },
+      {
+        "name": "C#",
+        "time": 24.009
+      }
+    ]
+  },
+  "01_SS1-68-E_comp": {
+    "seconds": 6.167,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "E/B",
+        "time": 0.023
+      },
+      {
+        "name": "E",
+        "time": 1.788
+      },
+      {
+        "name": "E/B",
+        "time": 5.271
+      },
+      {
+        "name": "A",
+        "time": 14.095
+      },
+      {
+        "name": "E/B",
+        "time": 21.177
+      },
+      {
+        "name": "B",
+        "time": 28.235
+      },
+      {
+        "name": "A",
+        "time": 31.765
+      },
+      {
+        "name": "E/B",
+        "time": 35.294
+      }
+    ]
+  },
+  "02_SS2-107-Ab_comp": {
+    "seconds": 5.823,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "C#",
+        "time": 0.023
+      },
+      {
+        "name": "F#",
+        "time": 2.252
+      },
+      {
+        "name": "B",
+        "time": 4.505
+      },
+      {
+        "name": "E/G#",
+        "time": 6.734
+      },
+      {
+        "name": "Bbm",
+        "time": 8.963
+      },
+      {
+        "name": "D#",
+        "time": 11.215
+      },
+      {
+        "name": "G#m",
+        "time": 13.468
+      },
+      {
+        "name": "C#/G#",
+        "time": 17.926
+      },
+      {
+        "name": "C#",
+        "time": 19.064
+      },
+      {
+        "name": "F#/C#",
+        "time": 20.178
+      },
+      {
+        "name": "B",
+        "time": 22.454
+      },
+      {
+        "name": "E/G#",
+        "time": 24.683
+      },
+      {
+        "name": "Bb",
+        "time": 26.935
+      },
+      {
+        "name": "D#",
+        "time": 29.141
+      },
+      {
+        "name": "G#",
+        "time": 31.417
+      },
+      {
+        "name": "D#/Bb",
+        "time": 35.318
+      }
+    ]
+  },
+  "03_SS2-88-F_comp": {
+    "seconds": 6.321,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "Bbm",
+        "time": 0.023
+      },
+      {
+        "name": "D#/Bb",
+        "time": 2.74
+      },
+      {
+        "name": "G#",
+        "time": 5.457
+      },
+      {
+        "name": "C#",
+        "time": 8.173
+      },
+      {
+        "name": "Gdim/C#",
+        "time": 10.913
+      },
+      {
+        "name": "Gdim",
+        "time": 12.283
+      },
+      {
+        "name": "C",
+        "time": 13.63
+      },
+      {
+        "name": "Fm/C",
+        "time": 16.37
+      },
+      {
+        "name": "Fm",
+        "time": 18.437
+      },
+      {
+        "name": "Fm/C",
+        "time": 19.783
+      },
+      {
+        "name": "Bbm",
+        "time": 21.804
+      },
+      {
+        "name": "D#/Bb",
+        "time": 24.59
+      },
+      {
+        "name": "G#",
+        "time": 27.283
+      },
+      {
+        "name": "C#/G#",
+        "time": 30.047
+      },
+      {
+        "name": "C#/G#",
+        "time": 31.393
+      },
+      {
+        "name": "Gdim/C#",
+        "time": 34.087
+      },
+      {
+        "name": "C",
+        "time": 35.48
+      },
+      {
+        "name": "F/C",
+        "time": 38.197
+      },
+      {
+        "name": "F",
+        "time": 40.263
+      },
+      {
+        "name": "F/C",
+        "time": 42.33
+      }
+    ]
+  },
+  "04_SS3-84-Bb_comp": {
+    "seconds": 6.379,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "Bb",
+        "time": 0.023
+      },
+      {
+        "name": "F",
+        "time": 2.879
+      },
+      {
+        "name": "F/A",
+        "time": 4.319
+      },
+      {
+        "name": "Gm",
+        "time": 5.712
+      },
+      {
+        "name": "Dm",
+        "time": 8.591
+      },
+      {
+        "name": "D#",
+        "time": 11.447
+      },
+      {
+        "name": "D#",
+        "time": 12.887
+      },
+      {
+        "name": "Bb",
+        "time": 14.303
+      },
+      {
+        "name": "D#",
+        "time": 17.16
+      },
+      {
+        "name": "F/A",
+        "time": 20.735
+      },
+      {
+        "name": "Bb",
+        "time": 22.895
+      },
+      {
+        "name": "F/A",
+        "time": 25.751
+      },
+      {
+        "name": "Gm",
+        "time": 28.584
+      },
+      {
+        "name": "Dm/A",
+        "time": 31.463
+      },
+      {
+        "name": "D#/Bb",
+        "time": 34.273
+      },
+      {
+        "name": "Bb",
+        "time": 37.175
+      },
+      {
+        "name": "D#",
+        "time": 40.008
+      },
+      {
+        "name": "F/A",
+        "time": 42.887
+      }
+    ]
+  },
+  "05_SS3-98-C_comp": {
+    "seconds": 6.026,
+    "chords": [
+      {
+        "name": "N.C.",
+        "time": 0
+      },
+      {
+        "name": "C",
+        "time": 0.023
+      },
+      {
+        "name": "G",
+        "time": 2.461
+      },
+      {
+        "name": "Am",
+        "time": 4.923
+      },
+      {
+        "name": "Em/B",
+        "time": 7.361
+      },
+      {
+        "name": "F/A",
+        "time": 9.822
+      },
+      {
+        "name": "C",
+        "time": 12.237
+      },
+      {
+        "name": "F",
+        "time": 14.698
+      },
+      {
+        "name": "F",
+        "time": 15.929
+      },
+      {
+        "name": "G",
+        "time": 17.136
+      },
+      {
+        "name": "C",
+        "time": 19.621
+      },
+      {
+        "name": "G",
+        "time": 22.036
+      },
+      {
+        "name": "Am",
+        "time": 24.497
+      },
+      {
+        "name": "Em/B",
+        "time": 26.935
+      },
+      {
+        "name": "F/C",
+        "time": 29.373
+      },
+      {
+        "name": "C",
+        "time": 31.835
+      },
+      {
+        "name": "F",
+        "time": 34.876
+      },
+      {
+        "name": "G",
+        "time": 36.757
+      }
+    ]
+  }
+}

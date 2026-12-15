@@ -263,6 +263,7 @@ pnpm validate
 
 # Score saved chord predictions offline (see docs/benchmarks/README.md)
 pnpm benchmark:chords
+pnpm benchmark:chords --guitarset
 
 # Run browser tests separately
 pnpm exec playwright install

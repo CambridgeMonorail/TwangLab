@@ -4,6 +4,8 @@ Run `pnpm benchmark:chords` from the repository root to score the [saved GX10 pr
 This reads JSON locally and requires Python 3.12 or later. The same report is available
 with `python3 -B scripts/score_chords.py`. No audio, tunnel or model is needed for scoring.
 
+Run `pnpm benchmark:chords --guitarset` for the separate [30-recording acoustic guitar benchmark](guitarset.md).
+
 ## Seventh recognition on 15 December 2026
 
 The previous predictions are preserved in Git

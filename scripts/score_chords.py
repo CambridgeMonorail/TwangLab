@@ -4,7 +4,9 @@ import argparse
 import json
 import re
 from pathlib import Path
+from statistics import fmean
 
+import guitarset
 from analyze_audio import NATURAL_PITCHES, timestamp
 from benchmark_inputs import FIXTURES, SYNTHETIC, references
 
@@ -100,39 +102,50 @@ def regressions(current, baseline):
 
 
 def main():
-    cases = references()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("results", nargs="?", type=Path, default=BASELINE)
-    parser.add_argument("--case", choices=cases, help="Score one exported chart instead of a suite")
+    parser.add_argument("results", nargs="?", type=Path)
+    parser.add_argument("--guitarset", action="store_true", help="Score GuitarSet microphone recordings")
+    parser.add_argument("--case", help="Score one exported chart instead of a suite")
     parser.add_argument("--check", action="store_true", help="Fail on missing cases or drops over one percentage point")
     parser.add_argument("--synthetic-only", action="store_true", help="Allow a check without either real recording")
     args = parser.parse_args()
+    cases = guitarset.references() if args.guitarset else references()
+    saved = guitarset.BASELINE if args.guitarset else BASELINE
+    if args.guitarset and args.synthetic_only:
+        parser.error("GuitarSet contains no synthetic cases")
+    if args.case is not None and (args.case not in cases or args.results is None):
+        parser.error("Provide a known case name and a chart file")
     if args.synthetic_only and not args.check:
         parser.error("--synthetic-only requires --check")
-    if args.check and args.results.resolve() == BASELINE.resolve():
+    if args.check and (args.results is None or args.results.resolve() == saved.resolve()):
         parser.error("Provide fresh predictions to compare against the baseline")
     if args.case and args.check:
         parser.error("--check requires a complete benchmark run")
-    data = json.loads(args.results.read_text())
+    data = json.loads((args.results or saved).read_text())
     current = {args.case: data} if args.case else data
     if not current or not current.keys() <= cases.keys():
         parser.error("Expected known benchmark case names")
-    baseline = json.loads(BASELINE.read_text()) if args.check else {}
-    required = SYNTHETIC.keys() if args.synthetic_only else baseline.keys()
+    baseline = json.loads(saved.read_text()) if args.check else {}
+    if args.check and baseline.keys() != cases.keys():
+        parser.error("Recorded baseline differs from the reference case set")
+    required = SYNTHETIC.keys() if args.synthetic_only else cases.keys()
     if args.check and current.keys() != required:
         parser.error("Case set differs from the recorded baseline")
-    print(f"{'case':18} {'label':>7} {'root':>7} {'changes':>7} {'ending':>7}   reference")
+    print(f"{'case':22} {'label':>7} {'root':>7} {'changes':>7} {'ending':>7}   reference")
     failed = False
     sources = {"dm-excerpt": "fitted grid", "am-blues": "chart / estimated beats"}
-    for key, chart in current.items():
-        scores = evaluate(key, chart, cases)
-        source = sources.get(key, "generated")
-        print(f"{key:18}", " ".join(f"{scores[m]:7.2%}" for m in METRICS), " ", source)
+    report = {key: evaluate(key, chart, cases) for key, chart in current.items()}
+    for key, scores in report.items():
+        source = "GuitarSet sheet" if args.guitarset else sources.get(key, "generated")
+        print(f"{key:22}", " ".join(f"{scores[m]:7.2%}" for m in METRICS), " ", source)
         if args.check:
             drops = regressions(scores, evaluate(key, baseline[key], cases))
             if drops:
                 print("  regression in", ", ".join(drops))
                 failed = True
+    if args.guitarset and len(report) > 1:
+        means = [fmean(row[m] for row in report.values()) for m in METRICS]
+        print(f"{'Mean per recording':22}", " ".join(f"{value:7.2%}" for value in means))
     if failed:
         raise SystemExit(1)
 
