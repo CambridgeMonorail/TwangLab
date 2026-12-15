@@ -62,7 +62,7 @@ The adapter exports the current chart format with chord names and start times in
 ## Verified GX10 release · 15 December 2026
 
 The listener on GX10 loopback port 8767 runs the three Python modules from
-`70d4e19` under `~/chord-analysis/releases/70d4e19`. The model uses
+`92d5c6f` under `~/chord-analysis/releases/92d5c6f`. The model uses
 `~/.venvs/chord-overlay-analysis/bin/chordotomy`. This release uses the
 existing machine's Python 3.12 packages and shared model weights. See
 `environment.txt` in the release directory for installed versions.
@@ -74,7 +74,7 @@ command only if the port is free.
 
 ```sh
 ss -ltnp | grep ':8767 '
-cd "$HOME/chord-analysis/releases/70d4e19"
+cd "$HOME/chord-analysis/releases/92d5c6f"
 nohup python3 -B -u analysis_server.py --port 8767 \
   --chordotomy "$HOME/.venvs/chord-overlay-analysis/bin/chordotomy" \
   </dev/null >>"$HOME/chord-analysis-8767.log" 2>&1 &
@@ -84,14 +84,15 @@ echo $! >live.pid
 For rollback, first confirm that the PID in `live.pid` owns the listener
 and no upload, worker or result retrieval is in progress. Stopping the
 service clears in-memory results. Stop only that PID. Restart from
-`~/chord-analysis/releases/fac9ed4` using the previous release's
+`~/chord-analysis/releases/70d4e19` using the previous release's
 `analysis_server.py`, `analyze_audio.py` and `pitch_evidence.py`.
-The current release also stores copies as `previous-server.py`,
-`previous-adapter.py` and `previous-evidence.py`, respectively.
+Use the start command above with the rollback directory. Before promotion,
+the previous release successfully served a probe on a temporary port.
 
-Release `70d4e19` uses `pitch_evidence.py` with `analysis_server.py` and
+Release `92d5c6f` uses `pitch_evidence.py` with `analysis_server.py` and
 `analyze_audio.py`. Install all three together. Eligible recordings share
-one FFmpeg mono decode for sevenths, thirds and [suspended resolutions](model-evaluation.md#suspended-resolutions).
+one FFmpeg mono decode for sevenths, thirds, [suspended resolutions](model-evaluation.md#suspended-resolutions),
+inversions, strums and boundary checks.
 The note check has a 15-second budget inside the existing job deadline.
 If decoding fails, the original qualities remain.
 
