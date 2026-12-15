@@ -62,7 +62,7 @@ The adapter exports the current chart format with chord names and start times in
 ## Verified GX10 release · 15 December 2026
 
 The listener on GX10 loopback port 8767 runs the two Python modules from
-`ff2c716` under `~/chord-analysis/releases/ff2c716`. The model uses
+`42ed2ff` under `~/chord-analysis/releases/42ed2ff`. The model uses
 `~/.venvs/chord-overlay-analysis/bin/chordotomy`. This release uses the
 existing machine's Python 3.12 packages and shared model weights. See
 `environment.txt` in the release directory for installed versions.
@@ -74,7 +74,7 @@ command only if the port is free.
 
 ```sh
 ss -ltnp | grep ':8767 '
-cd "$HOME/chord-analysis/releases/ff2c716"
+cd "$HOME/chord-analysis/releases/42ed2ff"
 nohup python3 -B -u analysis_server.py --port 8767 \
   --chordotomy "$HOME/.venvs/chord-overlay-analysis/bin/chordotomy" \
   </dev/null >>"$HOME/chord-analysis-8767.log" 2>&1 &
@@ -88,6 +88,11 @@ service clears in-memory results. Stop only that PID. Copy
 `analysis_server.py` and `analyze_audio.py` respectively. Run the same start
 command from that directory. Keep each server and adapter pair together.
 
+Release `42ed2ff` adds a conditional DSP check for a missed final change.
+The previous server and adapter come from `ff2c716`. The check shares the
+existing job timeout and can add up to 30 seconds for eligible recordings.
+See the [ending comparison](model-evaluation.md#final-chord-recovery).
+
 ### Live regression check
 
 With the tunnel open and a local production preview on port 4300, run
@@ -99,8 +104,8 @@ CHORD_TEST_WORKSTATION=1 pnpm test:e2e workstation.spec.ts --project=chromium --
 ```
 
 The test sends an invalid WAV, then a synthetic 12-second progression.
-It saves a correction, reruns analysis, reloads the library and starts
-playback. No personal recording or saved browser profile is required.
+It checks for the final C, saves a correction, reruns analysis, checks the
+ending again, reloads the library and starts playback. No personal recording or saved browser profile is required.
 A passing run verifies job recovery and editing. Evaluate model accuracy
 separately against annotated charts. A status response and a passing
 Python package check alone cannot confirm that the shared neural weights

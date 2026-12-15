@@ -67,3 +67,44 @@ The outputs overlap for 271.72 seconds, about 97% of the recording. Duration-wei
 - [ChordMini prediction intervals](fixtures/geller-initial-reaction-chordmini.json) retain the predicted starts, ends and labels for comparison.
 
 A subsequent integrated-browser session loaded the original MP4 and all 191 chart events, and displayed the overlay. The user reviewed the chordotomy chart at 3:00–3:45 and reported that it looked fine. This is a qualitative acceptance of the passage. Independent chord annotations and exact boundary measurements remain open.
+
+## Final chord recovery
+
+On 15 December 2026 the raw GX10 neural timeline for a synthetic C–F–G–C
+progression ended with `N` from 8.220 to 12.000 seconds. Its second choice
+was C major. The adapter correctly rendered `N` as no chord. Appending
+one, three or five seconds of silence failed to restore the C and also
+lost the opening chord. A DSP-only pass recognised the ending but called
+the opening F.
+
+The [live regression](../apps/chord-overlay-maker-e2e/src/workstation.spec.ts)
+generates four three-second triads in memory at 16 kHz. The MP4 comparison
+used the same audio encoded to AAC with a 160×90 black video at 10 fps,
+then the service's FFmpeg extraction. The intended last change is at 9 s.
+
+| Input | Original last event | Revised last event | Absolute onset error |
+| --- | --- | --- | --- |
+| WAV | N.C. at 8.220 s | C at 8.986 s | 14 ms |
+| Fragmented MP4 | N.C. at 8.290 s | C at 9.056 s | 56 ms |
+| WAV with the last triad replaced by digital silence | N.C. at 8.266 s | N.C. at 8.266 s | 734 ms |
+
+The silence control preserves the label but still enters silence early.
+Both musical examples finished in about six seconds each on the staged
+GX10 listener, measured by polling once per second.
+
+### Decision rule
+
+The CLI and server share `analyze_recording`. Only a terminal no-chord
+segment with a distinct second choice qualifies. DSP must agree with that
+choice and the preceding chord, with the preceding start and the new beat
+within 100 ms of the neural grid. The correction can extend the previous
+chord by at most one beat and must leave another beat for the new chord.
+The chart uses the original beat time. Earlier events, metadata, the raw
+timeline and stored user corrections remain separate. If DSP fails, times
+out or disagrees, the original chart stands.
+
+Replaying the saved Dm excerpt, complete Dm backing track and GELLER
+neural timelines triggered no changes. These are regression controls.
+They provide no independent estimate of accuracy on real endings. The
+next useful evaluation is a set of independently timed final changes,
+fades, rests and sustained chords from different recordings.

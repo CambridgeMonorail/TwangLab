@@ -21,7 +21,7 @@ function progression() {
   for (let i = 0; i < samples; i++) {
     const phase = 2 * Math.PI * roots[Math.floor(i / (rate * 3))] * (i % (rate * 3)) / rate;
     const triad = Math.sin(phase) + Math.sin(phase * 1.26) + Math.sin(phase * 1.5);
-    wav.writeInt16LE(Math.round(7000 * triad), 44 + i * 2);
+    wav.writeInt16LE(Math.trunc(7000 * triad), 44 + i * 2);
   }
   return wav;
 }
@@ -40,6 +40,8 @@ if (process.env['CHORD_TEST_WORKSTATION'] === '1') {
     await analyse.click();
     const chord = page.getByLabel('Chord 1 name', { exact: true });
     await expect(chord).toBeVisible({ timeout: 80000 });
+    const finalChord = page.getByRole('combobox', { name: /^Chord [0-9]+ name$/ }).last();
+    await expect(finalChord).toHaveValue('C');
     const correction = (await chord.inputValue()) === 'Dm7' ? 'E7' : 'Dm7';
     await chord.fill(correction);
     await page.getByRole('button', { name: 'Save Changes' }).click();
@@ -47,6 +49,7 @@ if (process.env['CHORD_TEST_WORKSTATION'] === '1') {
     await page.getByRole('tab', { name: 'Setup' }).click();
     await page.getByRole('button', { name: 'Analyse again' }).click();
     await expect(chord).toHaveValue(correction, { timeout: 80000 });
+    await expect(finalChord).toHaveValue('C');
     await page.reload();
     await page.getByRole('button', { name: /Open Progression/ }).click();
     await expect(chord).toHaveValue(correction);
