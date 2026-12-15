@@ -19,6 +19,16 @@ def tone_power(samples, frequency):
     return (previous ** 2 + older ** 2 - coefficient * previous * older) * (4 / FRAME) ** 2
 
 
+def read_frame(pcm, offset):
+    pcm.seek(2 * offset)
+    data = pcm.read(2 * FRAME)
+    if len(data) != 2 * FRAME:
+        raise EOFError("Incomplete note samples")
+    samples = struct.unpack(f"<{FRAME}h", data)
+    energy = 2 * sum(x * x for x in samples) / FRAME
+    return [s * w for s, w in zip(samples, WINDOW)], energy
+
+
 def frames(pcm, start, end, hop=FRAME):
     """Sample across the interval without reading into a neighbouring chord."""
     first = round(start * RATE)
@@ -27,13 +37,7 @@ def frames(pcm, start, end, hop=FRAME):
     if count < MIN_FRAMES:
         return
     for i in range(count):
-        pcm.seek(2 * (first + round(span * i / (count - 1))))
-        data = pcm.read(2 * FRAME)
-        if len(data) != 2 * FRAME:
-            raise EOFError("Incomplete note samples")
-        samples = struct.unpack(f"<{FRAME}h", data)
-        energy = 2 * sum(x * x for x in samples) / FRAME
-        yield [s * w for s, w in zip(samples, WINDOW)], energy
+        yield read_frame(pcm, first + round(span * i / (count - 1)))
 
 
 def frequencies(pitch):
@@ -149,3 +153,16 @@ def root_below_fifth(pcm, start, end, root):
             hits.append(count - 1)
     return (len(hits) >= max(MIN_FRAMES, math.ceil(count * 0.6))
             and hits[0] < count / 2 <= hits[-1])
+
+
+def isolated_pitches(pcm, at):
+    """Return frame energy and distinct pitches of a possible short strum."""
+    windowed, energy = read_frame(pcm, round(at * RATE))
+    if energy < 1:
+        return energy, ()
+    # E2 through E5 plus a neighbour on either side for peak rejection.
+    power = {n: tone_power(windowed, 440 * 2 ** ((n - 69) / 12)) for n in range(39, 78)}
+    peaks = [n for n in range(40, 77)
+             if power[n] >= max(0.004 * energy, 12 * max(power[n - 1], power[n + 1]))]
+    strong = {n % 12 for n in peaks if power[n] >= 0.01 * energy}
+    return energy, peaks if len(strong) >= 3 else ()

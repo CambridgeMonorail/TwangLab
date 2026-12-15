@@ -5,6 +5,48 @@ with the [instructed chords](guitarset-references.json) offline. Keep this repor
 separate from the [ten development cases](README.md). The same [metrics](README.md#reading-the-metrics)
 and per-case regression limits apply. The summary gives each recording equal weight.
 
+## Isolated strums on 15 December 2026
+
+Compared with `40be9d3`, only `05_Funk3-98-A_comp` changed across the 40
+cases. Inside the 4.876–13.444 second no-chord segment the adapter recovered
+F♯m7 at 6.711–7.314 and D at 11.006–11.610. The performed layer agrees with
+both. The sheet calls for F♯m, which limits the exact label gain. A rootless
+C♯m9 voicing around 9.17 remains unlabelled. Its notes also suggest other roots.
+
+| Metric | Take before | Take after | 30-take mean before | Mean after |
+| --- | ---: | ---: | ---: | ---: |
+| Exact label | 15.77% | 17.31% | 48.38% | 48.43% |
+| Root | 43.77% | 46.85% | 87.80% | 87.90% |
+| Change F1 | 20.00% | 23.53% | 71.34% | 71.46% |
+
+Across the suite, no-chord time overlapping multiple annotated pitch classes
+fell from 2.84 to 1.76 seconds. This measures overlap with played notes.
+The sheet measures scheduled harmony even during rests. The target passage
+informed development and still has low agreement.
+
+The adapter checks explicit internal no-chord spans of 3–16 seconds with
+adjacent voiced segments and aligned beats 0.5–1 second apart. For each
+interior beat it compares the first half-second of audio with each neighbour.
+It needs 16 times the energy, three strong distinct pitch classes and a
+complete major or minor triad or root-position minor seventh supported by
+the model's vocabulary for the recording or the gap. It restores one beat
+and returns to no chord. It leaves the opening and ending alone.
+
+### Additional strum check
+
+With the external archives and FFmpeg, run the following from the checkout.
+
+```sh
+python3 -B scripts/check_guitarset_strums.py "$HOME/chord-analysis/benchmarks/guitarset"
+```
+
+The check treats whole takes as gaps and allows all major and minor triads
+without revealing their chord annotations. It uses the dataset beat grid.
+Across 4,785 eligible beats from 85 other accompaniment recordings it found
+two A♭ attacks and one B♭m. Each chord's pitches appeared in the string notes
+during its half-second window. This stresses the audio filter separately
+from model segmentation. Three detections cannot establish general recall.
+
 ## Fifth inversion update on 15 December 2026
 
 The [low-root check](../model-evaluation.md#fifth-inversions) removed 11 slash

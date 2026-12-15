@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from pitch_evidence import (
-    FRAME, MIN_FRAMES, RATE, doubled_major_third, root_below_fifth, suspension_resolution, sustained,
+    FRAME, MIN_FRAMES, RATE, doubled_major_third, isolated_pitches, root_below_fifth, suspension_resolution, sustained,
 )
 
 QUALITIES = {
@@ -270,11 +270,62 @@ def quality_events(pcm, segment, following, counts, beats):
     return {start: chord_name({**segment, "chord": label})} if label else {}
 
 
+def strum_label(pitches, labels):
+    """Accept a complete voicing supported by the model elsewhere or in this gap."""
+    if not pitches:
+        return None
+    notes = {n % 12 for n in pitches}
+    for root in sorted(notes):
+        intervals = {(n - root) % 12 for n in notes}
+        name = KEY_ROOTS[root]
+        if intervals == {0, 4, 7} and name + ":maj" in labels:
+            return name
+        if intervals == {0, 3, 7} and name + ":min" in labels:
+            return name + "m"
+        # A minor seventh can also be heard as a major sixth.
+        if (intervals == {0, 3, 7, 10} and min(pitches) % 12 == root
+                and (name + ":min" in labels or name + ":min7" in labels)):
+            return name + "m7"
+    return None
+
+
+def interior_rest(segments, index):
+    if not 0 < index < len(segments) - 1:
+        return False
+    before, gap, after = segments[index - 1:index + 2]
+    return (gap["chord"] == "N" and before["chord"] != "N" and after["chord"] != "N"
+            and before["end_time"] == gap["start_time"] and after["start_time"] == gap["end_time"]
+            and 3 <= gap["end_time"] - gap["start_time"] <= 16)
+
+
+def strum_events(pcm, gap, beats, counts):
+    """Restore isolated beats only, leaving quiet neighbours explicitly unvoiced."""
+    grid = [beat for beat in beats if gap["start_time"] <= beat <= gap["end_time"]]
+    if (len(grid) < 4 or grid[0] != gap["start_time"] or grid[-1] != gap["end_time"]
+            or any(not FRAME / RATE <= b - a <= 1 for a, b in zip(grid, grid[1:]))):
+        return {}
+    labels = set(counts)
+    choices = gap.get("candidates")
+    if isinstance(choices, list) and choices[:1] == ["N"]:
+        labels.update(label for label in choices[1:] if isinstance(label, str))
+    evidence = [isolated_pitches(pcm, beat) for beat in grid[:-1]]
+    updates = {}
+    for i in range(1, len(evidence) - 1):
+        energy, pitches = evidence[i]
+        if energy < 16 * max(evidence[i - 1][0], evidence[i + 1][0]):
+            continue
+        label = strum_label(pitches, labels)
+        if label:
+            updates[grid[i]] = label
+            updates[grid[i + 1]] = "N.C."
+    return updates
+
+
 def check_qualities(model, audio, stage, ffmpeg, deadline):
     segments = model["segments"]
     proposals = [i for i, s in enumerate(segments)
                  if seventh_candidate(s) or third_candidate(s) or suspension_candidate(s)
-                 or fifth_inversion_root(s) is not None]
+                 or fifth_inversion_root(s) is not None or interior_rest(segments, i)]
     if not proposals or monotonic() >= deadline:
         return {}
     # Adjacent segments with the same label are a single musical occurrence.
@@ -292,6 +343,9 @@ def check_qualities(model, audio, stage, ffmpeg, deadline):
             if monotonic() >= deadline:
                 return {}
             segment = segments[i]
+            if segment["chord"] == "N":
+                updates.update(strum_events(pcm, segment, beats, counts))
+                continue
             following = segments[i + 1] if i + 1 < len(segments) else None
             updates.update(quality_events(pcm, segment, following, counts, beats))
     return updates

@@ -62,6 +62,13 @@ class GuitarSetTest(unittest.TestCase):
             self.assertEqual(events[time], "E")
         self.assertIn({"time": 10.728, "name": "C#maj7/G#"}, saved["04_Funk3-112-C#_comp"]["chords"])
 
+    def test_sparse_strums_leave_rest_between_attacks(self):
+        saved = json.loads(guitarset.BASELINE.read_text())
+        events = saved["05_Funk3-98-A_comp"]["chords"]
+        self.assertEqual([(e["time"], e["name"]) for e in events if 4.876 <= e["time"] < 13.444], [
+            (4.876, "N.C."), (6.711, "F#m7"), (7.314, "N.C."), (11.006, "D"), (11.61, "N.C."),
+        ])
+
     def test_check_uses_separate_baseline_and_requires_every_take(self):
         batch = json.loads(guitarset.BASELINE.read_text())
         with TemporaryDirectory() as directory:
