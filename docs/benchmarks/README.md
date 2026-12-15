@@ -6,6 +6,25 @@ with `python3 -B scripts/score_chords.py`. No audio, tunnel or model is needed f
 
 Run `pnpm benchmark:chords --guitarset` for the separate [30-recording acoustic guitar benchmark](guitarset.md).
 
+## Full-recording comparison on 15 December 2026
+
+We ran the same three complete recordings through the GX10 command-line
+adapter at `70d4e19` and `4f607aa`. Both used the same installed chordotomy
+executable and model weights. Each run used a fresh temporary directory.
+We compared the parsed JSON exports before any merging of repeated labels.
+
+| Recording | Chord events per run | Changed events |
+| --- | ---: | ---: |
+| GELLER – Initial Reaction | 194 | 0 |
+| Talking Out Loud (Stomp & Holler Mix) | 128 | 0 |
+| D minor backing track | 125 | 0 |
+
+All labels, timestamps and exported metadata matched across the two full
+mixes and the backing track. This checks that the inversion, isolated strum
+and boundary changes preserved these outputs. These songs lack independent
+full-length reference charts, so the comparison cannot establish accuracy.
+The recordings remain outside the repository.
+
 ## Seventh recognition on 15 December 2026
 
 The previous predictions are preserved in Git
