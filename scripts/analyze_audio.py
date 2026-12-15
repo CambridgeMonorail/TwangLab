@@ -13,7 +13,7 @@ from statistics import median
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from seventh_evidence import FRAME, MIN_FRAMES, RATE, sustained
+from pitch_evidence import FRAME, MIN_FRAMES, RATE, doubled_major_third, sustained
 
 QUALITIES = {
     "maj": "", "min": "m", "7": "7", "maj7": "maj7", "min7": "m7",
@@ -155,23 +155,75 @@ def confirmed_ending(timeline, dsp, candidate, beats):
     return {"name": chord_name(final), "time": onset}
 
 
-def seventh_candidate(segment):
+def alternatives(segment):
     choices = segment.get("candidates")
     if (not isinstance(choices, list) or len(choices) < 2 or choices[0] != segment["chord"]
             or segment.get("inversion") not in (None, "root")
             or segment["end_time"] - segment["start_time"] < MIN_FRAMES * FRAME / RATE):
+        return ()
+    return choices[1:]
+
+
+def seventh_candidate(segment):
+    choices = alternatives(segment)
+    if not choices:
         return None
     root, _, quality = segment["chord"].partition(":")
     for extension in {"maj": ("maj7", "7"), "min": ("min7",)}.get(quality, ()):
-        if choices[1] == root + ":" + extension:
+        if choices[0] == root + ":" + extension:
             interval = 11 if extension == "maj7" else 10
-            return choices[1], (pitch_class(root[0], root[1:]) + interval) % 12
+            return choices[0], (pitch_class(root[0], root[1:]) + interval) % 12
     return None
 
 
-def check_sevenths(model, audio, stage, ffmpeg, deadline):
+THIRD_SWAP = {"maj": "min", "min": "maj", "7": "min7", "min7": "7"}
+
+
+def third_candidate(segment):
+    root, _, quality = segment["chord"].partition(":")
+    if quality not in THIRD_SWAP:
+        return None
+    target = THIRD_SWAP[quality]
+    label = root + ":" + target
+    if label not in alternatives(segment):
+        return None
+    interval = 3 if target in ("min", "min7") else 4
+    return label, (pitch_class(root[0], root[1:]) + interval) % 12
+
+
+def resolves_to_minor(segment, following):
+    if following is None or following["start_time"] != segment["end_time"]:
+        return False
+    root = segment["chord"].split(":")[0]
+    next_root, _, quality = following["chord"].partition(":")
+    return (quality in ("min", "min7") and
+            (pitch_class(next_root[0], next_root[1:]) - pitch_class(root[0], root[1:])) % 12 == 5)
+
+
+def confirmed_quality(pcm, segment, following, counts):
+    start, end = segment["start_time"], segment["end_time"]
+    seventh = seventh_candidate(segment)
+    if seventh:
+        label, pitch = seventh
+        if sustained(pcm, start, end, pitch, counts[label] >= 2):
+            return label
+    third = third_candidate(segment)
+    if third:
+        label, pitch = third
+        original = (pitch + 1 if label.endswith((":min", ":min7")) else pitch - 1) % 12
+        if sustained(pcm, start, end, pitch, competing=original):
+            return label
+        # A dominant resolving to a minor tonic can include a passing minor
+        # third. Require the major third in two octaves at the onset as well.
+        if (label.endswith(":7") and resolves_to_minor(segment, following)
+                and doubled_major_third(pcm, start, pitch)):
+            return label
+    return None
+
+
+def check_qualities(model, audio, stage, ffmpeg, deadline):
     segments = model["segments"]
-    proposals = [(s, candidate) for s in segments if (candidate := seventh_candidate(s))]
+    proposals = [i for i, s in enumerate(segments) if seventh_candidate(s) or third_candidate(s)]
     if not proposals or monotonic() >= deadline:
         return {}
     # Adjacent segments with the same label are a single musical occurrence.
@@ -184,12 +236,14 @@ def check_sevenths(model, audio, stage, ffmpeg, deadline):
     )
     updates = {}
     with path.open("rb") as pcm:
-        for segment, (label, pitch) in proposals:
+        for i in proposals:
             if monotonic() >= deadline:
                 return {}
-            start = segment["start_time"]
-            if sustained(pcm, start, segment["end_time"], pitch, counts[label] >= 2):
-                updates[start] = chord_name({**segment, "chord": label})
+            segment = segments[i]
+            following = segments[i + 1] if i + 1 < len(segments) else None
+            label = confirmed_quality(pcm, segment, following, counts)
+            if label:
+                updates[segment["start_time"]] = chord_name({**segment, "chord": label})
     return updates
 
 
@@ -219,11 +273,11 @@ def analyze_recording(audio, title, chordotomy, stage, deadline=None, ffmpeg="ff
     if deadline is not None:
         limit = min(limit, deadline)
     try:
-        updates = check_sevenths(model, audio, stage, ffmpeg, limit)
+        updates = check_qualities(model, audio, stage, ffmpeg, limit)
         for event in chart["chords"]:
             if event["time"] in updates:
                 event["name"] = updates[event["time"]]
-    except (OSError, subprocess.SubprocessError) as error:
+    except (OSError, EOFError, subprocess.SubprocessError) as error:
         logging.warning("Keeping original qualities after note check failed: %s", error)
     return chart, beats
 

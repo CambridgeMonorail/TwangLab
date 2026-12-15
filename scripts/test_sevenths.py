@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from analyze_audio import analyze_recording, seventh_candidate
-from seventh_evidence import FRAME, RATE, sustained
+from pitch_evidence import FRAME, RATE, sustained
 
 
 def frame(notes):
@@ -57,8 +57,11 @@ class SeventhTest(unittest.TestCase):
         notes = low + plain + high + plain * 4 + low + plain
         self.assertTrue(sustained(io.BytesIO(notes), 0, 4.5, 7, True))
         self.assertFalse(sustained(io.BytesIO(notes), 0, 4.5, 7, False))
-        for audio in [low * 4 + plain * 5, plain * 8 + high, low, bytes(len(notes))]:
+        for audio in [low * 4 + plain * 5, plain * 8 + high, bytes(len(notes))]:
             self.assertFalse(sustained(io.BytesIO(audio), 0, 4.5, 7, True))
+
+        with self.assertRaises(EOFError):
+            sustained(io.BytesIO(low), 0, 4.5, 7, True)
 
     def test_output_preserves_existing_timing_and_degrades_on_decoder_failure(self):
         model = {"schema_version": 12, "source": {"duration": 3},
