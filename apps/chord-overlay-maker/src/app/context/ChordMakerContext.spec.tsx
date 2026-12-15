@@ -59,3 +59,20 @@ describe('reanalysis', () => {
     expect(view.current.state.songSaves?.chart?.status).toBe('failed');
   });
 });
+
+it('keeps a correction exportable after quota exhaustion and retries without losing it', async () => {
+  const write = vi.spyOn(library, 'saveSongChart')
+    .mockRejectedValueOnce(new DOMException('No free space', 'QuotaExceededError'))
+    .mockResolvedValueOnce({ ...song, correction: edit });
+  try {
+    const view = openSong();
+    act(() => view.current.applyEditorSave(edit));
+    await waitFor(() => expect(view.current.state.songSaves?.chart?.status).toBe('failed'));
+    expect(view.current.state.editorState.editingChords).toEqual(edit.chords);
+    act(() => view.current.applyEditorSave(edit));
+    await waitFor(() => expect(view.current.state.songSaves?.chart?.status).toBe('saved'));
+    expect(write).toHaveBeenCalledTimes(2);
+  } finally {
+    write.mockRestore();
+  }
+});

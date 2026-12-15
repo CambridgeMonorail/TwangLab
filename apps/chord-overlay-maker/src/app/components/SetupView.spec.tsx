@@ -79,6 +79,24 @@ describe('SetupView', () => {
     expect(getByText(/1 chord loaded/)).toBeInTheDocument();
   });
 
+  it('cancels a pending chart read when replacing the recording', async () => {
+    const { getByLabelText } = await renderSetupView();
+    const select = (name: string) => fireEvent.change(getByLabelText('Song File (Audio/Video)'), {
+      target: { files: [new File([], name, { type: 'audio/wav' })] },
+    });
+    select('one.wav');
+    const abort = vi.spyOn(FileReader.prototype, 'abort');
+    try {
+      fireEvent.change(getByLabelText('Chord Data (Optional)'), {
+        target: { files: [new File(['[]'], 'old.json')] },
+      });
+      select('two.wav');
+      expect(abort).toHaveBeenCalledTimes(1);
+    } finally {
+      abort.mockRestore();
+    }
+  });
+
   it('guides audio selected through the chord-chart picker to the song picker', async () => {
     const { getByLabelText, getByRole } = await renderSetupView();
     const audio = new File(['audio'], 'track.mp3', { type: 'audio/mpeg' });

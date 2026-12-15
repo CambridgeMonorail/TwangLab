@@ -20,23 +20,34 @@ export const SetupView: FC = () => {
   const [savedSongs, setSavedSongs] = useState<SavedSong[]>([]);
   const [libraryError, setLibraryError] = useState('');
   const [chartError, setChartError] = useState('');
+  const chartReader = useRef<FileReader | null>(null);
   const analysisRequest = useRef<AbortController | null>(null);
   const [analysisStatus, setAnalysisStatus] = useState('');
   const [isAnalysing, setIsAnalysing] = useState(false);
   const canAnalyse = /\.(mp4|mp3|wav|flac|ogg)$/i.test(state.sourceFile?.name ?? '');
 
-  useEffect(() => () => analysisRequest.current?.abort(), []);
+  useEffect(() => () => {
+    analysisRequest.current?.abort();
+    chartReader.current?.abort();
+  }, []);
 
   useEffect(() => {
     let active = true;
     listSavedSongs().then(
-      songs => { if (active) setSavedSongs(songs); },
+      ({ songs, warnings }) => {
+        if (!active) return;
+        setSavedSongs(songs);
+        setLibraryError(warnings.join(' '));
+      },
       () => { if (active) setLibraryError('The local song library is unavailable in this browser.'); },
     );
     return () => { active = false; };
   }, []);
 
-  const resetAnalysis = () => {
+  const cancelPendingInput = () => {
+    chartReader.current?.abort();
+    chartReader.current = null;
+    setChartError('');
     analysisRequest.current?.abort();
     analysisRequest.current = null;
     setIsAnalysing(false);
@@ -46,6 +57,7 @@ export const SetupView: FC = () => {
   const analyseAudio = async () => {
     const { sourceFile: file, songId } = state;
     if (!file || !songId || analysisRequest.current) return;
+    cancelPendingInput();
     const controller = new AbortController();
     const { signal } = controller;
     analysisRequest.current = controller;
@@ -110,7 +122,7 @@ export const SetupView: FC = () => {
   };
 
   const reopenSong = (song: SavedSong) => {
-    resetAnalysis();
+    cancelPendingInput();
     const url = URL.createObjectURL(song.media);
     if (state.videoUrl?.startsWith('blob:')) URL.revokeObjectURL(state.videoUrl);
     openSavedSong(url, song);
@@ -121,13 +133,6 @@ export const SetupView: FC = () => {
     if (!file) {
       return;
     }
-    
-    console.log('📁 Selected song file:', {
-      name: file.name,
-      size: file.size,
-      type: file.type,
-      lastModified: file.lastModified
-    });
     
     // VALIDATION: Check if it's a video or audio file (NOT JSON - that goes in the chord data input)
     const isVideoFile = file.type.startsWith('video/') || /\.(mp4|webm|mov|ogg|avi|mkv)$/i.test(file.name);
@@ -146,16 +151,9 @@ export const SetupView: FC = () => {
     }
     
     try {
-      // CLEANUP: Remove previous blob URL if it exists
-      if (state.videoUrl && state.videoUrl.startsWith('blob:')) {
-        console.log('🗑️ Cleaning up previous video blob URL');
-        URL.revokeObjectURL(state.videoUrl);
-      }
-      
-      // CREATE: URL for video/audio playback
       const videoUrl = URL.createObjectURL(file);
-      console.log('✅ Created song file URL:', videoUrl);
-      resetAnalysis();
+      if (state.sourceFile) cancelPendingInput();
+      if (state.videoUrl?.startsWith('blob:')) URL.revokeObjectURL(state.videoUrl);
       setVideoUrl(videoUrl, file);
       
     } catch (error) {
@@ -178,9 +176,9 @@ export const SetupView: FC = () => {
       return;
     }
     
-    setChartError('');
-    resetAnalysis();
+    cancelPendingInput();
     const reader = new FileReader();
+    chartReader.current = reader;
     reader.onload = (e) => {
       const content = e.target?.result;
       if (typeof content !== 'string' || !content) {

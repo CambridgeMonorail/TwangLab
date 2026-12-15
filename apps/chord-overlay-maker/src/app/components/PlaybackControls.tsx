@@ -1,3 +1,4 @@
+import { PLAYBACK_RATES } from '../constants';
 import { usePlaybackTime } from '../context/playbackClock';
 import { FC, ChangeEvent } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
@@ -180,10 +181,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
                 value={state.playbackRate ?? 1}
                 onChange={event => setPlaybackRate(Number(event.target.value))}
               >
-                <option value={0.5}>50%</option>
-                <option value={0.75}>75%</option>
-                <option value={0.9}>90%</option>
-                <option value={1}>100%</option>
+                {PLAYBACK_RATES.map(rate => <option key={rate} value={rate}>{rate * 100}%</option>)}
               </select>
             </label>
             <PracticeSaveStatus label="Speed" status={state.songSaves?.speed?.status}

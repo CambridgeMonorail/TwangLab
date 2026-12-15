@@ -68,7 +68,7 @@ export const ChordMakerProvider = ({ children, initialState = INITIAL_APP_STATE 
       practiceLoop: song.practiceLoop,
       playbackRate: song.playbackRate,
       beats: song.beats,
-      chords: [...(chart?.chords ?? [])].sort((a, b) => a.time - b.time),
+      chords: chart?.chords ?? [],
       metadata: chart?.metadata ?? null,
       activeTab: chart?.chords.length ? 'editor' : 'playback',
       seekRequest: undefined, editorState: INITIAL_APP_STATE.editorState,

@@ -1,3 +1,6 @@
+import { PLAYBACK_RATES } from '../constants';
+import { readBeatTimes } from './beatLoop';
+import { isRecord, validateChordData } from './validation';
 import type { ChordData } from '../types/data';
 import type { PracticeLoop } from '../types/state';
 
@@ -41,17 +44,54 @@ function openLibrary(): Promise<IDBDatabase> {
   });
 }
 
-export async function listSavedSongs(): Promise<SavedSong[]> {
+function readLoop(value: unknown): PracticeLoop | undefined {
+  if (!isRecord(value)) return;
+  const { start, end, enabled } = value;
+  if (typeof start !== 'number' || !Number.isFinite(start) || start < 0 || typeof enabled !== 'boolean') return;
+  if (end !== undefined && (typeof end !== 'number' || !Number.isFinite(end) || end <= start)) return;
+  return { start, end, enabled };
+}
+
+// Read old and partially damaged records independently. Never repair or delete
+// stored data on read, even when only one of the two charts can be recovered.
+export function readLibrary(records: readonly unknown[]) {
+  const songs: SavedSong[] = [];
+  const warnings: string[] = [];
+  for (const record of records) {
+    if (!isRecord(record) || typeof record.id !== 'string' || !record.id || !(record.media instanceof File)) {
+      warnings.push('A library entry has no usable recording and was skipped.');
+      continue;
+    }
+    const { id, media } = record;
+    const updatedAt = typeof record.updatedAt === 'number' && Number.isFinite(record.updatedAt)
+      ? record.updatedAt : 0;
+    const song: SavedSong = { id, media, updatedAt };
+    for (const field of ['analysis', 'correction'] as const) {
+      if (record[field] === undefined) continue;
+      const result = validateChordData(record[field]);
+      if (result.isValid) song[field] = result.chart;
+      else warnings.push(`${media.name} — could not load the saved ${field}. ${result.errors[0]}`);
+    }
+    song.practiceLoop = readLoop(record.practiceLoop);
+    song.beats = readBeatTimes(record.beats);
+    if (typeof record.playbackRate === 'number' && PLAYBACK_RATES.includes(record.playbackRate)) {
+      song.playbackRate = record.playbackRate;
+    }
+    songs.push(song);
+  }
+  return { songs: songs.sort((a, b) => b.updatedAt - a.updatedAt), warnings };
+}
+
+export async function listSavedSongs() {
   await Promise.allSettled(pendingWrites.values());
   const db = await openLibrary();
   try {
-    return await new Promise((resolve, reject) => {
+    const records = await new Promise<unknown[]>((resolve, reject) => {
       const request = db.transaction(STORE).objectStore(STORE).getAll();
-      request.onsuccess = () => resolve(
-        (request.result as SavedSong[]).sort((a, b) => b.updatedAt - a.updatedAt),
-      );
+      request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
+    return readLibrary(records);
   } finally {
     db.close();
   }
