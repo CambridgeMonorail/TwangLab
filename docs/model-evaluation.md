@@ -1,5 +1,7 @@
 # Chord model evaluation
 
+See the [repeatable chord benchmark](benchmarks/README.md) for saved GX10 scores, reference limitations and candidate comparisons.
+
 ## Backing-track smoke test
 
 Input is the user-supplied `Dm Pentatonic Backing Track _ Easy Lesson_128k.mp3`. The expected repeating order is Dm, B♭, F, Am. The source SHA-256 is `fdd62392ffe430713994fe48647808853f0f581e9d56fd2a1b2647fec3bf209c`. Use the first 45 seconds of the decoded track for initial comparison and the full track for runtime and consistency. Audio stays outside the repository.

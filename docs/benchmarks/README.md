@@ -1,0 +1,101 @@
+# Chord recognition benchmark
+
+Run `pnpm benchmark:chords` from the repository root to score the [saved GX10 predictions](gx10.json).
+This reads JSON locally and requires Python 3.12 or later. The same report is available
+with `python3 -B scripts/score_chords.py`. No audio, tunnel or model is needed for scoring.
+
+## What to improve first
+
+The A-minor blues chorus gives **99.92% root agreement and 49.92% full-label agreement**.
+The predicted Am drops the seventh from 7.198–14.396 and 19.180–23.986.
+The model also plays Em7 in the E7 turnaround, starting at 31.184 seconds.
+Check seventh recognition on independently annotated material before changing the
+decoder. The generated F-major progression also lost the major seventh.
+The D-minor excerpt remains a useful control for basic major and minor chords.
+
+## Baseline on 15 December 2026
+
+Two serial runs with the recognition code from `42ed2ff` produced identical chord
+events. Recognition took 43.392 and 43.676 seconds summed over ten cases.
+This includes model startup for each case and the optional DSP ending check.
+Audio generation, video extraction, networking and scoring are excluded.
+The GX10 ran Python 3.12.3, chordotomy 0.4.0, lv-chordia 1.1.0, beat-this 1.1.0
+and CPU PyTorch 2.9.1. The report keeps cases separate because their references
+have different levels of certainty.
+
+| Case | Label | Root | Change F1 | Last second |
+| --- | ---: | ---: | ---: | ---: |
+| C major cadence | 99.58% | 99.58% | 85.71% | 100% |
+| C major into silence | 68.81% | 68.81% | 33.33% | 100% |
+| D major rock progression | 99.47% | 99.47% | 88.89% | 100% |
+| E♭ major pop progression | 99.47% | 99.47% | 88.89% | 100% |
+| A blues dominant sevenths | 95.43% | 95.43% | 72.73% | 100% |
+| F major jazz progression | 49.69% | 99.69% | 80.00% | 0% |
+| E minor fade | 99.49% | 99.49% | 85.71% | 100% |
+| G major suspension | 79.56% | 99.56% | 75.00% | 100% |
+| D minor excerpt, fitted grid | 99.80% | 99.80% | 100% | 100% |
+| A minor blues, supplied chart | 49.92% | 99.92% | 92.31% | 0% |
+
+### Reference quality
+
+- **Generated** cases use exact chord schedules, sine tones and simple volume envelopes.
+  Style names describe the progressions. These examples cannot establish accuracy on
+  recorded bands, instruments or genres. The rest case misses the opening C and enters
+  silence 734 ms early despite a correct final second.
+- **Dm excerpt** uses the original 45-second decoded WAV. The [provisional grid](../model-evaluation.md#provisional-timing-reference)
+  starts at 0.120 seconds with 4.360-second intervals. The chord order was supplied,
+  while boundary times were fitted to the audio.
+- **Am blues** uses the first 45 seconds of the original MP4 audio. Only the
+  [first chorus](../fixtures/a-minor-blues-first-chorus.json) from 4.807 up to 33.599
+  seconds counts. The supplied chart establishes the symbols. Beat estimates from the
+  recogniser establish the timestamps, limiting independent timing conclusions.
+- The GELLER charts are predictions from two engines. Neither supplies an independent
+  reference. Keep new source media outside the checkout and record how each reference
+  was verified before including it.
+
+### Reading the metrics
+
+The scorer partitions the reference window at every predicted and reference change.
+Label and root scores are fractions of time in agreement. Label includes quality and
+slash bass. Enharmonic spellings and explicit or implicit major are equivalent.
+Root ignores quality and bass. An explicit no-chord event is a scored label.
+Missing predictions before the first event score as unknown. The final event
+continues to the end of the window. Ending is label agreement over its final second.
+
+Change F1 pairs changes in time order, once each, within 150 ms regardless of label.
+Repeated identical labels are collapsed. The start and end of the window are excluded.
+A predicted transition from silence to C at 23 ms counts as an extra change if the
+reference starts directly on C. F1 is twice the matched count divided by the combined
+change count, or 100% if both are empty.
+
+## Compare a candidate
+
+From a checkout on the GX10 with the [analysis environment](../local-analysis.md)
+and FFmpeg available, supply the original recordings as local paths. The runner checks
+their SHA-256 values before inference. It uses fresh temporary directories and writes
+only predictions and timings to the requested new file.
+
+```sh
+python3 -B scripts/run_chord_benchmark.py \
+  --chordotomy "$HOME/.venvs/chord-overlay-analysis/bin/chordotomy" \
+  --dm-excerpt "$DM_EXCERPT_WAV" --am-blues "$BLUES_MP4" \
+  --output "$HOME/chord-candidate.json"
+python3 -B scripts/score_chords.py --check "$HOME/chord-candidate.json"
+```
+
+Without either recording, omit both input flags and pass `--synthetic-only` with
+`--check`. To score one exported TwangerWang chart, use its matching case name.
+
+```sh
+pnpm benchmark:chords --case dm-excerpt docs/fixtures/dm-backing-track-dsp-preview.json
+```
+
+The provisional comparison fails on a drop **greater than one percentage point**
+on any metric for any case. Exit 1 indicates a score regression. Missing required
+cases produce exit 2. Timing is reported separately and does not gate a run.
+Inspect the per-case events before accepting an intentional trade-off. Preserve
+the previous predictions in version control and document any reference changes.
+
+CI runs the offline tests through `pnpm test:analysis`, including known scores,
+window boundaries, enharmonic labels and a deliberately broken ending. Run fresh
+inference whenever recognition logic, model dependencies or weights change.

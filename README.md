@@ -261,6 +261,9 @@ pnpm typecheck
 # Check the app, shared utilities and analysis service, then build
 pnpm validate
 
+# Score saved chord predictions offline (see docs/benchmarks/README.md)
+pnpm benchmark:chords
+
 # Run browser tests separately
 pnpm exec playwright install
 pnpm test:e2e

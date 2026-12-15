@@ -29,6 +29,7 @@
     "affected:graph": "nx affected -t build --graph",
     "validate": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:analysis && pnpm build",
     "graph": "nx graph",
+    "benchmark:chords": "python3 -B scripts/score_chords.py",
     "test:analysis": "python3 -B -m unittest discover -s scripts"
   },
   "private": true,
