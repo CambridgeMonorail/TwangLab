@@ -505,6 +505,17 @@ test('shows chart tones outside the pentatonic scale across fretboard views and 
   await board.getByRole('combobox', { name: 'Inversion' }).selectOption('1');
   await expect(board.getByText('Frets, low to high · 2–1–1')).toBeVisible();
 
+  const layer = board.getByLabel('Show pentatonic notes');
+  const extraE = neck.getByText(/^E, scale degree/);
+  await expect(layer).not.toBeChecked();
+  await expect(extraE).toHaveCount(0);
+  await layer.check();
+  await expect(extraE.first()).toBeAttached();
+  await expect(neck.getByText(/voicing note/).first()).toBeAttached();
+  await expect(neck.getByText('B, next Third, outside scale', { exact: true }).first()).toBeAttached();
+  await layer.uncheck();
+  await expect(extraE).toHaveCount(0);
+
   const slider = page.getByRole('slider', { name: 'Seek recording' });
   await expect(slider).toBeEnabled();
   await slider.press('End');
@@ -641,4 +652,110 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   })).toBeLessThan(1);
   await page.getByRole('button', { name: 'Open tutorial recording view' }).click();
   await expect(navigator).toHaveCount(0);
+});
+
+test('Navigator keeps full guidance until the player opts into answering', async ({ page }) => {
+  // Exercise the real guide scheduler and Web Audio nodes without needing an
+  // output device. Headless browsers can leave a live context suspended.
+  await page.addInitScript(() => {
+    class GuideContext extends OfflineAudioContext {
+      constructor() { super(1, 44100, 44100); }
+      override get state(): AudioContextState { return 'running'; }
+      override get currentTime() { return performance.now() / 1000; }
+      override resume() { return Promise.resolve(); }
+      close() { return Promise.resolve(); }
+    }
+    Object.defineProperty(window, 'AudioContext', { value: GuideContext });
+
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      const data = document.documentElement.dataset;
+      data.guideAttacks = String(Number(data.guideAttacks ?? 0) + 1);
+      start.call(this, when);
+    };
+  });
+  const attacks = () => page.evaluate(() => Number(document.documentElement.dataset.guideAttacks ?? 0));
+  await page.goto('/');
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name: 'Turns.wav', mimeType: 'audio/wav', buffer: wav,
+  });
+  await page.getByLabel('Chord Data (Optional)').setInputFiles({
+    name: 'turns.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify([{ name: 'F', time: 0 }, { name: 'G', time: 1 }])),
+  });
+  await expect(page.getByText('2 chords loaded')).toBeVisible();
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await button('Show practice fretboard').click();
+  await page.getByLabel('Show Navigator practice tab').check();
+  const turns = page.getByLabel('Call and response');
+  const tab = page.getByTestId('navigator-tab');
+  const audio = page.getByTestId('audio-player');
+  await expect(turns).toHaveValue('off');
+  await expect(page.getByLabel('Offbeat pickups')).not.toBeChecked();
+  await turns.selectOption('full');
+  await expect(page.getByText(/turn on Loop to take turns/)).toBeVisible();
+  // The scrolling test above exercises native playback. Here we step the
+  // media clock so neither the decoder nor a slow worker can skip a turn.
+  await expect(page.getByRole('slider', { name: 'Seek recording' })).toBeEnabled();
+  await audio.evaluate((el: HTMLAudioElement) => {
+    let paused = true;
+    Object.defineProperties(el, {
+      readyState: { value: HTMLMediaElement.HAVE_ENOUGH_DATA },
+      currentTime: { value: 0, writable: true },
+      paused: { get: () => paused },
+      play: { value: async () => {
+        paused = false;
+        el.dispatchEvent(new Event('play'));
+        el.dispatchEvent(new Event('playing'));
+      } },
+      pause: { value: () => {
+        paused = true;
+        el.dispatchEvent(new Event('pause'));
+      } },
+    });
+  });
+  const advanceTo = (time: number) => audio.evaluate((el: HTMLAudioElement, seconds) => {
+    el.currentTime = seconds;
+    el.dispatchEvent(new Event('timeupdate'));
+  }, time);
+
+  await button('Set A').click();
+  await advanceTo(1.6);
+  await button('Set B').click();
+  await button('Loop').click();
+  await advanceTo(0);
+  const call = page.getByText('Call', { exact: true });
+  await expect(call).toBeVisible();
+  await page.getByLabel('Mute guide tone').uncheck();
+  await button('Play').click();
+  await expect.poll(attacks).toBeGreaterThan(0);
+  await advanceTo(1.6);
+  await expect(page.getByText('Your turn', { exact: true })).toBeVisible();
+  await expect(audio).toHaveJSProperty('currentTime', 0);
+  const firstPass = await attacks();
+
+  await advanceTo(0.2);
+  await expect(tab).toHaveAttribute('aria-label', /Upcoming connecting note/);
+  await turns.selectOption('targets');
+  await expect(tab).toHaveAttribute('aria-label', /Upcoming chord target/);
+  await turns.selectOption('ear');
+  await expect(tab).toHaveAttribute('aria-label', /No upcoming notes/);
+  // With the notes visible, silence must come from the turn, not an empty tab.
+  await turns.selectOption('full');
+  await advanceTo(1);
+  await expect(tab).toHaveAttribute('aria-label', /Upcoming chord target/);
+  await button('Pause').click();
+  await button('Play').click();
+  await expect(audio).toHaveJSProperty('paused', false);
+  expect(await attacks()).toBe(firstPass);
+
+  await turns.selectOption('ear');
+  await advanceTo(1.6);
+  await expect(call).toBeVisible();
+  await expect(tab).toHaveAttribute('aria-label', /Upcoming chord target/);
+  await expect.poll(attacks).toBeGreaterThan(firstPass);
+  await button('Pause').click();
+  await turns.selectOption('off');
+  await expect(page.getByText('Navigator', { exact: true })).toBeVisible();
 });

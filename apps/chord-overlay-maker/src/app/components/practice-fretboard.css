@@ -233,7 +233,8 @@
 }
 
 @container (max-width: 246px) {
-  .practice-navigator-heading > strong {
+  .practice-navigator-heading > strong:not(.practice-turn),
+  .practice-turn + .practice-navigator-position {
     display: none;
   }
 

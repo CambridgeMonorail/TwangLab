@@ -1,121 +1,99 @@
-import { FC } from 'react';
+import type { ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { MUSIC_GENRES, getKeyOptions, BPM_CONSTRAINTS, STRING_CONSTRAINTS } from '../constants/metadata';
 
-export const HelpView: FC = () => {
-  const keyOptions = getKeyOptions();
-  const sampleKeys = keyOptions.slice(0, 6).map(k => k.value); // Show first 6 keys as examples
-  const sampleGenres = MUSIC_GENRES.slice(0, 5); // Show first 5 genres as examples
-
+function Topic({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="bg-card text-card-foreground rounded-xl border border-border p-4 sm:p-6 space-y-6">
-      <section aria-labelledby="help-title" className="max-w-prose space-y-3">
-        <h2 id="help-title" className="font-display text-2xl font-semibold">Help</h2>
-        <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
-          <li><strong className="text-foreground">Open a song.</strong> Choose a recording in Setup, then analyse it on the workstation or import a chord chart. Reopen saved recordings from Song library.</li>
-          <li><strong className="text-foreground">Practise a passage.</strong> In Playback, choose a speed, seek to each end to set A and B, then turn on Loop. Snap to beats when the recording has beat markers.</li>
-          <li><strong className="text-foreground">Correct a chart.</strong> In Editor, change chord names or times, then save your changes or export a JSON copy.</li>
-        </ol>
-      </section>
-      <div className="bg-gradient-to-r from-accent/10 to-accent/30 border border-accent rounded-xl p-3 sm:p-5">
-        <div className="flex items-start gap-3">
-          <div className="hidden shrink-0 sm:block">
-            <svg className="w-6 h-6 text-accent-foreground mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-lg font-semibold text-accent-foreground mb-3">
-              JSON Chord Data Format Guide
-            </h3>
-            <p className="text-accent-foreground mb-4">
-              Upload chord timing data in JSON format with optional song metadata:
-            </p>
-
-            {/* Simple JSON Format Section */}
-            <div className="mb-6">
-              <h4 className="text-base font-semibold text-accent-foreground mb-2">
-                Simple Format
-              </h4>
-              <div className="bg-card rounded-lg p-4 mb-3 border border-accent">
-                <code className="text-sm font-mono text-accent-foreground break-words">
-                  {'[{"name": "C", "time": 0.5}, {"name": "Am", "time": 4.2}]'}
-                </code>
-              </div>
-              <p className="text-sm text-accent-foreground mb-4">
-                Array of objects with "name" (chord) and "time" (seconds) properties.
-              </p>
-            </div>
-
-            {/* Enhanced Format Section */}
-            <div className="mb-4">
-              <h4 className="text-base font-semibold text-accent-foreground mb-2">
-                Enhanced Format with Metadata
-              </h4>
-              <div className="bg-card rounded-lg p-4 mb-3 border border-accent">
-                <code className="text-sm font-mono text-accent-foreground break-words whitespace-pre-wrap">
-{`{
-  "metadata": {
-    "songName": "My Song",
-    "bandName": "The Artist",
-    "key": "C",
-    "bpm": 120,
-    "genre": "Rock"
-  },
-  "chords": [
-    {"name": "C", "time": 0.5},
-    {"name": "Am", "time": 4.2}
-  ]
-}`}
-                </code>
-              </div>
-              <p className="text-sm text-accent-foreground mb-4">
-                Enhanced format with nested metadata object and chord array.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm font-medium text-accent-foreground mb-2">Metadata Fields (all optional):</p>
-                <ul className="text-sm text-accent-foreground space-y-1">
-                  <li>• <strong>songName</strong>: Song title (max {STRING_CONSTRAINTS.songName.max} chars)</li>
-                  <li>• <strong>bandName</strong>: Artist/band (max {STRING_CONSTRAINTS.bandName.max} chars)</li>
-                  <li>• <strong>key</strong>: Musical key (e.g., {sampleKeys.join(', ')})</li>
-                  <li>• <strong>bpm</strong>: Beats per minute ({BPM_CONSTRAINTS.min}-{BPM_CONSTRAINTS.max})</li>
-                  <li>• <strong>genre</strong>: Musical genre (e.g., {sampleGenres.join(', ')})</li>
-                </ul>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-accent-foreground mb-2">Supported Keys:</p>
-                <p className="text-sm text-accent-foreground mb-3">
-                  All major keys (C, D, E, F, G, A, B) and minor keys (Am, Dm, Em, etc.) with sharps and flats.
-                </p>
-                <p className="text-sm font-medium text-accent-foreground mb-2">Supported Genres:</p>
-                <p className="text-sm text-accent-foreground">
-                  {MUSIC_GENRES.length} genres supported: {MUSIC_GENRES.slice(0, 8).join(', ')}, and more.
-                </p>
-              </div>
-            </div>
-
-            {/* JSON Schema Section */}
-            <div className="mt-6 pt-4 border-t border-accent">
-              <h4 className="text-base font-semibold text-accent-foreground mb-2">
-                JSON Schema Validation
-              </h4>
-              <p className="text-sm text-accent-foreground mb-2">
-                For developers and advanced users, a complete JSON Schema is available for automatic validation and IDE support.
-              </p>
-              <div className="bg-card rounded-lg p-3 border border-accent">
-                <code className="text-xs font-mono text-accent-foreground break-words">
-                  docs/chord-data-schema.json
-                </code>
-              </div>
-              <p className="text-xs text-accent-foreground mt-2">
-                Use this schema with JSON validators or IDEs that support JSON Schema for autocomplete and validation.
-              </p>
-            </div>
-          </div>
-        </div>
+    <details className="group border-t border-border">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-sm py-3 font-semibold hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-primary group-open:rotate-180" />
+      </summary>
+      <div className="max-w-prose space-y-3 pb-5 leading-relaxed text-muted-foreground [&_strong]:text-foreground">
+        {children}
       </div>
-    </div>
+    </details>
   );
-};
+}
+
+export function HelpView() {
+  return (
+    <article className="rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-7" aria-labelledby="help-title">
+      <h2 id="help-title" className="font-display text-2xl font-semibold">Help</h2>
+      <p className="mt-2 max-w-prose text-muted-foreground">
+        Pick a song you love and try one change at a time. You can follow the whole phrase, borrow a couple of notes or play your own answer.
+      </p>
+      <div className="mt-6 grid items-start gap-7 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="min-w-0 border-b border-border">
+          <Topic title="Open a song and get the chords">
+            <p>In <strong>Setup</strong>, choose a recording under <strong>Song File</strong>. You can play it straight away. To see chord changes and practise with Navigator, add a JSON chart under <strong>Chord Data</strong> or choose <strong>Analyse chords</strong> with a connected workstation.</p>
+            <p>Open <strong>Playback</strong> to follow the current chord in gold and see what comes next. N.C. marks a stretch with no chord identified. Reopen analysed songs from <strong>Song library</strong> in the same browser.</p>
+          </Topic>
+          <Topic title="Slow down and loop a tricky change">
+            <p>In <strong>Playback</strong>, try 75% speed. Seek just before the change and choose <strong>Set A</strong>. Move beyond it, choose <strong>Set B</strong> and turn on <strong>Loop</strong>.</p>
+            <p><strong>Snap to beats</strong> moves the markers to detected beats when available. If a pickup gets cut off, set A a little earlier. Turn off Loop to keep the markers or choose <strong>Clear loop</strong> to remove them.</p>
+          </Topic>
+          <Topic title="Read the fretboard and choose a scale">
+            <p>Choose <strong>Show practice fretboard</strong> in Playback. The thin high E string is at the top. Gold marks current chord tones, dashed outlines mark the next chord and square borders pick out the selected shape.</p>
+            <p><strong>Pentatonic</strong> shows five notes you can use to build a phrase. Choose the starting note and major or minor scale to suit the song. <strong>Show scale degrees</strong> replaces note names with their place in the scale.</p>
+            <p>An asterisk means a chord tone is outside your selected scale. Try landing on it as the chord changes and listen to the difference.</p>
+          </Topic>
+          <Topic title="Connect triads with pentatonic notes">
+            <p>A triad gives you three places to land. The root names the chord, the third gives it its major or minor sound, and the fifth completes the shape.</p>
+            <p>Choose <strong>Triads</strong>, pick three adjacent strings and turn on <strong>Show pentatonic notes</strong>. Play a boxed note, pass through a nearby scale note and finish on a tone of the next chord. Change <strong>Inversion</strong> to put a different chord tone at the bottom.</p>
+            <p>Want a suggested route? Turn on Navigator and choose <strong>Connect chords</strong>. It uses your three strings. The inversion shows one way to play the chord. Navigator can choose other reachable notes on those strings.</p>
+          </Topic>
+          <Topic title="Find the same chord in different CAGED shapes">
+            <p><strong>CAGED</strong> uses five familiar open chord shapes, C, A, G, E and D, to map a major chord along the neck. For a minor scale, the map uses its relative major, such as C major for A minor.</p>
+            <p>Switch <strong>Shape</strong> and find the same root in two places. Turn on <strong>Show pentatonic notes</strong> to find a short run between the shapes.</p>
+          </Topic>
+          <Topic title="Choose a Navigator exercise and position">
+            <p>In the fretboard settings, tick <strong>Show Navigator practice tab</strong>. Navigator generates an exercise from the chart. Each line is a string. Play the fret number as it crosses the playhead. Zero means an open string.</p>
+            <p><strong>Follow roots</strong> helps you hear when chords change. <strong>Follow triads</strong> adds thirds and fifths. <strong>Connect chords</strong> uses pentatonic notes to lead into gold chord targets. Try any of them at any time.</p>
+            <p><strong>Navigator position</strong> keeps the exercise in a five-fret area. Choose a fixed position for a familiar stretch, <strong>Follow fretboard</strong> to start from the displayed range or shape, or <strong>Whole neck</strong> to practise shifting. Watch for the next fret range before moving.</p>
+          </Topic>
+          <Topic title="Hear the guide and try offbeat pickups">
+            <p>In <strong>Connect chords</strong>, clear <strong>Mute guide tone</strong> to hear the generated notes. Adjust <strong>Guide volume</strong> separately so you can still hear the recording.</p>
+            <p>A pickup leads into the next chord. Count “one and two and” and try playing on “and”. <strong>Offbeat pickups</strong> aims for the gaps between beats. Without nearby beat markers, it divides the chord into four equal beats.</p>
+          </Topic>
+          <Topic title="Take turns with Navigator or keep the full guide">
+            <p>Leave <strong>Call and response</strong> off for the same guidance on every pass. To take turns, choose <strong>Connect chords</strong>, enable an A/B loop and unmute the guide tone.</p>
+            <p>Choose <strong>Answer with full tab</strong> to hear the call, then copy it on <strong>Your turn</strong> while the guide tone rests. Change one note the next time round.</p>
+            <p><strong>Answer with targets</strong> keeps the gold notes. <strong>Answer by ear</strong> hides the tab notes during your turn. The fretboard and chords stay visible. Switch back to <strong>Off</strong> whenever you like.</p>
+          </Topic>
+          <Topic title="Correct a chord and save your chart">
+            <p>In <strong>Editor</strong>, use <strong>Seek</strong> to listen at a change. Adjust the label or start time, then choose <strong>Save Changes</strong>. Use <strong>Export JSON</strong> for a portable chart. Keep the matching recording separately.</p>
+            <p>If you analyse a saved song again, compare <strong>Latest analysis</strong> with your saved edits.</p>
+          </Topic>
+          <Topic title="JSON Chord Data Format Guide">
+            <h3 className="font-semibold text-foreground">Simple Format</h3>
+            <p>Each chord has a name and a start time in seconds.</p>
+            <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-sm">{'[{"name":"C","time":0.5}, {"name":"Am","time":4.2}]'}</pre>
+            <h3 className="font-semibold text-foreground">Enhanced Format with Metadata</h3>
+            <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-sm">{JSON.stringify({
+              metadata: { songName: 'My Song', bandName: 'The Artist', key: 'C', bpm: 120, genre: 'Rock' },
+              chords: [{ name: 'C', time: 0.5 }, { name: 'Am', time: 4.2 }],
+            }, null, 2)}</pre>
+            <p>Metadata is optional. Song titles allow {STRING_CONSTRAINTS.songName.max} characters and artist names allow {STRING_CONSTRAINTS.bandName.max}. Tempo ranges from {BPM_CONSTRAINTS.min} to {BPM_CONSTRAINTS.max} beats per minute.</p>
+            <p><strong>Keys</strong> {getKeyOptions().map(key => key.value).join(', ')}</p>
+            <p><strong>Genres</strong> {MUSIC_GENRES.join(', ')}</p>
+            <h3 className="font-semibold text-foreground">JSON Schema Validation</h3>
+            <p>To check a chart in a JSON validator, use <code className="break-all">docs/chord-data-schema.json</code> from the project.</p>
+          </Topic>
+        </div>
+        <aside className="space-y-3 text-muted-foreground" aria-labelledby="try-change">
+          <h3 id="try-change" className="font-display text-xl font-semibold text-foreground">Try a C to G change</h3>
+          <p>Play just two strings. Start on E, pass through D and C, then land on B as the G chord arrives.</p>
+          <figure className="rounded-lg border border-border bg-background p-4">
+            <pre className="text-center font-mono text-sm leading-6 text-foreground" aria-label="C chord, open high E, then B string frets 3 and 1. G chord, open B string.">
+              {'    C           G   \ne |–0——————————————|\nB |—————3———1———0——|'}
+            </pre>
+            <figcaption className="mt-3 text-center text-sm">High E and B strings · 0 means open</figcaption>
+          </figure>
+          <p>E, D and C all belong to C major pentatonic. B sits outside that scale, but it’s the third of G. That’s why it sounds at home when the chord changes.</p>
+          <p>Next time, hold C over the change for a beat before letting it fall to B. Can you hear the tension release?</p>
+        </aside>
+      </div>
+    </article>
+  );
+}

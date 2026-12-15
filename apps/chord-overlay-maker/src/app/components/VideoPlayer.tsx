@@ -1,4 +1,5 @@
 import { FC, useRef, useEffect, useCallback } from 'react';
+import { loopWrapEvent } from '../utils/beatLoop';
 import { useChordMaker } from '../context/ChordMakerContext';
 
 export type VideoPlayerProps = {
@@ -69,17 +70,24 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
       return undefined;
     };
 
-    const handleTimeUpdate = () => {
+    const restartLoop = (start: number) => {
+      video.currentTime = start;
+      video.dispatchEvent(new Event(loopWrapEvent));
+    };
+
+    const handleTimeUpdate = (event: Event) => {
       const loop = activeLoop();
       if (loop && !video.paused && !video.seeking &&
           (video.currentTime < loop.start || video.currentTime >= loop.end)) {
-        video.currentTime = loop.start;
+        // Starting playback outside the range is an initial cue, not a completed pass.
+        if (event.type === 'timeupdate' && video.currentTime >= loop.end) restartLoop(loop.start);
+        else video.currentTime = loop.start;
       }
       clock.publish(video.currentTime);
     };
 
-    const handlePlay = () => {
-      handleTimeUpdate();
+    const handlePlay = (event: Event) => {
+      handleTimeUpdate(event);
       setIsPlaying(true);
     };
 
@@ -90,7 +98,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
     const handleEnded = () => {
       const loop = activeLoop();
       if (!loop) return;
-      video.currentTime = loop.start;
+      restartLoop(loop.start);
       clock.publish(loop.start);
       video.play().catch(() => setIsPlaying(false));
     };

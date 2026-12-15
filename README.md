@@ -113,6 +113,18 @@ Choose **Whole neck** for an exercise that moves through overlapping five-fret p
 
 In **Connect chords**, clear **Mute guide tone** to hear the generated notes as you play. **Guide volume** controls the tone separately from the recording. The guide follows playback, including seeking and A/B loops.
 
+In **Triads**, choose three adjacent strings and enable **Show pentatonic notes**. Try moving from a boxed chord tone through a scale note to the next chord. **Connect chords** uses that string group and can suggest targets beyond the displayed inversion. **CAGED** also lets you show pentatonic notes around the selected shape. Open **Help** for a two-string C to G example.
+
+For a different rhythm, enable **Offbeat pickups**. The connecting notes aim for the spaces between beats. Without a nearby pair of beats, Navigator uses a four-beat subdivision of the chord. The chord targets stay on the changes.
+
+### Take turns over the same chords
+
+In **Connect chords**, [set an A/B loop](#practise-a-passage-with-ab-looping) around a short phrase. Clear **Mute guide tone** to hear the call. **Call and response** starts **Off**, so you can keep playing with the full guide for as long as you like.
+
+Choose **Answer with full tab** to hear Navigator on one pass and play the same phrase yourself on the next. The tab stays visible while the guide tone rests on **Your turn**. Try changing the rhythm or landing on a different chord tone.
+
+For fewer hints, **Answer with targets** keeps the gold notes and **Answer by ear** hides the tab notes on your turn. The chord display and fretboard stay visible. Switch back to **Off** at any time to restore the usual guide on every pass.
+
 When a chart has no saved key, the fretboard can suggest a scale from a clear chord progression. You can choose a different scale in Playback or use **Use suggested key** in the Editor and save it with the chart.
 
 ## 📁 Project Structure
