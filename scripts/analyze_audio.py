@@ -53,10 +53,15 @@ def estimated_key(value):
     return {"Ab": "G#"}.get(root, root) + "m" if quality == "min" else root
 
 
-def estimated_bpm(value, duration):
+def beat_times(timeline):
+    value = timeline.get("beats")
     if not isinstance(value, list):
-        return None
-    beats = sorted({beat for beat in value if timestamp(beat) and beat <= duration})
+        return []
+    duration = timeline["source"]["duration"]
+    return sorted({beat for beat in value if timestamp(beat) and beat <= duration})
+
+
+def estimated_bpm(beats):
     if len(beats) < 4:
         return None
     bpm = 60 / median(b - a for a, b in zip(beats, beats[1:]))
@@ -89,7 +94,7 @@ def overlay_chart(timeline, title):
     short_title = title.encode("utf-16-le")[:200].decode("utf-16-le", errors="ignore")
     metadata = {"songName": short_title}
     key = estimated_key(timeline.get("global_key"))
-    bpm = estimated_bpm(timeline.get("beats"), duration)
+    bpm = estimated_bpm(beat_times(timeline))
     if key is not None:
         metadata["key"] = key
     if bpm is not None:

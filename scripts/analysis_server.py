@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import logging
 import os
 import subprocess
 import threading
@@ -12,7 +13,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
-from analyze_audio import overlay_chart
+from analyze_audio import beat_times, overlay_chart
 
 MAX_BYTES = 128 * 1024 * 1024
 API = "/api/chord-analysis"
@@ -29,7 +30,45 @@ class AnalysisServer(ThreadingHTTPServer):
         self.lock = threading.Lock()
         self.slot = threading.BoundedSemaphore()
 
+    def submit(self, stream, size, suffix, title):
+        """Transfer the slot and temporary files to the worker only once started."""
+        if not self.slot.acquire(blocking=False):
+            return None
+        job_id = uuid4().hex
+        directory = None
+        started = False
+        try:
+            directory = TemporaryDirectory(prefix="chord-analysis-")
+            media = Path(directory.name) / ("recording" + suffix)
+            with media.open("wb") as output:
+                while size:
+                    chunk = stream.read(min(size, 1024 * 1024))
+                    if not chunk:
+                        raise EOFError("Incomplete media upload")
+                    output.write(chunk)
+                    size -= len(chunk)
+
+            with self.lock:
+                self.jobs[job_id] = {"status": "extracting" if suffix == ".mp4" else "analysing"}
+                threading.Thread(
+                    target=self.analyze,
+                    args=(job_id, directory, media, title),
+                    daemon=True,
+                ).start()
+                started = True
+                if len(self.jobs) > 16:
+                    self.jobs.pop(next(iter(self.jobs)))
+            return job_id
+        finally:
+            if not started:
+                with self.lock:
+                    self.jobs.pop(job_id, None)
+                self.slot.release()
+                if directory is not None:
+                    directory.cleanup()
+
     def analyze(self, job_id, directory, media, title):
+        result = {"status": "failed", "error": "Analysis failed. Check the workstation logs."}
         deadline = monotonic() + JOB_TIMEOUT
         extracting = media.suffix == ".mp4"
         try:
@@ -59,16 +98,19 @@ class AnalysisServer(ThreadingHTTPServer):
                 )
                 analysis = json.loads(timeline.read_text(encoding="utf-8"))
                 chart = overlay_chart(analysis, title)
-            result = {"status": "complete", "chart": chart, "beats": analysis.get("beats", [])}
+            result = {"status": "complete", "chart": chart, "beats": beat_times(analysis)}
         except subprocess.TimeoutExpired:
             result = {"status": "failed", "error": "Analysis timed out. Try a shorter recording."}
         except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as error:
-            print(f"Analysis {job_id} failed: {error}", flush=True)
+            logging.error("Analysis %s failed: %s", job_id, error)
             message = (
                 "Could not extract audio from this MP4. Check that it has an audio track and FFmpeg is installed."
                 if extracting else "Chord recognition failed. Check the recording and GX10 logs."
             )
             result = {"status": "failed", "error": message}
+        except Exception:
+            # A thread boundary must always leave a terminal result for polling.
+            logging.exception("Unexpected failure during analysis %s", job_id)
         finally:
             with self.lock:
                 self.jobs[job_id] = result
@@ -117,38 +159,18 @@ class AnalysisHandler(BaseHTTPRequestHandler):
         if not 0 < size <= MAX_BYTES:
             self.reply(413, {"error": "Select a non-empty media file up to 128 MiB."})
             return
-        if not self.server.slot.acquire(blocking=False):
-            self.reply(409, {"error": "The workstation is already analysing a recording. Try again shortly."})
-            return
-
-        directory = None
         try:
-            directory = TemporaryDirectory(prefix="chord-analysis-")
-            media = Path(directory.name) / ("recording" + suffix)
-            with media.open("wb") as output:
-                while size:
-                    chunk = self.rfile.read(min(size, 1024 * 1024))
-                    if not chunk:
-                        raise EOFError("Incomplete media upload")
-                    output.write(chunk)
-                    size -= len(chunk)
-        except (OSError, EOFError):
-            if directory is not None:
-                directory.cleanup()
-            self.server.slot.release()
+            job_id = self.server.submit(self.rfile, size, suffix, Path(filename).stem)
+        except EOFError:
             self.reply(400, {"error": "The media upload did not complete."})
             return
-
-        job_id = uuid4().hex
-        with self.server.lock:
-            if len(self.server.jobs) >= 16:
-                self.server.jobs.pop(next(iter(self.server.jobs)))
-            self.server.jobs[job_id] = {"status": "extracting" if suffix == ".mp4" else "analysing"}
-        threading.Thread(
-            target=self.server.analyze,
-            args=(job_id, directory, media, Path(filename).stem),
-            daemon=True,
-        ).start()
+        except (OSError, RuntimeError):
+            logging.exception("Unable to accept analysis job")
+            self.reply(503, {"error": "The workstation could not start analysis. Try again shortly."})
+            return
+        if job_id is None:
+            self.reply(409, {"error": "The workstation is already analysing a recording. Try again shortly."})
+            return
         self.reply(202, {"id": job_id})
 
 
