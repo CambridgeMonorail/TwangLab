@@ -51,6 +51,20 @@ describe('Navigator practice lines', () => {
     expect(notes.filter(note => !note.target).map(note => note.time)).toEqual([0.75, 3.2, 3.6]);
   });
 
+  it.each([5, 12])('resolves C to the third of G outside the pentatonic scale in position %i', firstFret => {
+    const notes = buildPracticeLine({
+      chart: ['Am', 'F', 'C', 'G'].map((name, index) => ({ name, time: index * 2 })),
+      scale: pentatonic(9, 'minor'), firstFret, mode: 'connect', duration: 8,
+    });
+    const [approach, ending] = notes.slice(-2);
+    expect(approach.pitch).toBe(0);
+    expect(approach.target).toBe(false);
+    expect(ending.pitch).toBe(11);
+    expect(ending.midi - approach.midi).toBe(-1);
+    expect(ending.time).toBe(6);
+    expect(notes.every(note => note.fret >= firstFret && note.fret <= firstFret + 4)).toBe(true);
+  });
+
   it('offers root and triad patterns within the selected position and strings', () => {
     const roots = buildPracticeLine({ ...options, mode: 'roots', firstFret: 5 });
     expect(roots.map(note => [note.time, note.pitch])).toEqual([[0, 5], [2, 7], [5, 0]]);
@@ -72,6 +86,33 @@ describe('Navigator practice lines', () => {
 });
 
 describe('Whole-neck Navigator route', () => {
+  it('echoes the Bluesman opening idea after the first shift with a different chord-tone ending', () => {
+    const chart = [
+      { name: 'Bbm', time: 0 }, { name: 'Bbm/F', time: 7.686 },
+      { name: 'Bbm', time: 8.986 }, { name: 'Bbm/C#', time: 10.31 },
+      { name: 'D#m', time: 11.633 }, { name: 'D#m/Bb', time: 12.957 },
+      { name: 'D#m', time: 14.28 }, { name: 'Bbm', time: 16.927 },
+      { name: 'Fm7', time: 22.245 }, { name: 'D#m', time: 24.915 },
+      { name: 'Bbm', time: 27.562 }, { name: 'D#m', time: 32.926 },
+    ];
+    const route = [{ firstFret: 0, time: 0 }, { firstFret: 4, time: 27.562 }];
+    const notes = buildWholeNeckLine({
+      chart, scale: pentatonic(10, 'minor'), duration: 35, mode: 'connect',
+    }, route);
+    const answer = notes.filter(note => note.time >= 27.562 && note.time < 32.926);
+    const original = notes.filter(note => note.time <= 24.915).slice(-3);
+    expect(original.map(note => note.midi)).toEqual([60, 65, 66]);
+    expect(answer.map(note => note.midi)).toEqual([65, 70, 65]);
+    expect(answer.map(note => note.target)).toEqual([true, false, true]);
+    for (const [index, note] of answer.entries()) {
+      expect(note.time - answer[0].time).toBeCloseTo(original[index].time - original[0].time);
+      expect(note.fret).toBeGreaterThanOrEqual(4);
+      expect(note.fret).toBeLessThanOrEqual(8);
+    }
+    expect(chordHarmony('Bbm').triad).toContain(answer[2].pitch);
+    expect(notes.find(note => note.time === 32.926)?.chord).toBe('D#m');
+  });
+
   it('climbs to the 24th fret and returns to open position on a six-minute track', () => {
     const route = buildWholeNeckRoute([], 367);
     expect(route.map(change => change.firstFret)).toEqual([0, 4, 8, 12, 16, 20, 16, 12, 8, 4, 0]);
