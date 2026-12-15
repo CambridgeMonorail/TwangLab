@@ -657,13 +657,22 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
 });
 
 test('Navigator keeps full guidance until the player opts into answering', async ({ page }) => {
-  // Count guide attacks without sending sound to the test machine.
+  // Exercise the real guide scheduler and Web Audio nodes without needing an
+  // output device. Headless browsers can leave a live context suspended.
   await page.addInitScript(() => {
+    class GuideContext extends OfflineAudioContext {
+      constructor() { super(1, 44100, 44100); }
+      override get state(): AudioContextState { return 'running'; }
+      override get currentTime() { return performance.now() / 1000; }
+      override resume() { return Promise.resolve(); }
+      close() { return Promise.resolve(); }
+    }
+    Object.defineProperty(window, 'AudioContext', { value: GuideContext });
+
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) {
       const data = document.documentElement.dataset;
       data.guideAttacks = String(Number(data.guideAttacks ?? 0) + 1);
-      this.disconnect();
       start.call(this, when);
     };
   });
