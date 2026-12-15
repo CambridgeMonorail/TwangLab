@@ -70,3 +70,5 @@ storybook-static
 *.[mM][tT][sS]
 *.[mM][2][tT][sS]
 *.[3][gG][pP]
+
+.pnpm-store/

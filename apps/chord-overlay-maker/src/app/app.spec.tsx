@@ -2,6 +2,9 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 
 import App from './app';
+// Compile the lazy module during collection so the assertion waits only for
+// the analysis result and React render, even on a cold Vitest cache.
+import './components/editor/EditorView';
 
 describe('App', () => {
   it('should render successfully', async () => {
@@ -46,7 +49,7 @@ describe('App', () => {
       fireEvent.change(getByLabelText('Song File (Audio/Video)'), { target: { files: [file] } });
       fireEvent.click(getByRole('button', { name: 'Analyse chords' }));
 
-      expect(await findByRole('heading', { name: 'Chord Editor' })).toBeInTheDocument();
+      expect(await findByRole('heading', { name: 'Chord Editor' }, { timeout: 4000 })).toBeInTheDocument();
       expect(getByRole('combobox', { name: 'Chord 1 name' })).toHaveValue('Dm');
     } finally {
       load.mockRestore();

@@ -33,6 +33,7 @@ TwangerWang displays timestamped chords over local recordings so you can practis
 
 - Node.js 24 LTS (use `nvm use` to select the version in `.nvmrc`)
 - pnpm 9.0.0
+- Python 3.12 for the analysis tests in CI
 
 ### Installation
 
@@ -46,7 +47,7 @@ TwangerWang displays timestamped chords over local recordings so you can practis
 2. **Install dependencies**
 
    ```bash
-   pnpm install
+   pnpm install --frozen-lockfile
    ```
 
 3. **Start the development server**
@@ -257,12 +258,22 @@ pnpm lint
 # Type check
 pnpm typecheck
 
-# Run all validations (lint, typecheck, test, build)
+# Check the app, shared utilities and analysis service, then build
 pnpm validate
+
+# Run browser tests separately
+pnpm exec playwright install
+pnpm test:e2e
 
 # Generate dependency graph
 pnpm graph
 ```
+
+For an optional playback check, stop any existing preview on port 4300. Set
+`CHORD_TEST_MEDIA` and `CHORD_TEST_CHART` to absolute paths for a recording
+and its JSON chart, then run `pnpm test:e2e recording.spec.ts --project=chromium`.
+Use a browser with the right codec for the recording. Keep recordings outside
+the checkout. The test opens localhost and disables traces and video capture.
 
 ### Code Quality
 

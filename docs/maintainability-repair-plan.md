@@ -37,3 +37,43 @@ Playwright needs the browser revisions matching the lockfile. Use an isolated lo
 Verified locally with installed binaries. TypeScript and ESLint passed. Vitest passed 93 app tests and 23 utility tests. The production build succeeded. Playwright passed all 21 cases across Chromium, Firefox and WebKit with two workers and a 60-second test timeout. Browser tests used temporary matched browser revisions and a local production preview. CI itself was not run.
 
 Vite still reports a main bundle above 500 kB minified. This review did not cover live workstation analysis, deployment, or a long recording on physical mobile hardware.
+
+## Production hardening review · 15 December 2026
+
+This pass follows the original four repairs. It covers playback state, rendering,
+library recovery, analysis job ownership and the local validation commands.
+
+| Risk | Change and evidence |
+| --- | --- |
+| High · stale edits or lost corrections | The library validates the saved chart and draft independently. It reports damaged fields and retains the usable chart. Tests cover quota failure, retry and superseded imports. |
+| High · blocked workstation | `AnalysisServer.submit` owns upload cleanup and hands the single analysis slot to the worker. Server tests cover partial uploads, launch failure, timeout and unexpected exceptions. |
+| Medium · repeated React work | Each recording owns its playback clock. In `PlaybackIsolation.spec.tsx`, 60 ticks previously triggered 60 renders of an unrelated consumer. The same test now observes zero. |
+| Medium · long chart cost | `timeline.ts` locates the visible range by binary search. On a synthetic two-hour chart with 14,400 events, 1,000 lookups near the end took 212 ms before and 2.4 ms after (median of seven runs, same event count). This measures selection only. |
+| Medium · initial load | Loading Playback, Chords and Editor on demand reduced the main Vite JavaScript chunk from 751 kB to about 301 kB. A browser regression checks that a failed import leaves Setup available. |
+| Medium · mobile overflow | The filename in `InfoBox` could widen a 390 px page to 436 px in WebKit and 461 px in Chromium. The container now shrinks so the existing filename truncation works. |
+| High · misleading local checks | Root scripts previously delegated to missing package scripts. `pnpm validate` directly runs lint, TypeScript, app and utility tests, Python tests and the build. Browser tests run separately. CI retains Nx affected checks. |
+
+### Release checks still required
+
+- Deploy the reviewed Python changes to a test instance of the workstation service
+  and repeat the job failure and recovery checks there. The existing GX10 service
+  recognised C, F and G in a synthetic 12-second C–F–G–C progression and marked
+  the final C as no chord. Keep chord accuracy separate from job availability.
+- Check sustained playback, orientation changes and touch controls on physical
+  mobile hardware. Browser viewport tests cannot establish device performance.
+- Confirm the hosted CI run from a clean frozen install.
+
+### Review outcome
+
+The reviewed paths clear the maintainability bar. Playback time, chart recovery
+and analysis job cleanup have distinct owners. The release checks above remain open.
+
+Local validation passed with pnpm 9.0.0, including lint, TypeScript, 100 app tests,
+23 utility tests, 11 Python tests and the production build. The build warned about
+outdated Browserslist data. The frozen lockfile check covered all six manifests
+in an isolated directory without installing dependencies.
+
+The 24 browser cases passed across Chromium, Firefox and WebKit before the
+filename fix. The new regression passed separately on all three after the fix.
+A local MP4 in WebKit and WAV in Chromium both played, paused and retained their
+position through 390×844, 844×390, 1024×768 and 1280×900 viewports.
