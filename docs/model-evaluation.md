@@ -132,3 +132,27 @@ These thresholds are empirical. A recurring melody note can still resemble
 a seventh, and a quiet or short voicing can be missed. Keep the [benchmark
 controls](benchmarks/README.md) and check new real recordings before
 relaxing them. Timing, beat data and existing saved edits are unchanged.
+
+## Distinguishing major and minor thirds
+
+The neural model offered both Em7 and E7 at two different points in the
+A-minor blues. Both passages contain G and G♯. A root or key alone cannot
+distinguish them. The analyser only considers alternatives from the original
+model with the same root and the same seventh. It skips inversions and
+segments shorter than 1.5 seconds. A confirmed seventh extension takes priority
+so a segment cannot acquire both a new third and a new seventh in one pass.
+
+A normal third change uses the strong sustained-note test (5% frame power,
+60% coverage). The proposed third must beat the original third by a factor
+of nine in power across the three checked octaves. Checking only neighbouring
+frequencies within one octave caused a false switch in a mixed-third control.
+
+For a minor seventh with a dominant seventh alternative immediately followed
+by a minor chord a perfect fourth above, the analyser also checks the first
+1.5 seconds for a doubled major third. Two consecutive half-second windows
+at a 250 ms hop must share two octaves where the major third reaches 0.2%
+of frame power and beats the minor third by a factor of three. The combined
+major-third power must also exceed the combined minor-third power by that
+factor. This lets a later melody note disagree with the initial voicing.
+The interval and thresholds are heuristics. The [benchmark](benchmarks/README.md)
+records the result and limitations.

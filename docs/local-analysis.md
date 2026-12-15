@@ -62,7 +62,7 @@ The adapter exports the current chart format with chord names and start times in
 ## Verified GX10 release · 15 December 2026
 
 The listener on GX10 loopback port 8767 runs the three Python modules from
-`ce583a6` under `~/chord-analysis/releases/ce583a6`. The model uses
+`fac9ed4` under `~/chord-analysis/releases/fac9ed4`. The model uses
 `~/.venvs/chord-overlay-analysis/bin/chordotomy`. This release uses the
 existing machine's Python 3.12 packages and shared model weights. See
 `environment.txt` in the release directory for installed versions.
@@ -74,7 +74,7 @@ command only if the port is free.
 
 ```sh
 ss -ltnp | grep ':8767 '
-cd "$HOME/chord-analysis/releases/ce583a6"
+cd "$HOME/chord-analysis/releases/fac9ed4"
 nohup python3 -B -u analysis_server.py --port 8767 \
   --chordotomy "$HOME/.venvs/chord-overlay-analysis/bin/chordotomy" \
   </dev/null >>"$HOME/chord-analysis-8767.log" 2>&1 &
@@ -83,17 +83,17 @@ echo $! >live.pid
 
 For rollback, first confirm that the PID in `live.pid` owns the listener
 and no upload, worker or result retrieval is in progress. Stopping the
-service clears in-memory results. Stop only that PID. Copy
-`previous-server.py` and `previous-adapter.py` to a fresh directory as
-`analysis_server.py` and `analyze_audio.py` respectively. Run the same start
-command from that directory. Keep each server and adapter pair together.
+service clears in-memory results. Stop only that PID. Restart from
+`~/chord-analysis/releases/ce583a6` using the previous release's
+`analysis_server.py`, `analyze_audio.py` and `seventh_evidence.py`.
+The current release also stores copies as `previous-server.py`,
+`previous-adapter.py` and `previous-evidence.py`, respectively.
 
-Release `ce583a6` preserves the [ending check](model-evaluation.md#final-chord-recovery)
-from `42ed2ff` and adds `seventh_evidence.py`. Include that file with both
-entry points on new installations. On recordings with eligible candidates,
-FFmpeg decodes mono samples for a note check with a 15-second budget inside
-the existing job deadline. If decoding fails, the original qualities remain.
-The previous release needs only the two Python files listed above.
+Release `fac9ed4` uses `pitch_evidence.py` with `analysis_server.py` and
+`analyze_audio.py`. Install all three together. Eligible recordings share
+one FFmpeg mono decode for [sevenths and thirds](model-evaluation.md#distinguishing-major-and-minor-thirds).
+The note check has a 15-second budget inside the existing job deadline.
+If decoding fails, the original qualities remain.
 
 ### Live regression check
 

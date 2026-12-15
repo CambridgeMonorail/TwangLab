@@ -1,6 +1,6 @@
 {
   "cadence-c": {
-    "seconds": 5.326,
+    "seconds": 5.336,
     "chords": [
       {
         "name": "N.C.",
@@ -25,7 +25,7 @@
     ]
   },
   "rest-c": {
-    "seconds": 3.846,
+    "seconds": 3.744,
     "chords": [
       {
         "name": "N.C.",
@@ -50,7 +50,7 @@
     ]
   },
   "rock-d": {
-    "seconds": 3.693,
+    "seconds": 3.722,
     "chords": [
       {
         "name": "N.C.",
@@ -79,7 +79,7 @@
     ]
   },
   "pop-eb": {
-    "seconds": 3.712,
+    "seconds": 3.596,
     "chords": [
       {
         "name": "N.C.",
@@ -108,7 +108,7 @@
     ]
   },
   "blues-a": {
-    "seconds": 3.732,
+    "seconds": 3.794,
     "chords": [
       {
         "name": "N.C.",
@@ -141,7 +141,7 @@
     ]
   },
   "jazz-f": {
-    "seconds": 3.771,
+    "seconds": 3.773,
     "chords": [
       {
         "name": "N.C.",
@@ -162,7 +162,7 @@
     ]
   },
   "minor-e": {
-    "seconds": 3.526,
+    "seconds": 3.519,
     "chords": [
       {
         "name": "N.C.",
@@ -187,7 +187,7 @@
     ]
   },
   "suspension-g": {
-    "seconds": 4.247,
+    "seconds": 3.645,
     "chords": [
       {
         "name": "N.C.",
@@ -212,7 +212,7 @@
     ]
   },
   "dm-excerpt": {
-    "seconds": 7.244,
+    "seconds": 6.279,
     "chords": [
       {
         "name": "N.C.",
@@ -308,7 +308,7 @@
         "time": 28.793
       },
       {
-        "name": "Em7",
+        "name": "E7",
         "time": 31.184
       },
       {

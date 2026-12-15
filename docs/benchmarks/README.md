@@ -13,8 +13,8 @@ at `39d2869:docs/benchmarks/gx10.json`. Release `ce583a6` improved two cases.
   Its final F became Fmaj7 at 5.991 seconds.
 - The A-minor blues chorus went from 49.92% to **91.61%**. Am became Am7
   at 7.198 and 19.180 seconds. A third correction at 35.991 seconds lies
-  outside the scored chorus. The last Em7 still disagrees with the supplied
-  E7 at 31.208 seconds. Resolving that requires evidence for a different third.
+  outside the scored chorus. That release still predicted Em7 where the
+  chart calls for E7 at 31.208 seconds.
 
 The other eight cases retained identical events. No sevenths were added in a
 separate check of 124 eligible segments from the complete Dm recording and
@@ -22,12 +22,29 @@ separate check of 124 eligible segments from the complete Dm recording and
 developed on this corpus. Test on independently annotated performances
 before drawing broader conclusions.
 
+## Major and minor thirds on 15 December 2026
+
+The [third check](../model-evaluation.md#distinguishing-major-and-minor-thirds)
+in `fac9ed4` changed one event across the ten cases compared with
+`84d594f:docs/benchmarks/gx10.json`. It identified E7 at 31.184 seconds,
+24 ms before the chart boundary. The earlier Em7 at 23.986 seconds remained
+unchanged. Agreement on the scored blues chorus rose from 91.61% to **99.92%**.
+The staged HTTP service also processed the complete 13-minute MP4 in
+about 70 seconds. Its first chorus returned Em7 at 23.986, E7 at 31.208 and
+Am7 at 33.599 seconds. Later turnarounds varied and remain unscored.
+
+This passage was used during development. The score describes agreement with
+this chart and cannot establish general accuracy.
+
+The quality check left all 124 eligible Dm and 58 eligible GELLER segments
+unchanged when replayed against the full recordings and stored neural timelines.
+Neither control has independently verified timestamps for the whole recording.
+
 ## Baseline on 15 December 2026
 
-Two runs of the revised check produced identical events. Recognition took
-43.936 and 45.529 seconds summed over ten cases. The final run overlapped
-staging checks. This includes model startup for each case, the optional DSP
-ending check and the extra audio pass for eligible seventh candidates.
+Recognition took 43.840 seconds summed over ten cases, including model startup
+for each case, the optional DSP ending check and the extra audio pass for
+eligible seventh and third candidates.
 Audio generation, video extraction, networking and scoring are excluded.
 The GX10 ran Python 3.12.3, chordotomy 0.4.0, lv-chordia 1.1.0, beat-this 1.1.0
 and CPU PyTorch 2.9.1. The report keeps cases separate because their references
@@ -44,7 +61,7 @@ have different levels of certainty.
 | E minor fade | 99.49% | 99.49% | 85.71% | 100% |
 | G major suspension | 79.56% | 99.56% | 75.00% | 100% |
 | D minor excerpt, fitted grid | 99.80% | 99.80% | 100% | 100% |
-| A minor blues, supplied chart | 91.61% | 99.92% | 100.00% | 0% |
+| A minor blues, supplied chart | 99.92% | 99.92% | 100.00% | 100% |
 
 ### Reference quality
 
