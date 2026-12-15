@@ -1,4 +1,4 @@
-import { test as base, expect, webkit, type Locator, type Page } from '@playwright/test';
+import { test as base, expect, webkit, type Page } from '@playwright/test';
 
 // Two seconds of silent 8 kHz mono PCM, generated in memory.
 const wav = Buffer.concat([
@@ -528,16 +528,6 @@ test('shows chart tones outside the pentatonic scale across fretboard views and 
   await expect(neck.getByText(/B, current Third, outside scale/).first()).toBeAttached();
 });
 
-function seekAudio(audio: Locator, time: number) {
-  return audio.evaluate(async (element: HTMLAudioElement, seconds) => {
-    if (element.currentTime === seconds && !element.seeking) return;
-    await new Promise<void>(resolve => {
-      element.addEventListener('seeked', () => resolve(), { once: true });
-      element.currentTime = seconds;
-    });
-  }, time);
-}
-
 test('scrolls generated Navigator tab with playback, seeks and loops', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.addInitScript(() => {
@@ -614,10 +604,18 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   const audio = page.getByTestId('audio-player');
   await expect(page.getByRole('slider', { name: 'Seek recording' })).toBeEnabled();
   await audio.evaluate((element: HTMLAudioElement) => { element.muted = true; });
-  await seekAudio(audio, 0.2);
+  const seek = (time: number) => audio.evaluate(async (element: HTMLAudioElement, seconds) => {
+    if (element.currentTime === seconds && !element.seeking) return;
+    await new Promise<void>(resolve => {
+      element.addEventListener('seeked', () => resolve(), { once: true });
+      element.currentTime = seconds;
+    });
+  }, time);
+
+  await seek(0.2);
   const start = await picture();
   await page.getByRole('button', { name: 'Set A', exact: true }).click();
-  await seekAudio(audio, 1.2);
+  await seek(1.2);
   await expect(chordCanvas).toHaveAttribute('data-fingering', 'G/B');
   await expect(chordCanvas).toHaveAttribute('data-next-fingering', 'C');
   await expect.poll(picture).not.toBe(start);
@@ -625,7 +623,7 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   await page.getByRole('button', { name: 'Loop', exact: true }).click();
   await page.getByRole('combobox', { name: 'Speed' }).selectOption('0.75');
   await expect(audio).toHaveJSProperty('playbackRate', 0.75);
-  await seekAudio(audio, 0.95);
+  await seek(0.95);
   await audio.evaluate((element: HTMLAudioElement) => {
     element.addEventListener('seeking', () => {
       element.dataset.loopedTo = element.currentTime.toFixed(2);
@@ -635,7 +633,7 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   await expect.poll(async () => Math.abs(Number(await audio.getAttribute('data-looped-to') ?? Infinity) - 0.2))
     .toBeLessThan(0.15);
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
-  await seekAudio(audio, 0.2);
+  await seek(0.2);
   await expect.poll(picture).toBe(start);
 
   await page.getByRole('combobox', { name: 'Exercise' }).selectOption('roots');
@@ -685,6 +683,7 @@ test('Navigator keeps full guidance until the player opts into answering', async
     name: 'turns.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify([{ name: 'F', time: 0 }, { name: 'G', time: 1 }])),
   });
+  await expect(page.getByText('2 chords loaded')).toBeVisible();
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await page.getByRole('tab', { name: 'Playback' }).click();
   await button('Show practice fretboard').click();
@@ -696,42 +695,67 @@ test('Navigator keeps full guidance until the player opts into answering', async
   await expect(page.getByLabel('Offbeat pickups')).not.toBeChecked();
   await turns.selectOption('full');
   await expect(page.getByText(/turn on Loop to take turns/)).toBeVisible();
+  // The scrolling test above exercises native playback. Here we step the
+  // media clock so neither the decoder nor a slow worker can skip a turn.
+  await expect(page.getByRole('slider', { name: 'Seek recording' })).toBeEnabled();
+  await audio.evaluate((el: HTMLAudioElement) => {
+    let paused = true;
+    Object.defineProperties(el, {
+      readyState: { value: HTMLMediaElement.HAVE_ENOUGH_DATA },
+      currentTime: { value: 0, writable: true },
+      paused: { get: () => paused },
+      play: { value: async () => {
+        paused = false;
+        el.dispatchEvent(new Event('play'));
+        el.dispatchEvent(new Event('playing'));
+      } },
+      pause: { value: () => {
+        paused = true;
+        el.dispatchEvent(new Event('pause'));
+      } },
+    });
+  });
+  const advanceTo = (time: number) => audio.evaluate((el: HTMLAudioElement, seconds) => {
+    el.currentTime = seconds;
+    el.dispatchEvent(new Event('timeupdate'));
+  }, time);
+
   await button('Set A').click();
-  await seekAudio(audio, 1.6);
+  await advanceTo(1.6);
   await button('Set B').click();
   await button('Loop').click();
-  await seekAudio(audio, 0);
+  await advanceTo(0);
   const call = page.getByText('Call', { exact: true });
   await expect(call).toBeVisible();
   await page.getByLabel('Mute guide tone').uncheck();
-
-  // Pause at the player's own B-to-A seek, before the next pass can sound.
-  // Polling currentTime from the test runner can miss a whole turn on a busy worker.
-  const playPass = async (nextTurn: Locator) => {
-    await audio.evaluate((el: HTMLAudioElement) => {
-      el.addEventListener('seeking', () => el.pause(), { once: true });
-    });
-    await button('Play').click();
-    await expect(nextTurn).toBeVisible();
-    await expect(audio).toHaveJSProperty('paused', true);
-    await expect(audio).toHaveJSProperty('seeking', false);
-  };
-
-  const answer = page.getByText('Your turn', { exact: true });
-  await playPass(answer);
+  await button('Play').click();
+  await expect.poll(attacks).toBeGreaterThan(0);
+  await advanceTo(1.6);
+  await expect(page.getByText('Your turn', { exact: true })).toBeVisible();
+  await expect(audio).toHaveJSProperty('currentTime', 0);
   const firstPass = await attacks();
-  expect(firstPass).toBeGreaterThan(0);
-  await seekAudio(audio, 0.2);
+
+  await advanceTo(0.2);
   await expect(tab).toHaveAttribute('aria-label', /Upcoming connecting note/);
   await turns.selectOption('targets');
   await expect(tab).toHaveAttribute('aria-label', /Upcoming chord target/);
   await turns.selectOption('ear');
   await expect(tab).toHaveAttribute('aria-label', /No upcoming notes/);
-  await playPass(call);
-  expect(await attacks()).toBe(firstPass);
+  // With the notes visible, silence must come from the turn, not an empty tab.
+  await turns.selectOption('full');
+  await advanceTo(1);
   await expect(tab).toHaveAttribute('aria-label', /Upcoming chord target/);
-  await playPass(answer);
-  expect(await attacks()).toBeGreaterThan(firstPass);
+  await button('Pause').click();
+  await button('Play').click();
+  await expect(audio).toHaveJSProperty('paused', false);
+  expect(await attacks()).toBe(firstPass);
+
+  await turns.selectOption('ear');
+  await advanceTo(1.6);
+  await expect(call).toBeVisible();
+  await expect(tab).toHaveAttribute('aria-label', /Upcoming chord target/);
+  await expect.poll(attacks).toBeGreaterThan(firstPass);
+  await button('Pause').click();
   await turns.selectOption('off');
   await expect(page.getByText('Navigator', { exact: true })).toBeVisible();
 });
