@@ -40,11 +40,25 @@ The quality check left all 124 eligible Dm and 58 eligible GELLER segments
 unchanged when replayed against the full recordings and stored neural timelines.
 Neither control has independently verified timestamps for the whole recording.
 
+## Suspended resolutions on 15 December 2026
+
+Compared with `6933a75:docs/benchmarks/gx10.json`, release `70d4e19`
+recovered Dsus4 at 3.994 s resolving to D at 5.991 s. Label agreement
+on the generated G progression rose from 79.56% to **99.47%** and change
+F1 from 75.00% to 88.89%. The extra 23 ms opening transition still counts
+against F1. All nine other cases retained identical chord events.
+
+The staged GX10 listener also distinguished a generated Dsus2 resolving
+to D from an ordinary held D. The quality pass left the stored Dm and
+GELLER timelines unchanged across 124 and 69 eligible segments respectively.
+These controls do not establish recall on real suspended passages.
+See the [decision rule](../model-evaluation.md#suspended-resolutions).
+
 ## Baseline on 15 December 2026
 
-Recognition took 43.840 seconds summed over ten cases, including model startup
+Recognition took 46.094 seconds summed over ten cases, including model startup
 for each case, the optional DSP ending check and the extra audio pass for
-eligible seventh and third candidates.
+eligible seventh, third and suspension candidates.
 Audio generation, video extraction, networking and scoring are excluded.
 The GX10 ran Python 3.12.3, chordotomy 0.4.0, lv-chordia 1.1.0, beat-this 1.1.0
 and CPU PyTorch 2.9.1. The report keeps cases separate because their references
@@ -59,7 +73,7 @@ have different levels of certainty.
 | A blues dominant sevenths | 95.43% | 95.43% | 72.73% | 100% |
 | F major jazz progression | 99.69% | 99.69% | 80.00% | 100% |
 | E minor fade | 99.49% | 99.49% | 85.71% | 100% |
-| G major suspension | 79.56% | 99.56% | 75.00% | 100% |
+| G major suspension | 99.47% | 99.56% | 88.89% | 100% |
 | D minor excerpt, fitted grid | 99.80% | 99.80% | 100% | 100% |
 | A minor blues, supplied chart | 99.92% | 99.92% | 100.00% | 100% |
 

@@ -62,8 +62,8 @@ class ChordScoreTest(unittest.TestCase):
     def test_saved_benchmark_preserves_chord_quality_improvements(self):
         saved = json.loads(BASELINE.read_text())
         cases = references()
-        for key, minimum in [("jazz-f", 0.99), ("am-blues", 0.99)]:
-            self.assertGreaterEqual(evaluate(key, saved[key], cases)["label"], minimum)
+        for key in ("jazz-f", "am-blues", "suspension-g"):
+            self.assertGreaterEqual(evaluate(key, saved[key], cases)["label"], 0.99)
 
     def test_comparison_reports_regression_and_rejects_incomplete_runs(self):
         saved = json.loads(BASELINE.read_text())

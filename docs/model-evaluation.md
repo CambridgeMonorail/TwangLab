@@ -156,3 +156,24 @@ major-third power must also exceed the combined minor-third power by that
 factor. This lets a later melody note disagree with the initial voicing.
 The interval and thresholds are heuristics. The [benchmark](benchmarks/README.md)
 records the result and limitations.
+
+## Suspended resolutions
+
+The model called the whole four-second Dsus4–D passage D major. It also
+suggested Dsus4 for Dsus2–D and plain D. The analyser therefore uses a
+same-root suspension alternative to trigger an audio check. It only
+examines root-position major or minor segments between three and six seconds.
+
+Each half-second frame must show the root and fifth plus a distinct second,
+minor third, major third or fourth. The middle note must have at least 5%
+of frame power and nine times the power of its closest competitor among
+those choices. The check requires at least three frames of a second or fourth
+followed by three or more frames of the model's third. One ambiguous frame
+may straddle the change. Silence, a brief passing note, a competing third
+throughout, or a missing beat leaves the segment unsplit.
+
+A confirmed suspension starts at the original onset. The original triad
+returns on the nearest existing beat within 150 ms of the estimated change.
+The beat grid remains unchanged. This recovers one resolution inside an
+otherwise merged segment. Short ornaments, unresolved suspensions and
+several changes within one segment are outside this check.
