@@ -184,7 +184,8 @@ The [GuitarSet audit](benchmarks/guitarset-audit.md) found repeated E/B
 predictions even with E2 sustained below B2. The adapter can now remove a
 slash fifth while preserving the model's chord quality, event time and beats.
 This uses the existing optional PCM pass and its deadline. It never adds a
-bass note or changes a third or seventh inversion.
+bass note or changes a seventh in the bass. The separate check for a
+[third in the bass](#first-inversions-on-triads) uses the same PCM pass.
 
 The check considers major and minor triads, major and minor sevenths and
 dominant sevenths lasting at least 1.5 seconds. It only considers roots E,
@@ -203,6 +204,23 @@ frames covering at least 60% of the sample and spanning both halves.
 These are empirical thresholds. A filtered bass instrument, nonstandard tuning
 or a very short bass attack between frames can still mislead the check.
 
+### First inversions on triads
+
+For a major triad with its major third in the bass or a minor triad with
+its minor third in the bass, check for a sustained low root over the same
+E2–G♯2 range and minimum 1.5 seconds. Keep the slash if any sampled frame
+is silent or has less than 0.1% power at the root. Apply the same 0.02%
+veto to both the lower fifth and the predicted third in the two registers
+below the root. This protects a brief low bass note in a mix.
+
+A quiet low string can ring after its octave fades. Count root separation
+and octave support independently. Each needs at least three frames and
+60% coverage. For separation, require three times the power of each
+adjacent semitone and hits in both halves. For support, require either
+5% root power or 0.5% octave power. These thresholds come from the
+[GuitarSet passages](benchmarks/guitarset.md#third-in-the-bass) and need
+further testing on other instruments.
+
 ### Replaying documented inversions
 
 With the [GuitarSet archives](benchmarks/guitarset.md) outside the checkout
@@ -216,7 +234,9 @@ This constructs model-like segments from the performed chord layer on the
 148 remaining accompaniment takes after excluding the benchmark and both
 known timing issues. Of 177 plain fifth inversions of supported qualities
 lasting at least 1.5 seconds, 51 passed the root filter and none were removed.
-The script fails if any are removed or no eligible segments are checked.
+Of 31 first inversions on major or minor triads of the same minimum length,
+13 passed the filter and none were removed. The script fails if it removes
+an inversion or either group lacks eligible segments.
 This isolates the correction stage. It cannot measure the neural engine's
 inversion recall. The broader experiment informed the root filter, so this
 set now serves as a regression control. Test other instruments and full mixes

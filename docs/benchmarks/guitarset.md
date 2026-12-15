@@ -5,6 +5,33 @@ with the [instructed chords](guitarset-references.json) offline. Keep this repor
 separate from the [ten development cases](README.md). The same [metrics](README.md#reading-the-metrics)
 and per-case regression limits apply. The summary gives each recording equal weight.
 
+## Third in the bass
+
+Compared with `effdad6`, two F/A predictions became F. The performed
+chord layer places F in the bass in both passages. The string annotations
+also show why the correction needs to tolerate a short change of note.
+
+| Take | Interval (s) | F2 lowest (s) | Exact agreement before → after |
+| --- | ---: | ---: | ---: |
+| `04_SS3-84-Bb_comp` | 42.887–45.708 | 2.74 | 65.25% → 71.42% |
+| `05_SS3-98-C_comp` | 9.822–12.237 | 2.21 | 91.81% → 97.98% |
+
+On the second take A2 was briefly lowest for 0.064 seconds. On the first
+take the two earlier F/A passages kept their slash chords because F2
+was intermittent. The final window ended one 4 kHz sample beyond the
+decoded audio. The shared frame reader now pads up to two whole samples
+with silence to cover millisecond rounding. Larger gaps and incomplete
+16-bit samples still abort the optional evidence pass.
+
+Across 30 takes, bass-only disagreement with the sheet fell from 92.94
+to 87.70 seconds. Mean exact agreement rose from 48.43% to 48.84% and
+last-second agreement from 44.00% to 47.33%. Root agreement (87.97%)
+and change F1 (71.87%) held steady. These passages informed the
+[low-root check](../model-evaluation.md#first-inversions-on-triads).
+The [separate replay](../model-evaluation.md#replaying-documented-inversions)
+covers only 13 eligible first inversions, so broader reliability remains
+uncertain.
+
 ## Local timing update on 15 December 2026
 
 The [boundary check](funk-timing.md#local-correction-after-the-investigation)

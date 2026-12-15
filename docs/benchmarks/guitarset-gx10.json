@@ -1816,7 +1816,7 @@
     ]
   },
   "04_SS3-84-Bb_comp": {
-    "seconds": 6.314,
+    "seconds": 6.287,
     "chords": [
       {
         "name": "N.C.",
@@ -1891,13 +1891,13 @@
         "time": 40.008
       },
       {
-        "name": "F/A",
+        "name": "F",
         "time": 42.887
       }
     ]
   },
   "05_SS3-98-C_comp": {
-    "seconds": 6.082,
+    "seconds": 5.92,
     "chords": [
       {
         "name": "N.C.",
@@ -1920,7 +1920,7 @@
         "time": 7.361
       },
       {
-        "name": "F/A",
+        "name": "F",
         "time": 9.822
       },
       {
