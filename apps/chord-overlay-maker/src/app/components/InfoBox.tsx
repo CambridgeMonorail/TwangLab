@@ -30,7 +30,7 @@ export const InfoBox: FC<InfoBoxProps> = ({ className = '' }) => {
   return (
     <div
       data-testid="info-box"
-      className={`mb-2 flex flex-wrap items-baseline gap-x-3 text-sm text-muted-foreground ${className}`}
+      className={`mb-2 flex min-w-0 max-w-full flex-wrap items-baseline gap-x-3 text-sm text-muted-foreground ${className}`}
     >
       <div className="text-sm font-medium truncate" title={fileName}>
         {fileName}

@@ -23,6 +23,18 @@ const test = base.extend<{ libraryPage: Page }>({
   },
 });
 
+test('keeps long recording names inside narrow playback screens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const name = 'long-recording-name-'.repeat(6) + '.wav';
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name, mimeType: 'audio/wav', buffer: wav,
+  });
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await expect(page.getByTestId('info-box').getByTitle(name)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test('orders practice saves and recovers from a library transaction abort', async ({ libraryPage: page }) => {
   test.setTimeout(60_000);
   await page.goto('/');
