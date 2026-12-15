@@ -110,3 +110,25 @@ neural timelines triggered no changes. These are regression controls.
 They provide no independent estimate of accuracy on real endings. The
 next useful evaluation is a set of independently timed final changes,
 fades, rests and sustained chords from different recordings.
+
+## Checking proposed sevenths
+
+The production adapter considers root-position major and minor triads lasting
+at least 1.5 seconds. The model's second choice must retain the root and
+third, adding only a minor or major seventh. This excludes changes to the
+third, existing sevenths, inversions and unrelated alternatives.
+
+For each candidate, the adapter checks up to 24 half-second frames of
+4 kHz mono audio. A Hann window and Goertzel power estimate test the target
+pitch in three octaves. The peak must be at least nine times as powerful
+as both adjacent semitones. Each frame contributes at most one vote.
+The normal thresholds are 5% of frame power and 60% of sampled frames.
+For a seventh already recognised in two separate runs in the original
+timeline, the thresholds are 0.05% and one third of frames to accommodate
+quiet accompaniment. Both paths require at least three votes across the two
+halves. Corrections do not become evidence for further corrections.
+
+These thresholds are empirical. A recurring melody note can still resemble
+a seventh, and a quiet or short voicing can be missed. Keep the [benchmark
+controls](benchmarks/README.md) and check new real recordings before
+relaxing them. Timing, beat data and existing saved edits are unchanged.

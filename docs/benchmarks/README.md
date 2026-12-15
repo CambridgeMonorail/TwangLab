@@ -4,20 +4,30 @@ Run `pnpm benchmark:chords` from the repository root to score the [saved GX10 pr
 This reads JSON locally and requires Python 3.12 or later. The same report is available
 with `python3 -B scripts/score_chords.py`. No audio, tunnel or model is needed for scoring.
 
-## What to improve first
+## Seventh recognition on 15 December 2026
 
-The A-minor blues chorus gives **99.92% root agreement and 49.92% full-label agreement**.
-The predicted Am drops the seventh from 7.198–14.396 and 19.180–23.986.
-The model also plays Em7 in the E7 turnaround, starting at 31.184 seconds.
-Check seventh recognition on independently annotated material before changing the
-decoder. The generated F-major progression also lost the major seventh.
-The D-minor excerpt remains a useful control for basic major and minor chords.
+The previous predictions are preserved in Git
+at `39d2869:docs/benchmarks/gx10.json`. Release `ce583a6` improved two cases.
+
+- The generated F progression went from 49.69% to **99.69%** label agreement.
+  Its final F became Fmaj7 at 5.991 seconds.
+- The A-minor blues chorus went from 49.92% to **91.61%**. Am became Am7
+  at 7.198 and 19.180 seconds. A third correction at 35.991 seconds lies
+  outside the scored chorus. The last Em7 still disagrees with the supplied
+  E7 at 31.208 seconds. Resolving that requires evidence for a different third.
+
+The other eight cases retained identical events. No sevenths were added in a
+separate check of 124 eligible segments from the complete Dm recording and
+31 from GELLER using their saved model timelines. The new thresholds were
+developed on this corpus. Test on independently annotated performances
+before drawing broader conclusions.
 
 ## Baseline on 15 December 2026
 
-Two serial runs with the recognition code from `42ed2ff` produced identical chord
-events. Recognition took 43.392 and 43.676 seconds summed over ten cases.
-This includes model startup for each case and the optional DSP ending check.
+Two runs of the revised check produced identical events. Recognition took
+43.936 and 45.529 seconds summed over ten cases. The final run overlapped
+staging checks. This includes model startup for each case, the optional DSP
+ending check and the extra audio pass for eligible seventh candidates.
 Audio generation, video extraction, networking and scoring are excluded.
 The GX10 ran Python 3.12.3, chordotomy 0.4.0, lv-chordia 1.1.0, beat-this 1.1.0
 and CPU PyTorch 2.9.1. The report keeps cases separate because their references
@@ -30,11 +40,11 @@ have different levels of certainty.
 | D major rock progression | 99.47% | 99.47% | 88.89% | 100% |
 | E♭ major pop progression | 99.47% | 99.47% | 88.89% | 100% |
 | A blues dominant sevenths | 95.43% | 95.43% | 72.73% | 100% |
-| F major jazz progression | 49.69% | 99.69% | 80.00% | 0% |
+| F major jazz progression | 99.69% | 99.69% | 80.00% | 100% |
 | E minor fade | 99.49% | 99.49% | 85.71% | 100% |
 | G major suspension | 79.56% | 99.56% | 75.00% | 100% |
 | D minor excerpt, fitted grid | 99.80% | 99.80% | 100% | 100% |
-| A minor blues, supplied chart | 49.92% | 99.92% | 92.31% | 0% |
+| A minor blues, supplied chart | 91.61% | 99.92% | 100.00% | 0% |
 
 ### Reference quality
 

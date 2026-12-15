@@ -59,6 +59,12 @@ class ChordScoreTest(unittest.TestCase):
         self.assertAlmostEqual(evaluate("dm-excerpt", dsp, cases)["label"], 0.7041, places=4)
         self.assertAlmostEqual(evaluate("dm-excerpt", baseline["dm-excerpt"], cases)["label"], 0.998, places=4)
 
+    def test_saved_benchmark_preserves_seventh_improvements(self):
+        saved = json.loads(BASELINE.read_text())
+        cases = references()
+        for key, minimum in [("jazz-f", 0.99), ("am-blues", 0.91)]:
+            self.assertGreaterEqual(evaluate(key, saved[key], cases)["label"], minimum)
+
     def test_comparison_reports_regression_and_rejects_incomplete_runs(self):
         saved = json.loads(BASELINE.read_text())
         batch = {key: saved[key] for key in SYNTHETIC}

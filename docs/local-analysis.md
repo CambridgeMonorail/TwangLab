@@ -61,8 +61,8 @@ The adapter exports the current chart format with chord names and start times in
 
 ## Verified GX10 release · 15 December 2026
 
-The listener on GX10 loopback port 8767 runs the two Python modules from
-`42ed2ff` under `~/chord-analysis/releases/42ed2ff`. The model uses
+The listener on GX10 loopback port 8767 runs the three Python modules from
+`ce583a6` under `~/chord-analysis/releases/ce583a6`. The model uses
 `~/.venvs/chord-overlay-analysis/bin/chordotomy`. This release uses the
 existing machine's Python 3.12 packages and shared model weights. See
 `environment.txt` in the release directory for installed versions.
@@ -74,7 +74,7 @@ command only if the port is free.
 
 ```sh
 ss -ltnp | grep ':8767 '
-cd "$HOME/chord-analysis/releases/42ed2ff"
+cd "$HOME/chord-analysis/releases/ce583a6"
 nohup python3 -B -u analysis_server.py --port 8767 \
   --chordotomy "$HOME/.venvs/chord-overlay-analysis/bin/chordotomy" \
   </dev/null >>"$HOME/chord-analysis-8767.log" 2>&1 &
@@ -88,10 +88,12 @@ service clears in-memory results. Stop only that PID. Copy
 `analysis_server.py` and `analyze_audio.py` respectively. Run the same start
 command from that directory. Keep each server and adapter pair together.
 
-Release `42ed2ff` adds a conditional DSP check for a missed final change.
-The previous server and adapter come from `ff2c716`. The check shares the
-existing job timeout and can add up to 30 seconds for eligible recordings.
-See the [ending comparison](model-evaluation.md#final-chord-recovery).
+Release `ce583a6` preserves the [ending check](model-evaluation.md#final-chord-recovery)
+from `42ed2ff` and adds `seventh_evidence.py`. Include that file with both
+entry points on new installations. On recordings with eligible candidates,
+FFmpeg decodes mono samples for a note check with a 15-second budget inside
+the existing job deadline. If decoding fails, the original qualities remain.
+The previous release needs only the two Python files listed above.
 
 ### Live regression check
 
