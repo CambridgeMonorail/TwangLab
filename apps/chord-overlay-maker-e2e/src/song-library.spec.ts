@@ -707,9 +707,10 @@ test('Navigator keeps full guidance until the player opts into answering', async
   await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime)).toBeGreaterThan(1.05);
   expect(await attacks()).toBe(firstPass);
   await expect(call).toBeVisible();
+  // Check the returning call before polling for audio can span another loop.
+  await expect(tab).toHaveAttribute('aria-label', /Upcoming/);
   await expect.poll(attacks).toBeGreaterThan(firstPass);
   await button('Pause').click();
-  await expect(tab).toHaveAttribute('aria-label', /Upcoming/);
   await turns.selectOption('off');
   await expect(page.getByText('Navigator', { exact: true })).toBeVisible();
 });
