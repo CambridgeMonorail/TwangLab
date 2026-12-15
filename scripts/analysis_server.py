@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
-from analyze_audio import beat_times, overlay_chart
+from analyze_audio import analyze_recording
 
 MAX_BYTES = 128 * 1024 * 1024
 API = "/api/chord-analysis"
@@ -89,16 +89,8 @@ class AnalysisServer(ThreadingHTTPServer):
                     with self.lock:
                         self.jobs[job_id] = {"status": "analysing"}
 
-                timeline = media.with_name("timeline.json")
-                subprocess.run(
-                    [self.chordotomy, "analyze", str(audio), "--engine", "model",
-                     "--output", str(timeline)],
-                    check=True,
-                    timeout=max(1, deadline - monotonic()),
-                )
-                analysis = json.loads(timeline.read_text(encoding="utf-8"))
-                chart = overlay_chart(analysis, title)
-            result = {"status": "complete", "chart": chart, "beats": beat_times(analysis)}
+                chart, beats = analyze_recording(audio, title, self.chordotomy, media.parent, deadline)
+            result = {"status": "complete", "chart": chart, "beats": beats}
         except subprocess.TimeoutExpired:
             result = {"status": "failed", "error": "Analysis timed out. Try a shorter recording."}
         except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as error:

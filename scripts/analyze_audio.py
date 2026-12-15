@@ -2,12 +2,14 @@
 
 import argparse
 import json
+import logging
 import math
 import re
 import subprocess
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
+from time import monotonic
 
 QUALITIES = {
     "maj": "", "min": "m", "7": "7", "maj7": "maj7", "min7": "m7",
@@ -102,6 +104,74 @@ def overlay_chart(timeline, title):
     return {"metadata": metadata, "chords": chords}
 
 
+# Allow small differences between the neural and DSP beat grids.
+BOUNDARY_TOLERANCE = 0.1
+
+
+def ending_candidate(timeline):
+    segments = timeline["segments"]
+    if len(segments) < 2:
+        return None
+    previous, last = segments[-2:]
+    choices = last.get("candidates")
+    if (last["chord"] != "N" or previous["chord"] == "N"
+            or last["end_time"] != timeline["source"]["duration"]
+            or previous["end_time"] != last["start_time"]
+            or not isinstance(choices, list) or len(choices) < 2 or choices[0] != "N"
+            or choices[1] in ("N", previous["chord"])):
+        return None
+    return choices[1]
+
+
+def confirmed_ending(timeline, dsp, candidate, beats):
+    """Only repair a missed transition, never fill an arbitrary silent tail."""
+    previous, last = timeline["segments"][-2:]
+    before, final = dsp["segments"][-2:]
+    if (dsp["schema_version"] != timeline["schema_version"]
+            or before["chord"] != previous["chord"] or final["chord"] != candidate
+            or before["end_time"] != final["start_time"]
+            or final["end_time"] != last["end_time"]
+            or not timestamp(before["start_time"]) or not timestamp(final["start_time"])
+            or not before["start_time"] <= last["start_time"] <= final["start_time"] < final["end_time"]
+            or abs(before["start_time"] - previous["start_time"]) > BOUNDARY_TOLERANCE):
+        return None
+
+    # Extend the preceding chord by at most one beat. Require a full beat
+    # of support for the new chord and keep the original recording's grid.
+    tail = [beat for beat in beats if last["start_time"] <= beat < last["end_time"]]
+    if len(tail) < 2 or tail[0] != last["start_time"]:
+        return None
+    onset = min(tail, key=lambda beat: abs(beat - final["start_time"]))
+    if onset > tail[1] or onset == tail[-1] or abs(onset - final["start_time"]) > BOUNDARY_TOLERANCE:
+        return None
+    return {"name": chord_name(final), "time": onset}
+
+
+def analyze_recording(audio, title, chordotomy, stage, deadline=None):
+    """Share one recognition policy across the workstation and command line."""
+    def run(engine, timeout):
+        output = stage / (engine + ".json")
+        subprocess.run(
+            [chordotomy, "analyze", str(audio), "--engine", engine, "--output", str(output)],
+            check=True, timeout=timeout,
+        )
+        return json.loads(output.read_text(encoding="utf-8"))
+
+    model = run("model", None if deadline is None else max(1, deadline - monotonic()))
+    chart = overlay_chart(model, title)
+    beats = beat_times(model)
+    candidate = ending_candidate(model)
+    budget = 30 if deadline is None else min(30, deadline - monotonic())
+    if candidate and beats and budget > 0:
+        try:
+            ending = confirmed_ending(model, run("dsp", budget), candidate, beats)
+            if ending:
+                chart["chords"][-1] = ending
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError) as error:
+            logging.warning("Keeping original ending after DSP check failed: %s", error)
+    return chart, beats
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path)
@@ -118,13 +188,7 @@ def main():
         # Stage both files on the output filesystem so the final link is atomic.
         with TemporaryDirectory(dir=args.output.parent) as directory:
             stage = Path(directory)
-            timeline = stage / "timeline.json"
-            subprocess.run(
-                [args.chordotomy, "analyze", str(args.audio.resolve()), "--engine", "model",
-                 "--output", str(timeline.resolve())],
-                check=True,
-            )
-            chart = overlay_chart(json.loads(timeline.read_text(encoding="utf-8")), args.audio.stem)
+            chart, _ = analyze_recording(args.audio.resolve(), args.audio.stem, args.chordotomy, stage.resolve())
             finished = stage / "chart.json"
             finished.write_text(json.dumps(chart, indent=2) + "\n", encoding="utf-8")
             args.output.hardlink_to(finished)
