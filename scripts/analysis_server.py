@@ -89,7 +89,9 @@ class AnalysisServer(ThreadingHTTPServer):
                     with self.lock:
                         self.jobs[job_id] = {"status": "analysing"}
 
-                chart, beats = analyze_recording(audio, title, self.chordotomy, media.parent, deadline)
+                chart, beats = analyze_recording(
+                    audio, title, self.chordotomy, media.parent, deadline, self.ffmpeg,
+                )
             result = {"status": "complete", "chart": chart, "beats": beats}
         except subprocess.TimeoutExpired:
             result = {"status": "failed", "error": "Analysis timed out. Try a shorter recording."}

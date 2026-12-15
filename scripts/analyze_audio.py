@@ -6,10 +6,14 @@ import logging
 import math
 import re
 import subprocess
+from collections import Counter
+from itertools import groupby
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
 from time import monotonic
+
+from seventh_evidence import FRAME, MIN_FRAMES, RATE, sustained
 
 QUALITIES = {
     "maj": "", "min": "m", "7": "7", "maj7": "maj7", "min7": "m7",
@@ -43,13 +47,17 @@ def timestamp(value):
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
 
+def pitch_class(letter, accidental):
+    return (NATURAL_PITCHES[letter] + {"": 0, "#": 1, "b": -1}[accidental]) % 12
+
+
 def estimated_key(value):
     label = value.get("label") if isinstance(value, dict) else None
     match = KEY_LABEL.fullmatch(label) if isinstance(label, str) else None
     if not match:
         return None
     letter, accidental, quality = match.groups()
-    pitch = (NATURAL_PITCHES[letter] + {"": 0, "#": 1, "b": -1}[accidental]) % 12
+    pitch = pitch_class(letter, accidental)
     root = KEY_ROOTS[pitch]
     # Match the spellings available in the app's metadata editor.
     return {"Ab": "G#"}.get(root, root) + "m" if quality == "min" else root
@@ -147,7 +155,45 @@ def confirmed_ending(timeline, dsp, candidate, beats):
     return {"name": chord_name(final), "time": onset}
 
 
-def analyze_recording(audio, title, chordotomy, stage, deadline=None):
+def seventh_candidate(segment):
+    choices = segment.get("candidates")
+    if (not isinstance(choices, list) or len(choices) < 2 or choices[0] != segment["chord"]
+            or segment.get("inversion") not in (None, "root")
+            or segment["end_time"] - segment["start_time"] < MIN_FRAMES * FRAME / RATE):
+        return None
+    root, _, quality = segment["chord"].partition(":")
+    for extension in {"maj": ("maj7", "7"), "min": ("min7",)}.get(quality, ()):
+        if choices[1] == root + ":" + extension:
+            interval = 11 if extension == "maj7" else 10
+            return choices[1], (pitch_class(root[0], root[1:]) + interval) % 12
+    return None
+
+
+def check_sevenths(model, audio, stage, ffmpeg, deadline):
+    segments = model["segments"]
+    proposals = [(s, candidate) for s in segments if (candidate := seventh_candidate(s))]
+    if not proposals or monotonic() >= deadline:
+        return {}
+    # Adjacent segments with the same label are a single musical occurrence.
+    counts = Counter(label for label, _ in groupby(s["chord"] for s in segments))
+    path = stage / "notes.pcm"
+    subprocess.run(
+        [ffmpeg, "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file,pipe",
+         "-i", str(audio), "-map", "0:a:0", "-ac", "1", "-ar", str(RATE),
+         "-f", "s16le", str(path)], check=True, timeout=max(0.1, deadline - monotonic()),
+    )
+    updates = {}
+    with path.open("rb") as pcm:
+        for segment, (label, pitch) in proposals:
+            if monotonic() >= deadline:
+                return {}
+            start = segment["start_time"]
+            if sustained(pcm, start, segment["end_time"], pitch, counts[label] >= 2):
+                updates[start] = chord_name({**segment, "chord": label})
+    return updates
+
+
+def analyze_recording(audio, title, chordotomy, stage, deadline=None, ffmpeg="ffmpeg"):
     """Share one recognition policy across the workstation and command line."""
     def run(engine, timeout):
         output = stage / (engine + ".json")
@@ -169,6 +215,16 @@ def analyze_recording(audio, title, chordotomy, stage, deadline=None):
                 chart["chords"][-1] = ending
         except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError) as error:
             logging.warning("Keeping original ending after DSP check failed: %s", error)
+    limit = monotonic() + 15
+    if deadline is not None:
+        limit = min(limit, deadline)
+    try:
+        updates = check_sevenths(model, audio, stage, ffmpeg, limit)
+        for event in chart["chords"]:
+            if event["time"] in updates:
+                event["name"] = updates[event["time"]]
+    except (OSError, subprocess.SubprocessError) as error:
+        logging.warning("Keeping original qualities after note check failed: %s", error)
     return chart, beats
 
 
