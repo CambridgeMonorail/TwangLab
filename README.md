@@ -2,7 +2,9 @@
 
 **Strum. Sing. Boom! — Twang it, Wang it… That's TwangerWang!**
 
-TwangerWang displays timestamped chords over local recordings so you can practise along.
+TwangerWang makes guitar practice fun with music you already own and love. Put on a favourite recording, loop a few bars and try out your own ideas as the chords change.
+
+[Navigator](#practise-with-navigator) turns the chord chart into scrolling guitar exercises. Follow the roots, pick out the notes of each triad or use pentatonic notes to lead into the next chord. Try changing the last note on each pass and listen for what fits.
 
 **Launch**
 
@@ -20,24 +22,19 @@ Follow the current chord in gold while the recording plays. The fretboard shows 
 >
 > The current priority is getting analysis, editing, and practice features working well on that setup. Broader hardware support and simpler installation are planned after the core workflow matures. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
 
-![TypeScript](https://img.shields.io/badge/TypeScript-5.7.2-blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-blue)
 ![React](https://img.shields.io/badge/React-19.0.0-blue)
 ![Nx](https://img.shields.io/badge/Nx-21.2.1-purple)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.16-teal)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.3-teal)
 ![pnpm](https://img.shields.io/badge/pnpm-9.0.0-orange)
 
 ## 🎯 Features
 
-- **Video Upload & Playback**: Support for MP4 video files with HTML5 video player
-- **JSON Chord Data Processing**: Parse JSON files containing timestamped chord information and song metadata
-- **Song Metadata Support**: Display song information including title, artist, key, and BPM
-- **Dynamic Chord Overlay**: Real-time chord display over videos using HTML5 Canvas with timeline bar
-- **Professional Timeline Bar**: Ergonomic timeline overlay showing chord progression and playback position
-- **Smooth Animations**: Fade in/out effects with highlight animations for chord changes
-- **Playback Controls**: Play/pause, seek bar, time display, and volume control
-- **Responsive Design**: Modern UI built with Tailwind CSS
-- **Type-Safe Architecture**: Full TypeScript implementation with strict typing
-- **Performance Optimized**: Canvas rendering with requestAnimationFrame for smooth performance
+- **Play along** with local audio or video. Follow the current chord in gold and see the next change coming.
+- **Explore the fretboard** with major and minor pentatonic scales, CAGED shapes and triad inversions.
+- **Practise with Navigator** in one position or across the neck. In **Connect chords**, turn on the guide tone to hear the phrase before you try it.
+- **Work on a tricky change** with [A/B loops](#practise-a-passage-with-ab-looping), beat snapping and slower playback.
+- **Build a song library** with imported JSON charts or [automatic chord analysis](#automatic-chord-analysis). Edit chord names and timings, save corrections and export your chart.
 
 ## 🚀 Quick Start
 
@@ -128,7 +125,9 @@ chord-overlay-maker/
 │   │   │   ├── app/
 │   │   │   │   ├── components/       # React components
 │   │   │   │   │   ├── ChordOverlay.tsx
-│   │   │   │   │   ├── FileInputs.tsx
+│   │   │   │   │   ├── SetupView.tsx
+│   │   │   │   │   ├── PracticeFretboard.tsx
+│   │   │   │   │   ├── PracticeNavigator.tsx
 │   │   │   │   │   ├── MainLayout.tsx
 │   │   │   │   │   ├── PlaybackControls.tsx
 │   │   │   │   │   ├── VideoContainer.tsx
@@ -162,8 +161,8 @@ chord-overlay-maker/
 
 ### 1. Upload Files
 
-- **Video File**: Select an MP4 video file using the video file input
-- **Chord Data**: Upload a JSON file with chord information and optional song metadata
+- In **Setup**, choose an MP4, MP3, WAV, FLAC or OGG recording under **Song File**.
+- Under **Chord Data**, select a JSON chart with chord times and optional song metadata, or choose **Analyse chords** if your workstation is connected.
 
   #### JSON Format
   
@@ -240,17 +239,11 @@ In **Chords**, use **Seek to** on a chord card to open Playback at its first occ
 
 ### 2. Playback Controls
 
-- **Play/Pause**: Click the play button to start/stop video playback
-- **Seek**: Use the progress bar to jump to any point in the video
-- **Volume**: Adjust volume using the volume slider
-- **Time Display**: View current time and total duration
+Use **Playback** to play, pause, seek and adjust the volume. To work on a short passage, [set a loop and slow it down](#practise-a-passage-with-ab-looping).
 
-### 3. Chord Display
+### 3. Play by ear with Navigator
 
-- Chords automatically appear in the timeline bar overlay during video playback
-- Professional timeline bar shows chord progression and current playback position
-- Song metadata displays as a title overlay when available
-- Smooth animations and responsive design for optimal viewing experience
+Try a loop with two chords. Start with **Follow roots** and listen for the change. Switch to **Follow triads** and try landing on the third instead. Then choose **Connect chords** and clear **Mute guide tone** to hear how pentatonic notes can lead into the next chord. Once the change feels familiar, mute the guide tone and play your own phrase.
 
 ## 🛠️ Development
 
@@ -306,12 +299,12 @@ The project maintains high code quality with:
 ### Architecture
 
 - **Nx Monorepo**: Scalable monorepo structure
-- **React 18**: Modern React with functional components and hooks
+- **React 19**: Modern React with functional components and hooks
 - **TypeScript**: Strict typing for better development experience
 - **Context API**: Global state management
 - **Tailwind CSS**: Utility-first CSS framework
 - **HTML5 Canvas**: High-performance chord overlay rendering
-- **HTML5 Video**: Native video playback capabilities
+- **HTML5 media** for local audio and video playback
 
 ## 🏗️ Technical Implementation
 
@@ -319,7 +312,7 @@ The project maintains high code quality with:
 
 Global application state managed through React Context:
 
-- Video URL and metadata
+- Recording URL and metadata
 - Chord data array
 - Playback state (playing, current time, duration)
 - Volume control
@@ -332,7 +325,7 @@ Chord overlays are rendered using HTML5 Canvas with:
 - Optimized rendering loop using `requestAnimationFrame`
 - Dynamic text sizing based on video dimensions
 - Smooth animations with fade effects
-- Intelligent chord timing based on video playback
+- Chord timing based on the playback clock
 
 ### Performance Optimizations
 
@@ -374,4 +367,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-Made with ❤️ for musicians and video creators
+Made with ❤️ for musicians who love to play along
