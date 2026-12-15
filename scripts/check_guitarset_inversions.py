@@ -1,29 +1,34 @@
-"""Replay performed fifth inversions outside the 30 benchmark takes."""
+"""Replay performed third and fifth inversions outside the 30 benchmark takes."""
 
 import argparse
 import io
 import json
 import subprocess
+from collections import Counter
 from pathlib import Path
 
 import guitarset
-from analyze_audio import KEY_ROOTS, fifth_inversion_root, pitch_class
-from pitch_evidence import FRAME, MIN_FRAMES, RATE, root_below_fifth
+from analyze_audio import KEY_ROOTS, inversion_candidate, pitch_class
+from pitch_evidence import FRAME, MIN_FRAMES, RATE, confirmed_low_root
 
 TIMING_ERRORS = {"04_BN3-154-E_comp", "04_Jazz1-200-B_comp"}
 
 
-def performed_fifths(jams):
+def performed_inversions(jams):
     _, performed = [a for a in jams["annotations"] if a["namespace"] == "chord"]
     for row in performed["data"]:
         chord, degree = row["value"].split("/")
         root, quality = chord.split(":")
-        if degree != "5" or quality not in ("maj", "min", "maj7", "min7", "7"):
+        if degree == "5" and quality in ("maj", "min", "maj7", "min7", "7"):
+            interval = 7
+        elif (quality, degree) in (("maj", "3"), ("min", "b3")):
+            interval = 4 if degree == "3" else 3
+        else:
             continue
         if row["duration"] < MIN_FRAMES * FRAME / RATE:
             continue
-        bass = KEY_ROOTS[(pitch_class(root[0], root[1:]) + 7) % 12]
-        yield {"chord": chord, "inversion": "2nd", "bass": bass,
+        bass = KEY_ROOTS[(pitch_class(root[0], root[1:]) + interval) % 12]
+        yield {"chord": chord, "inversion": "2nd" if interval == 7 else "1st", "bass": bass,
                "start_time": row["time"], "end_time": row["time"] + row["duration"]}
 
 
@@ -38,26 +43,30 @@ def decode(wav):
 
 def check(annotations, microphones):
     excluded = TIMING_ERRORS | guitarset.references().keys()
-    takes = tested = eligible = removed = 0
+    takes = removed = 0
+    tested, eligible = Counter(), Counter()
     for name in sorted(annotations.namelist()):
         key = name.removesuffix(".jams")
         if not name.endswith("_comp.jams") or key in excluded:
             continue
         takes += 1
         pcm = None
-        for segment in performed_fifths(json.loads(annotations.read(name))):
-            tested += 1
-            root = fifth_inversion_root(segment)
-            if root is None:
+        for segment in performed_inversions(json.loads(annotations.read(name))):
+            kind = segment["inversion"]
+            tested[kind] += 1
+            candidate = inversion_candidate(segment)
+            if candidate is None:
                 continue
-            eligible += 1
+            eligible[kind] += 1
             if pcm is None:
                 pcm = decode(microphones.read(key + "_mic.wav"))
-            if root_below_fifth(pcm, segment["start_time"], segment["end_time"], root):
+            if confirmed_low_root(pcm, segment["start_time"], segment["end_time"], *candidate):
                 print(key, segment)
                 removed += 1
-    print(f"{takes} takes, {tested} inversions, {eligible} eligible, {removed} removed")
-    if not tested or not eligible or removed:
+    print(f"{takes} takes, {removed} removed")
+    for kind in ("1st", "2nd"):
+        print(f"{kind} inversion: {tested[kind]} tested, {eligible[kind]} eligible")
+    if not eligible["1st"] or not eligible["2nd"] or removed:
         raise SystemExit(1)
 
 

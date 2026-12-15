@@ -23,7 +23,12 @@ def read_frame(pcm, offset):
     pcm.seek(2 * offset)
     data = pcm.read(2 * FRAME)
     if len(data) != 2 * FRAME:
-        raise EOFError("Incomplete note samples")
+        # The model rounds the recording duration to milliseconds. At 4 kHz
+        # the last window can extend up to two whole samples beyond EOF.
+        missing = 2 * FRAME - len(data)
+        if missing % 2 or missing // 2 > RATE / 2000:
+            raise EOFError("Incomplete note samples")
+        data += bytes(missing)
     samples = struct.unpack(f"<{FRAME}h", data)
     energy = 2 * sum(x * x for x in samples) / FRAME
     return [s * w for s, w in zip(samples, WINDOW)], energy
@@ -128,30 +133,38 @@ def suspension_resolution(pcm, start, end, root, third, beats):
     return ("sus2" if steps[0] == 2 else "sus4"), beat
 
 
-def root_below_fifth(pcm, start, end, root):
-    """Require a sustained low root and veto evidence of a lower fifth."""
-    # A bass instrument can sound the fifth one or two registers lower.
+def confirmed_low_root(pcm, start, end, root, interval):
+    """Check a suspected slash third or fifth against the lowest guitar register."""
+    third = interval in (3, 4)
     midi = 40 + (root - 40) % 12
     frequency = 440 * 2 ** ((midi - 69) / 12)
-    lower_fifths = [frequency * 2 ** (-step / 12) for step in (5, 17)]
+    # A bass instrument can play below the guitar in either register.
+    distances = (5, 17, 12 - interval, 24 - interval) if third else (5, 17)
+    lower = [frequency * 2 ** (-step / 12) for step in distances]
+    supported = 0
     hits = []
     count = 0
     for samples, energy in frames(pcm, start, end):
         count += 1
-        if energy < 1:
-            continue
-        if any(tone_power(samples, f) >= 0.0002 * energy for f in lower_fifths):
+        if energy >= 1 and any(tone_power(samples, f) >= 0.0002 * energy for f in lower):
             return False
         power = tone_power(samples, frequency)
-        # A guitar microphone can capture the octave much more strongly
-        # than the fundamental. Require both peaks for a weak low root.
-        if power < 0.001 * energy:
+        if energy < 1 or power < 0.001 * energy:
+            if third:
+                return False
             continue
-        if power < 0.05 * energy and tone_power(samples, 2 * frequency) < 0.005 * energy:
+        # A quiet fundamental may outlast its octave. For slash thirds
+        # require continuous power, but allow the octave to decay.
+        strong = power >= 0.05 * energy or tone_power(samples, 2 * frequency) >= 0.005 * energy
+        if strong:
+            supported += 1
+        elif not third:
             continue
-        if all(power >= 9 * tone_power(samples, frequency * 2 ** (step / 12)) for step in (-1, 1)):
+        ratio = 3 if third else 9
+        if all(power >= ratio * tone_power(samples, frequency * 2 ** (step / 12)) for step in (-1, 1)):
             hits.append(count - 1)
-    return (len(hits) >= max(MIN_FRAMES, math.ceil(count * 0.6))
+    required = max(MIN_FRAMES, math.ceil(count * 0.6))
+    return (len(hits) >= required and supported >= required
             and hits[0] < count / 2 <= hits[-1])
 
 

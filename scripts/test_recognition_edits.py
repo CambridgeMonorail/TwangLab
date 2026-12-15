@@ -99,7 +99,7 @@ class RecognitionEditsTest(unittest.TestCase):
             self.now = 115
             return True
 
-        with patch("analyze_audio.root_below_fifth", side_effect=confirm) as first, \
+        with patch("analyze_audio.confirmed_low_root", side_effect=confirm) as first, \
                 patch("analyze_audio.sustained") as second:
             events = self.analyze(deadline=700)
         first.assert_called_once()
@@ -113,7 +113,7 @@ class RecognitionEditsTest(unittest.TestCase):
                 {"start_time": 6, "end_time": 8, "chord": middle},
                 {"start_time": 8, "end_time": 10, "chord": "B:7"},
             ]
-            with self.subTest(middle=middle), patch("analyze_audio.root_below_fifth", return_value=False), \
+            with self.subTest(middle=middle), patch("analyze_audio.confirmed_low_root", return_value=False), \
                     patch("analyze_audio.sustained", return_value=True) as sustained:
                 self.analyze()
                 self.assertEqual(sustained.call_args.args[-1], repeated)

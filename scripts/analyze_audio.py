@@ -16,7 +16,7 @@ from time import monotonic
 
 from pitch_evidence import (
     FRAME, MIN_FRAMES, RATE, delayed_fifth_attack, doubled_major_third, isolated_pitches,
-    root_below_fifth, suspension_resolution, sustained,
+    confirmed_low_root, suspension_resolution, sustained,
 )
 
 QUALITIES = {
@@ -235,7 +235,7 @@ def suspension_candidate(segment):
     return root, 4 if quality == "maj" else 3
 
 
-def fifth_inversion_root(segment):
+def inversion_candidate(segment):
     if (segment.get("inversion") in (None, "root") or not segment.get("bass")
             or segment["end_time"] - segment["start_time"] < MIN_FRAMES * FRAME / RATE):
         return None
@@ -248,15 +248,18 @@ def fifth_inversion_root(segment):
     if not NATURAL_PITCHES["E"] <= pitch < NATURAL_PITCHES["A"]:
         return None
     bass = segment["bass"]
-    return pitch if (pitch_class(bass[0], bass[1:]) - pitch) % 12 == 7 else None
+    interval = (pitch_class(bass[0], bass[1:]) - pitch) % 12
+    if interval == 7 or interval == {"maj": 4, "min": 3}.get(quality):
+        return pitch, interval
+    return None
 
 
 def quality_events(pcm, segment, following, counts, beats):
     """Return changes only, keeping the original triad at a confirmed resolution."""
     start = segment["start_time"]
-    fifth_root = fifth_inversion_root(segment)
-    if fifth_root is not None:
-        if root_below_fifth(pcm, start, segment["end_time"], fifth_root):
+    inversion = inversion_candidate(segment)
+    if inversion is not None:
+        if confirmed_low_root(pcm, start, segment["end_time"], *inversion):
             return {start: chord_name({"chord": segment["chord"]})}
         return {}
     candidate = suspension_candidate(segment)
@@ -355,7 +358,7 @@ def edit_candidates(segments, beats):
             transitions[i] = candidate
     proposals = [i for i, s in enumerate(segments)
                  if seventh_candidate(s) or third_candidate(s) or suspension_candidate(s)
-                 or fifth_inversion_root(s) is not None or interior_rest(segments, i)]
+                 or inversion_candidate(s) is not None or interior_rest(segments, i)]
     return proposals, transitions
 
 
