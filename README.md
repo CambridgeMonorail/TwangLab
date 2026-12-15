@@ -97,6 +97,8 @@ Use **Navigator position** to keep the exercise in one five-fret region: **Open*
 
 Choose **Whole neck** for an exercise that moves through overlapping five-fret positions about every 30 seconds, then descends back to open position. Watch for **Next position** before each shift.
 
+**Connect chords** can aim for an upcoming chord’s third, including thirds outside the selected scale. When a pentatonic note is a semitone away and in reach, it can lead into that target. With **Whole neck**, Navigator can also echo a short phrase in the new position with the same rhythm and a different chord-tone ending.
+
 In **Connect chords**, clear **Mute guide tone** to hear the generated notes as you play. **Guide volume** controls the tone separately from the recording. The guide follows playback, including seeking and A/B loops.
 
 When a chart has no saved key, the fretboard can suggest a scale from a clear chord progression. You can choose a different scale in Playback or use **Use suggested key** in the Editor and save it with the chart.

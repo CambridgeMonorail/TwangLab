@@ -64,15 +64,22 @@ export function buildWholeNeckRoute(chart: readonly Chord[], duration: number, b
 }
 
 export function buildWholeNeckLine(options: Omit<PracticeOptions, 'firstFret'>, route: readonly NavigatorPositionChange[]) {
+  let previous: PracticeNote[] = [];
   return route.flatMap(({ firstFret, time }, index) => {
     const nextShift = route[index + 1]?.time;
     const duration = nextShift === undefined ? options.duration : nextShift - shiftRest;
-    return buildPracticeLine({
+    const chart = navigatorChart(options.chart.filter(chord => chord.time >= time && chord.time < duration));
+    const notes = buildPracticeLine({
       ...options,
-      chart: options.chart.filter(chord => chord.time >= time && chord.time < duration),
+      chart,
       firstFret,
       duration,
     });
+    const varied = options.mode === 'connect' && index > 0
+      ? varyOpeningPhrase(previous, notes, chart, { ...options, firstFret, duration }, firstFret - route[index - 1].firstFret)
+      : notes;
+    previous = varied;
+    return varied;
   });
 }
 
@@ -100,15 +107,68 @@ function placePickup(preferred: number, minimum: number, maximum: number, beats:
   return closest;
 }
 
-export function buildPracticeLine({ chart, scale, firstFret, mode, duration, beats = [], stringGroup }: PracticeOptions) {
-  const notes: PracticeNote[] = [];
-  const positions = standardTuning.flatMap(({ midi }, string) =>
+function practicePositions(firstFret: number, stringGroup?: number): Position[] {
+  return standardTuning.flatMap(({ midi }, string) =>
     stringGroup !== undefined && (string < stringGroup || string > stringGroup + 2) ? []
       : Array.from({ length: navigatorPositionWidth }, (_, offset) => {
         const fret = firstFret + offset;
         return { string, fret, midi: midi + fret, pitch: fretPitch(string, fret) };
       })
   );
+}
+
+function varyOpeningPhrase(
+  previous: readonly PracticeNote[], notes: PracticeNote[], chart: readonly Chord[],
+  { firstFret, stringGroup, scale, duration }: PracticeOptions, fretShift: number,
+) {
+  if (!chart.length || previous.length < 3 || !notes.length) return notes;
+  const positions = practicePositions(firstFret, stringGroup);
+  const chord = chart[0];
+  const { triad, root } = chordHarmony(chord.name);
+  const chordPositions = positions.filter(position => (triad ?? [root]).includes(position.pitch));
+  const endOfChord = chart[1]?.time ?? duration;
+
+  // Find a recent three-note idea ending on a target and replay its rhythm and first interval.
+  for (let index = previous.length - 1; index >= 2; index--) {
+    const [start, pickup, end] = previous.slice(index - 2, index + 1);
+    if (start.time < chord.time - 12) break;
+    if (!end.target || pickup.target) continue;
+    const pickupTime = chord.time + (pickup.time - start.time);
+    const endTime = chord.time + (end.time - start.time);
+    if (endTime > endOfChord - 0.19) continue;
+
+    const openingInterval = pickup.midi - start.midi;
+    const endingInterval = end.midi - pickup.midi;
+    let best: { score: number; variation: PracticeNote[] } | undefined;
+    for (const first of chordPositions) {
+      const middle = bestPosition(positions.filter(position =>
+        position.midi === first.midi + openingInterval && scale.has(position.pitch)
+      ), position => movement(first, position));
+      if (!middle) continue;
+
+      const last = bestPosition(chordPositions.filter(position =>
+        position.midi !== middle.midi && Math.abs(position.midi - middle.midi) <= 7 &&
+        position.midi - middle.midi !== endingInterval
+      ), position => movement(middle, position));
+      if (!last) continue;
+      const score = Math.abs(first.midi - (start.midi + fretShift)) +
+        movement(first, middle) + movement(middle, last);
+      if (!best || score < best.score) {
+        best = { score, variation: [
+          { ...first, time: chord.time, target: true, chord: chord.name },
+          { ...middle, time: pickupTime, target: false },
+          { ...last, time: endTime, target: true },
+        ] };
+      }
+    }
+    if (best) return [...best.variation, ...notes.filter(note => note.time >= endTime + 0.19)];
+  }
+  return notes;
+}
+
+export function buildPracticeLine({ chart, scale, firstFret, mode, duration, beats = [], stringGroup }: PracticeOptions) {
+  const notes: PracticeNote[] = [];
+  const positions = practicePositions(firstFret, stringGroup);
   const chords = navigatorChart(chart).filter(({ time }) => time >= 0 && time < duration);
   const beatGrid = [...beats].sort((a, b) => a - b);
   const connecting = positions.filter(position => scale.has(position.pitch));
@@ -119,12 +179,19 @@ export function buildPracticeLine({ chart, scale, firstFret, mode, duration, bea
     const tones = mode === 'connect' ? harmony.triad ?? [harmony.root] : [harmony.root];
     const preferred = tones[index % tones.length];
     const prior = previous;
-    const position = bestPosition(positions.filter(note => tones.includes(note.pitch)), note =>
+    const third = harmony.triad?.[1];
+    // Aim for the third at the end of every other short phrase when the move is playable.
+    const aimForThird = mode === 'connect' && index % 2 === 1 && prior &&
+      chord.time - chords[index - 1].time >= 0.56;
+    const destination = aimForThird && bestPosition(positions.filter(note =>
+      note.pitch === third && Math.abs(note.midi - prior.midi) <= 7
+    ), note => movement(prior, note));
+    const position = destination || bestPosition(positions.filter(note => tones.includes(note.pitch)), note =>
       (prior ? movement(prior, note) : Math.abs(note.midi - (55 + firstFret)))
       + (note.pitch === preferred ? 0 : 3)
     );
     previous = position;
-    return { ...chord, harmony, position };
+    return { ...chord, harmony, position, aimsForThird: Boolean(destination) };
   });
 
   for (const [index, chord] of anchors.entries()) {
@@ -151,13 +218,16 @@ export function buildPracticeLine({ chart, scale, firstFret, mode, duration, bea
       const fractions = index % 2 === 0 ? [0.35] : span >= 1.35 ? [0.58, 0.82] : [0.72];
       let from = chord.position;
       let lastTime = chord.time;
-      for (const fraction of fractions) {
+      for (const [step, fraction] of fractions.entries()) {
         const prior = from;
         const desiredMidi = chord.position.midi + (destination.midi - chord.position.midi) * fraction;
-        const note = bestPosition(connecting.filter(position =>
+        const candidates = connecting.filter(position =>
           position.midi !== prior.midi && position.midi !== destination.midi &&
           Math.abs(position.midi - prior.midi) <= 7 && Math.abs(position.midi - destination.midi) <= 7
-        ), position =>
+        );
+        const approaches = next.aimsForThird && step === fractions.length - 1
+          ? candidates.filter(position => Math.abs(position.midi - destination.midi) === 1) : [];
+        const note = bestPosition(approaches.length ? approaches : candidates, position =>
           Math.abs(position.midi - desiredMidi) * 2 + movement(prior, position) + movement(position, destination)
         );
         if (note) {
