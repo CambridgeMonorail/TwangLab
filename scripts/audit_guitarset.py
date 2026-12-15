@@ -134,8 +134,9 @@ def audit_case(case, chart, annotations):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("annotations", type=Path)
+    parser.add_argument("--predictions", type=Path, default=guitarset.BASELINE)
     args = parser.parse_args()
-    charts = json.loads(guitarset.BASELINE.read_text())
+    charts = json.loads(args.predictions.read_text())
     cases = guitarset.references()
     results = {}
     with guitarset.verified_archive(args.annotations, guitarset.ANNOTATION_MD5) as archive:

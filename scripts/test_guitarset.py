@@ -55,6 +55,13 @@ class GuitarSetTest(unittest.TestCase):
                 self.assertLessEqual(scores["label"], scores["root"])
                 self.assertTrue(all(0 <= value <= 1 for value in scores.values()))
 
+    def test_saved_bass_corrections_preserve_a_performed_inversion(self):
+        saved = json.loads(guitarset.BASELINE.read_text())
+        events = {e["time"]: e["name"] for e in saved["01_SS1-68-E_comp"]["chords"]}
+        for time in (5.271, 21.177, 35.294):
+            self.assertEqual(events[time], "E")
+        self.assertIn({"time": 10.728, "name": "C#maj7/G#"}, saved["04_Funk3-112-C#_comp"]["chords"])
+
     def test_check_uses_separate_baseline_and_requires_every_take(self):
         batch = json.loads(guitarset.BASELINE.read_text())
         with TemporaryDirectory() as directory:

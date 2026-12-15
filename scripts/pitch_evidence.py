@@ -122,3 +122,30 @@ def suspension_resolution(pcm, start, end, root, third, beats):
     if beat is None or not start < beat < end or abs(beat - change) > 0.15:
         return None
     return ("sus2" if steps[0] == 2 else "sus4"), beat
+
+
+def root_below_fifth(pcm, start, end, root):
+    """Require a sustained low root and veto evidence of a lower fifth."""
+    # A bass instrument can sound the fifth one or two registers lower.
+    midi = 40 + (root - 40) % 12
+    frequency = 440 * 2 ** ((midi - 69) / 12)
+    lower_fifths = [frequency * 2 ** (-step / 12) for step in (5, 17)]
+    hits = []
+    count = 0
+    for samples, energy in frames(pcm, start, end):
+        count += 1
+        if energy < 1:
+            continue
+        if any(tone_power(samples, f) >= 0.0002 * energy for f in lower_fifths):
+            return False
+        power = tone_power(samples, frequency)
+        # A guitar microphone can capture the octave much more strongly
+        # than the fundamental. Require both peaks for a weak low root.
+        if power < 0.001 * energy:
+            continue
+        if power < 0.05 * energy and tone_power(samples, 2 * frequency) < 0.005 * energy:
+            continue
+        if all(power >= 9 * tone_power(samples, frequency * 2 ** (step / 12)) for step in (-1, 1)):
+            hits.append(count - 1)
+    return (len(hits) >= max(MIN_FRAMES, math.ceil(count * 0.6))
+            and hits[0] < count / 2 <= hits[-1])

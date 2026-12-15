@@ -1,6 +1,6 @@
 {
   "00_BN1-129-Eb_comp": {
-    "seconds": 4.502,
+    "seconds": 5.357,
     "chords": [
       {
         "name": "N.C.",
@@ -69,7 +69,7 @@
     ]
   },
   "01_BN1-147-Gb_comp": {
-    "seconds": 4.352,
+    "seconds": 5.206,
     "chords": [
       {
         "name": "F#/C#",
@@ -114,7 +114,7 @@
     ]
   },
   "02_BN2-131-B_comp": {
-    "seconds": 4.856,
+    "seconds": 6.622,
     "chords": [
       {
         "name": "N.C.",
@@ -179,7 +179,7 @@
     ]
   },
   "03_BN2-166-Ab_comp": {
-    "seconds": 4.548,
+    "seconds": 5.658,
     "chords": [
       {
         "name": "N.C.",
@@ -252,7 +252,7 @@
     ]
   },
   "04_BN3-119-G_comp": {
-    "seconds": 5.662,
+    "seconds": 8.178,
     "chords": [
       {
         "name": "N.C.",
@@ -329,7 +329,7 @@
     ]
   },
   "05_BN3-154-E_comp": {
-    "seconds": 4.601,
+    "seconds": 5.253,
     "chords": [
       {
         "name": "N.C.",
@@ -410,7 +410,7 @@
     ]
   },
   "00_Funk1-114-Ab_comp": {
-    "seconds": 4.608,
+    "seconds": 5.057,
     "chords": [
       {
         "name": "N.C.",
@@ -455,7 +455,7 @@
     ]
   },
   "01_Funk1-97-C_comp": {
-    "seconds": 4.902,
+    "seconds": 5.353,
     "chords": [
       {
         "name": "N.C.",
@@ -508,7 +508,7 @@
     ]
   },
   "02_Funk2-108-Eb_comp": {
-    "seconds": 5.827,
+    "seconds": 6.468,
     "chords": [
       {
         "name": "N.C.",
@@ -577,7 +577,7 @@
     ]
   },
   "03_Funk2-119-G_comp": {
-    "seconds": 5.606,
+    "seconds": 6.714,
     "chords": [
       {
         "name": "N.C.",
@@ -650,7 +650,7 @@
     ]
   },
   "04_Funk3-112-C#_comp": {
-    "seconds": 5.724,
+    "seconds": 6.563,
     "chords": [
       {
         "name": "N.C.",
@@ -731,7 +731,7 @@
     ]
   },
   "05_Funk3-98-A_comp": {
-    "seconds": 6.018,
+    "seconds": 6.01,
     "chords": [
       {
         "name": "N.C.",
@@ -804,7 +804,7 @@
     ]
   },
   "00_Jazz1-130-D_comp": {
-    "seconds": 4.553,
+    "seconds": 4.504,
     "chords": [
       {
         "name": "N.C.",
@@ -841,7 +841,7 @@
     ]
   },
   "01_Jazz1-200-B_comp": {
-    "seconds": 3.953,
+    "seconds": 4.002,
     "chords": [
       {
         "name": "N.C.",
@@ -874,7 +874,7 @@
     ]
   },
   "02_Jazz2-110-Bb_comp": {
-    "seconds": 5.827,
+    "seconds": 5.924,
     "chords": [
       {
         "name": "N.C.",
@@ -947,7 +947,7 @@
     ]
   },
   "03_Jazz2-187-F#_comp": {
-    "seconds": 4.458,
+    "seconds": 4.462,
     "chords": [
       {
         "name": "N.C.",
@@ -1012,7 +1012,7 @@
     ]
   },
   "04_Jazz3-137-Eb_comp": {
-    "seconds": 4.705,
+    "seconds": 4.858,
     "chords": [
       {
         "name": "N.C.",
@@ -1093,7 +1093,7 @@
     ]
   },
   "05_Jazz3-150-C_comp": {
-    "seconds": 4.636,
+    "seconds": 4.593,
     "chords": [
       {
         "name": "N.C.",
@@ -1162,7 +1162,7 @@
     ]
   },
   "00_Rock1-130-A_comp": {
-    "seconds": 4.56,
+    "seconds": 4.53,
     "chords": [
       {
         "name": "N.C.",
@@ -1195,7 +1195,7 @@
     ]
   },
   "01_Rock1-90-C#_comp": {
-    "seconds": 5.651,
+    "seconds": 5.631,
     "chords": [
       {
         "name": "N.C.",
@@ -1210,7 +1210,7 @@
         "time": 10.008
       },
       {
-        "name": "F#/C#",
+        "name": "F#",
         "time": 13.351
       },
       {
@@ -1236,7 +1236,7 @@
     ]
   },
   "02_Rock2-142-D_comp": {
-    "seconds": 4.854,
+    "seconds": 4.808,
     "chords": [
       {
         "name": "N.C.",
@@ -1305,7 +1305,7 @@
     ]
   },
   "03_Rock2-85-F_comp": {
-    "seconds": 6.278,
+    "seconds": 6.336,
     "chords": [
       {
         "name": "Bbm",
@@ -1332,7 +1332,7 @@
         "time": 14.118
       },
       {
-        "name": "F/C",
+        "name": "F",
         "time": 16.231
       },
       {
@@ -1386,7 +1386,7 @@
     ]
   },
   "04_Rock3-117-Bb_comp": {
-    "seconds": 5.768,
+    "seconds": 5.663,
     "chords": [
       {
         "name": "N.C.",
@@ -1471,7 +1471,7 @@
     ]
   },
   "05_Rock3-148-C_comp": {
-    "seconds": 4.758,
+    "seconds": 4.752,
     "chords": [
       {
         "name": "N.C.",
@@ -1552,7 +1552,7 @@
     ]
   },
   "00_SS1-100-C#_comp": {
-    "seconds": 4.967,
+    "seconds": 4.809,
     "chords": [
       {
         "name": "N.C.",
@@ -1587,7 +1587,7 @@
         "time": 19.226
       },
       {
-        "name": "F#/C#",
+        "name": "F#",
         "time": 21.595
       },
       {
@@ -1597,7 +1597,7 @@
     ]
   },
   "01_SS1-68-E_comp": {
-    "seconds": 6.167,
+    "seconds": 6.138,
     "chords": [
       {
         "name": "N.C.",
@@ -1612,7 +1612,7 @@
         "time": 1.788
       },
       {
-        "name": "E/B",
+        "name": "E",
         "time": 5.271
       },
       {
@@ -1620,7 +1620,7 @@
         "time": 14.095
       },
       {
-        "name": "E/B",
+        "name": "E",
         "time": 21.177
       },
       {
@@ -1632,13 +1632,13 @@
         "time": 31.765
       },
       {
-        "name": "E/B",
+        "name": "E",
         "time": 35.294
       }
     ]
   },
   "02_SS2-107-Ab_comp": {
-    "seconds": 5.823,
+    "seconds": 5.871,
     "chords": [
       {
         "name": "N.C.",
@@ -1711,7 +1711,7 @@
     ]
   },
   "03_SS2-88-F_comp": {
-    "seconds": 6.321,
+    "seconds": 6.181,
     "chords": [
       {
         "name": "N.C.",
@@ -1746,7 +1746,7 @@
         "time": 13.63
       },
       {
-        "name": "Fm/C",
+        "name": "Fm",
         "time": 16.37
       },
       {
@@ -1786,7 +1786,7 @@
         "time": 35.48
       },
       {
-        "name": "F/C",
+        "name": "F",
         "time": 38.197
       },
       {
@@ -1800,7 +1800,7 @@
     ]
   },
   "04_SS3-84-Bb_comp": {
-    "seconds": 6.379,
+    "seconds": 6.43,
     "chords": [
       {
         "name": "N.C.",
@@ -1881,7 +1881,7 @@
     ]
   },
   "05_SS3-98-C_comp": {
-    "seconds": 6.026,
+    "seconds": 6.233,
     "chords": [
       {
         "name": "N.C.",
@@ -1900,7 +1900,7 @@
         "time": 4.923
       },
       {
-        "name": "Em/B",
+        "name": "Em",
         "time": 7.361
       },
       {
@@ -1936,11 +1936,11 @@
         "time": 24.497
       },
       {
-        "name": "Em/B",
+        "name": "Em",
         "time": 26.935
       },
       {
-        "name": "F/C",
+        "name": "F",
         "time": 29.373
       },
       {

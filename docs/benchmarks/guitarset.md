@@ -5,7 +5,32 @@ with the [instructed chords](guitarset-references.json) offline. Keep this repor
 separate from the [ten development cases](README.md). The same [metrics](README.md#reading-the-metrics)
 and per-case regression limits apply. The summary gives each recording equal weight.
 
-## GX10 baseline on 15 December 2026
+## Fifth inversion update on 15 December 2026
+
+The [low-root check](../model-evaluation.md#fifth-inversions) removed 11 slash
+fifths across six recordings. All event times, roots and chord qualities stayed
+the same. None of the four metrics fell on any take. All ten development
+cases retained identical chord events.
+
+| Mean per recording | Before | After |
+| --- | ---: | ---: |
+| Exact label | 45.24% | 48.38% |
+| Root | 87.80% | 87.80% |
+| Change F1 | 70.68% | 71.34% |
+| Last second | 40.66% | 44.00% |
+
+On `01_SS1-68-E_comp`, E/B became E at 5.271, 21.177 and 35.294 seconds.
+Exact agreement rose from 41.56% to 95.72%. Repeated labels collapse during
+scoring, so removing a slash can improve change F1 without moving a boundary.
+
+Bass-only disagreement fell from 129.69 to 92.33 seconds. The root was the
+most frequent lowest pitch in all 11 changed segments. Within the corrected
+bass-only intervals, the annotations still had the fifth lowest for 1.59
+seconds. A single label cannot represent every movement within a segment.
+These recordings informed development. Use the [separate inversion replay](../model-evaluation.md#replaying-documented-inversions)
+to guard against removing documented fifths.
+
+## Original GX10 baseline at `85b5f4f`
 
 Release `70d4e19` took 156.89 seconds for recognition across 30 takes.
 Each style row averages six recordings. Change F1 uses a 150 ms tolerance.

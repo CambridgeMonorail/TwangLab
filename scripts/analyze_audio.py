@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from pitch_evidence import (
-    FRAME, MIN_FRAMES, RATE, doubled_major_third, suspension_resolution, sustained,
+    FRAME, MIN_FRAMES, RATE, doubled_major_third, root_below_fifth, suspension_resolution, sustained,
 )
 
 QUALITIES = {
@@ -233,9 +233,30 @@ def suspension_candidate(segment):
     return root, 4 if quality == "maj" else 3
 
 
+def fifth_inversion_root(segment):
+    if (segment.get("inversion") in (None, "root") or not segment.get("bass")
+            or segment["end_time"] - segment["start_time"] < MIN_FRAMES * FRAME / RATE):
+        return None
+    root, _, quality = segment["chord"].partition(":")
+    if quality not in ("maj", "min", "maj7", "min7", "7"):
+        return None
+    pitch = pitch_class(root[0], root[1:])
+    # A2 and above can have a lower fifth on a standard guitar, even
+    # when a quiet or short bass attack is missing from the sampled frames.
+    if not NATURAL_PITCHES["E"] <= pitch < NATURAL_PITCHES["A"]:
+        return None
+    bass = segment["bass"]
+    return pitch if (pitch_class(bass[0], bass[1:]) - pitch) % 12 == 7 else None
+
+
 def quality_events(pcm, segment, following, counts, beats):
     """Return changes only, keeping the original triad at a confirmed resolution."""
     start = segment["start_time"]
+    fifth_root = fifth_inversion_root(segment)
+    if fifth_root is not None:
+        if root_below_fifth(pcm, start, segment["end_time"], fifth_root):
+            return {start: chord_name({"chord": segment["chord"]})}
+        return {}
     candidate = suspension_candidate(segment)
     if candidate:
         root, third = candidate
@@ -252,7 +273,8 @@ def quality_events(pcm, segment, following, counts, beats):
 def check_qualities(model, audio, stage, ffmpeg, deadline):
     segments = model["segments"]
     proposals = [i for i, s in enumerate(segments)
-                 if seventh_candidate(s) or third_candidate(s) or suspension_candidate(s)]
+                 if seventh_candidate(s) or third_candidate(s) or suspension_candidate(s)
+                 or fifth_inversion_root(s) is not None]
     if not proposals or monotonic() >= deadline:
         return {}
     # Adjacent segments with the same label are a single musical occurrence.

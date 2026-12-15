@@ -1,12 +1,15 @@
 # GuitarSet error investigation, 15 December 2026
 
-We compared the [30 saved predictions](guitarset.md) with the performed chord
+We compared the [30 predictions](guitarset.md) saved at `85b5f4f` with the performed chord
 layer and six string transcriptions from the same GuitarSet 1.1.0 archive.
 No recognition or scoring rules changed. Reproduce the per-take and pooled
 statistics from the checkout using the [external archive](guitarset.md#reproduce-on-the-analysis-workstation).
 
 ```sh
-python3 -B scripts/audit_guitarset.py "$HOME/chord-analysis/benchmarks/guitarset/annotation.zip"
+data="$HOME/chord-analysis/benchmarks/guitarset"
+git show 85b5f4f:docs/benchmarks/guitarset-gx10.json > "$data/before-inversions.json"
+python3 -B scripts/audit_guitarset.py "$data/annotation.zip" --predictions "$data/before-inversions.json"
+python3 -B scripts/audit_guitarset.py "$data/annotation.zip"
 ```
 
 The audit partitions time at sheet, prediction and note edges. Each instant

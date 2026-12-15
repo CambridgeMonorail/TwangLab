@@ -177,3 +177,47 @@ returns on the nearest existing beat within 150 ms of the estimated change.
 The beat grid remains unchanged. This recovers one resolution inside an
 otherwise merged segment. Short ornaments, unresolved suspensions and
 several changes within one segment are outside this check.
+
+## Fifth inversions
+
+The [GuitarSet audit](benchmarks/guitarset-audit.md) found repeated E/B
+predictions even with E2 sustained below B2. The adapter can now remove a
+slash fifth while preserving the model's chord quality, event time and beats.
+This uses the existing optional PCM pass and its deadline. It never adds a
+bass note or changes a third or seventh inversion.
+
+The check considers major and minor triads, major and minor sevenths and
+dominant sevenths lasting at least 1.5 seconds. It only considers roots E,
+F, F♯, G and G♯ in octave 2. For these roots the next lower fifth is below
+a standard guitar's E2. At A2 and above a quiet low string is easier to miss.
+An earlier broader test would have removed 9 of 177 annotated inversions,
+including two Am/E passages with sustained low E.
+
+For each sampled half-second frame, reject the correction if either lower
+fifth (5 or 17 semitones below the tested root) has power at least 0.02%
+of the frame energy. Require the root to exceed both adjacent semitones
+by a factor of nine in power. A root with at least 5% of the frame energy
+qualifies directly. A weaker root needs at least 0.1% and an octave with at
+least 0.5%. The octave alone never suffices. Require at least three qualifying
+frames covering at least 60% of the sample and spanning both halves.
+These are empirical thresholds. A filtered bass instrument, nonstandard tuning
+or a very short bass attack between frames can still mislead the check.
+
+### Replaying documented inversions
+
+With the [GuitarSet archives](benchmarks/guitarset.md) outside the checkout
+and FFmpeg available, run the following from the repository root.
+
+```sh
+python3 -B scripts/check_guitarset_inversions.py "$HOME/chord-analysis/benchmarks/guitarset"
+```
+
+This constructs model-like segments from the performed chord layer on the
+148 remaining accompaniment takes after excluding the benchmark and both
+known timing issues. Of 177 plain fifth inversions of supported qualities
+lasting at least 1.5 seconds, 51 passed the root filter and none were removed.
+The script fails if any are removed or no eligible segments are checked.
+This isolates the correction stage. It cannot measure the neural engine's
+inversion recall. The broader experiment informed the root filter, so this
+set now serves as a regression control. Test other instruments and full mixes
+before broadening the rule.
