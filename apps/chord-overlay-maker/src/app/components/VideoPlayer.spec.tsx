@@ -13,7 +13,7 @@ beforeEach(() => {
   };
 });
 
-it('applies only the latest early seek when a remounted recording has the same duration', () => {
+it.each([0, 1])('preserves the latest seek before loadedmetadata at readyState %i', readyState => {
   const onMediaChange = vi.fn();
   function Player() {
     const { seekTo, state, clock } = useChordMaker();
@@ -33,10 +33,11 @@ it('applies only the latest early seek when a remounted recording has the same d
     </ChordMakerProvider>
   );
   const video = view.getByTestId('video-player');
+  Object.defineProperty(video, 'readyState', { value: readyState });
+  Object.defineProperty(video, 'duration', { value: 10 });
   fireEvent.click(view.getByText('First'));
   fireEvent.click(view.getByText('Second'));
   expect(view.getByRole('status')).toHaveTextContent('pending');
-  Object.defineProperty(video, 'duration', { value: 10 });
   fireEvent.loadedMetadata(video);
   expect(video).toHaveProperty('currentTime', 2);
   expect(view.getByRole('status')).toHaveTextContent('2');

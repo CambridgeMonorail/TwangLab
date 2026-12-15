@@ -12,6 +12,7 @@ export type VideoPlayerProps = {
  */
 export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChange }) => {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
+  const metadataHandled = useRef(false);
   const attachMedia = useCallback((element: HTMLMediaElement | null) => {
     mediaRef.current = element;
     onMediaChange(element);
@@ -39,6 +40,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
     if (!video || !state.videoUrl) return;
 
     // Local files must be seekable before the first play gesture.
+    metadataHandled.current = false;
     video.src = state.videoUrl;
     video.load();
 
@@ -50,6 +52,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
     };
 
     const handleLoadedMetadata = () => {
+      metadataHandled.current = true;
       setDuration(video.duration);
       const time = Math.min(initialTime, video.duration);
       if (time !== video.currentTime) video.currentTime = time;
@@ -172,9 +175,9 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
       completeSeek(seekRequest);
     };
 
-    // A remounted player may still be loading even when the previous player
-    // reported the same duration. Keep only the latest request until ready.
-    if (media.readyState >= HTMLMediaElement.HAVE_METADATA) {
+    // readyState can advance before loadedmetadata restores the tab position.
+    // Apply the latest seek after that restoration so it always wins.
+    if (metadataHandled.current) {
       seek();
       return;
     }
