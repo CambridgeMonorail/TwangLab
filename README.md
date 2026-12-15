@@ -4,6 +4,14 @@
 
 TwangerWang displays timestamped chords over local recordings so you can practise along.
 
+**Launch**
+
+Choose a recording and optionally load a chord chart. Saved songs appear in the library below.
+
+![TwangerWang on first launch with the Setup tab selected, recording and chord chart uploads, and an empty song library](docs/screenshots/launch.png)
+
+**Playback**
+
 ![TwangerWang playing After Hours at 0:16 with Dm highlighted, E7 up next and the Navigator tab above the timeline](docs/screenshots/playback.png)
 
 Follow the current chord in gold while the recording plays. The fretboard shows where the next chord lands, and Navigator scrolls a practice phrase in time with the song. [See the chord editor](#automatic-chord-analysis).
