@@ -83,3 +83,42 @@ def doubled_major_third(pcm, start, pitch):
             return True
         previous = peaks
     return False
+
+
+def suspension_resolution(pcm, start, end, root, third, beats):
+    """Find one sustained second or fourth resolving to the original third."""
+    # Use separate frames so a re-articulated note cannot cancel across
+    # overlapping windows. Require at least 1.5 seconds on each side.
+    if not 2 * MIN_FRAMES * FRAME / RATE <= end - start <= 6:
+        return None
+    notes = {step: frequencies((root + step) % 12) for step in (0, 2, 3, 4, 5, 7)}
+    steps = []
+    for samples, energy in frames(pcm, start, end):
+        power = {step: max(tone_power(samples, f) for f in octave)
+                 for step, octave in notes.items()}
+        if energy < 1:
+            return None
+        if min(power[0], power[7]) < 0.05 * energy:
+            steps.append(None)
+            continue
+        best, rival = sorted((2, 3, 4, 5), key=power.get, reverse=True)[:2]
+        clear = power[best] >= max(0.05 * energy, 9 * power[rival])
+        steps.append(best if clear else None)
+
+    if not steps or steps[0] not in (2, 5) or third not in steps:
+        return None
+    split = steps.index(third)
+    # Permit one ambiguous frame exactly at the resolution. It can contain
+    # both notes or lose a shared tone to phase cancellation at re-attack.
+    prefix = split - int(steps[split - 1] is None)
+    if (min(prefix, len(steps) - split) < MIN_FRAMES
+            or any(step != steps[0] for step in steps[:prefix])
+            or any(step != third for step in steps[split:])):
+        return None
+
+    spacing = (end - start - FRAME / RATE) / (len(steps) - 1)
+    change = start + FRAME / (2 * RATE) + (prefix - 1 + split) * spacing / 2
+    beat = min(beats, key=lambda t: abs(t - change), default=None)
+    if beat is None or not start < beat < end or abs(beat - change) > 0.15:
+        return None
+    return ("sus2" if steps[0] == 2 else "sus4"), beat

@@ -14,11 +14,11 @@ from analyze_audio import analyze_recording, seventh_candidate
 from pitch_evidence import FRAME, RATE, sustained
 
 
-def frame(notes):
+def frame(notes, length=FRAME):
     """Each note is a MIDI number and a relative amplitude."""
     tones = [(math.tau * 440 * 2 ** ((note - 69) / 12) / RATE, gain) for note, gain in notes]
-    samples = [int(5000 * sum(g * math.sin(w * i) for w, g in tones)) for i in range(FRAME)]
-    return struct.pack(f"<{FRAME}h", *samples)
+    samples = [int(5000 * sum(g * math.sin(w * i) for w, g in tones)) for i in range(length)]
+    return struct.pack(f"<{length}h", *samples)
 
 
 class SeventhTest(unittest.TestCase):

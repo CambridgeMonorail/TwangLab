@@ -17,7 +17,7 @@ BLUES_SHA256 = "675ed833385ae556e9a1450279ea18f55a7d3b950f404afdae7b5a620a309120
 RATE = 16000
 INTERVALS = {
     "": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10),
-    "m7": (0, 3, 7, 10), "maj7": (0, 4, 7, 11), "sus4": (0, 5, 7),
+    "m7": (0, 3, 7, 10), "maj7": (0, 4, 7, 11), "sus2": (0, 2, 7), "sus4": (0, 5, 7),
 }
 
 # Seconds per chord, articulation, sounding chords in order.

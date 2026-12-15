@@ -13,7 +13,9 @@ from statistics import median
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from pitch_evidence import FRAME, MIN_FRAMES, RATE, doubled_major_third, sustained
+from pitch_evidence import (
+    FRAME, MIN_FRAMES, RATE, doubled_major_third, suspension_resolution, sustained,
+)
 
 QUALITIES = {
     "maj": "", "min": "m", "7": "7", "maj7": "maj7", "min7": "m7",
@@ -221,9 +223,36 @@ def confirmed_quality(pcm, segment, following, counts):
     return None
 
 
+def suspension_candidate(segment):
+    root, _, quality = segment["chord"].partition(":")
+    if quality not in ("maj", "min"):
+        return None
+    # The model can confuse sus2 and sus4. Let the audio choose between them.
+    if not any(label in (root + ":sus2", root + ":sus4") for label in alternatives(segment)):
+        return None
+    return root, 4 if quality == "maj" else 3
+
+
+def quality_events(pcm, segment, following, counts, beats):
+    """Return changes only, keeping the original triad at a confirmed resolution."""
+    start = segment["start_time"]
+    candidate = suspension_candidate(segment)
+    if candidate:
+        root, third = candidate
+        resolution = suspension_resolution(
+            pcm, start, segment["end_time"], pitch_class(root[0], root[1:]), third, beats,
+        )
+        if resolution:
+            quality, beat = resolution
+            return {start: chord_name({"chord": root + ":" + quality}), beat: chord_name(segment)}
+    label = confirmed_quality(pcm, segment, following, counts)
+    return {start: chord_name({**segment, "chord": label})} if label else {}
+
+
 def check_qualities(model, audio, stage, ffmpeg, deadline):
     segments = model["segments"]
-    proposals = [i for i, s in enumerate(segments) if seventh_candidate(s) or third_candidate(s)]
+    proposals = [i for i, s in enumerate(segments)
+                 if seventh_candidate(s) or third_candidate(s) or suspension_candidate(s)]
     if not proposals or monotonic() >= deadline:
         return {}
     # Adjacent segments with the same label are a single musical occurrence.
@@ -235,15 +264,14 @@ def check_qualities(model, audio, stage, ffmpeg, deadline):
          "-f", "s16le", str(path)], check=True, timeout=max(0.1, deadline - monotonic()),
     )
     updates = {}
+    beats = beat_times(model)
     with path.open("rb") as pcm:
         for i in proposals:
             if monotonic() >= deadline:
                 return {}
             segment = segments[i]
             following = segments[i + 1] if i + 1 < len(segments) else None
-            label = confirmed_quality(pcm, segment, following, counts)
-            if label:
-                updates[segment["start_time"]] = chord_name({**segment, "chord": label})
+            updates.update(quality_events(pcm, segment, following, counts, beats))
     return updates
 
 
@@ -274,9 +302,10 @@ def analyze_recording(audio, title, chordotomy, stage, deadline=None, ffmpeg="ff
         limit = min(limit, deadline)
     try:
         updates = check_qualities(model, audio, stage, ffmpeg, limit)
-        for event in chart["chords"]:
-            if event["time"] in updates:
-                event["name"] = updates[event["time"]]
+        if updates:
+            events = {event["time"]: event["name"] for event in chart["chords"]}
+            events.update(updates)
+            chart["chords"] = [{"name": events[t], "time": t} for t in sorted(events)]
     except (OSError, EOFError, subprocess.SubprocessError) as error:
         logging.warning("Keeping original qualities after note check failed: %s", error)
     return chart, beats
