@@ -81,3 +81,5 @@ by Qingyang Xi, Rachel M. Bittner, Johan Pauwels, Xuzhou Ye and Juan P. Bello,
 licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 The changes are selection, formatting, chord notation and time precision as described above.
 See also Xi et al., *GuitarSet: A Dataset for Guitar Transcription*, ISMIR 2018.
+
+See the [note-level investigation](guitarset-audit.md) for bass, chord quality and funk timing findings.
