@@ -385,7 +385,13 @@ TwangLab owes a lot to the musicians, researchers and open-source maintainers wh
 
 ## 📝 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Copyright © 2025 CambridgeMonorail.
+
+TwangLab is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). You’re welcome to build on TwangLab, sell copies and charge for services.
+
+If you distribute a modified version, keep the covered work under the AGPL and make the corresponding source available to recipients. If people interact with your modified version over a network, prominently offer them its corresponding source free of charge. See [section 13](https://www.gnu.org/licenses/agpl-3.0.html#section13).
+
+Copies previously distributed under the [MIT licence](docs/previous-mit-license.txt) retain those permissions. Third-party components retain their own licences.
 
 ## 🚀 Built With
 
