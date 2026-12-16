@@ -470,7 +470,7 @@ test('shows chart tones outside the pentatonic scale across fretboard views and 
     })),
   });
   await page.getByRole('tab', { name: 'Playback' }).click();
-  await expect(page.getByRole('heading', { name: 'TwangerWang', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'TwangLab', exact: true })).toHaveCount(0);
   const videoFrame = page.getByTestId('video-container');
   await expect.poll(() => videoFrame.evaluate(element => element.getBoundingClientRect().top + window.scrollY))
     .toBeLessThan(85);

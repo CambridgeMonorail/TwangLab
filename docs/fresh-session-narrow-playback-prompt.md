@@ -4,7 +4,7 @@ Paste the prompt below into a fresh Codex session in the chord-overlay-maker wor
 
 ---
 
-Improve chord-label readability on narrow TwangerWang playback. This is the next local-practice task in the roadmap. At about 390 CSS pixels, adjacent chord labels can collide on the A-minor blues turnaround. A player should be able to read the current chord at a glance while the recording is running.
+Improve chord-label readability on narrow TwangLab playback. This is the next local-practice task in the roadmap. At about 390 CSS pixels, adjacent chord labels can collide on the A-minor blues turnaround. A player should be able to read the current chord at a glance while the recording is running.
 
 Check Git status and preserve any existing changes. Fetch `origin/main` and create `codex/narrow-playback-overlay` from the latest `origin/main`. PR #3 was squash-merged at `9caf999`, so confirm the base includes that commit or a descendant. The Song library save feedback, Firefox regression fix and README project-status note are already on that base.
 

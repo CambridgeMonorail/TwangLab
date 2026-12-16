@@ -15,7 +15,6 @@ export type MainLayoutProps = {
 
 /**
  * MainLayout component serves as the primary container for the application UI.
- * This component provides the main structural layout for TwangerWang with new branding.
  */
 export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChange, canPlay, canEdit, presenting = false }) => {
   const isSetup = activeTab === 'setup';
@@ -48,7 +47,7 @@ export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChan
               {APP_NAME}
             </h1>
             <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto leading-tight font-sans">
-              <span dangerouslySetInnerHTML={{ __html: TAGLINE }} />
+              {TAGLINE}
             </p>
           </header>
         )}

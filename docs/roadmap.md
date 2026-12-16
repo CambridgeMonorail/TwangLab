@@ -1,4 +1,4 @@
-# Chord Overlay Maker roadmap
+# TwangLab roadmap
 
 Status as of 14 December 2026. [PROJECT_SPEC.md](../PROJECT_SPEC.md) defines the product scope. Use this roadmap to track execution. When closing an item, add the date and a commit, test result, or benchmark report to the progress log.
 
@@ -111,7 +111,7 @@ The unmerged `origin/codex/external-chord-detector` branch already changes the a
 ### Full-band benchmark
 
 - [x] Benchmarked **GELLER – Initial Reaction** on the GX10 CPU. The full 4:40 recording took 24.33 s in chordotomy and 2.15 s in ChordMini, with 84.0% chord-label agreement and 88.4% root agreement over reported overlap. [Results and charts](model-evaluation.md#geller--initial-reaction-full-band-benchmark)
-- [x] Imported the original video and the 191-event chordotomy chart in TwangerWang. The user reviewed 3:00–3:45 and reported the chart looked fine.
+- [x] Imported the original video and the 191-event chordotomy chart in TwangLab. The user reviewed 3:00–3:45 and reported the chart looked fine.
 - [x] Added direct MP4 analysis on the GX10. In the integrated browser, the original GELLER MP4 produced 194 chord events and opened against the 4:40 video. Verified the overlay was visible at the 3:00 seek and that the library save succeeded.
 - [ ] Mark exact changes against an independent reference before scoring detector accuracy or timing.
 
@@ -182,9 +182,9 @@ Revisit when we start distributing chord JSON to people who may only have the pu
 | 13 Dec 2026 | GELLER beat-aligned loop verified | GX10 reanalysis supplied the beat times. In the integrated browser, 3:00–3:45 snapped to 2:59.978–3:45.001. After reloading and reopening GELLER, both markers, looping, and 75% speed persisted. The video returned to 179.978 s with the overlay visible and the playhead at 180.0 s. |
 | 14 Dec 2026 | Dm backing-track MP3 playback verified | The 9:01 MP3 was analysed on the GX10. At 75%, seeking to 0:06 and 0:10 highlighted B♭ and F respectively. A nominal 0:01.300–0:17.400 loop snapped to 0:01.184–0:17.554 and returned to Dm. After a reload and reopening from Song library, both markers, the enabled loop, and 75% speed were restored, and playback wrapped again. |
 | 14 Dec 2026 | A-minor 12-bar blues reference logged | Verified the local MP4 is present in Downloads. Recorded the expected chord sequence from the user’s screenshot. |
-| 14 Dec 2026 | A-minor blues first-chorus chart and embed checked | GX10 beat timestamps place the first chorus at 0:04.807–0:33.599. Added an importable chart based on the supplied progression and verified that YouTube’s official embed preview plays. Timing calibration in TwangerWang is pending. |
+| 14 Dec 2026 | A-minor blues first-chorus chart and embed checked | GX10 beat timestamps place the first chorus at 0:04.807–0:33.599. Added an importable chart based on the supplied progression and verified that YouTube’s official embed preview plays. Timing calibration in TwangLab is pending. |
 | 14 Dec 2026 | Local chart correction prioritised | Use the A-minor blues turnaround to test the correction workflow. Defer YouTube playback until chart sharing becomes a priority. |
-| 14 Dec 2026 | Completed the TwangerWang interface review | All five views revisited in Codex with a loaded MP4 and chart. GX10 MP3 analysis, library reopen, beat snapping, 75% playback and draft retention verified. 43 app tests, two adapter tests, three Playwright smoke checks and the production build passed. [Design review](ui-review.md) |
+| 14 Dec 2026 | Completed the TwangLab interface review | All five views revisited in Codex with a loaded MP4 and chart. GX10 MP3 analysis, library reopen, beat snapping, 75% playback and draft retention verified. 43 app tests, two adapter tests, three Playwright smoke checks and the production build passed. [Design review](ui-review.md) |
 | 14 Dec 2026 | Reprioritised follow-up work | Restore the normal GX10 analysis path first, then verify the saved A-minor blues correction across playback and reanalysis. |
 | 14 Dec 2026 | Restored the normal GX10 analysis path | Mac port 8765 now forwards to GX10 port 8767. At localhost:4200, the A-minor blues MP4 analysed successfully, beat snapping worked, and the original video and generated chart reopened together from Song library after reload. [Verification](local-analysis.md#gx10-recovery-and-verification) |
 | 14 Dec 2026 | Verified the A-minor blues turnaround correction | The overlay followed E7 and Am7 at 75% speed. The corrected chart and practice settings survived reopening and GX10 reanalysis, and the raw Em7 prediction remained visible separately. [Benchmark results](#verified-a-minor-blues-turnaround-correction) |

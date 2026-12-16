@@ -1,6 +1,6 @@
 # Fresh-session prompt — expand the tutorial chord preview
 
-Implement the unchecked **Tutorial recording view** task in `docs/roadmap.md`. In TwangerWang’s 16:9 tutorial view, use the space to the right of the left-aligned playhead to show more upcoming chord symbols in playback order.
+Implement the unchecked **Tutorial recording view** task in `docs/roadmap.md`. In TwangLab’s 16:9 tutorial view, use the space to the right of the left-aligned playhead to show more upcoming chord symbols in playback order.
 
 ## Start here
 

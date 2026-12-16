@@ -1,6 +1,6 @@
 # Fresh-session prompt — Play-test the Connect exercise
 
-Work in the Chord Overlay Maker repository. The next task is to play-test the revised Navigator Connect exercise against a real recording and decide whether its rhythm needs one more small adjustment.
+Work in the TwangLab repository. The next task is to play-test the revised Navigator Connect exercise against a real recording and decide whether its rhythm needs one more small adjustment.
 
 Read [the incremental roadmap](navigator-incremental-roadmap.md), then inspect the working tree and recent changes. Connect now alternates a sparse early pickup with a later answer into the next chord. The change uses the existing beat snap and scrolling tab. All 80 Vitest tests passed when it was introduced. Listening against a recording is the remaining check.
 

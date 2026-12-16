@@ -1,6 +1,6 @@
 # Fresh-session prompt — verify a real tutorial recording
 
-Close the gap between the verified in-browser tutorial view and a file I can watch back. Produce one short local 16:9 recording with an external screen recorder, then check the recorded picture and song audio. Make a focused TwangerWang fix only if the recording exposes a blocker you can reproduce.
+Close the gap between the verified in-browser tutorial view and a file I can watch back. Produce one short local 16:9 recording with an external screen recorder, then check the recorded picture and song audio. Make a focused TwangLab fix only if the recording exposes a blocker you can reproduce.
 
 ## Start here
 

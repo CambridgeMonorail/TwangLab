@@ -28,6 +28,7 @@ const pendingWrites = new Map<string, Promise<SavedSong>>();
 
 function openLibrary(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    // Keep the original database name so existing songs and edits survive the rebrand.
     const request = indexedDB.open('twangerwang-library', 1);
     let blocked = false;
     request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'id' });

@@ -3,7 +3,7 @@
 ## ✅ Completed Implementation
 
 ### Overview
-Successfully implemented and refined the automatic chord detection feature in the Chord Overlay Maker app with a focus on clear UI/UX, proper file input handling, and optimal user workflow.
+Successfully implemented and refined the automatic chord detection feature in the TwangLab app with a focus on clear UI/UX, proper file input handling, and optimal user workflow.
 
 ### Key Accomplishments
 

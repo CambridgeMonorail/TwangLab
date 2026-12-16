@@ -1,8 +1,8 @@
-# 🔊 Frequency Analysis in Chord Overlay Maker
+# 🔊 Frequency Analysis in TwangLab
 
 ## Overview
 
-The Chord Overlay Maker project implements frequency analysis as a critical stage in the chord detection pipeline. This document explains our current approach, implementation details, and the role of FFT (Fast Fourier Transform) in the system.
+The TwangLab project implements frequency analysis as a critical stage in the chord detection pipeline. This document explains our current approach, implementation details, and the role of FFT (Fast Fourier Transform) in the system.
 
 ## 📁 Location in Project
 

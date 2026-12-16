@@ -1,4 +1,4 @@
-# TwangerWang interface review
+# TwangLab interface review
 
 14 December 2026
 
@@ -36,7 +36,7 @@ Questions skipped: the brief sets the implementation priorities and asks for one
 - **Playback and Chords.** Recording details sit above the player and the seek slider has a larger target and a spoken time value. Chords opens Playback at the requested timestamp. The local A-minor blues MP4 landed at 31.208 s from the E7 card, rendered the canvas, and advanced at 75%. At 1280 and 390 px, all five views had a matching labelled panel and no horizontal document overflow, both with the imported MP4 and the reopened MP3. No nested interactive controls remained in the Editor.
 - **Editor and export.** Imported the A-minor blues chart, changed the second chord, switched to Playback and returned to the retained draft. Saved the edit and verified the new value in the JSON preview. Escape closed the dialog and focus returned to Export JSON. Downloaded and reimported the corrected JSON and confirmed the second chord was still Am. Saving an invalid draft now gives the first validation error.
 - **GX10 and library.** In Codex, the Dm backing-track MP3 showed upload and analysis progress, opened in Editor and appeared in Song library. Playback restored beat-aligned markers at 0:04.458 and 0:08.824, 75% speed and an enabled loop after reopening. At 75%, the sampled audio clock advanced to 8.796 s, wrapped to 4.758 s and advanced again. The documented default GX10 listener returned an empty HTTP reply. Verification used a temporary local tunnel to the working GX10 listener on port 8767 and a separate app origin.
-- **Automated checks.** All 43 Vitest application tests and two Python adapter tests passed. The Playwright setup smoke test passed on Chromium, Firefox and WebKit against the production preview. Its scaffold assertion now checks the TwangerWang heading and selected Setup panel. The Vite production build passed with the existing bundle-size and Browserslist warnings. The Impeccable source detector again returned zero findings.
+- **Automated checks.** All 43 Vitest application tests and two Python adapter tests passed. The Playwright setup smoke test passed on Chromium, Firefox and WebKit against the production preview. Its scaffold assertion now checks the TwangLab heading and selected Setup panel. The Vite production build passed with the existing bundle-size and Browserslist warnings. The Impeccable source detector again returned zero findings.
 
 ## Landscape playback verification
 

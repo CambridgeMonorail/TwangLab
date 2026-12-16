@@ -1,10 +1,10 @@
-# Codex prompt for the TwangerWang design review
+# Codex prompt for the TwangLab design review
 
 Paste the text below into a fresh Codex session opened in the chord-overlay-maker workspace.
 
 ---
 
-Pause feature development and improve the TwangerWang interface using [Impeccable](https://impeccable.style/docs/). Read AGENTS.md, README.md and docs/roadmap.md. Review the current working tree and preserve work already in progress.
+Pause feature development and improve the TwangLab interface using [Impeccable](https://impeccable.style/docs/). Read AGENTS.md, README.md and docs/roadmap.md. Review the current working tree and preserve work already in progress.
 
 Check whether Codex can load `$impeccable`. If it is missing, use the official Impeccable setup instructions to install the skill for Codex, preferably scoped to this project. Verify that the skill is available before reviewing pages. Use its `critique` and `audit` workflows in that order. They come with the same skill.
 

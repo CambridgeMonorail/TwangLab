@@ -16,15 +16,15 @@ describe('App', () => {
     expect(baseElement).toBeTruthy();
   });
 
-  it('should have a greeting as the title', async () => {
+  it('shows the TwangLab name and practice tagline', async () => {
     const { getByText } = await act(async () => render(
       <BrowserRouter>
         <App />
       </BrowserRouter>
     ));
-    expect(getByText('TwangerWang')).toBeTruthy();
+    expect(getByText('TwangLab')).toBeTruthy();
     expect(
-      getByText('Strum. Sing. Boom! Twang it, Wang it… That\'s TwangerWang!')
+      getByText('Follow the chords. Explore the fretboard. Play your own lines.')
     ).toBeTruthy();
   });
 
