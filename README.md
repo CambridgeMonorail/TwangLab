@@ -1,3 +1,8 @@
+> [!WARNING]
+> **TwangLab is an early prototype under active development.** Expect bugs, breaking changes and rough edges during setup.
+>
+> You can play recordings and import JSON chord charts locally. Automatic chord analysis is currently tested on a Mac connected to a GX10 workstation over SSH. Other setups may need extra work. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
+
 # TwangLab
 
 **Open-source guitar practice and play-along video tools, featuring automatic chord analysis, interactive fretboard navigation and guided improvisation.**
@@ -17,10 +22,6 @@ Choose a recording and optionally load a chord chart. Saved songs appear in the 
 ![TwangLab playing After Hours at 0:16 with Dm highlighted, E7 up next and the Navigator tab above the timeline](docs/screenshots/playback.png)
 
 Follow the current chord in gold while the recording plays. The fretboard shows where the next chord lands, and Navigator scrolls a practice phrase in time with the song. [See the chord editor](#automatic-chord-analysis).
-
-> **Early work in progress.** TwangLab is changing quickly. For now, expect the full workflow to be difficult to run unless your setup closely matches mine, with a Mac running the web app and a GX10 workstation running chord analysis through an SSH tunnel. Local playback and JSON chart import can run without the GX10.
->
-> The current priority is getting analysis, editing, and practice features working well on that setup. Broader hardware support and simpler installation are planned after the core workflow matures. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-blue)
 ![React](https://img.shields.io/badge/React-19.0.0-blue)
@@ -372,6 +373,15 @@ The project uses Huckleberry Task Manager for development tracking:
 3. Commit your changes: `git commit -m 'Add feature'`
 4. Push to the branch: `git push origin feature-name`
 5. Open a pull request
+
+## Acknowledgements
+
+TwangLab owes a lot to the musicians, researchers and open-source maintainers who share their recordings, annotations, models and code. Thank you for making it possible to go from a recording to a chord chart you can play along with.
+
+- **Chords and beats.** [Chordotomy](https://github.com/zeikar/chordotomy) brings together [lv-chordia](https://pypi.org/project/lv-chordia/) for chord recognition and [Beat This!](https://github.com/CPJKU/beat_this) for beat tracking. Both models run on [PyTorch](https://pytorch.org/).
+- **Listening for individual notes.** [FFmpeg](https://ffmpeg.org/) decodes the audio. TwangLab’s [pitch checks](scripts/pitch_evidence.py) then look for sustained notes that help distinguish similar chords. For example, an E or an F can help tell C major from Csus4.
+- **From notes to fingers.** [Tonal](https://github.com/tonaljs/tonal) identifies the notes in a chord, [chord-fingering](https://github.com/hyvyys/chord-fingering) finds ways to play it on guitar and [SVGuitar](https://github.com/omnibrain/svguitar) draws the diagrams.
+- **Checking our work.** Thanks to the guitarists and researchers behind [GuitarSet](https://guitarset.weebly.com/). Their recordings and annotations let us [compare TwangLab’s predictions](docs/benchmarks/guitarset.md) with the chords and individual notes played on real guitars.
 
 ## 📝 License
 
