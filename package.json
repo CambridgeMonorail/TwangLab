@@ -1,7 +1,7 @@
 {
   "name": "@chord-overlay-maker/source",
   "version": "0.0.0",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "packageManager": "pnpm@9.0.0",
   "scripts": {
     "serve": "vite --config apps/chord-overlay-maker/vite.config.ts",
