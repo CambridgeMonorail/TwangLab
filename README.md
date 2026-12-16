@@ -24,7 +24,7 @@ Follow the current chord in gold while the recording plays. The fretboard shows 
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-blue)
 ![React](https://img.shields.io/badge/React-19.0.0-blue)
-![Nx](https://img.shields.io/badge/Nx-21.2.1-purple)
+![Nx](https://img.shields.io/badge/Nx-22.7.12-purple)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.3-teal)
 ![pnpm](https://img.shields.io/badge/pnpm-9.0.0-orange)
 
@@ -54,6 +54,8 @@ Follow the current chord in gold while the recording plays. The fretboard shows 
    ```
 
 2. **Install dependencies**
+
+   Use pnpm for this workspace. Commit dependency updates to `pnpm-lock.yaml`, the lockfile used by CI.
 
    ```bash
    pnpm install --frozen-lockfile
@@ -291,6 +293,15 @@ pnpm test:e2e
 # Generate dependency graph
 pnpm graph
 ```
+
+Playwright is pinned to 1.61.1 for the development Mac. With 1.66.0, the
+WebKit build available on macOS 14 rejects `PushAPIEnabled` before a page
+opens. Verify all three browsers when upgrading.
+
+Run `pnpm audit --prod` for production dependencies and `pnpm audit` for
+the whole workspace. When updating Nx, recheck the version-specific
+overrides in `package.json`. Remove them once Nx resolves patched versions
+on its own.
 
 For an optional playback check, stop any existing preview on port 4300. Set
 `CHORD_TEST_MEDIA` and `CHORD_TEST_CHART` to absolute paths for a recording

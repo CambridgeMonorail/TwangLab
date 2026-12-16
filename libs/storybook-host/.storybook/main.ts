@@ -11,11 +11,7 @@ const config: StorybookConfig = {
     '../../utils/src/**/*.stories.@(js|jsx|ts|tsx|mdx)',
     '../../../apps/**/src/**/*.stories.@(js|jsx|ts|tsx|mdx)',
   ],
-  addons: [
-    '@storybook/addon-controls',
-    '@storybook/addon-actions',
-    '@storybook/addon-docs',
-  ],
+  addons: ['@storybook/addon-docs'],
   framework: {
     name: '@storybook/react-vite',
     options: {},
