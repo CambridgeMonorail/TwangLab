@@ -1,3 +1,8 @@
+> [!WARNING]
+> **TwangLab is an early prototype under active development.** Expect bugs, breaking changes and rough edges during setup.
+>
+> You can play recordings and import JSON chord charts locally. Automatic chord analysis is currently tested on a Mac connected to a GX10 workstation over SSH. Other setups may need extra work. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
+
 # TwangLab
 
 **Open-source guitar practice and play-along video tools, featuring automatic chord analysis, interactive fretboard navigation and guided improvisation.**
@@ -17,10 +22,6 @@ Choose a recording and optionally load a chord chart. Saved songs appear in the 
 ![TwangLab playing After Hours at 0:16 with Dm highlighted, E7 up next and the Navigator tab above the timeline](docs/screenshots/playback.png)
 
 Follow the current chord in gold while the recording plays. The fretboard shows where the next chord lands, and Navigator scrolls a practice phrase in time with the song. [See the chord editor](#automatic-chord-analysis).
-
-> **Early work in progress.** TwangLab is changing quickly. For now, expect the full workflow to be difficult to run unless your setup closely matches mine, with a Mac running the web app and a GX10 workstation running chord analysis through an SSH tunnel. Local playback and JSON chart import can run without the GX10.
->
-> The current priority is getting analysis, editing, and practice features working well on that setup. Broader hardware support and simpler installation are planned after the core workflow matures. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-blue)
 ![React](https://img.shields.io/badge/React-19.0.0-blue)
