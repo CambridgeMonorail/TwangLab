@@ -13,7 +13,7 @@ Play along with music you already own and love. Load a favourite recording, loop
 
 **Launch**
 
-Choose a recording and optionally load a chord chart. Saved songs appear in the library below.
+Choose a recording and optionally load a chord chart. Reopen saved songs from **Song library** in Setup.
 
 ![TwangLab on first launch with the Setup tab selected, recording and chord chart uploads, and an empty song library](docs/screenshots/launch.png)
 
@@ -21,8 +21,9 @@ Choose a recording and optionally load a chord chart. Saved songs appear in the 
 
 ![TwangLab playing After Hours at 0:16 with Dm highlighted, E7 up next and the Navigator tab above the timeline](docs/screenshots/playback.png)
 
-Follow the current chord in gold while the recording plays. The fretboard shows where the next chord lands, and Navigator scrolls a practice phrase in time with the song. [See the chord editor](#automatic-chord-analysis).
+Follow the current chord in gold while the recording plays. Turn on the practice fretboard to see where the next chord lands. Enable Navigator to scroll a practice phrase in time with the song. [See the chord editor](#automatic-chord-analysis).
 
+<!-- Badge versions follow the root importer in pnpm-lock.yaml and packageManager in package.json. -->
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-blue)
 ![React](https://img.shields.io/badge/React-19.0.0-blue)
 ![Nx](https://img.shields.io/badge/Nx-22.7.12-purple)
@@ -35,15 +36,14 @@ Follow the current chord in gold while the recording plays. The fretboard shows 
 - **Explore the fretboard** with major and minor pentatonic scales, CAGED shapes and triad inversions.
 - **Practise with Navigator** in one position or across the neck. In **Connect chords**, turn on the guide tone to hear the phrase before you try it.
 - **Work on a tricky change** with [A/B loops](#practise-a-passage-with-ab-looping), beat snapping and slower playback.
-- **Build a song library** with imported JSON charts or [automatic chord analysis](#automatic-chord-analysis). Edit chord names and timings, save corrections and export your chart.
+- **Build a song library** by saving edits to [imported JSON charts](#import-a-chord-chart) or running [automatic chord analysis](#automatic-chord-analysis).
+- **[Record a play-along](#record-a-play-along)** with a 16:9 view designed for screen capture.
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- Node.js 24 LTS (use `nvm use` to select the version in `.nvmrc`)
-- pnpm 9.0.0
-- Python 3.12 for the analysis tests in CI
+Use Node.js 24 ([.nvmrc](.nvmrc)) and pnpm 9.0.0 ([package.json](package.json)). For local playback and JSON import, you only need the web app and a browser that supports your recording’s codecs. The Python tests and [automatic analysis](#automatic-chord-analysis) use Python 3.12.
 
 ### Installation
 
@@ -56,7 +56,7 @@ Follow the current chord in gold while the recording plays. The fretboard shows 
 
 2. **Install dependencies**
 
-   Use pnpm for this workspace. Commit dependency updates to `pnpm-lock.yaml`, the lockfile used by CI.
+   If you use nvm, run `nvm use` in the checkout first.
 
    ```bash
    pnpm install --frozen-lockfile
@@ -68,12 +68,15 @@ Follow the current chord in gold while the recording plays. The fretboard shows 
    pnpm serve
    ```
 
-4. **Open your browser**
-   Navigate to `http://localhost:4200`
+4. **Play your first recording**
+
+   Open the URL printed by Vite (normally [localhost:4200](http://localhost:4200)). In **Setup**, choose a local recording under **Song File**. If you have a [JSON chart](#import-a-chord-chart), select it under **Chord Data**. Choose **Open playback** and press play.
+
+   Saved songs live in this browser’s storage for this app address. Switching ports or browsers opens a different library. Keep the original recording and export a copy of any chart you want to keep.
 
 ## Automatic chord analysis
 
-TwangLab can analyse local MP4, MP3, WAV, FLAC and OGG files on the GX10. For an MP4, the workstation uses FFmpeg to extract the first audio track and the app plays the original video with the generated chart. Start the workstation service and SSH tunnel using the [local analysis guide](docs/local-analysis.md), then start the app with `pnpm serve`.
+Selecting **Analyse chords** sends the recording to the configured analysis service. The service accepts MP4, MP3, WAV, FLAC and OGG files up to 128 MiB. For an MP4, the workstation uses FFmpeg to extract the first audio track and the app plays the original video with the generated chart. Start the workstation service and SSH tunnel using the [local analysis guide](docs/local-analysis.md), then start the app with `pnpm serve`.
 
 1. In **Setup**, select your recording under **Song File**.
 2. Select **Analyse chords** and wait for the workstation. The app opens the **Editor** with the resulting chart.
@@ -85,15 +88,13 @@ Open an analysed song again from **Song library** in Setup. The library keeps th
 
 Analysis can fill in Chordotomy’s estimated key and a BPM calculated from the beat timestamps. A saved key or BPM takes precedence when reanalysing.
 
-The workstation connection is configurable through `CHORD_ANALYSIS_TARGET` on the local web server. You can also play a recording or import chord JSON directly from Setup.
-
-The current development priority is making generated charts easier to correct and verify against local recordings. You can export charts as JSON today. YouTube playback and timing offsets are planned for when we start sharing charts with people who use the public video. [Development roadmap](docs/roadmap.md)
+The Vite development and preview servers forward `/api/chord-analysis` to `http://127.0.0.1:8765` by default. To use another endpoint, set `CHORD_ANALYSIS_TARGET` before starting Vite. A separately hosted build needs a same-origin proxy for that path.
 
 ## Practise a passage with A/B looping
 
-1. Open a song and switch to **Playback**. For a local MP3, select it under **Song File**, then choose **Analyse chords** to generate a chart and beat markers. The audio player shows the chord overlay and uses the same seek, speed, and loop controls as video.
+1. Open a recording in **Playback**. You can loop audio or video without a chart. For beat snapping, [analyse the recording](#automatic-chord-analysis) first.
 2. Seek to the start of the passage and select **Set A**. Seek to the end and select **Set B**.
-3. Select **Snap to beats** to move A and B to the nearest usable pair of detected beats. If the song has no beat markers, reopen it from the library and use **Analyse again** in Setup.
+3. Select **Snap to beats** to move A and B to the nearest usable pair of detected beats. If the song has no beat markers, return to **Setup** and choose **Analyse chords** or **Analyse again**.
 4. Turn on **Loop**, then play. Playback returns to A when it reaches B.
 
 Use **Speed** to practise at 50%, 75% or 90%, or return to 100%. The player uses the browser’s pitch correction, and the chord overlay follows the recording’s playback clock at every speed.
@@ -110,7 +111,7 @@ Navigator follows the recording when you seek or change playback speed. Use A/B 
 
 Use **Navigator position** to keep the exercise in one five-fret region: **Open** (0–4), **Low** (1–5), **Middle** (5–9), or **Upper** (12–16). **Follow fretboard** uses the current fretboard range or CAGED shape.
 
-Choose **Whole neck** for an exercise that moves through overlapping five-fret positions about every 30 seconds, then descends back to open position. Watch for **Next position** before each shift.
+Choose **Whole neck** to move through overlapping five-fret positions about every 30 seconds, then descend back to open position. Watch for **Next position** before each shift. Recordings shorter than 90 seconds stay in open position.
 
 **Connect chords** can aim for an upcoming chord’s third, including thirds outside the selected scale. When a pentatonic note is a semitone away and in reach, it can lead into that target. With **Whole neck**, Navigator can also echo a short phrase in the new position with the same rhythm and a different chord-tone ending.
 
@@ -119,6 +120,10 @@ In **Connect chords**, clear **Mute guide tone** to hear the generated notes as 
 In **Triads**, choose three adjacent strings and enable **Show pentatonic notes**. Try moving from a boxed chord tone through a scale note to the next chord. **Connect chords** uses that string group and can suggest targets beyond the displayed inversion. **CAGED** also lets you show pentatonic notes around the selected shape. Open **Help** for a two-string C to G example.
 
 For a different rhythm, enable **Offbeat pickups**. The connecting notes aim for the spaces between beats. Without a nearby pair of beats, Navigator uses a four-beat subdivision of the chord. The chord targets stay on the changes.
+
+### Play by ear
+
+Loop two chords. Start with **Follow roots** and listen for the change. Switch to **Follow triads** and try landing on the third. Then choose **Connect chords** and unmute the guide tone to hear how pentatonic notes can lead into the next chord. Once the change feels familiar, mute the guide and play your own phrase.
 
 ### Take turns over the same chords
 
@@ -130,135 +135,71 @@ For fewer hints, **Answer with targets** keeps the gold notes and **Answer by ea
 
 When a chart has no saved key, the fretboard can suggest a scale from a clear chord progression. You can choose a different scale in Playback or use **Use suggested key** in the Editor and save it with the chart.
 
-## 📁 Project Structure
+## Import a chord chart
 
-```text
-TwangLab/
-├── apps/
-│   ├── chord-overlay-maker/          # Main React application
-│   │   ├── src/
-│   │   │   ├── app/
-│   │   │   │   ├── components/       # React components
-│   │   │   │   │   ├── ChordOverlay.tsx
-│   │   │   │   │   ├── SetupView.tsx
-│   │   │   │   │   ├── PracticeFretboard.tsx
-│   │   │   │   │   ├── PracticeNavigator.tsx
-│   │   │   │   │   ├── MainLayout.tsx
-│   │   │   │   │   ├── PlaybackControls.tsx
-│   │   │   │   │   ├── VideoContainer.tsx
-│   │   │   │   │   └── VideoPlayer.tsx
-│   │   │   │   ├── context/          # React Context
-│   │   │   │   │   └── ChordMakerContext.tsx
-│   │   │   │   ├── state/            # State management
-│   │   │   │   │   └── initialState.ts
-│   │   │   │   ├── types/            # TypeScript definitions
-│   │   │   │   │   ├── data.ts
-│   │   │   │   │   ├── index.ts
-│   │   │   │   │   └── state.ts
-│   │   │   │   └── utils/            # Utility functions
-│   │   │   │       └── time.ts
-│   │   │   └── main.tsx
-│   │   ├── index.html
-│   │   └── vite.config.ts
-│   └── chord-overlay-maker-e2e/      # End-to-end tests
-├── docs/
-│   └── Requirements.md               # Project requirements
-├── tasks/                           # Task management
-│   ├── TASK-001.md to TASK-007.md   # Individual task files
-│   └── tasks.json                   # Task metadata
-├── package.json
-├── pnpm-workspace.yaml
-├── nx.json
-└── README.md
+In **Setup**, choose the recording first, then select a `.json` file under **Chord Data**. Each chord needs a non-blank `name` and a unique `time` in seconds from the start of the recording. Times must be finite and non-negative. TwangLab sorts the entries by time.
+
+A chart can be a simple array with at least one chord.
+
+```json
+[
+  {"name": "C", "time": 0.5},
+  {"name": "Am", "time": 4.2},
+  {"name": "F", "time": 8.0},
+  {"name": "G", "time": 12.5}
+]
 ```
 
-## 🎵 How to Use
+To include song details, put the array under `chords` and add `metadata`.
 
-### 1. Upload Files
-
-- In **Setup**, choose an MP4, MP3, WAV, FLAC or OGG recording under **Song File**.
-- Under **Chord Data**, select a JSON chart with chord times and optional song metadata, or choose **Analyse chords** if your workstation is connected.
-
-  #### JSON Format
-  
-  The application accepts JSON files with chord timing data. You can use either a simple format or include song metadata:
-
-  **Simple Format:**
-
-  ```json
-  [
+```json
+{
+  "metadata": {
+    "songName": "My Song",
+    "bandName": "The Artist",
+    "key": "C major",
+    "bpm": 120,
+    "genre": "Acoustic blues"
+  },
+  "chords": [
     {"name": "C", "time": 0.5},
     {"name": "Am", "time": 4.2},
     {"name": "F", "time": 8.0},
     {"name": "G", "time": 12.5}
   ]
-  ```
+}
+```
 
-  **Enhanced Format with Metadata:**
+All metadata fields are optional. The importer also accepts these fields alongside `chords` when there is no `metadata` object.
 
-  ```json
-  {
-    "metadata": {
-      "songName": "My Song",
-      "bandName": "The Artist",
-      "key": "C major",
-      "bpm": 120
-    },
-    "chords": [
-      {"name": "C", "time": 0.5},
-      {"name": "Am", "time": 4.2},
-      {"name": "F", "time": 8.0},
-      {"name": "G", "time": 12.5}
-    ]
-  }
-  ```
+| Field | Accepted values |
+| --- | --- |
+| `songName`, `bandName` | Text up to 100 characters each |
+| `genre` | Free text up to 50 characters |
+| `key` | A note A–G, optionally followed by `#` or `b` and a suffix such as `m`, `major` or `minor`. Examples include `F#`, `Bbm` and `C major`. The importer ignores case when validating and keeps the trimmed spelling. |
+| `bpm` | A number from 60 to 200 inclusive |
 
-  **Metadata Fields (all optional):**
-  - `songName`: Name of the song (max 100 characters)
-  - `bandName`: Artist or band name (max 100 characters)
-  - `key`: Musical key - must be one of the supported values (see below)
-  - `bpm`: Beats per minute (60-200)
-  - `genre`: Music genre - must be one of the supported values (see below)
+If a field exceeds its limit or two chords share a timestamp, Setup reports an error. The [import validator](apps/chord-overlay-maker/src/app/utils/validation.ts) defines these rules. The [older JSON schema](docs/chord-data-schema.json) is stricter about keys and genres and does not describe every accepted format.
 
-  #### Supported Keys
+### Review and save a chart
 
-  The application supports the following musical keys (case-sensitive):
+In **Chords**, select a chord’s seek button to jump to its first appearance. In **Editor**, use **Seek** on a timeline card to check a particular change. You can switch to Playback and return to Editor without losing the current song’s draft.
 
-  **Major Keys:**
-  - `C`, `C#`, `Db`, `D`, `D#`, `Eb`, `E`, `F`, `F#`, `Gb`, `G`, `G#`, `Ab`, `A`, `A#`, `Bb`, `B`
+Importing a JSON file alone does not save it to the library. After editing a chord or song detail, select **Save Changes** and wait for confirmation. If saving fails, use **Retry Save** or **Export JSON**. The exported file contains the chart and song details. Keep the recording separately.
 
-  **Minor Keys:**
-  - `Am`, `A#m`, `Bbm`, `Bm`, `Cm`, `C#m`, `Dm`, `D#m`, `Ebm`, `Em`, `Fm`, `F#m`, `Gm`, `G#m`
+## Record a play-along
 
-  You can also use display names like `"C major"` or `"A minor"` in your JSON - the application will automatically convert them to the short form.
+With a recording and chart loaded, go to **Playback**, choose whether to **Show song title**, then select **Open tutorial recording view**. Use your own screen recorder to capture the 16:9 view. Press Space to play or pause, the left or right arrow to seek one second, and Esc to return to Playback.
 
-  #### Supported Genres
+## 📁 Project Structure
 
-  The application supports the following music genres (case-sensitive):
-  
-  `Rock`, `Pop`, `Blues`, `Jazz`, `Country`, `Folk`, `Classical`, `Alternative`, `Indie`, `Funk`, `Soul`, `R&B`, `Electronic`, `Hip-Hop`, `Reggae`, `Metal`, `Punk`, `Gospel`, `Bluegrass`, `Other`
-
-  #### Validation
-
-  When you upload a JSON file with metadata:
-  - **Invalid keys or genres** will show red validation errors in the UI
-  - **Display names** (like "C major") will be automatically converted to short form (like "C")
-  - **Invalid BPM values** outside the 60-200 range will show validation errors
-  - **Text fields** exceeding 100 characters will be truncated
-
-  #### JSON Schema
-
-  For developers and advanced users, a complete JSON Schema is available at [`docs/chord-data-schema.json`](docs/chord-data-schema.json). This schema can be used with JSON validators or IDEs that support JSON Schema for automatic validation and autocomplete when creating chord data files.
-
-In **Chords**, use **Seek to** on a chord card to open Playback at its first occurrence. In **Editor**, use each timeline card’s **Seek** button to listen at that timestamp. You can switch to Playback and return to Editor with your draft intact for the current song. Use **Save Changes** to apply a valid correction immediately. The Editor confirms when the correction is saved to Song library. If the save fails, the correction stays available for this session and you can retry or keep a copy with **Export JSON**.
-
-### 2. Playback Controls
-
-Use **Playback** to play, pause, seek and adjust the volume. To work on a short passage, [set a loop and slow it down](#practise-a-passage-with-ab-looping).
-
-### 3. Play by ear with Navigator
-
-Try a loop with two chords. Start with **Follow roots** and listen for the change. Switch to **Follow triads** and try landing on the third instead. Then choose **Connect chords** and clear **Mute guide tone** to hear how pentatonic notes can lead into the next chord. Once the change feels familiar, mute the guide tone and play your own phrase.
+| Location | What you’ll find |
+| --- | --- |
+| [Web app](apps/chord-overlay-maker/src/app) | Setup, playback, the editor, fretboard and Navigator |
+| [Browser tests](apps/chord-overlay-maker-e2e/src) | Playwright scenarios |
+| [UI](libs/ui) and [utilities](libs/utils) | Shared components, chord fingerings and diagram rendering |
+| [Analysis scripts](scripts) | Workstation service, pitch checks and offline scoring |
+| [Benchmarks](docs/benchmarks/README.md) | Reference charts, scoring rules and results |
 
 ## 🛠️ Development
 
@@ -271,11 +212,15 @@ pnpm serve
 # Build for production
 pnpm build
 
-# Run tests
+# Run the web app and utility tests
 pnpm test
 
-# Lint code
+# Run the Python analysis tests
+pnpm test:analysis
+
+# Lint source folders, then run the broader Nx lint targets
 pnpm lint
+pnpm lint:all
 
 # Type check
 pnpm typecheck
@@ -310,69 +255,26 @@ and its JSON chart, then run `pnpm test:e2e recording.spec.ts --project=chromium
 Use a browser with the right codec for the recording. Keep recordings outside
 the checkout. The test opens localhost and disables traces and video capture.
 
-### Code Quality
+### Continuous integration
 
-The project maintains high code quality with:
+[GitHub Actions](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. It installs dependencies from the frozen pnpm lockfile, runs TypeScript and Python checks, then asks Nx to lint, test, build and run browser tests for affected projects. `pnpm validate` runs a local build and checks but excludes Playwright and limits linting to source folders.
 
-- **ESLint**: Code linting with strict rules
-- **TypeScript**: Strict type checking
-- **Prettier**: Code formatting
-- **Testing**: Unit tests with Vitest and @testing-library/react
-- **E2E Testing**: End-to-end tests with Playwright
+### Playback and rendering
 
-### Architecture
+[React context](apps/chord-overlay-maker/src/app/context/ChordMakerContext.tsx) holds the active recording, chart and editor state. The [playback clock](apps/chord-overlay-maker/src/app/context/playbackClock.ts) lets components follow playback without updating the entire context on every frame.
 
-- **Nx Monorepo**: Scalable monorepo structure
-- **React 19**: Modern React with functional components and hooks
-- **TypeScript**: Strict typing for better development experience
-- **Context API**: Global state management
-- **Tailwind CSS**: Utility-first CSS framework
-- **HTML5 Canvas**: High-performance chord overlay rendering
-- **HTML5 media** for local audio and video playback
+The [chord overlay](apps/chord-overlay-maker/src/app/components/ChordOverlay.tsx) draws on a canvas using the media element’s current time. Its [render loop](apps/chord-overlay-maker/src/app/utils/mediaFrames.ts) runs during playback and redraws on pause and seek, so you can inspect a change while paused.
 
-## 🏗️ Technical Implementation
+## Roadmap
 
-### State Management
-
-Global application state managed through React Context:
-
-- Recording URL and metadata
-- Chord data array
-- Playback state (playing, current time, duration)
-- Volume control
-- Video dimensions for overlay positioning
-
-### Canvas Rendering
-
-Chord overlays are rendered using HTML5 Canvas with:
-
-- Optimized rendering loop using `requestAnimationFrame`
-- Dynamic text sizing based on video dimensions
-- Smooth animations with fade effects
-- Chord timing based on the playback clock
-
-### Performance Optimizations
-
-- Canvas rendering only when video is playing
-- Memory leak prevention with proper cleanup
-- Efficient state updates with minimal re-renders
-- Optimized file parsing and data structures
-
-## 📋 Task Management
-
-The project uses Huckleberry Task Manager for development tracking:
-
-- 7 completed tasks covering all major features
-- Comprehensive task breakdown from setup to final implementation
-- Documentation of requirements and acceptance criteria
+TwangLab is under active development. See the [project roadmap](docs/roadmap.md) for current priorities and planned features, and the [project specification](PROJECT_SPEC.md) for the broader product vision.
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature-name`
-3. Commit your changes: `git commit -m 'Add feature'`
-4. Push to the branch: `git push origin feature-name`
-5. Open a pull request
+1. Fork the repository and create a feature branch from `main`.
+2. Make your changes and run `pnpm validate`. For playback or interface changes, also run the [browser tests](#available-scripts).
+3. Keep recordings, media fixtures and generated audio or video outside the repository. For benchmark changes, include reproducible notes, timestamp annotations or derived chord JSON.
+4. Commit your changes, including `pnpm-lock.yaml` if dependencies changed. Push to your fork and open a pull request against `main`.
 
 ## Acknowledgements
 
@@ -395,11 +297,11 @@ Copies previously distributed under the [MIT licence](docs/previous-mit-license.
 
 ## 🚀 Built With
 
-- [React](https://reactjs.org/) - UI Library
+- [React](https://react.dev/) - UI Library
 - [TypeScript](https://www.typescriptlang.org/) - Type Safety
 - [Nx](https://nx.dev/) - Monorepo Management
 - [Tailwind CSS](https://tailwindcss.com/) - Styling
-- [Vite](https://vitejs.dev/) - Build Tool
+- [Vite](https://vite.dev/) - Build Tool
 - [Vitest](https://vitest.dev/) - Testing Framework
 - [Playwright](https://playwright.dev/) - E2E Testing
 - [pnpm](https://pnpm.io/) - Package Manager
