@@ -1,5 +1,8 @@
 {
   "name": "@chord-overlay-maker/chord-overlay-maker",
   "version": "0.0.1",
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@chord-overlay-maker/ui": "workspace:*"
+  }
 }

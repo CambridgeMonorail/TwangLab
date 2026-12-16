@@ -4,6 +4,7 @@
   "main": "./index.js",
   "types": "./index.d.ts",
   "exports": {
+    "./tailwind.config": "./tailwind.config.js",
     ".": {
       "import": "./index.mjs",
       "require": "./index.js"
