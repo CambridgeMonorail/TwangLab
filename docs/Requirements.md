@@ -1,8 +1,8 @@
-# Building the Chord Overlay Maker: A Comprehensive Guide to a React, Nx, Tailwind CSS, and Canvas Web Application
+# Building TwangLab: A Comprehensive Guide to a React, Nx, Tailwind CSS, and Canvas Web Application
 
 ## Introduction: Vision & Overview
 
-The Chord Overlay Maker Web Application represents a significant evolution from its command-line predecessor, aiming to deliver an interactive, browser-based experience for creating "Guitaraoke" videos. The core functionality involves enabling users to load a video backing track and synchronize it with corresponding chord data. The application will then render and play back the video in real-time, featuring dynamic, animated chord overlays. This approach eliminates the need for local software installations and provides an immediate, visual editing environment.
+The TwangLab Web Application represents a significant evolution from its command-line predecessor, aiming to deliver an interactive, browser-based experience for creating "Guitaraoke" videos. The core functionality involves enabling users to load a video backing track and synchronize it with corresponding chord data. The application will then render and play back the video in real-time, featuring dynamic, animated chord overlays. This approach eliminates the need for local software installations and provides an immediate, visual editing environment.
 
 This guide provides a comprehensive, step-by-step methodology for constructing this Single Page Application (SPA). The technical foundation will leverage a modern web development stack: React with TypeScript for the user interface, Nx for robust monorepo management, Vite as the high-performance build tool, and Tailwind CSS for efficient and responsive styling. A critical aspect of the application, the real-time chord animation, will be implemented using HTML5 Canvas, chosen for its superior performance in dynamic rendering scenarios.
 
@@ -20,7 +20,7 @@ The automated inference of the project graph is a powerful capability. Nx automa
 
 ## 1. Core Application Architecture and State Management
 
-The Chord Overlay Maker application's architecture is designed around a client-side React SPA, with a strong emphasis on efficient state management using React's built-in hooks and Context API. This approach ensures type safety through TypeScript, enhancing code reliability and maintainability.
+The TwangLab application's architecture is designed around a client-side React SPA, with a strong emphasis on efficient state management using React's built-in hooks and Context API. This approach ensures type safety through TypeScript, enhancing code reliability and maintainability.
 
 ### 1.1. Defining Global Application State and Data Structures (TypeScript Interfaces)
 
@@ -36,7 +36,7 @@ export interface Chord {
 }
 ```
 
-The `AppState` interface provides a comprehensive blueprint for the entire global state of the Chord Overlay Maker application, as outlined in the technical specification. This centralized state object facilitates a clear understanding of the application's current condition at any given time.
+The `AppState` interface provides a comprehensive blueprint for the entire global state of the TwangLab application, as outlined in the technical specification. This centralized state object facilitates a clear understanding of the application's current condition at any given time.
 
 ```typescript
 // apps/chord-overlay-maker/src/app/types/state.ts
@@ -73,7 +73,7 @@ export const INITIAL_APP_STATE: AppState = {
 
 ### 1.2. Centralizing State with React Context and Hooks
 
-React's Context API, in conjunction with the `useState` and `useContext` hooks, offers an effective and idiomatic pattern for managing global application state. This approach eliminates "prop drilling"—the necessity of passing props down multiple levels of the component tree—thereby improving code readability and maintainability, especially in applications with a deep component hierarchy like the Chord Overlay Maker.
+React's Context API, in conjunction with the `useState` and `useContext` hooks, offers an effective and idiomatic pattern for managing global application state. This approach eliminates "prop drilling"—the necessity of passing props down multiple levels of the component tree—thereby improving code readability and maintainability, especially in applications with a deep component hierarchy like TwangLab.
 
 A dedicated `ChordMakerContext` is established to serve as the central repository for the application's `AppState` and the functions responsible for updating it. This context will be exposed via a provider component and consumed by child components as needed. A good location for this would be `apps/chord-overlay-maker/src/app/context/ChordMakerContext.tsx`.
 
@@ -149,11 +149,11 @@ export default App;
 
 The `MainLayout` component, not detailed here but implied, would then serve as the container for the primary UI elements, including `FileInputs`, `VideoPlayer`, `ChordOverlay`, and `PlaybackControls`, all of which would consume the `ChordMakerContext` to access and modify the shared application state.
 
-This architectural decision to use React Context for global state management offers a balance between simplicity for the initial version and a solid foundation for future performance enhancements. While a single large context object could potentially lead to unnecessary re-renders for components that only depend on a small portion of the state (especially for frequently updated values like `currentTime`), the provision of explicit setter functions within the context (`setVideoUrl`, `setChords`, etc.) helps abstract the state updates. This practice not only makes component usage cleaner but also allows for potential future optimizations, such as memoization of these setters if their complexity were to increase. This design choice is a common architectural consideration in React applications, balancing the convenience of a centralized state with the performance implications of frequent updates. For a real-time application like the Chord Overlay Maker, minimizing extraneous re-renders is paramount for delivering a smooth and responsive user experience, particularly for the `ChordOverlay` component, which will update on every video frame.
+This architectural decision to use React Context for global state management offers a balance between simplicity for the initial version and a solid foundation for future performance enhancements. While a single large context object could potentially lead to unnecessary re-renders for components that only depend on a small portion of the state (especially for frequently updated values like `currentTime`), the provision of explicit setter functions within the context (`setVideoUrl`, `setChords`, etc.) helps abstract the state updates. This practice not only makes component usage cleaner but also allows for potential future optimizations, such as memoization of these setters if their complexity were to increase. This design choice is a common architectural consideration in React applications, balancing the convenience of a centralized state with the performance implications of frequent updates. For a real-time application like TwangLab, minimizing extraneous re-renders is paramount for delivering a smooth and responsive user experience, particularly for the `ChordOverlay` component, which will update on every video frame.
 
 ## 2. Implementing Core Components: A Step-by-Step Walkthrough
 
-This section provides detailed guidance on constructing each of the essential React components that form the backbone of the Chord Overlay Maker application. It is recommended to create a `components` directory inside `apps/chord-overlay-maker/src/app` for these components.
+This section provides detailed guidance on constructing each of the essential React components that form the backbone of the TwangLab application. It is recommended to create a `components` directory inside `apps/chord-overlay-maker/src/app` for these components.
 
 ### 2.1. FileInputs.tsx: Handling Local Video and Chord Data Files
 
@@ -256,7 +256,7 @@ The following table summarizes the file input types and their corresponding hand
 
 ### 2.2. VideoPlayer.tsx: Building the HTML5 Video Playback Component
 
-The `VideoPlayer` component is central to the Chord Overlay Maker application, responsible for rendering the video backing track and exposing key playback events to the parent App component. The specification suggests using a robust HTML5 video solution, potentially wrapped in a library like React Player. For this guide, a direct implementation using the native HTML5 `<video>` element and React hooks is chosen to provide granular control and minimize external dependencies, aligning with performance considerations.
+The `VideoPlayer` component is central to the TwangLab application, responsible for rendering the video backing track and exposing key playback events to the parent App component. The specification suggests using a robust HTML5 video solution, potentially wrapped in a library like React Player. For this guide, a direct implementation using the native HTML5 `<video>` element and React hooks is chosen to provide granular control and minimize external dependencies, aligning with performance considerations.
 
 The component's interface is defined by the `VideoPlayerProps` interface, which specifies the necessary inputs and callback functions for interaction with the global application state.
 
@@ -363,7 +363,7 @@ Crucial HTML5 media events are utilized to communicate video state changes back 
 
 A separate `useEffect` hook handles seeking functionality. When the `currentTime` prop, managed by the global state, changes significantly (e.g., due to user interaction with a scrub bar), the video's `currentTime` property is imperatively updated, ensuring the video jumps to the desired position. Upon component unmounting or a change in `videoUrl`, `URL.revokeObjectURL()` is called to release the temporary URL and associated memory, preventing memory leaks.
 
-The choice to implement the video player using the native `<video>` element with React hooks, rather than a third-party library like React Player, offers several advantages. This approach provides more granular control over the video element's behavior and events, which is beneficial for tightly integrating video playback with the custom Canvas animation. Furthermore, it can result in a smaller overall bundle size by avoiding the overhead of an external library. This decision aligns with the application's performance requirements and the need for precise synchronization between the video and the animated chord overlays. The direct use of HTML5 video events ensures that the video's state is seamlessly integrated with React's component lifecycle, enabling the real-time synchronization that is fundamental to the Chord Overlay Maker application.
+The choice to implement the video player using the native `<video>` element with React hooks, rather than a third-party library like React Player, offers several advantages. This approach provides more granular control over the video element's behavior and events, which is beneficial for tightly integrating video playback with the custom Canvas animation. Furthermore, it can result in a smaller overall bundle size by avoiding the overhead of an external library. This decision aligns with the application's performance requirements and the need for precise synchronization between the video and the animated chord overlays. The direct use of HTML5 video events ensures that the video's state is seamlessly integrated with React's component lifecycle, enabling the real-time synchronization that is fundamental to the TwangLab application.
 
 ### 2.3. PlaybackControls.tsx: Designing User-Friendly Video Controls
 
@@ -457,7 +457,7 @@ The design of these controls emphasizes a user-friendly experience. The use of s
 
 ### 2.4. ChordOverlay.tsx: Setting Up the HTML5 Canvas for Dynamic Rendering
 
-The `ChordOverlay` component is the core of the Chord Overlay Maker application's unique visual experience. It is responsible for rendering the "chord highway" animation directly over the video using an HTML5 `<canvas>` element. This choice of Canvas is deliberate, as it offers superior performance for drawing many dynamic elements (chords) on each animation frame, which is crucial for real-time synchronization with video playback.
+The `ChordOverlay` component is the core of the TwangLab application's unique visual experience. It is responsible for rendering the "chord highway" animation directly over the video using an HTML5 `<canvas>` element. This choice of Canvas is deliberate, as it offers superior performance for drawing many dynamic elements (chords) on each animation frame, which is crucial for real-time synchronization with video playback.
 
 The component receives the necessary data and dimensions via its props: the array of `Chord` objects, the `currentTime` from the video, and the `videoDimensions` to ensure the overlay scales correctly with the video.
 
@@ -612,7 +612,7 @@ Upon component unmount, `cancelAnimationFrame` is called to stop the animation l
 
 #### Table: Essential Canvas 2D API Methods for Chord Drawing
 
-| Method | Description | Purpose in Chord Overlay Maker |
+| Method | Description | Purpose in TwangLab |
 | :--- | :--- | :--- |
 | `getContext('2d', { alpha: false })` | Retrieves the 2D rendering context, with an optimization to disable transparency. | Initializes the canvas for drawing, potentially improving performance by avoiding alpha channel calculations. |
 | `clearRect(x, y, width, height)` | Clears all pixels in a specified rectangular area to transparent black. | Essential for clearing the canvas on each animation frame to prevent visual artifacts and ensure clean redraws. |
@@ -630,11 +630,11 @@ Upon component unmount, `cancelAnimationFrame` is called to stop the animation l
 
 ## 3. Mastering the Chord Highway Animation Logic
 
-The "Chord Highway" animation is the signature feature of the Chord Overlay Maker application, requiring precise synchronization with video playback and sophisticated rendering logic to create the effect of chords scrolling towards a playhead.
+The "Chord Highway" animation is the signature feature of the TwangLab application, requiring precise synchronization with video playback and sophisticated rendering logic to create the effect of chords scrolling towards a playhead.
 
 ### 3.1. Synchronizing Animation with Video Playback using `requestAnimationFrame`
 
-Achieving smooth, real-time animation that is perfectly synchronized with video playback is critical for the Chord Overlay Maker application. The `requestAnimationFrame` API is the cornerstone of this synchronization, offering a superior alternative to traditional `setInterval` or `setTimeout` methods for animation.
+Achieving smooth, real-time animation that is perfectly synchronized with video playback is critical for the TwangLab application. The `requestAnimationFrame` API is the cornerstone of this synchronization, offering a superior alternative to traditional `setInterval` or `setTimeout` methods for animation.
 
 `requestAnimationFrame` instructs the browser to schedule a callback function to be executed just before the browser's next repaint cycle. This inherent synchronization with the browser's rendering pipeline ensures that animations run at the optimal frame rate (typically 60 frames per second on most displays), resulting in a fluid and visually consistent experience. Unlike `setInterval`, which attempts to execute a callback at fixed intervals regardless of the browser's readiness, `requestAnimationFrame` ensures that drawing operations are performed only when the browser is prepared to render a new frame. This prevents dropped frames, reduces CPU strain, and conserves battery life, especially when the application is in a background tab or an `<iframe>`.
 
@@ -661,7 +661,7 @@ This calculation ensures a linear and predictable scrolling motion. Only chords 
 
 ### 3.3. Handling Multi-line Chord Overlap
 
-A critical feature, replicating the behavior of the original Chord Overlay Maker tool, is the ability to render chords on multiple vertical lines to prevent overlap when they are too close in time. This enhances readability and preserves the visual integrity of the "Chord Highway."
+A critical feature, replicating the behavior of the original TwangLab tool, is the ability to render chords on multiple vertical lines to prevent overlap when they are too close in time. This enhances readability and preserves the visual integrity of the "Chord Highway."
 
 The logic for handling multi-line chords involves a dynamic placement strategy. As each chord is processed for rendering, the system attempts to place it on an available vertical line. A chord is considered "too close" if its timestamp is less than a predefined `MIN_TIME_SEPARATION` (e.g., 1.5 seconds) from the last chord placed on that specific line, or if its calculated `chordX` position is within a `MIN_PIXEL_SEPARATION` from the previous chord on the same line.
 
@@ -671,7 +671,7 @@ The vertical positioning of chords on these multiple lines is calculated relativ
 
 ### 3.4. Optimizing Canvas Rendering Performance
 
-Given the real-time, frame-by-frame nature of the Chord Overlay Maker animation, optimizing Canvas rendering performance is paramount to ensuring a smooth user experience without visual stuttering or excessive resource consumption. Several strategies are employed to achieve this:
+Given the real-time, frame-by-frame nature of the TwangLab animation, optimizing Canvas rendering performance is paramount to ensuring a smooth user experience without visual stuttering or excessive resource consumption. Several strategies are employed to achieve this:
 
 * **`requestAnimationFrame` for Animation Loop**: As previously detailed, using `requestAnimationFrame` is fundamental. It ensures that drawing operations are synchronized with the browser's repaint cycle, leading to smoother animations and efficient resource utilization. This avoids unnecessary rendering when the browser is not ready, reducing CPU load.
 * **Disabling Alpha Channel for Context**: When obtaining the 2D rendering context, specifying `{ alpha: false }` can provide a performance boost. If the canvas does not require transparency (i.e., it will always be fully opaque or covered by other elements), the browser can optimize its rendering pipeline by skipping alpha channel calculations, leading to faster drawing operations.
@@ -687,7 +687,7 @@ By meticulously applying these optimization techniques, the `ChordOverlay` compo
 
 ## 4. Responsive Styling with Tailwind CSS
 
-Tailwind CSS is utilized to provide a utility-first approach to styling the Chord Overlay Maker application, ensuring a responsive design that adapts seamlessly across various screen sizes. This section details how Tailwind utilities are applied for layout, responsiveness, and precise positioning of the Canvas overlay over the video.
+Tailwind CSS is utilized to provide a utility-first approach to styling the TwangLab application, ensuring a responsive design that adapts seamlessly across various screen sizes. This section details how Tailwind utilities are applied for layout, responsiveness, and precise positioning of the Canvas overlay over the video.
 
 ### 4.1. Applying Tailwind Utilities for Layout and Responsiveness
 
@@ -699,7 +699,7 @@ Responsive design is inherently supported by Tailwind's breakpoint prefixes (e.g
 
 ### 4.2. Positioning the Canvas Overlay over the Video
 
-A critical visual requirement for the Chord Overlay Maker is to precisely position the `ChordOverlay` canvas directly on top of the `VideoPlayer`. This layering effect is achieved effectively using Tailwind CSS's positioning utilities.
+A critical visual requirement for TwangLab is to precisely position the `ChordOverlay` canvas directly on top of the `VideoPlayer`. This layering effect is achieved effectively using Tailwind CSS's positioning utilities.
 
 The standard and most robust pattern for overlaying elements involves a relative parent container and absolute child elements. The `VideoPlayer` and `ChordOverlay` components will both be wrapped within a parent div that is styled with `relative`. Both the `<video>` element within `VideoPlayer` and the `<canvas>` element within `ChordOverlay` will then be styled with `absolute inset-0`.
 
@@ -731,11 +731,11 @@ The `aspect-video` utility class is specifically designed to apply a 16:9 aspect
 </div>
 ```
 
-The `w-full` class ensures the container takes up the full available width, and the `aspect-video` class then dictates its height to maintain the 16:9 ratio. The `object-contain` class on the video ensures that the video content itself scales within this container without being cropped. This robust styling pattern ensures that the Chord Overlay Maker application's visual elements remain correctly proportioned and aligned, regardless of the viewport dimensions. This is particularly important for the "Chord Highway" animation, as consistent video dimensions simplify the underlying canvas drawing calculations and ensure the chords are positioned accurately relative to the video content.
+The `w-full` class ensures the container takes up the full available width, and the `aspect-video` class then dictates its height to maintain the 16:9 ratio. The `object-contain` class on the video ensures that the video content itself scales within this container without being cropped. This robust styling pattern ensures that the TwangLab application's visual elements remain correctly proportioned and aligned, regardless of the viewport dimensions. This is particularly important for the "Chord Highway" animation, as consistent video dimensions simplify the underlying canvas drawing calculations and ensure the chords are positioned accurately relative to the video content.
 
-## 5. Testing Your Chord Overlay Maker Application
+## 5. Testing Your TwangLab Application
 
-Thorough testing is an integral part of the development process, ensuring the reliability, functionality, and performance of the Chord Overlay Maker application. Nx streamlines the setup for both unit and end-to-end testing, leveraging Vitest for component-level verification and Playwright for comprehensive browser-based scenarios.
+Thorough testing is an integral part of the development process, ensuring the reliability, functionality, and performance of the TwangLab application. Nx streamlines the setup for both unit and end-to-end testing, leveraging Vitest for component-level verification and Playwright for comprehensive browser-based scenarios.
 
 ### 5.1. Unit Testing Components with Vitest
 
@@ -797,13 +797,13 @@ Similar to Vitest, Playwright was pre-configured during the Nx workspace initial
 
 Playwright performs actionability checks on elements before interacting with them, eliminating the need for explicit waits in most cases. Tests are written using a clear, expressive API.
 
-Example of a basic E2E test for the Chord Overlay Maker:
+Example of a basic E2E test for TwangLab:
 
 ```typescript
 // apps/chord-overlay-maker-e2e/src/example.spec.ts
 import { test, expect } from '@playwright/test';
 
-test.describe('Chord Overlay Maker App E2E', () => {
+test.describe('TwangLab App E2E', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to the application's root URL before each test
     await page.goto('/');
@@ -811,7 +811,7 @@ test.describe('Chord Overlay Maker App E2E', () => {
 
   it('should display the main heading', async ({ page }) => {
     // Check for the main heading to ensure the app loads
-    await expect(page.locator('h1')).toHaveText('Welcome to Chord Overlay Maker');
+    await expect(page.locator('h1')).toHaveText('Welcome to TwangLab');
   });
 
   it('should allow video file upload', async ({ page }) => {
@@ -830,11 +830,11 @@ To run E2E tests, the command `npx nx e2e chord-overlay-maker-e2e` is used. This
 
 ## 6. Deployment and Continuous Integration
 
-Deploying the Chord Overlay Maker application and setting up a continuous integration (CI) pipeline are the final steps in the development lifecycle. Nx provides tools and configurations to streamline these processes, ensuring that the application can be built, tested, and deployed efficiently.
+Deploying the TwangLab application and setting up a continuous integration (CI) pipeline are the final steps in the development lifecycle. Nx provides tools and configurations to streamline these processes, ensuring that the application can be built, tested, and deployed efficiently.
 
 ### 6.1. Building for Production with Nx
 
-Before deployment, the Chord Overlay Maker application must be built for production. This process typically involves code transpilation, bundling, minification, and other optimizations to create a highly performant version of the application.
+Before deployment, the TwangLab application must be built for production. This process typically involves code transpilation, bundling, minification, and other optimizations to create a highly performant version of the application.
 
 Nx simplifies the production build process with a single command:
 
@@ -854,7 +854,7 @@ Once the application is built, it can be deployed to a static hosting provider. 
 
 Vercel is a platform for frontend frameworks and static sites, offering a streamlined deployment process directly from a GitHub repository.
 
-1. **Connect Your GitHub Repository**: Sign in to Vercel and import your GitHub repository containing the Chord Overlay Maker application.
+1. **Connect Your GitHub Repository**: Sign in to Vercel and import your GitHub repository containing the TwangLab application.
 
 2. **Configure Build Settings**: Vercel automatically detects the Nx workspace and suggests the appropriate build settings. Ensure that the build command is set to `npx nx build chord-overlay-maker` and the output directory is correctly configured to `dist/apps/chord-overlay-maker`.
 
@@ -862,7 +862,7 @@ Vercel is a platform for frontend frameworks and static sites, offering a stream
 
 4. **Deploy**: Click the "Deploy" button to initiate the deployment. Vercel will build the application and deploy the static files to a global content delivery network (CDN).
 
-5. **Custom Domain (Optional)**: If you have a custom domain, you can configure it in the Vercel dashboard to point to your newly deployed Chord Overlay Maker application.
+5. **Custom Domain (Optional)**: If you have a custom domain, you can configure it in the Vercel dashboard to point to your newly deployed TwangLab application.
 
 #### Deploying to GitHub Pages
 
@@ -898,7 +898,7 @@ Nx provides the `nx-cloud-main.yml` workflow, which is optimized for Nx workspac
 
 ## 7. Conclusion and Key Learnings
 
-The development of the Chord Overlay Maker application, from a command-line tool to a modern web application, demonstrates the power and flexibility of the modern web development stack. This guide has provided a comprehensive walkthrough of the entire process, from setting up an Nx monorepo to deploying the final application.
+The development of the TwangLab application, from a command-line tool to a modern web application, demonstrates the power and flexibility of the modern web development stack. This guide has provided a comprehensive walkthrough of the entire process, from setting up an Nx monorepo to deploying the final application.
 
 The key learnings from this project can be summarized as follows:
 
@@ -907,4 +907,4 @@ The key learnings from this project can be summarized as follows:
 * **Performance Optimizations**: Careful attention to performance, especially in animation and rendering, was crucial. Techniques like `requestAnimationFrame`, selective rendering, and efficient canvas usage were key to achieving a smooth user experience.
 * **Robust Testing**: Implementing unit and end-to-end tests using Vitest and Playwright guaranteed the reliability and functionality of the application, instilling confidence in the codebase.
 
-By following the principles and practices outlined in this guide, developers can confidently build and deploy high-quality, performant, and maintainable web applications. The Chord Overlay Maker project serves as a practical example of how to leverage the best of the modern web to create engaging and interactive user experiences.
+By following the principles and practices outlined in this guide, developers can confidently build and deploy high-quality, performant, and maintainable web applications. The TwangLab project serves as a practical example of how to leverage the best of the modern web to create engaging and interactive user experiences.

@@ -29,13 +29,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
   )
 }
 
-// TwangerWang branded toast helpers
+// TwangLab branded toast helpers
 export const twangToast = {
-  success: (message = "That's TwangerWang!") => {
+  success: (message = "Done.") => {
     // Using default sonner success with custom styling
     return message;
   },
-  error: (message = "Wang-dang-it! Something went wrong.") => {
+  error: (message = "Something went wrong. Please try again.") => {
     // Using default sonner error with custom styling
     return message;
   },

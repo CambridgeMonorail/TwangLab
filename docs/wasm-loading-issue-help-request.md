@@ -75,7 +75,7 @@ KissFFT WASM failed, falling back to JS FFT: TypeError: (intermediate value).def
 ### Project Structure
 
 ```text
-chord-overlay-maker/                 # Nx monorepo root
+TwangLab/                 # Nx monorepo root
 ├── apps/
 │   └── chord-overlay-maker/         # Main React app
 │       ├── src/app/workers/         # Web Workers

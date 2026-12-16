@@ -6,7 +6,7 @@ I'd give Codex the following as a focused development brief. The emphasis is on 
 
 Existing application:
 
-[https://github.com/CambridgeMonorail/chord-overlay-maker](https://github.com/CambridgeMonorail/chord-overlay-maker)
+[https://github.com/CambridgeMonorail/TwangLab](https://github.com/CambridgeMonorail/TwangLab)
 
 The Navigator is an existing feature that generates synchronised scrolling guitar tablature using chord tones and pentatonic scale notes.
 

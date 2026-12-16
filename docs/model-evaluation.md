@@ -65,7 +65,7 @@ On 13 December 2026, both models analysed the full 280.126-second recording on t
 
 The outputs overlap for 271.72 seconds, about 97% of the recording. Duration-weighted agreement over that shared time was **84.0% on the chord label** and **88.4% on the root**, after normalising enharmonic note names and implied major. In the 3:00–3:45 window, chord label agreement dropped to 77.4% while root agreement was 89.7%. This makes that window a useful target for reviewing chord qualities. No independent chord or timing annotations were available, so accuracy and boundary error remain unscored.
 
-- [Chordotomy chart for TwangerWang](fixtures/geller-initial-reaction-chordotomy.json) contains 191 events after adjacent identical display labels are merged.
+- [Chordotomy chart for TwangLab](fixtures/geller-initial-reaction-chordotomy.json) contains 191 events after adjacent identical display labels are merged.
 - [ChordMini prediction intervals](fixtures/geller-initial-reaction-chordmini.json) retain the predicted starts, ends and labels for comparison.
 
 A subsequent integrated-browser session loaded the original MP4 and all 191 chart events, and displayed the overlay. The user reviewed the chordotomy chart at 3:00–3:45 and reported that it looked fine. This is a qualitative acceptance of the passage. Independent chord annotations and exact boundary measurements remain open.

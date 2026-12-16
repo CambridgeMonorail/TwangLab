@@ -1,8 +1,8 @@
-# TwangerWang
+# TwangLab
 
-**Strum. Sing. Boom! — Twang it, Wang it… That's TwangerWang!**
+**Open-source guitar practice and play-along video tools, featuring automatic chord analysis, interactive fretboard navigation and guided improvisation.**
 
-TwangerWang makes guitar practice fun with music you already own and love. Put on a favourite recording, loop a few bars and try out your own ideas as the chords change.
+Play along with music you already own and love. Load a favourite recording, loop a few bars and try out your own ideas as the chords change.
 
 [Navigator](#practise-with-navigator) turns the chord chart into scrolling guitar exercises. Follow the roots, pick out the notes of each triad or use pentatonic notes to lead into the next chord. Try changing the last note on each pass and listen for what fits.
 
@@ -10,15 +10,15 @@ TwangerWang makes guitar practice fun with music you already own and love. Put o
 
 Choose a recording and optionally load a chord chart. Saved songs appear in the library below.
 
-![TwangerWang on first launch with the Setup tab selected, recording and chord chart uploads, and an empty song library](docs/screenshots/launch.png)
+![TwangLab on first launch with the Setup tab selected, recording and chord chart uploads, and an empty song library](docs/screenshots/launch.png)
 
 **Playback**
 
-![TwangerWang playing After Hours at 0:16 with Dm highlighted, E7 up next and the Navigator tab above the timeline](docs/screenshots/playback.png)
+![TwangLab playing After Hours at 0:16 with Dm highlighted, E7 up next and the Navigator tab above the timeline](docs/screenshots/playback.png)
 
 Follow the current chord in gold while the recording plays. The fretboard shows where the next chord lands, and Navigator scrolls a practice phrase in time with the song. [See the chord editor](#automatic-chord-analysis).
 
-> **Early work in progress.** TwangerWang is changing quickly. For now, expect the full workflow to be difficult to run unless your setup closely matches mine, with a Mac running the web app and a GX10 workstation running chord analysis through an SSH tunnel. Local playback and JSON chart import can run without the GX10.
+> **Early work in progress.** TwangLab is changing quickly. For now, expect the full workflow to be difficult to run unless your setup closely matches mine, with a Mac running the web app and a GX10 workstation running chord analysis through an SSH tunnel. Local playback and JSON chart import can run without the GX10.
 >
 > The current priority is getting analysis, editing, and practice features working well on that setup. Broader hardware support and simpler installation are planned after the core workflow matures. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
 
@@ -49,8 +49,8 @@ Follow the current chord in gold while the recording plays. The fretboard shows 
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/CambridgeMonorail/chord-overlay-maker.git
-   cd chord-overlay-maker
+   git clone https://github.com/CambridgeMonorail/TwangLab.git
+   cd TwangLab
    ```
 
 2. **Install dependencies**
@@ -70,7 +70,7 @@ Follow the current chord in gold while the recording plays. The fretboard shows 
 
 ## Automatic chord analysis
 
-TwangerWang can analyse local MP4, MP3, WAV, FLAC and OGG files on the GX10. For an MP4, the workstation uses FFmpeg to extract the first audio track and the app plays the original video with the generated chart. Start the workstation service and SSH tunnel using the [local analysis guide](docs/local-analysis.md), then start the app with `pnpm serve`.
+TwangLab can analyse local MP4, MP3, WAV, FLAC and OGG files on the GX10. For an MP4, the workstation uses FFmpeg to extract the first audio track and the app plays the original video with the generated chart. Start the workstation service and SSH tunnel using the [local analysis guide](docs/local-analysis.md), then start the app with `pnpm serve`.
 
 1. In **Setup**, select your recording under **Song File**.
 2. Select **Analyse chords** and wait for the workstation. The app opens the **Editor** with the resulting chart.
@@ -130,7 +130,7 @@ When a chart has no saved key, the fretboard can suggest a scale from a clear ch
 ## 📁 Project Structure
 
 ```text
-chord-overlay-maker/
+TwangLab/
 ├── apps/
 │   ├── chord-overlay-maker/          # Main React application
 │   │   ├── src/

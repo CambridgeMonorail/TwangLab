@@ -4,7 +4,7 @@ Paste the prompt below into a fresh Codex session in the chord-overlay-maker wor
 
 ---
 
-Implement reliable Song library saves and clear save feedback in TwangerWang. Start on `codex/song-library-save-feedback`, created from `origin/main` at `6096816` after PR #2 merged. Check Git status and preserve any existing changes. Read `AGENTS.md`, the Song library and practice sections of `README.md`, `docs/local-analysis.md`, and the next task and turnaround benchmark in `docs/roadmap.md`. Read the remaining findings in `docs/ui-review.md`.
+Implement reliable Song library saves and clear save feedback in TwangLab. Start on `codex/song-library-save-feedback`, created from `origin/main` at `6096816` after PR #2 merged. Check Git status and preserve any existing changes. Read `AGENTS.md`, the Song library and practice sections of `README.md`, `docs/local-analysis.md`, and the next task and turnaround benchmark in `docs/roadmap.md`. Read the remaining findings in `docs/ui-review.md`.
 
 Changing speed or A/B loop settings writes to browser storage asynchronously. Reloading immediately can restore older values without explaining that a write was pending. In Editor, **Save Changes** currently waits for the library write before applying a correction to the active chart. If browser storage fails, the corrected chord can remain unavailable in Playback for that session.
 

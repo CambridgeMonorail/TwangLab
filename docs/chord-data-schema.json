@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Chord Overlay Data Schema",
-  "description": "JSON schema for chord overlay data files used in TwangerWang",
+  "description": "JSON schema for chord overlay data files used in TwangLab",
   "type": "object",
   "properties": {
     "metadata": {

@@ -1,6 +1,6 @@
 # Local review with GitHub Next Projections
 
-These two views run independently of TwangerWang and CI. Use the [verified CLI](https://github.com/githubnext/projections/blob/main/docs/setup/install.md) (tested with v0.6.0), Node 24 and the repository's installed TypeScript. Run from the repository root. The examples use the local Mac installation. Review extractor code before using `--trust`, which permits running it.
+These two views run independently of TwangLab and CI. Use the [verified CLI](https://github.com/githubnext/projections/blob/main/docs/setup/install.md) (tested with v0.6.0), Node 24 and the repository's installed TypeScript. Run from the repository root. The examples use the local Mac installation. Review extractor code before using `--trust`, which permits running it.
 
 ## See a change in feature imports
 

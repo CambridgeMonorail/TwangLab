@@ -168,7 +168,7 @@ python3 -B scripts/score_chords.py --check "$HOME/chord-candidate.json"
 ```
 
 Without either recording, omit both input flags and pass `--synthetic-only` with
-`--check`. To score one exported TwangerWang chart, use its matching case name.
+`--check`. To score one exported TwangLab chart, use its matching case name.
 
 ```sh
 pnpm benchmark:chords --case dm-excerpt docs/fixtures/dm-backing-track-dsp-preview.json

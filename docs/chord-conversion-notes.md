@@ -38,7 +38,7 @@ The converted file `talking-out-loud-chords.json` now contains data in the requi
 
 ## Usage in Application
 
-The converted JSON file can now be imported directly into your chord overlay maker application. The format matches the `Chord` interface:
+The converted JSON file can now be imported directly into TwangLab. The format matches the `Chord` interface:
 
 ```typescript
 interface Chord {

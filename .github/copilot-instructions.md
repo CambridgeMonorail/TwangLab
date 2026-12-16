@@ -33,7 +33,7 @@ This is a **pnpm Nx monorepo** with the following characteristics:
 ## 📁 Project Structure
 
 ```text
-chord-overlay-maker/
+TwangLab/
 ├── apps/
 │   ├── chord-overlay-maker/          # Main React application
 │   │   ├── src/

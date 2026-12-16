@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug Chord Overlay Maker (Chrome, integrated terminal)",
+      "name": "Debug TwangLab (Chrome, integrated terminal)",
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:4200",
@@ -13,7 +13,7 @@
       "internalConsoleOptions": "neverOpen"
     },
     {
-      "name": "Debug Chord Overlay Maker (Edge, integrated terminal)",
+      "name": "Debug TwangLab (Edge, integrated terminal)",
       "type": "msedge", 
       "request": "launch",
       "url": "http://localhost:4200",

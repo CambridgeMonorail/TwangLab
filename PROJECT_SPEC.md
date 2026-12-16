@@ -2,15 +2,15 @@ Below is a project specification designed to be handed directly to Codex. I've d
 
 The two major milestones are independently valuable. The first delivers a modern AI-powered chord and lyrics application. The second builds on that foundation to create something more distinctive: an interactive guitar practice and improvisation tool.
 
-# Chord Overlay Maker: AI Music Analysis and Interactive Guitar Practice
+# TwangLab: AI Music Analysis and Interactive Guitar Practice
 
 ## 1. Project overview
 
 ### Existing repository
 
-[https://github.com/CambridgeMonorail/chord-overlay-maker](https://github.com/CambridgeMonorail/chord-overlay-maker)
+[https://github.com/CambridgeMonorail/TwangLab](https://github.com/CambridgeMonorail/TwangLab)
 
-Chord Overlay Maker is an existing application designed to display synchronised guitar chords over YouTube music videos, allowing musicians to play along with their favourite recordings.
+TwangLab is an existing application designed to display synchronised guitar chords over YouTube music videos, allowing musicians to play along with their favourite recordings.
 
 Previous attempts to implement automatic chord recognition using traditional digital signal processing techniques, including FFT-based frequency analysis, did not produce sufficiently reliable results.
 
@@ -801,7 +801,7 @@ Model-specific output should be normalised through adapters.
 Adapt this structure to the existing repository rather than imposing it without investigation.
 
 ```
-chord-overlay-maker/
+TwangLab/
   apps/
     web/
   services/
@@ -996,9 +996,9 @@ Prefer an architecture that also supports ordinary CPU-based development and tes
 
 ## 25. Existing projects to investigate
 
-### Chord Overlay Maker
+### TwangLab
 
-[https://github.com/CambridgeMonorail/chord-overlay-maker](https://github.com/CambridgeMonorail/chord-overlay-maker)
+[https://github.com/CambridgeMonorail/TwangLab](https://github.com/CambridgeMonorail/TwangLab)
 
 The existing application and starting point for development.
 
@@ -1467,7 +1467,7 @@ Do not introduce real-time performance scoring prematurely.
 
 Begin with discovery and research rather than immediately rewriting the application.
 
-1. Inspect the existing Chord Overlay Maker repository.
+1. Inspect the existing TwangLab repository.
 2. Document the current architecture and working functionality.
 3. Investigate the referenced open-source projects.
 4. Identify reusable implementations.

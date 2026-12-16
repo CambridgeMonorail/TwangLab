@@ -21,7 +21,7 @@ module.exports = {
     },
     extend: {
       colors: {
-        // TwangerWang Branding Colors
+        // TwangLab Branding Colors
         'neon-magenta': '#D015FF',
         'electric-lime': '#16E865',
         'near-black': '#0B0B10',
