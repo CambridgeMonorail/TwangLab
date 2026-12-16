@@ -179,7 +179,7 @@ All metadata fields are optional. The importer also accepts these fields alongsi
 | `key` | A note A–G, optionally followed by `#` or `b` and a suffix such as `m`, `major` or `minor`. Examples include `F#`, `Bbm` and `C major`. The importer ignores case when validating and keeps the trimmed spelling. |
 | `bpm` | A number from 60 to 200 inclusive |
 
-If a field exceeds its limit or two chords share a timestamp, Setup reports an error. The [import validator](apps/chord-overlay-maker/src/app/utils/validation.ts) defines these rules. The [older JSON schema](docs/chord-data-schema.json) is stricter about keys and genres and does not describe every accepted format.
+Use the [TwangLab JSON Schema](docs/chord-data-schema.json) to check either format in a Draft 7 validator. The schema catches identical entries. The [importer](apps/chord-overlay-maker/src/app/utils/validation.ts) also rejects different chords that start at the same time. If Setup reports a collision, check the timestamps at the two positions shown.
 
 ### Review and save a chart
 

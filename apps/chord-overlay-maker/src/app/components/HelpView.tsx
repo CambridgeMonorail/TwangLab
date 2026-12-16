@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { MUSIC_GENRES, getKeyOptions, BPM_CONSTRAINTS, STRING_CONSTRAINTS } from '../constants/metadata';
+import { BPM_CONSTRAINTS, STRING_CONSTRAINTS } from '../constants/metadata';
 
 function Topic({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -67,7 +67,7 @@ export function HelpView() {
           </Topic>
           <Topic title="JSON Chord Data Format Guide">
             <h3 className="font-semibold text-foreground">Simple Format</h3>
-            <p>Each chord has a name and a start time in seconds.</p>
+            <p>Include at least one chord. Give each chord a non-blank name and a unique start time in seconds, starting at zero or later.</p>
             <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-sm">{'[{"name":"C","time":0.5}, {"name":"Am","time":4.2}]'}</pre>
             <h3 className="font-semibold text-foreground">Enhanced Format with Metadata</h3>
             <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-sm">{JSON.stringify({
@@ -75,10 +75,10 @@ export function HelpView() {
               chords: [{ name: 'C', time: 0.5 }, { name: 'Am', time: 4.2 }],
             }, null, 2)}</pre>
             <p>Metadata is optional. Song titles allow {STRING_CONSTRAINTS.songName.max} characters and artist names allow {STRING_CONSTRAINTS.bandName.max}. Tempo ranges from {BPM_CONSTRAINTS.min} to {BPM_CONSTRAINTS.max} beats per minute.</p>
-            <p><strong>Keys</strong> {getKeyOptions().map(key => key.value).join(', ')}</p>
-            <p><strong>Genres</strong> {MUSIC_GENRES.join(', ')}</p>
+            <p><strong>Key</strong> accepts short names such as Bbm or full names such as F# minor. Capitalisation is optional.</p>
+            <p><strong>Genre</strong> accepts free text up to 50 characters.</p>
             <h3 className="font-semibold text-foreground">JSON Schema Validation</h3>
-            <p>To check a chart in a JSON validator, use <code className="break-all">docs/chord-data-schema.json</code> from the project.</p>
+            <p>Check either format with <code className="break-all">docs/chord-data-schema.json</code> in a Draft 7 validator. Setup also checks for different chords starting at the same time.</p>
           </Topic>
         </div>
         <aside className="space-y-3 text-muted-foreground" aria-labelledby="try-change">
