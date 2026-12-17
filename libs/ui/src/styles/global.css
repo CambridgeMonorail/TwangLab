@@ -54,8 +54,7 @@
     --font-weight-semibold: 700;
     --font-weight-bold: 800;
     --font-sans: 'Inter', sans-serif;
-    --font-display: 'Pump W04 Medium', system-ui, sans-serif;
-    --font-bubble: 'Rubik Bubbles', 'Pump W04 Medium', cursive;
+    --font-display: 'Comfortaa', system-ui, sans-serif;
     
     /* Shadow definitions */
     --shadow-xs: 0 2px 0 0 var(--border);
@@ -158,7 +157,8 @@
     font-size: 200px;
     opacity: 0.03;
     color: var(--foreground);
-    font-family: var(--font-bubble);
+    font-family: var(--font-display);
+    font-weight: 700;
     animation: number-swirl 20s linear infinite;
     pointer-events: none;
     z-index: -1;

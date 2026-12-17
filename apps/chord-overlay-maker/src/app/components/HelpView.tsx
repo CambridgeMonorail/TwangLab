@@ -19,7 +19,7 @@ function Topic({ title, children }: { title: string; children: ReactNode }) {
 export function HelpView() {
   return (
     <article className="rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-7" aria-labelledby="help-title">
-      <h2 id="help-title" className="font-display text-2xl font-semibold">Help</h2>
+      <h2 id="help-title" className="font-display text-2xl font-bold">Help</h2>
       <p className="mt-2 max-w-prose text-muted-foreground">
         Pick a song you love and try one change at a time. You can follow the whole phrase, borrow a couple of notes or play your own answer.
       </p>
