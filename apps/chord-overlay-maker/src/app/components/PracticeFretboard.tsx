@@ -1,7 +1,7 @@
 import { useNavigatorGuide } from './useNavigatorGuide';
 import { studyKey } from '../utils/navigatorHarmony';
 import { studyLine } from '../utils/songStudy';
-import { downloadFile, generateExportFilename } from '../utils/dataExport';
+import { buildRenderChart, downloadFile, generateExportFilename } from '../utils/dataExport';
 import type { SongStudy } from '../types/data';
 import type { Turnaround } from '../utils/turnaround';
 import { usePlaybackTime } from '../context/playbackClock';
@@ -119,6 +119,9 @@ export function PracticeFretboard({ enabled, children, presenting, lesson, study
   const stage = presenting || arranged;
   const guided = arranged || navigatorMode === 'connect';
   const quiet = guideMuted || guideVolume === 0;
+  const renderChart = navigatorVisible && study
+    ? buildRenderChart({ chords: state.chords, metadata: state.metadata, study, guideMuted, guideVolume })
+    : undefined;
   const overlay = enabled && (open || arranged) ? (
     <div ref={overlayRef} className={stage ? 'navigator-stage' : 'practice-neck-overlay'} id="practice-fretboard-overlay">
       {!stage && <>
@@ -366,20 +369,16 @@ export function PracticeFretboard({ enabled, children, presenting, lesson, study
             {guideError && <span role="status">Guide audio could not start.</span>}
           </div>
         )}
-        {navigatorVisible && study && (
+        {renderChart && (
           <details className="text-sm">
             <summary className="cursor-pointer font-semibold">Offline video export</summary>
             <p className="my-2 text-muted-foreground">
-              Save the chart with {guideMuted || !guideVolume ? 'the guide muted' : `the guide at ${Math.round(guideVolume * 100)}%`}.
+              Save the chart with {renderChart.performance.guidePercent ? `the guide at ${renderChart.performance.guidePercent}%` : 'the guide muted'}.
               The local renderer exports the whole song at 100% speed, ignoring practice loops.
             </p>
             <button type="button" className="rounded-lg border px-3 py-2 font-semibold hover:text-primary"
               onClick={() => {
-                const chart = {
-                  chords: state.chords, metadata: state.metadata ?? undefined, study,
-                  performance: { guidePercent: guideMuted ? 0 : Math.round(guideVolume * 100) },
-                };
-                downloadFile(JSON.stringify(chart, null, 2),
+                downloadFile(JSON.stringify(renderChart, null, 2),
                   generateExportFilename(state.metadata).replace(/(-chords)?\.json$/, '-study.json'));
               }}>
               Save render chart

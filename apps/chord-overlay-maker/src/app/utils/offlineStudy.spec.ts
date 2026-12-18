@@ -1,3 +1,4 @@
+import { buildRenderChart } from './dataExport';
 import { prepareStudy } from './offlineStudy';
 import { studyCue, studyLine } from './songStudy';
 
@@ -18,6 +19,17 @@ const study = {
 };
 
 describe('Offline study', () => {
+  it.each([
+    { guideMuted: true, guideVolume: 0.55, expected: 0 },
+    { guideMuted: false, guideVolume: 0, expected: 0 },
+    { guideMuted: false, guideVolume: 0.554, expected: 55 },
+    { guideMuted: false, guideVolume: 0.556, expected: 56 },
+    { guideMuted: false, guideVolume: 1, expected: 100 },
+  ])('saves $expected% for volume $guideVolume and muted=$guideMuted', ({ guideMuted, guideVolume, expected }) => {
+    const chart = buildRenderChart({ chords, study, metadata: null, guideMuted, guideVolume });
+    expect(JSON.parse(JSON.stringify(chart))).toEqual({ chords, study, performance: { guidePercent: expected } });
+  });
+
   it('uses the live prompts across pickup, sustain, rest and final release', () => {
     const chart = prepareStudy({ chords, study }, 2);
     const notes = studyLine(chart.study);

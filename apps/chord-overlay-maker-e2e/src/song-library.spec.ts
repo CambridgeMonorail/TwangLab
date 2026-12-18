@@ -872,6 +872,7 @@ test('jumps to a song study and presents the written part', async ({ page }) => 
   await page.getByText('Play song study').click();
   await page.getByLabel('Mute guide tone').check();
   await page.getByText('Offline video export').click();
+  await expect(page.getByText(/Save the chart with the guide muted/)).toBeVisible();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save render chart' }).click();
   const download = await pending;
@@ -930,10 +931,12 @@ test.describe('Leave Four Open guide', () => {
     await mute.uncheck();
     await page.evaluate(() => window.dispatchEvent(new Event('deny-guide')));
     await page.getByText('Offline video export').click();
+    await expect(page.getByText(/Save the chart with the guide at 55%/)).toBeVisible();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Save render chart' }).click();
     const saved = JSON.parse(await readFile(await (await pending).path(), 'utf8'));
-    expect(saved.performance.guidePercent).toBe(55);
+    const source = await readFile(resolve(__dirname, '../../../docs/fixtures/leave-four-open.json'), 'utf8');
+    expect(saved).toEqual({ ...JSON.parse(source), performance: { guidePercent: 55 } });
     await expect(mute).not.toBeChecked();
     await expect(page.getByText('Guide audio could not start.')).toBeHidden();
   });
