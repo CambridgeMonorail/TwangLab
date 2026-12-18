@@ -306,6 +306,19 @@
   font-size: 1.85cqw;
 }
 
+/* Give each canvas its own containing block. WebKit otherwise resolves
+   percentage heights against the entire stage instead of the grid row. */
+.stage-canvas {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+.stage-canvas > canvas {
+  position: absolute;
+  inset: 0;
+}
+
 .stage-harmony {
   display: block;
   width: 100%;

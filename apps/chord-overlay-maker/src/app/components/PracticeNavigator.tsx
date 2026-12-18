@@ -183,7 +183,9 @@ export function PracticeNavigator({
           <span className="stage-scale">{model.caption}</span>
           {title && <span data-testid="song-metadata-overlay">{title}</span>}
         </header>
-        <NavigatorHarmony model={model} start={start} active={active} target={target} />
+        <div className="stage-canvas">
+          <NavigatorHarmony model={model} start={start} active={active} target={target} />
+        </div>
         <div className="stage-cue">
           {!study && <strong role="status">{lesson ? lesson.variation : answering ? 'Your turn' : alternating ? 'Listen' : 'Play along'}</strong>}
           <span>{cue ? cue.section : lesson
@@ -203,10 +205,12 @@ export function PracticeNavigator({
           {showShift && <>Next · Frets {nextShift.firstFret}–{nextShift.firstFret + navigatorPositionWidth - 1}</>}
         </span>
       </div>}
-      <canvas ref={canvasRef} className="practice-navigator-tab" data-testid="navigator-tab" role="img"
-        aria-label={upcoming
-          ? `${study ? 'Arranged' : 'Generated'} tablature. ${sounding ? 'Playing' : 'Upcoming'} ${upcoming.target ? 'chord target' : 'connecting note'} on string ${6 - upcoming.string}, fret ${upcoming.fret}.`
-          : study ? 'Arranged tablature. No upcoming notes.' : 'Generated tablature. No upcoming notes.'} />
+      <div className={stage ? 'stage-canvas' : undefined}>
+        <canvas ref={canvasRef} className="practice-navigator-tab" data-testid="navigator-tab" role="img"
+          aria-label={upcoming
+            ? `${study ? 'Arranged' : 'Generated'} tablature. ${sounding ? 'Playing' : 'Upcoming'} ${upcoming.target ? 'chord target' : 'connecting note'} on string ${6 - upcoming.string}, fret ${upcoming.fret}.`
+            : study ? 'Arranged tablature. No upcoming notes.' : 'Generated tablature. No upcoming notes.'} />
+      </div>
     </section>
   );
 }
