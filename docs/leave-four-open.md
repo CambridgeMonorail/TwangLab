@@ -56,6 +56,14 @@ The separate Firefox turnaround checks sometimes froze on Space. A trace entered
 
 A separate WebKit run with the actual backing and the guide at 55% scheduled the expected three attacks per pass (0.777, 3.183 and 4.988 seconds) over two wraps at both speeds. Each run recorded one panel commit, 18 Navigator commits, 4 ms of React render time, an 18 ms p95 redraw interval and one gap above 33.3 ms. These checks count scheduled voices. Listening on the target tablet is still required to evaluate speaker or Bluetooth delay.
 
+## Render chart verification
+
+In a 1024 × 768 WebKit viewport, load the no-guitar backing and the [authored chart](fixtures/leave-four-open.json). Set playback speed to 75% and guide volume to 55%. Use **Offline video export → Save render chart** while muted, then unmute and save again. The two downloads should report 0% and 55%. For the last check, set 37% and save a fresh copy.
+
+All three downloads matched the original metadata, 94 chords, 382 beats, 18 sections and 280 notes. Only `performance.guidePercent` was added. The first builder test caught a muted save that retained the slider level. The export panel and download now use the same value.
+
+Rendering the 37% copy with `--preview` and no `--guide` override produced a verified 360-frame preview at 30 fps. Its JSON retained the full lesson and reported 37%. Using a value other than the 55% default makes a missing guide setting detectable. Keep 55% for the finished lesson.
+
 ## Recovery checks
 
 - A competing JSON created during rendering used to strand the MP4. With the full 280-note chart and no-guitar backing, the exporter preserved the conflicting file and removed its own movie. After moving the conflict, the same output name worked for a 360-frame preview at 55%.

@@ -1,4 +1,20 @@
-import type { SongMetadata } from '../types/data';
+import type { Chord, SongMetadata, SongStudy } from '../types/data';
+
+type RenderChartInput = {
+  chords: Chord[];
+  metadata?: SongMetadata | null;
+  study: SongStudy;
+  guideMuted: boolean;
+  guideVolume: number;
+};
+
+// Keep transport state out of the full-song export.
+export function buildRenderChart({ chords, metadata, study, guideMuted, guideVolume }: RenderChartInput) {
+  return {
+    chords, metadata: metadata ?? undefined, study,
+    performance: { guidePercent: guideMuted ? 0 : Math.round(guideVolume * 100) },
+  };
+}
 
 /**
  * Downloads a file with the given content

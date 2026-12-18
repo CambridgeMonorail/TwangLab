@@ -83,7 +83,7 @@ Every lesson is a learning opportunity. Always write down useful discoveries as 
 
 ### Lesson notes
 
-- [Leave Four Open](leave-four-open.md) — removing a competing lead, checking a position shift at two speeds and [correcting a persistent shift cue for tablet playback](leave-four-open.md#tablet-play-along) and [measuring live tab redraws separately from React renders](leave-four-open.md#landscape-playback-profile).
+- [Leave Four Open](leave-four-open.md) covers removing a competing lead, [checking tablet shift cues](leave-four-open.md#tablet-play-along) and [measuring playback](leave-four-open.md#landscape-playback-profile). To [check a saved render chart](leave-four-open.md#render-chart-verification), choose a non-default guide level and omit `--guide` for the preview. Confirm the level in the JSON beside the MP4.
 
 ### Copy into the next lesson's notes
 

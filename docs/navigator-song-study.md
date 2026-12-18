@@ -65,7 +65,7 @@ There are no extra JSON fields for colours, pitch labels, fret windows or automa
 | File | Purpose |
 | --- | --- |
 | Authored chart or **Editor → Export JSON** | Keep the reusable chords, metadata and study. A reviewed lesson source can live under `docs/fixtures/`. |
-| **Playback → Play song study → Offline video export → Save render chart** | Downloads a copy with `performance.guidePercent` from 0 to 100. Muted saves 0. The export command uses `--guide` first, then this value, then 55. |
+| **Playback → Play song study → Offline video export → Save render chart** | Keeps all chords, optional metadata and the entire study, even at reduced speed or inside a practice loop. The displayed guide level is saved as `performance.guidePercent`, rounded to a whole percentage from 0 to 100. Mute or zero volume saves 0. The export command uses `--guide` first, then this value, then 55. |
 | JSON beside the rendered MP4 | Keep this generated file with its video. It records the full chart and the actual render settings and timing. A preview still contains the full chart. Check `performance.preview` before handoff. |
 
 The app imports the chart fields and ignores `performance`. Reimporting a render file does not restore the guide level. Keep recordings, MIDI, downloaded render copies, MP4s and their generated JSON outside Git. For tablet practice, the MP4 alone contains both backing and guide when the guide is enabled.

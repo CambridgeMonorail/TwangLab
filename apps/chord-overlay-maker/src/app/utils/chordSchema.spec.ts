@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Ajv from 'ajv';
+import { buildRenderChart } from './dataExport';
 import { prepareStudy } from './offlineStudy';
 import { validateChordData } from './validation';
 
@@ -49,8 +50,10 @@ describe('published chord chart schema', () => {
       const chart = JSON.parse(source);
       expect(matchesSchema(chart)).toBe(true);
       expect(validateChordData(chart).isValid).toBe(true);
-      expect(prepareStudy(chart, duration).study).toEqual(chart.study);
-      const renderChart = { ...chart, performance: { guidePercent: 55 } };
+      const saved = buildRenderChart({ ...chart, guideMuted: false, guideVolume: 0.55 });
+      const renderChart = JSON.parse(JSON.stringify(saved));
+      expect(renderChart).toEqual({ ...JSON.parse(source), performance: { guidePercent: 55 } });
+      expect(prepareStudy(renderChart, duration)).toEqual(chart);
       expect(matchesSchema(renderChart)).toBe(true);
       expect(validateChordData(renderChart)).toEqual(validateChordData(chart));
     }
