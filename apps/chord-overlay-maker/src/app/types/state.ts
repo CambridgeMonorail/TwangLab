@@ -14,6 +14,7 @@ export type SongSaveStatuses = Partial<Record<'speed' | 'loop' | 'chart', { stat
 // AppState interface provides a comprehensive blueprint for the entire global state
 // of the TwangLab application
 export interface AppState {
+  study?: ChordData['study'];
   activeTab: TabValue;
   videoUrl: string | null; // URL of the selected video file or null if none selected
   songId?: string;

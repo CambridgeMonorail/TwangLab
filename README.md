@@ -37,7 +37,8 @@ Follow the current chord in gold while the recording plays. Turn on the practice
 - **Practise with Navigator** in one position or across the neck. In **Connect chords**, turn on the guide tone to hear the phrase before you try it.
 - **Work on a tricky change** with [A/B loops](#practise-a-passage-with-ab-looping), beat snapping and slower playback.
 - **Build a song library** by saving edits to [imported JSON charts](#import-a-chord-chart) or running [automatic chord analysis](#automatic-chord-analysis).
-- **[Record a play-along](#record-a-play-along)** with a 16:9 view designed for screen capture.
+- **[Create a Navigator lesson](#create-a-navigator-lesson)** with written tab, gold triad targets, pentatonic connections and timed coaching.
+- **[Record a play-along](#record-a-play-along)** with offline MP4 export for song studies or a 16:9 capture view.
 
 ## 🚀 Quick Start
 
@@ -103,6 +104,8 @@ The library saves the markers, loop on/off setting, and playback speed with the 
 
 ## Practise with Navigator
 
+For a full-song lesson, load the [Leave Four Open chart](docs/fixtures/leave-four-open.json) with the matching 3:55 MP3. Choose **Play song study** in Playback to follow the written part. [Lesson notes and loop points](docs/leave-four-open.md) cover pentatonic runs, triads and position changes.
+
 1. Open a recording with a chord chart and switch to **Playback**.
 2. Select **Show practice fretboard**, then enable **Show Navigator practice tab**.
 3. Choose **Connect chords**, **Follow roots**, or **Follow triads** and play along with the scrolling guitar tab. Gold notes mark chord targets. **Connect chords** adds pentatonic pickups and alternates sparser passages with later pickups into the next chord.
@@ -115,11 +118,25 @@ Choose **Whole neck** to move through overlapping five-fret positions about ever
 
 **Connect chords** can aim for an upcoming chord’s third, including thirds outside the selected scale. When a pentatonic note is a semitone away and in reach, it can lead into that target. With **Whole neck**, Navigator can also echo a short phrase in the new position with the same rhythm and a different chord-tone ending.
 
-In **Connect chords**, clear **Mute guide tone** to hear the generated notes as you play. **Guide volume** controls the tone separately from the recording. The guide follows playback, including seeking and A/B loops.
+In **Connect chords**, clear **Mute guide tone** to hear the generated notes as you play. The guide models a clean electric guitar with a picked attack and light vibrato on sustained notes. **Guide volume** controls it separately from the recording. The guide follows playback, including seeking and A/B loops.
 
 In **Triads**, choose three adjacent strings and enable **Show pentatonic notes**. Try moving from a boxed chord tone through a scale note to the next chord. **Connect chords** uses that string group and can suggest targets beyond the displayed inversion. **CAGED** also lets you show pentatonic notes around the selected shape. Open **Help** for a two-string C to G example.
 
 For a different rhythm, enable **Offbeat pickups**. The connecting notes aim for the spaces between beats. Without a nearby pair of beats, Navigator uses a four-beat subdivision of the chord. The chord targets stay on the changes.
+
+### Play the A minor turnaround
+
+Load a recording and a chart containing Am7 → E7 → Am or Am7. In **Playback**, select **Learn the A minor turnaround**. Try 75% speed, clear **Mute guide tone** and adjust **Guide volume**. The temporary loop leaves your saved A/B points intact. **Return to my practice settings** brings back your normal exercise.
+
+Start with **Picked**. On Am7, play A (D string 7), C and D (G string 5 and 7), then E (B string 5). Count “one, two and, three”, then rest on four. D connects the A minor triad tones. Use the rest to move to fret 9. Pick E (G string 9), G♯ (B string 9) and B (high E 7) over E7. B and G♯ belong to the E major triad. Land on high E fret 5 as A minor returns. Let it ring.
+
+- **Offbeat** delays the first attack and holds E longer. The horizontal lines show how long to hold each note.
+- **Slide** shows 5/7. Pick fret 5 once and glide to 7 on the G string.
+- **Bend** shows 7b9. Stay at fret 7 on the G string and bend D up a whole step to match E at fret 9.
+
+When the last bar has room, hold A for a beat and a half, then walk down G–E–C–A on B 8–5, G 5 and D 7. G natural is back in the A minor pentatonic box. On a shorter ending, let A ring.
+
+Each version repeats with the same tab and optional guide. Change **Variation** to cue a different version. Advanced call and response remains a separate option in **Connect chords**.
 
 ### Play by ear
 
@@ -179,6 +196,8 @@ All metadata fields are optional. The importer also accepts these fields alongsi
 | `key` | A note A–G, optionally followed by `#` or `b` and a suffix such as `m`, `major` or `minor`. Examples include `F#`, `Bbm` and `C major`. The importer ignores case when validating and keeps the trimmed spelling. |
 | `bpm` | A number from 60 to 200 inclusive |
 
+For a written guitar part, add an optional `study` object alongside `chords`. See the [two-bar example and field guide](docs/navigator-song-study.md). Existing chord charts need no migration.
+
 Use the [TwangLab JSON Schema](docs/chord-data-schema.json) to check either format in a Draft 7 validator. The schema catches identical entries. The [importer](apps/chord-overlay-maker/src/app/utils/validation.ts) also rejects different chords that start at the same time. If Setup reports a collision, check the timestamps at the two positions shown.
 
 ### Review and save a chart
@@ -187,9 +206,30 @@ In **Chords**, select a chord’s seek button to jump to its first appearance. I
 
 Importing a JSON file alone does not save it to the library. After editing a chord or song detail, select **Save Changes** and wait for confirmation. If saving fails, use **Retry Save** or **Export JSON**. The exported file contains the chart and song details. Keep the recording separately.
 
+## Create a Navigator lesson
+
+Start with a move the player can hear. In [Leave Four Open](docs/leave-four-open.md#first-lesson), the same E moves from B string fret 5 to G string fret 9, putting the major third of E7 within reach.
+
+1. **Choose the backing.** Leave the lead part open for the player. Follow the [production guide](docs/play-along-production.md) to prepare the music and check the beat grid and chord changes against the finished take.
+2. **Write the line.** Copy the [two-bar JSON example](docs/navigator-song-study.md#try-two-bars) or adapt the [full study](docs/fixtures/leave-four-open.json). Mark the triad landings with `target: true`, join them with pentatonic notes and give the player time to shift. Write a short cue for each move. Navigator derives the map and chord hints.
+3. **Play it through.** Load the recording and chart in **Setup**. Choose **Playback → Play song study → Jump to**. Loop the hardest change at 75% and 100%. Listen with the guide on and off. Check that the prompt changes when the hand comes back down.
+4. **Make a tablet copy.** [Export a play-along](#record-a-play-along) and open the MP4 full-screen in landscape. The video includes the mix and always shows the full fretboard layout. Keep the [generated files](docs/navigator-song-study.md#which-json-should-i-keep) outside the repository.
+
 ## Record a play-along
 
-With a recording and chart loaded, go to **Playback**, choose whether to **Show song title**, then select **Open tutorial recording view**. Use your own screen recorder to capture the 16:9 view. Press Space to play or pause, the left or right arrow to seek one second, and Esc to return to Playback.
+The [play-along production guide](docs/play-along-production.md) covers writing a lesson, preparing a backing mix, checking sync and handing off the performance for editing. [Leave Four Open](docs/leave-four-open.md) is the worked example.
+
+For a written song study, choose **Playback → Play song study → Offline video export → Save render chart**. Follow the [offline export guide](docs/export-play-along.md) to make a 1080p30 MP4 and matching chart for TwangLabStudio. The local command uses the saved guide level.
+
+```sh
+pnpm export:play-along --audio "/path/to/backing.wav" --chart "/path/to/song-study.json" --preview
+```
+
+For live capture in **Playback**, set **Show song title** and choose **Present Navigator** from the lesson or any visible Navigator exercise. Check the guide and backing levels before starting. For chords alone choose **Open tutorial recording view**. Use your own screen recorder to capture just the 16:9 view with tab or system audio. Use original or cleared music for a shared clip. Press Space to play or pause, the left or right arrow to seek one second, and Esc to return to Playback.
+
+In **Present Navigator**, read the current chord on the left and the next chord on the right. On the five-fret map, gold marks the current triad and blue shows pentatonic connections. The white ring follows the played note. A gold outline previews the next attack when it is a target in view. The scrolling tab marks the specific targets chosen for the line. Narrow live views keep the chord notes and tab and omit the map.
+
+Try [Leave Four Open](docs/leave-four-open.md) at 0:57.870. Watch E move from the B string to the G string as its role changes from the fifth of Am7 to the root of E7. On a second pass, listen for G♯ and B outside A minor pentatonic.
 
 ## 📁 Project Structure
 

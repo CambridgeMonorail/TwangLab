@@ -2,20 +2,30 @@
 
 The [full Navigator 2.0 brief](navigator-2-brief.md) preserves the original suggestions, examples, reference libraries and acceptance criteria. This roadmap orders them into changes that can be used and evaluated as soon as they land. Each row is a separate delivery candidate. The existing modes provide a baseline throughout.
 
-Full-track exercises should also make worthwhile YouTube play-along videos. Use an external screen recorder for capture. Judge the exercise over a complete backing track: introduce a recognisable idea, vary it as sections repeat, develop the rhythm or register where it serves the music, and finish with a clear resolution. A full-track listening pass should establish whether a mode stays interesting beyond its first loop.
+For current lesson production, [write a song study](navigator-song-study.md), [check the example](leave-four-open.md#tablet-play-along) and [export the performance](export-play-along.md). For generated exercises, use [Present Navigator](../README.md#record-a-play-along) with an external recorder. Judge the exercise over a complete backing track: introduce a recognisable idea, vary it as sections repeat, develop the rhythm or register where it serves the music, and finish with a clear resolution. A full-track listening pass should establish whether a mode stays interesting beyond its first loop.
 
-**Whole-neck mode** is a future option for full-track play-alongs. Let the player choose a starting position, then move through playable low, middle and upper positions as musical ideas develop. Start with a route through adjacent positions. Use repeated choruses or section changes as opportunities to revisit an idea in another register, stay with a phrase that needs room, or return to a familiar position for the ending. Give the player advance notice and enough time to shift. Evaluate the mode over a roughly six-minute backing track, listening for development across repeated sections and playing through each shift at the intended speed.
+**Whole neck** is available for generated exercises. The following design notes describe the original plan. Let the player choose a starting position, then move through playable low, middle and upper positions as musical ideas develop. Start with a route through adjacent positions. Use repeated choruses or section changes as opportunities to revisit an idea in another register, stay with a phrase that needs room, or return to a familiar position for the ending. Give the player advance notice and enough time to shift. Evaluate the mode over a roughly six-minute backing track, listening for development across repeated sections and playing through each shift at the intended speed.
 
 For the first route, aim for about 30 seconds in each position before stepping up to the next one. At the top, reverse the route and descend through the same positions. Align shifts to a nearby phrase or section boundary where possible, with an upcoming fret-range cue before each shift. On a longer track, start another ascent after returning to the starting position when there is room for another phrase.
 
-## Starting point
+## Play the phrase · 17 December 2026
+
+Playback now offers Picked, Offbeat, Slide and Bend with continuous tab and optional guide. Advanced call and response stays in Connect chords. Present Navigator also works with the regular exercises. [Verification and recording notes](navigator-play-along-verification.md)
+
+### Original scope
+
+Drill pentatonic runs and chord triads through short melodic guitar phrases. Keep tab and the optional guide on every pass. Let players repeat a picked lick, vary its rhythm, slide into a note or try a bend with conventional tab. Reserve call and response for advanced practice. Verify a clean 16:9 TwangLab play-along for external recording. [Implementation brief](fresh-session-navigator-play-along-prompt.md)
+
+Position selection, guide tone, Whole neck, offbeat pickups, some third targeting and motif variation, key suggestions and reduced-guidance turns are already available. See the [current workflow](../README.md#practise-with-navigator). The original plan below records design intent and partial slices, not the current implementation checklist.
+
+## Original starting point
 
 - [PracticeFretboard](../apps/chord-overlay-maker/src/app/components/PracticeFretboard.tsx) starts in Pentatonic view with a range start of zero. It passes that start to Navigator, or the selected shape minimum in CAGED view. Triads view also supplies a three-string group. The connecting scale comes from the user selection or song key metadata.
 - [Generation](../apps/chord-overlay-maker/src/app/utils/practiceNavigator.ts) enumerates five frets per eligible string. The default therefore confines every note to frets 0–4. The first anchor favours proximity to MIDI 55 alongside a rotating chord-tone preference. Later anchors favour proximity to their predecessor. There is no explicit open-string bonus. Equal scores keep the first enumerated candidate. Quantify the effect of scoring and ties separately from the hard window before changing weights.
 - Roots and Triads start each chord at its root. Connect plans anchors first and adds pentatonic pickups toward the next one. Triads subdivides the chord span evenly. Connect uses fixed fractions of the span with a nearby-beat snap. The output is a flat list of timed positions and target flags, with no duration or phrase identity.
 - [Scrolling tab](../apps/chord-overlay-maker/src/app/components/PracticeNavigator.tsx) uses the media clock and draws beat markers. [Existing tests](../apps/chord-overlay-maker/src/app/utils/practiceNavigator.spec.ts) cover determinism, playable targets and connectors, position and string restrictions, and several chart edge cases. Keep those checks as a baseline.
 
-## First development cycle
+## Original first development cycle
 
 Start with a small change to the current Connect exercise. Alternate a sparse opening with a later pickup into the next chord, using the existing notes, beat snap and tab. This gives the exercise a little space and a rhythmic answer before the larger slices below.
 
