@@ -64,7 +64,6 @@ module.exports = {
       },
       fontFamily: {
         'display': 'var(--font-display)',
-        'bubble': 'var(--font-bubble)', 
         'sans': 'var(--font-sans)',
       },
       borderRadius: {
