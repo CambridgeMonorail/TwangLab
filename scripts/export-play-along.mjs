@@ -3,6 +3,8 @@ import {
   createReadStream,
   existsSync,
   linkSync,
+  lstatSync,
+  unlinkSync,
   mkdtempSync,
   readFileSync,
   realpathSync,
@@ -299,7 +301,15 @@ async function run() {
     );
     // Same-filesystem links publish only complete files and never overwrite a prior take.
     linkSync(movie, output);
-    linkSync(manifest, sidecar);
+    try {
+      linkSync(manifest, sidecar);
+    } catch (error) {
+      // A different writer may have replaced our movie while publishing the chart.
+      const source = statSync(movie, { bigint: true });
+      const published = lstatSync(output, { bigint: true, throwIfNoEntry: false });
+      if (published?.dev === source.dev && published.ino === source.ino) unlinkSync(output);
+      throw error;
+    }
     console.log('Verified Studio format. Saved', output, 'and', sidecar);
   } finally {
     await browser?.close();

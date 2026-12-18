@@ -15,9 +15,8 @@ export function prepareStudy(input: unknown, duration: number) {
     throw new Error('Chord or section starts outside the backing. Check the recording and chart.');
   }
   for (const [index, note] of study.notes.entries()) {
-    const end = note.time + note.duration;
-    if (end > duration + 1e-6 || end > (study.notes[index + 1]?.time ?? Infinity) + 1e-6) {
-      throw new Error(`Check note ${index + 1} at ${note.time}s for overlap or a truncated ending.`);
+    if (note.time + note.duration > duration + 1e-6) {
+      throw new Error(`Check note ${index + 1} at ${note.time}s for a truncated ending.`);
     }
   }
   return { study, chords, metadata };

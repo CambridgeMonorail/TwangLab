@@ -68,6 +68,14 @@ function readStudy(data: unknown): SongStudy {
     last = orderedTime(note.time, last, 'note');
     return { time: last, string: note.string, fret: note.fret, duration: note.duration, target: note.target };
   });
+  for (let i = 1; i < notes.length; i++) {
+    const previous = notes[i - 1];
+    const next = notes[i];
+    // Preserve the exporter's microsecond tolerance for decimal timestamps.
+    if (previous.time + previous.duration > next.time + 1e-6) {
+      throw new Error(`Song study note ${i} at ${previous.time}s overlaps note ${i + 1} at ${next.time}s`);
+    }
+  }
   return { beats, sections, notes };
 }
 

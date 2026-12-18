@@ -1,12 +1,12 @@
 import { NavigatorHarmony } from './NavigatorHarmony';
 import { navigatorHarmony, studyPositions, type NavigatorKey } from '../utils/navigatorHarmony';
 import { createTabPainter, studyScrollSeconds } from '../utils/tabPainter';
-import { studyCue } from '../utils/songStudy';
+import { studyCue, studyRelease } from '../utils/songStudy';
 import type { SongStudy } from '../types/data';
 import type { Turnaround } from '../utils/turnaround';
 import { createPlaybackClock, usePlaybackTime } from '../context/playbackClock';
 import { useChordMaker } from '../context/ChordMakerContext';
-import { firstAfter } from '../utils/timeline';
+import { chordsAt, firstAfter } from '../utils/timeline';
 import { loopWrapEvent } from '../utils/beatLoop';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -25,15 +25,12 @@ type PracticeNavigatorProps = {
   lesson?: Turnaround;
   stage: boolean;
   exercise: string;
-  current?: string;
-  next?: string;
   title?: string;
   answerTab: AnswerTab;
   notes: readonly PracticeNote[];
   beats?: readonly number[];
   firstFret: number;
-  nextShift?: NavigatorPositionChange;
-  currentTime: number;
+  route?: readonly NavigatorPositionChange[];
   showFingerings: boolean;
   guideOutput?: GainNode;
   loop?: PracticeLoop;
@@ -51,7 +48,7 @@ function lessonCue(lesson: Turnaround, time: number) {
 }
 
 export function PracticeNavigator({
-  navigatorKey, stage, lesson, study, exercise, current, next, title, notes: line, answerTab, beats, firstFret, nextShift, currentTime, showFingerings, guideOutput, loop,
+  navigatorKey, stage, lesson, study, exercise, title, notes: line, answerTab, beats, firstFret: fixedStart, route, showFingerings, guideOutput, loop,
 }: PracticeNavigatorProps) {
   const { media, frame: videoFrame, setNavigatorPanel } = usePlaybackSurface();
   const { clock, state: { chords } } = useChordMaker();
@@ -75,13 +72,13 @@ export function PracticeNavigator({
   // a React update, and it stays local to Navigator.
   const boundaries = useMemo(() => study ? [
     ...study.sections.map(s => s.time), ...chords.map(c => c.time),
-    ...notes.flatMap((n, i) => {
-      const end = n.time + (n.sustain ?? 0);
-      return end + 0.06 < (notes[i + 1]?.time ?? Infinity) ? [n.time, end] : [n.time];
-    }),
+    ...notes.flatMap(note => [note.time, studyRelease(note)]),
   ].sort((a, b) => a - b) : [], [study, notes, chords]);
   const [cueClock] = useState(createPlaybackClock);
-  const cueTime = usePlaybackTime(cueClock);
+  const currentTime = usePlaybackTime(study ? cueClock : clock);
+  const shiftIndex = route ? firstAfter(route, currentTime) : 0;
+  const firstFret = route?.[shiftIndex - 1]?.firstFret ?? fixedStart;
+  const nextShift = route?.[shiftIndex];
   useLayoutEffect(() => {
     if (!media || !study) return;
     // A busy or throttled compositor can skip a frame at the attack. Wake
@@ -105,18 +102,17 @@ export function PracticeNavigator({
       events.forEach(event => media.removeEventListener(event, sync));
     };
   }, [boundaries, cueClock, media, study]);
-  const cue = study && studyCue(study, chords, notes, cueTime);
+  const cue = study && studyCue(study, chords, notes, currentTime);
   const sounding = cue?.sounding;
   const upcoming = cue ? cue.note : notes.find(note => note.time >= currentTime - 0.08);
-  if (cue) {
-    current = cue.current;
-    next = cue.next;
-  }
+  const harmony = cue ? undefined : chordsAt(chords, currentTime);
+  const current = cue?.current ?? harmony?.current?.name;
+  const next = cue?.next ?? harmony?.next?.name;
   const positions = useMemo(() => study ? studyPositions(notes) : undefined, [study, notes]);
   const following = lesson && currentTime >= lesson.landing ? undefined : next;
   const model = useMemo(() => navigatorHarmony(navigatorKey, current, following),
     [navigatorKey, current, following]);
-  const index = firstAfter(notes, study ? cueTime : currentTime);
+  const index = firstAfter(notes, currentTime);
   const last = notes[index - 1];
   const active = cue ? (sounding ? upcoming : undefined)
     : last && currentTime < last.time + (last.sustain ?? 0.45) ? last : undefined;
