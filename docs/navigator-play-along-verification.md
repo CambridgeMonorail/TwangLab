@@ -12,7 +12,7 @@ Divide each lead-in and dominant into quarters. Accept detected pulses within on
 
 ## Automated checks
 
-Run with Node 24 and pnpm 9.0.0.
+Run with Node 24 and the pnpm version pinned in [package.json](../package.json).
 
 ```sh
 pnpm exec vitest run --config apps/chord-overlay-maker/vite.config.ts turnaround navigatorGuide practiceNavigator beatLoop

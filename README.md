@@ -28,7 +28,7 @@ Follow the current chord in gold while the recording plays. Turn on the practice
 ![React](https://img.shields.io/badge/React-19.0.0-blue)
 ![Nx](https://img.shields.io/badge/Nx-22.7.12-purple)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.3-teal)
-![pnpm](https://img.shields.io/badge/pnpm-9.0.0-orange)
+![pnpm](https://img.shields.io/badge/pnpm-12.29.0-orange)
 
 ## 🎯 Features
 
@@ -44,7 +44,7 @@ Follow the current chord in gold while the recording plays. Turn on the practice
 
 ### Prerequisites
 
-Use Node.js 24 ([.nvmrc](.nvmrc)) and pnpm 9.0.0 ([package.json](package.json)). For local playback and JSON import, you only need the web app and a browser that supports your recording’s codecs. The Python tests and [automatic analysis](#automatic-chord-analysis) use Python 3.12.
+Use Node.js 24 ([.nvmrc](.nvmrc)) and pnpm 12.29.0 ([package.json](package.json)). For local playback and JSON import, you only need the web app and a browser that supports your recording’s codecs. The Python tests and [automatic analysis](#automatic-chord-analysis) use Python 3.12.
 
 ### Installation
 
@@ -57,7 +57,7 @@ Use Node.js 24 ([.nvmrc](.nvmrc)) and pnpm 9.0.0 ([package.json](package.json)).
 
 2. **Install dependencies**
 
-   If you use nvm, run `nvm use` in the checkout first.
+   If you use nvm, run `nvm use` in the checkout first. Check `pnpm --version` against the pin in `package.json`. If needed, install the pinned version with `npm install --global pnpm@12.29.0` for your active Node installation. The first install after upgrading from pnpm 9 may recreate `node_modules`.
 
    ```bash
    pnpm install --frozen-lockfile
@@ -268,6 +268,10 @@ pnpm typecheck
 # Check the app, shared utilities and analysis service, then build
 pnpm validate
 
+# Check the full dependency tree for advisories, then review available updates
+pnpm audit
+pnpm outdated
+
 # Score saved chord predictions offline (see docs/benchmarks/README.md)
 pnpm benchmark:chords
 pnpm benchmark:chords --guitarset
@@ -297,7 +301,9 @@ the checkout. The test opens localhost and disables traces and video capture.
 
 ### Continuous integration
 
-[GitHub Actions](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. It installs dependencies from the frozen pnpm lockfile, runs TypeScript and Python checks, then asks Nx to lint, test, build and run browser tests for affected projects. `pnpm validate` runs a local build and checks but excludes Playwright and limits linting to source folders.
+[GitHub Actions](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. It installs from the frozen lockfile and checks application and development dependencies for moderate or higher advisories. It then runs TypeScript and Python checks and asks Nx to lint, test, build and run browser tests for affected projects. `pnpm validate` runs local checks and a build. Run the registry audit and Playwright separately.
+
+Review [workspace settings](pnpm-workspace.yaml) when upgrading dependencies. Keep the release age check enabled, review new install scripts individually and remove security overrides once upstream packages resolve patched versions on their own. After updating the lockfile, verify a frozen install, run `pnpm audit` and `pnpm validate`, and exercise affected tools such as Storybook or the video exporter.
 
 ### Playback and rendering
 
