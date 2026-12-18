@@ -1,5 +1,5 @@
-import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { test as base, expect, webkit, type Page } from '@playwright/test';
 
 // Two seconds of silent 8 kHz mono PCM, generated in memory.
@@ -656,7 +656,7 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   await expect(navigator).toHaveCount(0);
 });
 
-async function useOfflineGuideContext(page: Page) {
+test('Navigator keeps full guidance until the player opts into answering', async ({ page }) => {
   // Exercise the real guide scheduler and Web Audio nodes without needing an
   // output device. Headless browsers can leave a live context suspended.
   await page.addInitScript(() => {
@@ -668,12 +668,7 @@ async function useOfflineGuideContext(page: Page) {
       close() { return Promise.resolve(); }
     }
     Object.defineProperty(window, 'AudioContext', { value: GuideContext });
-  });
-}
 
-test('Navigator keeps full guidance until the player opts into answering', async ({ page }) => {
-  await useOfflineGuideContext(page);
-  await page.addInitScript(() => {
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) {
       const data = document.documentElement.dataset;
@@ -768,9 +763,6 @@ test('Navigator keeps full guidance until the player opts into answering', async
 });
 
 async function openTurnaround(page: Page) {
-  if (page.context().browser()?.browserType().name() === 'firefox') {
-    await useOfflineGuideContext(page);
-  }
   const backing = Buffer.concat([wav.subarray(0, 44), Buffer.alloc(16000 * 8)]);
   backing.writeUInt32LE(backing.length - 8, 4);
   backing.writeUInt32LE(backing.length - 44, 40);
@@ -923,6 +915,10 @@ test('Navigator keeps the Leave Four Open tab prominent through the E7 shift', a
   await page.getByRole('combobox', { name: /Jump to/ }).selectOption({ label: 'Shift • Same E on G string 9' });
   await page.getByText('Present Navigator').click();
   const stage = page.getByTestId('tutorial-recording-view');
+  const player = stage.getByTestId('audio-player');
+  // Some decoders round a paused seek just before the chord boundary.
+  await expect.poll(() => player.evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeCloseTo(57.87, 1);
+  await player.evaluate((audio: HTMLAudioElement) => { audio.currentTime = 58; });
   await expect(stage.getByRole('img', { name: /Am7 A C E → E7 E G♯ B.*Frets 5–9/ })).toBeVisible();
   await stage.getByTestId('audio-player').evaluate((audio: HTMLAudioElement) => { audio.currentTime = 61; });
   await expect(stage.getByText('G♯ is the major third of E7')).toBeVisible();
