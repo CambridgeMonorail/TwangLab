@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -81,4 +81,58 @@ test('export a new study and protect existing takes', (t) => {
     assert.ok(amplitude(output, time) > 0.001);
     assert.ok(amplitude(muted, time) < 0.001);
   }
+});
+
+// Inject a competing writer at the filesystem boundary, after the CLI's preflight.
+test('recovers from a sidecar collision and allows a retry', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'twanglab-recovery-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const audio = join(dir, 'backing.wav');
+  const output = join(dir, 'take.mp4');
+  const sidecar = join(dir, 'take.json');
+  const chart = join(dir, 'study.json');
+  const fixture = JSON.parse(readFileSync(new URL('../docs/fixtures/leave-four-open.json', import.meta.url)));
+  const { beats, notes, sections } = fixture.study;
+  writeFileSync(chart, JSON.stringify({
+    chords: fixture.chords.slice(0, 1),
+    study: { beats: beats.slice(0, 2), notes: notes.slice(0, 1), sections: sections.slice(0, 1) },
+  }));
+  execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000', '-t', '3', audio]);
+  const args = [cli, '--audio', audio, '--chart', chart, '--output', output];
+  const collision = join(dir, 'collision.mjs');
+  writeFileSync(collision, `
+    import fs from 'node:fs';
+    import { syncBuiltinESMExports } from 'node:module';
+    const link = fs.linkSync;
+    fs.linkSync = (source, dest) => {
+      if (dest.endsWith('take.json')) {
+        fs.writeFileSync(dest, 'other chart', { flag: 'wx' });
+        if (process.env.REPLACE_MOVIE === '1') {
+          const movie = dest.slice(0, -5) + '.mp4';
+          fs.unlinkSync(movie);
+          fs.writeFileSync(movie, 'other movie', { flag: 'wx' });
+        }
+      }
+      link(source, dest);
+    };
+    syncBuiltinESMExports();
+  `);
+  function collide(replaceMovie) {
+    const failed = spawnSync(process.execPath, ['--import', collision, ...args], {
+      encoding: 'utf8', env: { ...process.env, REPLACE_MOVIE: replaceMovie ? '1' : '0' },
+    });
+    assert.equal(failed.status, 1, failed.stderr);
+    assert.match(failed.stderr, /EEXIST/);
+    assert.equal(readFileSync(sidecar, 'utf8'), 'other chart');
+  }
+  collide(true);
+  assert.equal(readFileSync(output, 'utf8'), 'other movie');
+  rmSync(output);
+  rmSync(sidecar);
+  collide(false);
+  assert.equal(existsSync(output), false, 'left a movie without its chart');
+  rmSync(sidecar);
+  execFileSync(process.execPath, args);
+  assert.ok(existsSync(output));
+  assert.deepEqual(JSON.parse(readFileSync(sidecar, 'utf8')).study.notes, notes.slice(0, 1));
 });

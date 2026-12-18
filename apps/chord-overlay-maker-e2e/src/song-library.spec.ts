@@ -861,7 +861,7 @@ test('jumps to a song study and presents the written part', async ({ page }) => 
         beats: [0, 0.5, 1, 1.5],
         sections: [{ time: 0, cue: 'Start' }, { time: 1, cue: 'Find the third' }],
         notes: [
-          { time: 1.1, string: 2, fret: 9, duration: 0.5, target: true },
+          { time: 1.1, string: 2, fret: 9, duration: 0.55, target: true },
           { time: 1.7, string: 1, fret: 5, duration: 0.2, target: true },
         ],
       },
@@ -890,7 +890,7 @@ test('jumps to a song study and presents the written part', async ({ page }) => 
     (audio: HTMLAudioElement, seconds) => { audio.currentTime = seconds; }, time);
   await seek(1.45);
   await expect(stage.getByText('Now · String 2 · Fret 9')).toBeVisible();
-  await seek(1.65);
+  await seek(1.675);
   await expect(stage.getByText('Next · String 1 · Fret 5')).toBeVisible();
   await seek(1.75);
   await expect(stage.getByText('Now · String 1 · Fret 5')).toBeVisible();
@@ -901,7 +901,66 @@ test('jumps to a song study and presents the written part', async ({ page }) => 
   await expect(page.getByText('Show practice fretboard')).toBeVisible();
 });
 
-test('Navigator keeps the Leave Four Open tab prominent through the E7 shift', async ({ page }) => {
+test.describe('Leave Four Open guide', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      // Hold only the first resume. A retry can succeed before it fails.
+      const resume = AudioContext.prototype.resume;
+      AudioContext.prototype.resume = function () {
+        AudioContext.prototype.resume = resume;
+        return new Promise<void>((_, reject) => {
+          window.addEventListener('deny-guide', () => reject(new Error('Audio blocked')), { once: true });
+        });
+      };
+    });
+    await page.goto('/');
+    await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+      name: 'Study.wav', mimeType: 'audio/wav', buffer: wav,
+    });
+    await page.getByLabel('Chord Data (Optional)').setInputFiles(resolve(__dirname, '../../../docs/fixtures/leave-four-open.json'));
+    await page.getByRole('tab', { name: 'Playback' }).click();
+    await page.getByText('Play song study').click();
+    await page.getByLabel('Mute guide tone').uncheck();
+    await page.getByLabel('Guide volume').fill('55');
+  });
+
+  test('an earlier rejection cannot mute a successful retry or its export', async ({ page }) => {
+    const mute = page.getByLabel('Mute guide tone');
+    await mute.check();
+    await mute.uncheck();
+    await page.evaluate(() => window.dispatchEvent(new Event('deny-guide')));
+    await page.getByText('Offline video export').click();
+    const pending = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save render chart' }).click();
+    const saved = JSON.parse(await readFile(await (await pending).path(), 'utf8'));
+    expect(saved.performance.guidePercent).toBe(55);
+    await expect(mute).not.toBeChecked();
+    await expect(page.getByText('Guide audio could not start.')).toBeHidden();
+  });
+
+  test('a closed study cannot report an error in a reopened study', async ({ page }) => {
+    await page.getByText('Close song study').click();
+    await page.evaluate(() => window.dispatchEvent(new Event('deny-guide')));
+    await page.getByText('Play song study').click();
+    await expect(page.getByLabel('Mute guide tone')).toBeChecked();
+    await expect(page.getByLabel('Guide volume')).toHaveValue('35');
+    await expect(page.getByText('Guide audio could not start.')).toBeHidden();
+  });
+
+  test('a failed start mutes at the latest volume and permits retry', async ({ page }) => {
+    await page.evaluate(() => window.dispatchEvent(new Event('deny-guide')));
+    const error = page.getByText('Guide audio could not start.');
+    await expect(error).toBeVisible();
+    const mute = page.getByLabel('Mute guide tone');
+    await expect(mute).toBeChecked();
+    await expect(page.getByLabel('Guide volume')).toHaveValue('55');
+    await mute.uncheck();
+    await expect(error).toBeHidden();
+    await expect(page.getByLabel('Guide volume')).toHaveValue('55');
+  });
+});
+
+async function openLeaveFourOpen(page: Page) {
   await page.goto('/');
   const audio = Buffer.concat([wav, Buffer.alloc(233 * 16000)]);
   audio.writeUInt32LE(audio.length - 8, 4);
@@ -911,6 +970,29 @@ test('Navigator keeps the Leave Four Open tab prominent through the E7 shift', a
   });
   await page.getByLabel('Chord Data (Optional)').setInputFiles(resolve(__dirname, '../../../docs/fixtures/leave-four-open.json'));
   await page.getByRole('tab', { name: 'Playback' }).click();
+}
+
+test('Leave Four Open whole-neck cues follow seeks while presenting', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openLeaveFourOpen(page);
+  await page.getByText('Show practice fretboard').click();
+  await page.getByLabel('Show Navigator practice tab').check();
+  await page.getByLabel('Navigator position').selectOption('whole-neck');
+  await page.getByText('Present Navigator').click();
+  const stage = page.getByTestId('tutorial-recording-view');
+  const seek = (time: number) => stage.getByTestId('audio-player').evaluate(
+    (el: HTMLAudioElement, t) => { el.currentTime = t; }, time);
+  await seek(27);
+  await expect(stage.getByText('Next · Frets 4–8')).toBeVisible();
+  await expect(stage.getByRole('img', { name: /Am6 .*Frets 0–4/ })).toBeVisible();
+  await seek(30);
+  await expect(stage.getByRole('img', { name: /Am7 .*Frets 4–8/ })).toBeVisible();
+  await seek(22);
+  await expect(stage.getByText('Frets 0–4', { exact: true })).toBeVisible();
+});
+
+test('Navigator keeps the Leave Four Open tab prominent through the E7 shift', async ({ page }) => {
+  await openLeaveFourOpen(page);
   await page.getByText('Play song study').click();
   await page.getByRole('combobox', { name: /Jump to/ }).selectOption({ label: 'Shift • Same E on G string 9' });
   await page.getByText('Present Navigator').click();

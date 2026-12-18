@@ -14,7 +14,7 @@ Choose one bar that makes the idea audible. Use it in the opening demonstration,
 | Gold notes were visible, but their purpose was unclear. | Explain that gold marks selected chord tones. Let a passing note connect two targets. Use a separate moving highlight to show **when** to play. |
 | The opening chords were hard to hear in the sparse backing. | Play just the relevant changes, with bass and upper notes visible. Leave narration out of the example. Describe those bars accurately as an excerpt. |
 | A short repeating clip tested mechanics but gave little musical development. | Keep the useful loop for practice. Develop the same idea through rhythm, register, harmony and a return home across a complete song. |
-| The prompt advanced while a note was ringing. | Display the sounding note through its sustain. Clearly label a preview during a rest. Test the guide, playhead and text separately. |
+| The prompt advanced while a note was ringing. | Display the sounding note through its sustain. Clearly label a preview during a rest. Seek into a long hold after the fret number has scrolled away. Check that the white line still reaches the playhead. Step through a short rest and check that **Now** changes to **Next** at release. |
 
 ## From song brief to practice part
 
@@ -75,13 +75,15 @@ TwangLab supplies a continuous 16:9 performance with embedded backing and guide,
 
 For a written song study, use [offline MP4 export](export-play-along.md). Save the render chart in Playback, check a preview, then export the full performance at 100%. For live capture, match the editor's frame rate before recording. For the pilot, use [these export settings and timing checks](leave-four-open.md#video-handoff). Check a short preview through the first few notes before committing to the full edit. Preserve picture and sound together, avoid doubling either audio part, and measure the finished mix. Preview the tab at phone size and check the closing screen has space for the next video.
 
+When checking live guide timing, start from pause and play across two loop wraps at both speeds. Check the opening attack and the return separately. If startup stalls, trace the audio device latency query as well as the media events. See the [Leave Four Open guide startup checks](leave-four-open.md#guide-startup).
+
 ## Learn from every lesson
 
 Every lesson is a learning opportunity. Always write down useful discoveries as you go, including things that sounded wrong or confused the player. Before finishing, create or update `docs/<song-slug>.md` using the checklist below and add a link here. Record the exact bar or time, the symptom, the change and how you checked it. Separate listening feedback from measured results and flag open questions. Move repeatable advice into the relevant section of this guide or the [export guide](export-play-along.md).
 
 ### Lesson notes
 
-- [Leave Four Open](leave-four-open.md) — removing a competing lead, checking a position shift at two speeds and [correcting a persistent shift cue for tablet playback](leave-four-open.md#tablet-play-along).
+- [Leave Four Open](leave-four-open.md) — removing a competing lead, checking a position shift at two speeds and [correcting a persistent shift cue for tablet playback](leave-four-open.md#tablet-play-along) and [measuring live tab redraws separately from React renders](leave-four-open.md#landscape-playback-profile).
 
 ### Copy into the next lesson's notes
 

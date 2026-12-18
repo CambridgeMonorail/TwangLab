@@ -14,16 +14,25 @@ export function studyLine(study: SongStudy): PracticeNote[] {
   });
 }
 
+export function studyRelease(note: PracticeNote) {
+  return note.time + (note.sustain ?? 0);
+}
+
+// The new attack owns a shared boundary. Even a short written gap is a rest.
+export function studyPlayback(notes: readonly PracticeNote[], time: number) {
+  const index = firstAfter(notes, time);
+  const last = notes[index - 1];
+  const active = last && time < studyRelease(last) ? last : undefined;
+  return { active, following: notes[index] };
+}
+
 export function studyCue(study: SongStudy, chords: readonly Chord[], notes: readonly PracticeNote[], time: number) {
-  const index = firstAfter(notes, time) - 1;
-  const active = notes[index];
-  const end = active ? active.time + (active.sustain ?? 0) : -Infinity;
-  const sounding = time < end || end + 0.06 >= (notes[index + 1]?.time ?? Infinity);
+  const { active, following } = studyPlayback(notes, time);
   const harmony = chordsAt(chords, time);
   return {
-    note: sounding ? active : notes[index + 1],
-    sounding,
-    following: notes[index + 1],
+    note: active ?? following,
+    sounding: !!active,
+    following,
     section: study.sections[Math.max(0, firstAfter(study.sections, time) - 1)].cue,
     current: harmony.current?.name,
     next: harmony.next?.name,

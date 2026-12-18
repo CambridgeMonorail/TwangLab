@@ -1,5 +1,6 @@
 import type { Turnaround } from './turnaround';
 import type { PracticeNote } from './practiceNavigator';
+import { studyPlayback, studyRelease } from './songStudy';
 import { firstAfter } from './timeline';
 
 const strings = ['e', 'B', 'G', 'D', 'A', 'E'];
@@ -78,18 +79,20 @@ export function createTabPainter(
         }
       }
     }
-    const playing = study ? firstAfter(visible, time) - 1 : -1;
+    const playing = study ? studyPlayback(visible, time).active : undefined;
     const previousTimes = strings.map(() => -Infinity);
     let chordRight = leftEdge;
-    for (let index = firstAfter(visible, leftTime); index < visible.length; index++) {
+    // A monophonic study can have one sustain entering from beyond the left edge.
+    const first = Math.max(0, firstAfter(visible, leftTime) - (study ? 1 : 0));
+    for (let index = first; index < visible.length; index++) {
       const note = visible[index];
       const x = Math.round(xAt(note.time));
-      const ringing = index === playing && time < note.time + (note.sustain ?? 0);
+      const ringing = note === playing;
       if (x < leftEdge + 12 * unit) {
         if (ringing) {
           context.fillStyle = '#f8fafc';
           context.fillRect(leftEdge, yAt(strings.length - 1 - note.string),
-            Math.min(width, xAt(note.time + (note.sustain ?? 0))) - leftEdge, 2 * unit);
+            Math.min(width, xAt(studyRelease(note))) - leftEdge, 2 * unit);
         }
         continue;
       }
@@ -111,7 +114,8 @@ export function createTabPainter(
       previousTimes[row] = note.time;
       const chipWidth = note.motion ? 32 * unit : Math.max(10, Math.min(24 * unit, Math.floor(gap) - 2));
       const chipHeight = rowSpacing - 1;
-      const end = Math.min(note.time + (note.sustain ?? 0.45), (visible[index + 1]?.time ?? Infinity) - 0.035);
+      const end = study ? studyRelease(note)
+        : Math.min(note.time + (note.sustain ?? 0.45), (visible[index + 1]?.time ?? Infinity) - 0.035);
       const tail = Math.max(x + chipWidth / 2, Math.min(width, xAt(end)));
       context.fillStyle = ringing ? '#f8fafc' : note.target ? '#fbbf24' : '#94a3b8';
       context.fillRect(x, y, tail - x, ringing ? 2 * unit : unit);

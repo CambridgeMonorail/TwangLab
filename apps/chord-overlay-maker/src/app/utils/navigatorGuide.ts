@@ -23,6 +23,13 @@ export function startNavigatorGuide(
   loop?: PracticeLoop,
 ) {
   const audio = output.context;
+  // Firefox can block on outputLatency during media startup. Sample the device
+  // when the guide connects or its output changes, outside the playback ticks.
+  let latency = 0;
+  const refreshLatency = () => {
+    if (audio.state === 'running') latency = outputDelay(audio);
+  };
+  refreshLatency();
   const guitar = electricGuitar(output);
   const voices = new Map<OscillatorNode, () => void>();
   let nextNote = 0;
@@ -45,7 +52,6 @@ export function startNavigatorGuide(
     const rate = media.playbackRate;
     if (rate <= 0) return;
     const audioTime = audio.currentTime;
-    const latency = outputDelay(audio);
     const audibleTime = audioTime - latency;
     const loopEnd = loop?.enabled && loop.end !== undefined && loop.start < loop.end &&
       loop.end <= media.duration ? loop.end : undefined;
@@ -88,9 +94,12 @@ export function startNavigatorGuide(
     if (timer !== undefined) restart();
   };
   const stopEvents = ['pause', 'seeking', 'waiting', 'ended', 'emptied'] as const;
-  const playEvents = ['play', 'playing', 'seeked'] as const;
+  // A play request can precede actual playback by an entire buffering interval.
+  const playEvents = ['playing', 'seeked'] as const;
   stopEvents.forEach(event => media.addEventListener(event, stop));
   playEvents.forEach(event => media.addEventListener(event, ensurePlaying));
+  audio.addEventListener('statechange', refreshLatency);
+  audio.addEventListener('sinkchange', refreshLatency);
   media.addEventListener('ratechange', restartIfPlaying);
   restart();
 
@@ -99,6 +108,8 @@ export function startNavigatorGuide(
     guitar.dispose();
     stopEvents.forEach(event => media.removeEventListener(event, stop));
     playEvents.forEach(event => media.removeEventListener(event, ensurePlaying));
+    audio.removeEventListener('statechange', refreshLatency);
+    audio.removeEventListener('sinkchange', refreshLatency);
     media.removeEventListener('ratechange', restartIfPlaying);
   };
 }

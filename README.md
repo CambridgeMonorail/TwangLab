@@ -284,6 +284,8 @@ pnpm test:e2e
 pnpm graph
 ```
 
+See the [Leave Four Open landscape playback profile](docs/leave-four-open.md#landscape-playback-profile) to measure Navigator redraw intervals and React rendering at two practice speeds.
+
 Playwright is pinned to 1.61.1 for the development Mac. With 1.66.0, the
 WebKit build available on macOS 14 rejects `PushAPIEnabled` before a page
 opens. Verify all three browsers when upgrading.

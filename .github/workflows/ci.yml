@@ -42,6 +42,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pnpm exec playwright install --with-deps
+      - name: Test play-along export and recovery
+        run: |
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          node --test scripts/test-export-play-along.mjs
       - name: Provide a playback clock for headless Firefox audio tests
         run: |
           sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils

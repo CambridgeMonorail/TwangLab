@@ -8,11 +8,58 @@ The part is a teaching arrangement for standard tuning. The original full mix co
 
 ## Tablet play-along
 
-For the full landscape lesson use `Leave Four Open - Navigator Tablet.mp4` with the guide at 55%. The MP4 plays by itself. Keep its matching JSON outside the repository alongside the video. To reproduce it, follow the [offline export guide](export-play-along.md) with the no-guitar backing and [current authored chart](fixtures/leave-four-open.json). Use a fresh output name.
+For the full landscape lesson use `Leave Four Open - Navigator Tablet 02.mp4` with the guide at 55%. The MP4 plays by itself. Keep its matching JSON outside the repository alongside the video. To reproduce it, follow the [offline export guide](export-play-along.md) with the no-guitar backing and [current authored chart](fixtures/leave-four-open.json). Use a fresh output name.
 
+- In the first tablet take the white line disappeared while the opening A was still ringing. In take 02, check D string fret 7 at 0:01.600 and 0:01.900. The hold runs from 0:00.777 to 0:01.969. Seek into the closing A at 3:52.000 and check that the line lasts until 3:52.035.
+- Step through the frames at 0:48.867, 0:49.467 and 0:51.267. Each falls just inside a written rest. Look for **Next** until the next attack. At 30 fps some shorter rests fall entirely between frames.
 - At 0:57.870, watch E stay common to Am7 and E7. At 1:00.271 the map changes to E, G♯ and B. The cue identifies G♯ as the major third. Listen for the return to A at 1:02.672.
 - At 2:14.625, Export 02 asked for frets 8–12 while the map showed 9–13. The prompt also stayed up after the hand moved back. The tablet take names A string fret 12 and adds a return cue at 2:21.823 for G string fret 7. Both landing frames were checked in the corrected MP4.
+- Decoding both tablet takes confirmed the fix. Across 7,045 frames, 608 showed a held note whose fret number had scrolled off the left edge. The first take lost the white line in all 608 frames across 59 notes. Take 02 kept it in all 608 and showed **Next** in the three short rests above. The encoded audio hashes matched.
 - The tablet export passed format and duration checks at 7,045 frames, 1080p30 and 48 kHz stereo. The detailed 280-note checks below refer to earlier renders. Live layout checks covered widths of 1920, 1024, 800 and 560 pixels. Playing the full video on a physical tablet remains to be evaluated. Can you follow the tab through each shift and glance at the map without losing the beat?
+
+## Landscape playback profile
+
+From the repository root, with Playwright WebKit installed, run the following command. Append `chromium` to check a second engine. Keep the browser machine idle during the run.
+
+```sh
+node scripts/profile-navigator.mjs "$HOME/Downloads/Leave Four Open/Leave Four Open - No Guitar.mp3"
+```
+
+The script builds a temporary React profiling bundle, imports the entire chart and recording, and presents Navigator in a 1024 × 768 touch viewport with a device pixel ratio of 2. It times two loop wraps from 0.175 to 7.395 seconds (Am7 → E7 → Am7) with the guide muted. The turnaround selects that same loop automatically. Run each comparison with the same recording, browser and machine.
+
+- `panel` and `navigator` count commits of the parent and the scrolling Navigator component respectively. A child can update without rerendering its parent.
+- `subtreeMs` sums React Profiler render durations for the whole practice subtree including the video container. It excludes canvas drawing and browser compositing.
+- `paints` counts tab canvas redraws. `p95ms` is the 95th percentile interval between redraws. `over33ms` counts gaps longer than one 30 fps frame. The measurements include startup and loop transitions. They cannot identify dropped display frames.
+
+These are desktop browser samples. For a physical tablet check, repeat the same loop in landscape on the device and inspect a browser timeline for long frames. Listen for the return to A on each wrap and check the later E7 position shift at 1:00.271. The offline MP4 bypasses React and cannot measure live playback performance.
+
+### WebKit 26.5 measurements on 18 December 2026
+
+One paired run used the same Mac, recording and landscape viewport before and after moving note timing into Navigator. Each cell shows the earlier value followed by the later value.
+
+| Mode | Speed | Parent commits | Navigator commits | Total React render time (ms) | Tab interval p95 (ms) | Gaps over 33.3 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| Open practice | 100% | 64 → 1 | 64 → 64 | 19 → 13 | 18 → 18 | 4 → 8 |
+| Open practice | 75% | 83 → 1 | 83 → 82 | 24 → 19 | 18 → 18 | 4 → 3 |
+| Turnaround | 100% | 67 → 1 | 67 → 68 | 14 → 13 | 17 → 18 | 0 → 9 |
+| Turnaround | 75% | 86 → 1 | 86 → 87 | 26 → 23 | 18 → 18 | 1 → 19 |
+| Written study | 100% | 1 → 1 | 18 → 17 | 5 → 8 | 18 → 18 | 5 → 14 |
+| Written study | 75% | 1 → 1 | 18 → 18 | 6 → 7 | 18 → 18 | 3 → 13 |
+
+The parent stopped rendering on routine transport ticks. Written studies already used a separate clock for musical cues. The tab still redraws independently. React render time was a small part of each 15–20 second run, and these samples show no clear gain in frame pacing.
+
+A second turnaround comparison ran the updated build first at 75% and second at 100%. The parent again committed once at both speeds. At 75%, the old and new builds recorded 21 and 28 long gaps respectively (p95 of 18 and 20 ms). At full speed they recorded 16 and 20 (p95 of 21 and 22 ms). Both comparisons had more long gaps after the change. Counts also varied widely on the same code. Check a physical tablet trace before drawing conclusions about smoothness or changing the canvas renderer.
+
+### Guide startup
+
+The separate Firefox turnaround checks sometimes froze on Space. A trace entered the Web Audio output latency getter and never returned during media startup. Waiting for the `playing` event alone still reproduced the stall. The guide now measures latency when the audio context is running and refreshes it on context or output changes. The 25 ms scheduler uses the cached delay. A device that changes latency without notifying the browser may need a mute and unmute to refresh the value.
+
+A separate WebKit run with the actual backing and the guide at 55% scheduled the expected three attacks per pass (0.777, 3.183 and 4.988 seconds) over two wraps at both speeds. Each run recorded one panel commit, 18 Navigator commits, 4 ms of React render time, an 18 ms p95 redraw interval and one gap above 33.3 ms. These checks count scheduled voices. Listening on the target tablet is still required to evaluate speaker or Bluetooth delay.
+
+## Recovery checks
+
+- A competing JSON created during rendering used to strand the MP4. With the full 280-note chart and no-guitar backing, the exporter preserved the conflicting file and removed its own movie. After moving the conflict, the same output name worked for a 360-frame preview at 55%.
+- In the browser, delaying a guide start failure exposed three symptoms. The slider jumped from 55% to 35%, a later retry saved a muted chart, and a reopened study showed a stale error. Check that a failed start keeps 55% while muted, then unmute and save the chart. The saved guide level should be 55%. Closing and reopening the study should restore the practice settings without the old error.
 
 ## First lesson
 

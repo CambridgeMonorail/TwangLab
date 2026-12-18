@@ -29,6 +29,16 @@ describe('Offline study', () => {
     expect(at(2).note).toBeUndefined();
   });
 
+  it.each([0, 4, 59, 60, 61])('honours a %i ms gap at release and on a direct seek', gap => {
+    const notes = studyLine(study);
+    notes[1].time = 0.75 + gap / 1000;
+    const at = (time: number) => studyCue(study, chords, notes, time);
+    expect(at(0.749)).toMatchObject({ sounding: true, note: notes[0] });
+    expect(at(0.75)).toMatchObject({ sounding: gap === 0, note: notes[1] });
+    expect(at(notes[1].time)).toMatchObject({ sounding: true, note: notes[1] });
+    if (gap) expect(at(notes[1].time - 0.001)).toMatchObject({ sounding: false, note: notes[1] });
+  });
+
   it('rejects missing or mismatched parts before encoding', () => {
     expect(() => prepareStudy({ chords }, 2)).toThrow(/written song study/);
     expect(() => prepareStudy({ chords, study }, 1)).toThrow(/Beat grid/);

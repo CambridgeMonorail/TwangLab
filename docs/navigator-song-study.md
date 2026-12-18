@@ -49,7 +49,7 @@ Existing chord arrays and objects still work. For a bare array, put it under `ch
 | `study.sections` | Each start time and nonblank cue of up to 32 characters creates a jump point and a prompt. The first cue also appears before its start. Each cue stays until the next one. Add a return cue after a shift. |
 | `study.notes` | Give each attack a start time, positive duration in seconds, integer string (1 high E through 6 low E), integer fret (0 open through 24) and boolean target. Use standard tuning, one note at a time. Leave gaps for rests. |
 
-All three study arrays must be nonempty and strictly increasing by time within each array. Use non-negative seconds from the start of the exact backing, including any silence. A section, beat, chord and note can share a timestamp. The [Draft 7 schema](chord-data-schema.json) checks structure. Import also checks ordering and chord collisions. Offline export checks for overlaps, notes extending past the end and events outside the recording. A beat may mark the exact end.
+All three study arrays must be nonempty and strictly increasing by time within each array. Use non-negative seconds from the start of the exact backing, including any silence. A section, beat, chord and note can share a timestamp. The [Draft 7 schema](chord-data-schema.json) checks structure. Import and offline export both check ordering, chord collisions and overlapping study notes. Write one note at a time. The next note can start exactly when the previous one ends. Any gap is a rest, even if it lasts only a few milliseconds. During a rest, **Next** previews the upcoming note. Offline export also checks for notes extending past the end and events outside the recording. A beat may mark the exact end.
 
 ## What Navigator works out
 

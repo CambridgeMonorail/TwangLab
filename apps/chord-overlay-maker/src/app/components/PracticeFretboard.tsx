@@ -1,10 +1,11 @@
+import { useNavigatorGuide } from './useNavigatorGuide';
 import { studyKey } from '../utils/navigatorHarmony';
 import { studyLine } from '../utils/songStudy';
 import { downloadFile, generateExportFilename } from '../utils/dataExport';
 import type { SongStudy } from '../types/data';
 import type { Turnaround } from '../utils/turnaround';
 import { usePlaybackTime } from '../context/playbackClock';
-import { chordsAt } from '../utils/timeline';
+import { firstAfter } from '../utils/timeline';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PracticeNavigator, type AnswerTab } from './PracticeNavigator';
 import {
@@ -55,53 +56,8 @@ export function PracticeFretboard({ enabled, children, presenting, lesson, study
   const [navigatorStart, setNavigatorStart] = useState<number | 'whole-neck'>();
   const [offbeats, setOffbeats] = useState(false);
   const [answerTab, setAnswerTab] = useState<AnswerTab>('off');
-  const guideAudio = useRef<{ context: AudioContext; output: GainNode }>(undefined);
-  const [practiceGuide, setPracticeGuide] = useState({ muted: true, volume: 0.35 });
-  const [lessonGuide, setLessonGuide] = useState<typeof practiceGuide>();
-  const { muted: guideMuted, volume: guideVolume } = arranged && lessonGuide ? lessonGuide : practiceGuide;
-  const updateGuide = arranged ? setLessonGuide : setPracticeGuide;
-  const setGuideMuted = (muted: boolean) => updateGuide({ muted, volume: guideVolume });
-  useEffect(() => {
-    if (!arranged) setLessonGuide(undefined);
-    if (guideAudio.current) guideAudio.current.output.gain.value = guideMuted ? 0 : guideVolume;
-  }, [arranged, guideMuted, guideVolume]);
-  const [guideError, setGuideError] = useState(false);
-
-  useEffect(() => () => {
-    void guideAudio.current?.context.close();
-  }, []);
-
-  const changeGuideMute = (muted: boolean) => {
-    if (muted) {
-      if (guideAudio.current) guideAudio.current.output.gain.value = 0;
-      setGuideMuted(true);
-      return;
-    }
-
-    try {
-      if (!guideAudio.current) {
-        const context = new AudioContext();
-        const output = context.createGain();
-        output.connect(context.destination);
-        guideAudio.current = { context, output };
-      }
-      const { context, output } = guideAudio.current;
-      output.gain.value = guideVolume;
-      setGuideError(false);
-      setGuideMuted(false);
-      void context.resume().catch(() => {
-        setGuideMuted(true);
-        setGuideError(true);
-      });
-    } catch {
-      setGuideError(true);
-    }
-  };
-
-  const changeGuideVolume = (volume: number) => {
-    updateGuide({ muted: guideMuted, volume });
-    if (guideAudio.current && !guideMuted) guideAudio.current.output.gain.value = volume;
-  };
+  const { guideMuted, guideVolume, guideError, guideOutput, changeGuideMute, changeGuideVolume } =
+    useNavigatorGuide(study ? 'study' : lesson ? 'lesson' : navigatorMode);
 
   useEffect(() => {
     if (open) overlayRef.current?.scrollIntoView({ block: 'start' });
@@ -114,11 +70,12 @@ export function PracticeFretboard({ enabled, children, presenting, lesson, study
     : study ? studyKey(state.chords, savedKey) : { tonic, quality },
   [lesson, study, state.chords, savedKey, tonic, quality]);
   const scale = useMemo(() => pentatonic(tonic, quality), [tonic, quality]);
-  const currentTime = usePlaybackTime(clock, time => enabled && !study && (open || arranged) ? time : 0);
   const chart = state.chords;
-  const { current: activeChord, next: nextChord } = chordsAt(chart, currentTime);
-  const current = activeChord?.name;
-  const next = nextChord?.name;
+  // Only the open fretboard and its settings need the chord here. Navigator owns note timing.
+  const chordIndex = usePlaybackTime(clock, time =>
+    enabled && open && !presenting && !arranged ? firstAfter(chart, time) - 1 : -1);
+  const current = chart[chordIndex]?.name;
+  const next = chart[chordIndex + 1]?.name;
   const activeHarmony = useMemo(() => chordHarmony(current), [current]);
   const nextHarmony = useMemo(() => chordHarmony(next), [next]);
 
@@ -148,9 +105,6 @@ export function PracticeFretboard({ enabled, children, presenting, lesson, study
       beats: state.beats, stringGroup: navigatorStrings, offbeats };
     return route ? buildWholeNeckLine(options, route) : buildPracticeLine({ ...options, firstFret: fixedStart });
   }, [lesson, study, navigatorVisible, chart, scale, fixedStart, navigatorMode, state.duration, state.beats, navigatorStrings, route, offbeats]);
-  const nextShiftIndex = route?.findIndex(shift => shift.time > currentTime) ?? -1;
-  const positionStart = route?.[nextShiftIndex === -1 ? route.length - 1 : nextShiftIndex - 1]?.firstFret ?? fixedStart;
-  const nextShift = route?.[nextShiftIndex];
 
   const chordSummary = (label: string, symbol: string | undefined, harmony: typeof activeHarmony) => (
     <div className="flex flex-wrap items-baseline gap-x-2">
@@ -235,15 +189,14 @@ export function PracticeFretboard({ enabled, children, presenting, lesson, study
       </div>
       </>}
       {navigatorVisible && (
-        <PracticeNavigator navigatorKey={navigatorKey} notes={practiceNotes} study={study} beats={study?.beats ?? lesson?.beats ?? state.beats} firstFret={lesson ? 5 : positionStart}
-          lesson={lesson} stage={stage} current={current} next={next}
+        <PracticeNavigator navigatorKey={navigatorKey} notes={practiceNotes} study={study} beats={study?.beats ?? lesson?.beats ?? state.beats} firstFret={lesson ? 5 : fixedStart}
+          lesson={lesson} stage={stage} route={route}
           title={stage && showTitle ? state.metadata?.songName || state.sourceFile?.name.replace(/\.[^.]+$/, '') : undefined}
           exercise={study ? 'Song study' : lesson ? 'A minor turnaround' : { connect: 'Connect chords', roots: 'Follow roots', triads: 'Follow triads' }[navigatorMode]}
-          currentTime={currentTime} showFingerings={state.diagramSettings.showDiagrams}
-          nextShift={nextShift}
+          showFingerings={state.diagramSettings.showDiagrams}
           loop={lesson?.loop ?? state.practiceLoop}
           answerTab={!arranged && navigatorMode === 'connect' ? answerTab : 'off'}
-          guideOutput={guided && !guideMuted ? guideAudio.current?.output : undefined} />
+          guideOutput={guided ? guideOutput : undefined} />
       )}
     </div>
   ) : null;
