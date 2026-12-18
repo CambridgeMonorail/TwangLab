@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { test as base, expect, webkit, type Page } from '@playwright/test';
 
@@ -655,7 +656,7 @@ test('scrolls generated Navigator tab with playback, seeks and loops', async ({ 
   await expect(navigator).toHaveCount(0);
 });
 
-test('Navigator keeps full guidance until the player opts into answering', async ({ page }) => {
+async function useOfflineGuideContext(page: Page) {
   // Exercise the real guide scheduler and Web Audio nodes without needing an
   // output device. Headless browsers can leave a live context suspended.
   await page.addInitScript(() => {
@@ -667,7 +668,12 @@ test('Navigator keeps full guidance until the player opts into answering', async
       close() { return Promise.resolve(); }
     }
     Object.defineProperty(window, 'AudioContext', { value: GuideContext });
+  });
+}
 
+test('Navigator keeps full guidance until the player opts into answering', async ({ page }) => {
+  await useOfflineGuideContext(page);
+  await page.addInitScript(() => {
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) {
       const data = document.documentElement.dataset;
@@ -762,6 +768,9 @@ test('Navigator keeps full guidance until the player opts into answering', async
 });
 
 async function openTurnaround(page: Page) {
+  if (page.context().browser()?.browserType().name() === 'firefox') {
+    await useOfflineGuideContext(page);
+  }
   const backing = Buffer.concat([wav.subarray(0, 44), Buffer.alloc(16000 * 8)]);
   backing.writeUInt32LE(backing.length - 8, 4);
   backing.writeUInt32LE(backing.length - 44, 40);
@@ -908,7 +917,7 @@ test('Navigator keeps the Leave Four Open tab prominent through the E7 shift', a
   await page.getByLabel('Song File (Audio/Video)').setInputFiles({
     name: 'Study.wav', mimeType: 'audio/wav', buffer: audio,
   });
-  await page.getByLabel('Chord Data (Optional)').setInputFiles('docs/fixtures/leave-four-open.json');
+  await page.getByLabel('Chord Data (Optional)').setInputFiles(resolve(__dirname, '../../../docs/fixtures/leave-four-open.json'));
   await page.getByRole('tab', { name: 'Playback' }).click();
   await page.getByText('Play song study').click();
   await page.getByRole('combobox', { name: /Jump to/ }).selectOption({ label: 'Shift • Same E on G string 9' });
