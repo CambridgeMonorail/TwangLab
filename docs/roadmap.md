@@ -1,6 +1,20 @@
 # TwangLab roadmap
 
-Status as of 14 December 2026. [PROJECT_SPEC.md](../PROJECT_SPEC.md) defines the product scope. Use this roadmap to track execution. When closing an item, add the date and a commit, test result, or benchmark report to the progress log.
+Status as of 18 December 2026. [PROJECT_SPEC.md](../PROJECT_SPEC.md) defines the product scope. Use this roadmap to track execution. When closing an item, add the date and a commit, test result, or benchmark report to the progress log.
+
+## Musical Navigator play-alongs
+
+- [x] [Create written lessons](navigator-song-study.md) with shared triad hints, pentatonic fretboard and timed prompts in live presentation and offline video. [Tablet take and remaining playtest](leave-four-open.md#tablet-play-along)
+
+- [x] [Export full song studies offline](export-play-along.md) for TwangLabStudio with the saved guitar level, a matching chart and a short preview option.
+- [x] Establish a lesson-specific opening and reusable outro in Studio. Carry the [production lessons](play-along-production.md) into the next song.
+- [ ] Pilot a companion chord play-along for *Leave Four Open*. Reuse the recording and checked chord timings. Show the current and upcoming shapes and teach a steady rhythm through the changes. Check the voicings on guitar before recording.
+
+- [x] Load a song-specific part with an original recording. [Leave Four Open](leave-four-open.md) pairs a timed chord chart with 18 selectable cues and an optional guide.
+- [ ] Produce a series of original backing tracks cleared for publication. Start each lesson with a familiar pentatonic phrase and a triad destination. Prepare a separate MIDI file, a song structure sheet with optional lyrics about the lesson and a Suno style prompt. Keep space for the player in the arrangement. Check the finished mix, rights and timing before recording the full play-along.
+
+- [x] **Play the phrase.** Drill pentatonic runs and chord triads through short melodic guitar phrases. Keep tab and the optional guide on every pass. Let players repeat a picked lick, vary its rhythm, slide into a note or try a bend with conventional tab. Reserve call and response for advanced practice. Verify a clean 16:9 TwangLab play-along for external recording. [Implementation brief](fresh-session-navigator-play-along-prompt.md)
+- [ ] Build the next lessons from the same practice format. Try holding C across Am → F, then moving C down to B over C → G. Evaluate by ear and on the captured video before adding more settings.
 
 ## Deployment priorities
 
@@ -153,9 +167,16 @@ Revisit when we start distributing chord JSON to people who may only have the pu
 
 - [x] Add a standard-tuning practice fretboard above the chord strip in Playback, with CAGED, triad and pentatonic views. Highlight current and upcoming chord tones, including tones outside the selected scale. [Landscape verification](ui-review.md#landscape-practice-fretboard)
 - [x] Add deterministic root, triad and connecting exercises in the scrolling Navigator practice tab. The tab follows the recording clock and stays within the exercise position. [Navigator verification](ui-review.md#navigator-practice-tab)
-- [ ] Evolve Navigator through independent releases, beginning with starting-register selection and audible evaluation. [Incremental roadmap](navigator-incremental-roadmap.md) · [Full Navigator 2.0 brief](navigator-2-brief.md)
+- [x] Shipped position selection, Whole neck, guide tone, offbeat pickups and call and response. [Current practice controls](../README.md#practise-with-navigator)
+- [x] Bring the running exercise into the tutorial recording view and teach one short musical idea at a time. [Incremental roadmap](navigator-incremental-roadmap.md) · [Full Navigator 2.0 brief](navigator-2-brief.md)
 
 ## Progress log
+
+- 18 December 2026 — Repeated the [full performance export](leave-four-open.md#repeating-the-export-on-18-december-2026). All 280 tab and pitch checks passed. A synthetic study also verified guide sustain through a six-second audio block boundary.
+
+- 18 December 2026 — Reviewed [Leave Four Open](leave-four-open.md#video-handoff). The 7,045-frame performance sits inside the approved 9,194-frame v3 episode. Keep the app export and the finished video distinct.
+
+- 17 December 2026 — Loaded the 234.8-second Leave Four Open mix in Chrome and checked the 57.87-second jump, Am7 to E7 change and 16:9 Navigator view. Six focused Chromium tests passed, including the song study, looping slide and original tutorial.
 
 | Date | Completed | Evidence |
 | --- | --- | --- |
@@ -189,3 +210,8 @@ Revisit when we start distributing chord JSON to people who may only have the pu
 | 14 Dec 2026 | Restored the normal GX10 analysis path | Mac port 8765 now forwards to GX10 port 8767. At localhost:4200, the A-minor blues MP4 analysed successfully, beat snapping worked, and the original video and generated chart reopened together from Song library after reload. [Verification](local-analysis.md#gx10-recovery-and-verification) |
 | 14 Dec 2026 | Verified the A-minor blues turnaround correction | The overlay followed E7 and Am7 at 75% speed. The corrected chart and practice settings survived reopening and GX10 reanalysis, and the raw Em7 prediction remained visible separately. [Benchmark results](#verified-a-minor-blues-turnaround-correction) |
 | 14 Dec 2026 | Added Song library save feedback and recovery | 43 Vitest tests, two Python adapter tests, six Playwright checks across Chromium, Firefox and WebKit, and the production build passed. Verified the original MP4, saved practice settings and GX10 reanalysis in the integrated browser. [Save verification](#song-library-save-feedback) |
+| 17 Dec 2026 | Added continuous guided A minor licks and Present Navigator | 27 focused Vitest tests, five Chromium checks and [recording review](navigator-play-along-verification.md) |
+
+## Later work for advanced lessons
+
+- [ ] Explore lead guitar transcription after the original backing tracks and guided fretboard lessons. Check pitch, timing, bends and alternate fingerings against isolated guitar recordings. Include teacher review of phrasing and hand position.

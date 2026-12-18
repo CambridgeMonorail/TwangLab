@@ -56,6 +56,17 @@ export function HelpView() {
             <p>In <strong>Connect chords</strong>, clear <strong>Mute guide tone</strong> to hear the generated notes. Adjust <strong>Guide volume</strong> separately so you can still hear the recording.</p>
             <p>A pickup leads into the next chord. Count “one and two and” and try playing on “and”. <strong>Offbeat pickups</strong> aims for the gaps between beats. Without nearby beat markers, it divides the chord into four equal beats.</p>
           </Topic>
+          <Topic title="Play or create a Navigator song study">
+            <p>Load the matching recording and a chart containing <code>study</code> in <strong>Setup</strong>. Choose <strong>Playback → Play song study</strong>. Use <strong>Jump to</strong> to find a phrase and loop it at 75% before trying full speed.</p>
+            <p>Play the fret number at the white line. Gold in the tab marks your targets. On the map, gold shows the current chord tones and blue shows pentatonic connections. A white ring marks the sounding note. A gold outline previews the next attack when it is a target in view.</p>
+            <p>To write a lesson, start with the two-bar example in <code className="break-all">docs/navigator-song-study.md</code>. Edit the part in a text editor. Set the key, write the fingerings and give the player a short cue before a shift.</p>
+            <p>Choose <strong>Present Navigator</strong> for live capture. For a full song MP4, set the guide level and choose <strong>Offline video export → Save render chart</strong>. Run the local export command shown there. Play the MP4 full-screen in landscape.</p>
+          </Topic>
+          <Topic title="Play and record the A minor turnaround">
+            <p>With Am7 → E7 → Am or Am7 in your chart, choose <strong>Learn the A minor turnaround</strong> in Playback. Try 75% speed. Clear <strong>Mute guide tone</strong> to hear the phrase on each repeat.</p>
+            <p>Start with Picked. Play A–C–D–E, rest and shift to fret 9. Play E–G♯–B over E7 and land on high E fret 5 as A minor returns. Try Offbeat for a later start. For 5/7, pick once and slide up. For 7b9, bend at fret 7 until you hear the pitch of fret 9. When there is time, walk down G–E–C–A after landing. The tab and guide repeat until you change Variation.</p>
+            <p>Choose <strong>Present Navigator</strong> for any exercise. Capture the frame and system audio with your recorder. Space plays or pauses, arrows seek and Esc returns. Choose <strong>Return to my practice settings</strong> to leave the lesson.</p>
+          </Topic>
           <Topic title="Take turns with Navigator or keep the full guide">
             <p>Leave <strong>Call and response</strong> off for the same guidance on every pass. To take turns, choose <strong>Connect chords</strong>, enable an A/B loop and unmute the guide tone.</p>
             <p>Choose <strong>Answer with full tab</strong> to hear the call, then copy it on <strong>Your turn</strong> while the guide tone rests. Change one note the next time round.</p>
@@ -77,6 +88,9 @@ export function HelpView() {
             <p>Metadata is optional. Song titles allow {STRING_CONSTRAINTS.songName.max} characters and artist names allow {STRING_CONSTRAINTS.bandName.max}. Tempo ranges from {BPM_CONSTRAINTS.min} to {BPM_CONSTRAINTS.max} beats per minute.</p>
             <p><strong>Key</strong> accepts short names such as Bbm or full names such as F# minor. Capitalisation is optional.</p>
             <p><strong>Genre</strong> accepts free text up to 50 characters.</p>
+            <h3 className="font-semibold text-foreground">Optional song study</h3>
+            <p>Put <code>study</code> beside <code>chords</code>. Supply three nonempty lists in increasing recording time. Use <code>beats</code> for beat times in seconds, <code>sections</code> for timed cues and <code>notes</code> for the written line. Each note needs time, duration, string, fret and a true or false target flag.</p>
+            <p><strong>Export JSON</strong> keeps the study. <strong>Save render chart</strong> also includes the guide level for offline export. Loading that file in Setup leaves the guide controls unchanged.</p>
             <h3 className="font-semibold text-foreground">JSON Schema Validation</h3>
             <p>Check either format with <code className="break-all">docs/chord-data-schema.json</code> in a Draft 7 validator. Setup also checks for different chords starting at the same time.</p>
           </Topic>

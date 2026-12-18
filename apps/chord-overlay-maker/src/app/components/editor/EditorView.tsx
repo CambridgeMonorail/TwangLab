@@ -39,7 +39,7 @@ export const EditorView: FC = () => {
     const { editingChords, editingMetadata } = state.editorState;
     
     // Validate data
-    const validation = validateChordData({ chords: editingChords, metadata: editingMetadata });
+    const validation = validateChordData({ chords: editingChords, metadata: editingMetadata, study: state.study });
     setValidationErrors(validation.errors);
     
     if (!validation.isValid) {
@@ -51,7 +51,7 @@ export const EditorView: FC = () => {
     const jsonData = JSON.stringify(validation.chart, null, 2);
     setExportPreview(jsonData);
     setShowExportDialog(true);
-  }, [state.editorState]);
+  }, [state.editorState, state.study]);
 
   const handleDownload = useCallback(() => {
     const { editingMetadata } = state.editorState;
@@ -65,7 +65,7 @@ export const EditorView: FC = () => {
 
   const handleSave = () => {
     const { editingChords, editingMetadata } = state.editorState;
-    const validation = validateChordData({ chords: editingChords, metadata: editingMetadata });
+    const validation = validateChordData({ chords: editingChords, metadata: editingMetadata, study: state.study });
     if (!validation.isValid) {
       toast.error('Could not save the chart', { description: validation.errors[0] });
       return;

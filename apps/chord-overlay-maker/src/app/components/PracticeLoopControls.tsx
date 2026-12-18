@@ -23,7 +23,8 @@ export function PracticeLoopControls() {
   const canSetB = loop !== undefined && currentTime > loop.start && currentTime <= duration;
   const hasRange = loop?.end !== undefined && loop.end > loop.start && loop.end <= duration;
 
-  const snapped = hasRange && state.beats ? snapLoopToBeats(loop, state.beats, duration) : undefined;
+  const beats = state.study?.beats ?? state.beats;
+  const snapped = hasRange && beats ? snapLoopToBeats(loop, beats, duration) : undefined;
 
   return (
     <section aria-labelledby="practice-loop" className="w-full space-y-3 rounded-lg border border-border bg-card p-4">
@@ -52,7 +53,7 @@ export function PracticeLoopControls() {
             Snap to beats
           </Button>
         )}
-        {hasRange && !state.beats?.length && (
+        {hasRange && !beats?.length && (
           <span className="text-sm text-muted-foreground">Analyse again to get beat markers.</span>
         )}
         {loop && (

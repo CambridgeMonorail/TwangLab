@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { buildTurnaround, variations, type Variation } from '../utils/turnaround';
+import { useMemo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { VideoContainer } from './VideoContainer';
 import { InfoBox } from './InfoBox';
 import { PlaybackControls } from './PlaybackControls';
@@ -15,7 +16,16 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
   const { state, clock, setActiveTab, setIsPlaying, seekTo } = useChordMaker();
   const [showTitle, setShowTitle] = useState(true);
   const [media, setMedia] = useState<HTMLMediaElement | null>(null);
+  const [withTab, setWithTab] = useState(false);
+  const [studying, setStudying] = useState(false);
+  const study = studying ? state.study : undefined;
+  const [learning, setLearning] = useState(false);
+  const [variation, setVariation] = useState<Variation>('Picked');
+  const available = useMemo(() => buildTurnaround(state.chords, state.duration, state.beats, variation),
+    [state.chords, state.duration, state.beats, variation]);
+  const lesson = learning ? available : undefined;
   const recordingFrame = useRef<HTMLDivElement>(null);
+  const tabButton = useRef<HTMLButtonElement>(null);
   const entryButton = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
 
@@ -24,10 +34,10 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
       recordingFrame.current?.focus({ preventScroll: true });
       restoreFocus.current = true;
     } else if (restoreFocus.current) {
-      entryButton.current?.focus({ preventScroll: true });
+      (withTab ? tabButton : entryButton).current?.focus({ preventScroll: true });
       restoreFocus.current = false;
     }
-  }, [presenting]);
+  }, [presenting, withTab]);
 
   const handleRecordingKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -57,7 +67,8 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
         if (!state.duration) break;
         const time = state.seekRequest?.time ?? media?.currentTime ?? clock.read();
         const step = event.key === 'ArrowLeft' ? -1 : 1;
-        seekTo(Math.max(0, Math.min(state.duration, time + step)));
+        const range = lesson?.loop;
+        seekTo(Math.max(range?.start ?? 0, Math.min(range ? range.end - 0.05 : state.duration, time + step)));
         break;
       }
     }
@@ -65,7 +76,50 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
 
   return (
     <div className="flex flex-col items-center space-y-4">
-      <PracticeFretboard enabled={!presenting && state.chords.length > 0}>
+      {!presenting && state.study && !lesson && (
+        <div className="flex w-full flex-wrap items-center gap-3 text-sm">
+          <button type="button" aria-pressed={!!study} onClick={() => setStudying(!study)}
+            className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">
+            {study ? 'Close song study' : 'Play song study'}
+          </button>
+          <span>Follow the arranged guitar part. Gold notes are targets.</span>
+          {study && <label>Jump to
+            <select className="ml-2 rounded border bg-background p-2" value=""
+              onChange={event => seekTo(Number(event.target.value))}>
+              <option disabled value="">Choose a phrase</option>
+              {study.sections.map(section => <option value={section.time} key={section.time}>{section.cue}</option>)}
+            </select>
+          </label>}
+        </div>
+      )}
+      {!presenting && available && !study && (
+        <div className="flex w-full flex-wrap items-center gap-3 text-sm">
+          <button type="button" className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
+            onClick={() => {
+              media?.pause();
+              if (!lesson) seekTo(available.loop.start);
+              setLearning(!lesson);
+            }}>
+            {lesson ? 'Return to my practice settings' : 'Learn the A minor turnaround'}
+          </button>
+          {lesson && <label>Variation
+            <select className="ml-2 rounded border bg-background p-2" value={variation}
+              onChange={event => {
+                media?.pause();
+                setVariation(event.target.value as Variation);
+                seekTo(lesson.loop.start);
+              }}>
+              {variations.map(name => <option key={name}>{name}</option>)}
+            </select>
+          </label>}
+          <span>{variation === 'Slide' ? '5/7 · Pick C once on the G string and slide to D at fret 7.'
+            : variation === 'Bend' ? '7b9 · Bend G string fret 7 up a whole step. Stay on 7 and match the E at 9.'
+            : 'Fifth position · Play A–C–D–E. Rest and shift to fret 9 for the E major triad. Resolve to A.'}</span>
+        </div>
+      )}
+      <PracticeFretboard enabled={(!presenting || withTab) && state.chords.length > 0}
+        presenting={presenting} study={study} lesson={lesson} showTitle={showTitle}
+        onPresent={() => { setWithTab(true); onPresentingChange(true); }} tabButton={tabButton}>
         {(overlay, navigatorVisible) => (
           <>
             <div
@@ -78,7 +132,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
               onKeyDown={presenting ? handleRecordingKey : undefined}
               className={presenting ? 'fixed inset-0 z-50 !m-0 grid place-items-center bg-black outline-none' : 'w-full'}
             >
-              <VideoContainer onMediaChange={setMedia} presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
+              <VideoContainer studyVisible={!!study} loopOverride={lesson?.loop} onMediaChange={setMedia} presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
             </div>
             {!presenting && <PlaybackControls className={overlay ? 'practice-landscape-transport' : undefined} />}
           </>
@@ -86,7 +140,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
       </PracticeFretboard>
       {!presenting && (
         <>
-          <PracticeLoopControls />
+          {!lesson && <PracticeLoopControls />}
           <div className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <InfoBox className="!mb-0" />
             <button type="button" onClick={() => setActiveTab('setup')}
@@ -106,7 +160,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
             <button
               ref={entryButton}
               type="button"
-              onClick={() => onPresentingChange(true)}
+              onClick={() => { setWithTab(false); onPresentingChange(true); }}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
             >
               Open tutorial recording view

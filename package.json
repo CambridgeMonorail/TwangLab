@@ -4,6 +4,7 @@
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@9.0.0",
   "scripts": {
+    "export:play-along": "node scripts/export-play-along.mjs",
     "serve": "vite --config apps/chord-overlay-maker/vite.config.ts",
     "serve:nx": "nx serve chord-overlay-maker",
     "build": "vite build --config apps/chord-overlay-maker/vite.config.ts",

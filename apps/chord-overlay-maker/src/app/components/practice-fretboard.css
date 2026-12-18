@@ -262,3 +262,79 @@
     min-height: 29rem;
   }
 }
+
+.navigator-stage,
+.navigator-stage .practice-navigator {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border: 0;
+  border-radius: 0;
+  background: #101929;
+  color: #f5f8ff;
+}
+
+.navigator-stage .practice-navigator {
+  display: grid;
+  grid-template-rows: 9% 32% 10% 49%;
+  padding: 0 4% 3%;
+}
+
+.navigator-stage header,
+.stage-cue {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  white-space: nowrap;
+}
+
+.navigator-stage header {
+  border-bottom: 1px solid #44536b;
+  font-size: 2.2cqw;
+  color: #c0ccdf;
+}
+
+.navigator-stage header b,
+.stage-cue strong {
+  color: #fbbf24;
+}
+
+.navigator-stage header [data-testid="song-metadata-overlay"] {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1.85cqw;
+}
+
+.stage-harmony {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.stage-cue {
+  justify-content: space-between;
+  font-size: 2.55cqw;
+  font-weight: 600;
+}
+
+.stage-position {
+  color: #c0ccdf;
+  font-size: 2.15cqw;
+  font-weight: 500;
+}
+
+@container (max-width: 649px) {
+  .navigator-stage header { font-size: 3.4cqw; }
+  .navigator-stage header span:nth-child(2),
+  .navigator-stage header [data-testid="song-metadata-overlay"],
+  .stage-position { display: none; }
+  .stage-scale { margin-left: auto; }
+  .stage-cue { font-size: 3.5cqw; justify-content: center; }
+}
+
+.navigator-stage .practice-navigator-tab {
+  height: 100%;
+  min-height: 0;
+}
