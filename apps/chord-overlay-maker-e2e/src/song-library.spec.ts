@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { test as base, expect, webkit, type Page } from '@playwright/test';
 
 // Two seconds of silent 8 kHz mono PCM, generated in memory.
@@ -758,4 +760,176 @@ test('Navigator keeps full guidance until the player opts into answering', async
   await button('Pause').click();
   await turns.selectOption('off');
   await expect(page.getByText('Navigator', { exact: true })).toBeVisible();
+});
+
+async function openTurnaround(page: Page) {
+  const backing = Buffer.concat([wav.subarray(0, 44), Buffer.alloc(16000 * 8)]);
+  backing.writeUInt32LE(backing.length - 8, 4);
+  backing.writeUInt32LE(backing.length - 44, 40);
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      document.body.dataset.tones = (document.body.dataset.tones ?? '') + Math.round(this.frequency.value) + ' ';
+      start.call(this, when);
+    };
+  });
+  await page.goto('/');
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name: 'Blues.wav', mimeType: 'audio/wav', buffer: backing,
+  });
+  await page.getByLabel('Chord Data (Optional)').setInputFiles({
+    name: 'changes.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify([{ name: 'Am7', time: 1 }, { name: 'E7', time: 2.6 }, { name: 'Am7', time: 4.2 }])),
+  });
+  await expect(page.getByText('3 chords loaded')).toBeVisible();
+  await page.getByRole('tab', { name: 'Playback' }).click();
+}
+
+test('repeats a guided slide without another pick at the destination', async ({ page }) => {
+  await openTurnaround(page);
+  await page.getByText('Learn the A minor turnaround').click();
+  await expect(page.getByLabel('Variation')).toHaveValue('Picked');
+  await page.getByLabel('Variation').selectOption('Slide');
+  await page.getByLabel('Mute guide tone').uncheck();
+  await page.getByText('Present Navigator').click();
+  await page.keyboard.press('Space');
+  const phrase = '220 262 330 330 415 494 440 ';
+  await expect.poll(() => page.locator('body').getAttribute('data-tones'), { timeout: 12000 })
+    .toBe(phrase.repeat(2));
+  await expect(page.getByRole('status')).toHaveText('Slide');
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Variation')).toHaveValue('Slide');
+});
+
+test('presents Navigator, keeps the selected lick and restores practice choices', async ({ page }) => {
+  await openTurnaround(page);
+  await page.getByText('Show practice fretboard').click();
+  await page.getByLabel('Show Navigator practice tab').check();
+  await page.getByLabel('Exercise').selectOption('roots');
+  const present = page.getByRole('button', { name: 'Present Navigator' });
+  await present.click();
+  const stage = page.getByTestId('tutorial-recording-view');
+  await expect(stage.getByText('Follow roots')).toBeVisible();
+  await expect(stage.getByTestId('song-metadata-overlay')).toHaveText('Blues');
+  await page.keyboard.press('Escape');
+  await page.getByLabel('Show song title').uncheck();
+  await page.getByText('Learn the A minor turnaround').click();
+  await expect(page.getByLabel('Variation').locator('option')).toHaveText(['Picked', 'Offbeat', 'Slide', 'Bend']);
+  await page.getByLabel('Variation').selectOption('Bend');
+  await page.getByRole('combobox', { name: /Speed/ }).selectOption('0.75');
+  await expect(page.getByText(/Guide silent/)).toBeVisible();
+  await page.getByLabel('Mute guide tone').uncheck();
+  const audio = await page.getByTestId('audio-player').elementHandle();
+  await present.press('Enter');
+  await expect(stage.getByTestId('song-metadata-overlay')).toHaveCount(0);
+  await expect(stage.getByRole('button')).toHaveCount(0);
+  for (const width of [1280, 1920, 800]) {
+    const height = width * 9 / 16;
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => stage.getByTestId('video-container').boundingBox()).toEqual({ x: 0, y: 0, width, height });
+    await expect(stage.getByText(/High E/)).toBeVisible();
+  }
+  await page.keyboard.press('Space');
+  const turn = stage.getByRole('status');
+  const phrase = '220 262 294 330 415 494 440 ';
+  await expect.poll(() => page.locator('body').getAttribute('data-tones'), { timeout: 15000 })
+    .toBe(phrase.repeat(2));
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Escape');
+  await expect(present).toBeFocused();
+  await present.press('Enter');
+  await expect(turn).toHaveText('Bend');
+  expect(await audio?.evaluate(el => el.isConnected && (el as HTMLMediaElement).playbackRate)).toBe(0.75);
+  await page.keyboard.press('Escape');
+  await page.getByText('Return to my practice settings').click();
+  await expect(page.getByLabel('Exercise')).toHaveValue('roots');
+  await page.getByLabel('Exercise').selectOption('connect');
+  await expect(page.getByLabel('Mute guide tone')).toBeChecked();
+});
+
+test('jumps to a song study and presents the written part', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name: 'Study.wav', mimeType: 'audio/wav', buffer: wav,
+  });
+  await page.getByLabel('Chord Data (Optional)').setInputFiles({
+    name: 'study.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      chords: [{ name: 'Am7', time: 0 }, { name: 'E7', time: 1 }],
+      study: {
+        beats: [0, 0.5, 1, 1.5],
+        sections: [{ time: 0, cue: 'Start' }, { time: 1, cue: 'Find the third' }],
+        notes: [
+          { time: 1.1, string: 2, fret: 9, duration: 0.5, target: true },
+          { time: 1.7, string: 1, fret: 5, duration: 0.2, target: true },
+        ],
+      },
+    })),
+  });
+  await expect(page.getByText('2 chords loaded')).toBeVisible();
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await page.getByText('Play song study').click();
+  await page.getByLabel('Mute guide tone').check();
+  await page.getByText('Offline video export').click();
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save render chart' }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toMatch(/-study\.json$/);
+  const saved = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(saved.performance.guidePercent).toBe(0);
+  expect(saved.study.notes[0]).toMatchObject({ string: 2, fret: 9, time: 1.1 });
+  expect(saved.chords[1].name).toBe('E7');
+  await page.getByRole('combobox', { name: /Jump to/ }).selectOption({ label: 'Find the third' });
+  await page.getByText('Present Navigator').click();
+  const stage = page.getByTestId('tutorial-recording-view');
+  await expect(page.getByText('Offline video export')).toBeHidden();
+  await expect(stage.getByText('Find the third')).toBeVisible();
+  await expect(stage.getByText('Next · String 2 · Fret 9')).toBeVisible();
+  const seek = (time: number) => stage.getByTestId('audio-player').evaluate(
+    (audio: HTMLAudioElement, seconds) => { audio.currentTime = seconds; }, time);
+  await seek(1.45);
+  await expect(stage.getByText('Now · String 2 · Fret 9')).toBeVisible();
+  await seek(1.65);
+  await expect(stage.getByText('Next · String 1 · Fret 5')).toBeVisible();
+  await seek(1.75);
+  await expect(stage.getByText('Now · String 1 · Fret 5')).toBeVisible();
+  await seek(1.2);
+  await expect(stage.getByText('Now · String 2 · Fret 9')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByText('Close song study').click();
+  await expect(page.getByText('Show practice fretboard')).toBeVisible();
+});
+
+test('Navigator keeps the Leave Four Open tab prominent through the E7 shift', async ({ page }) => {
+  await page.goto('/');
+  const audio = Buffer.concat([wav, Buffer.alloc(233 * 16000)]);
+  audio.writeUInt32LE(audio.length - 8, 4);
+  audio.writeUInt32LE(audio.length - 44, 40);
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name: 'Study.wav', mimeType: 'audio/wav', buffer: audio,
+  });
+  await page.getByLabel('Chord Data (Optional)').setInputFiles(resolve(__dirname, '../../../docs/fixtures/leave-four-open.json'));
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await page.getByText('Play song study').click();
+  await page.getByRole('combobox', { name: /Jump to/ }).selectOption({ label: 'Shift • Same E on G string 9' });
+  await page.getByText('Present Navigator').click();
+  const stage = page.getByTestId('tutorial-recording-view');
+  const player = stage.getByTestId('audio-player');
+  // Some decoders round a paused seek just before the chord boundary.
+  await expect.poll(() => player.evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeCloseTo(57.87, 1);
+  await player.evaluate((audio: HTMLAudioElement) => { audio.currentTime = 58; });
+  await expect(stage.getByRole('img', { name: /Am7 A C E → E7 E G♯ B.*Frets 5–9/ })).toBeVisible();
+  await stage.getByTestId('audio-player').evaluate((audio: HTMLAudioElement) => { audio.currentTime = 61; });
+  await expect(stage.getByText('G♯ is the major third of E7')).toBeVisible();
+  await expect(stage.getByRole('img', { name: /E7 E G♯ B → Am7 A C E.*outside/ })).toBeVisible();
+  for (const width of [1920, 1024, 800, 560]) {
+    const height = width * 9 / 16;
+    await page.setViewportSize({ width, height });
+    await expect.poll(async () => (await stage.getByTestId('navigator-tab').boundingBox())?.height ?? 0)
+      .toBeGreaterThan(height * 0.45);
+    await expect(stage.getByText('Now · String 2 · Fret 9')).toBeVisible({ visible: width > 600 });
+    const box = await stage.getByTestId('navigator-tab').boundingBox();
+    expect((box?.y ?? height) + (box?.height ?? height)).toBeLessThanOrEqual(height);
+  }
 });

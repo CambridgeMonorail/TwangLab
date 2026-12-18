@@ -1,5 +1,5 @@
 import { BPM_CONSTRAINTS, isValidBPM, STRING_CONSTRAINTS } from '../constants/metadata';
-import type { Chord, ChordData, SongMetadata } from '../types/data';
+import type { Chord, ChordData, SongMetadata, SongStudy } from '../types/data';
 
 type ChartResult =
   | { isValid: true; chart: ChordData; errors: [] }
@@ -36,6 +36,41 @@ function readMetadata(value: unknown, errors: string[]): SongMetadata {
   return metadata;
 }
 
+function readStudy(data: unknown): SongStudy {
+  if (!isRecord(data) || !Array.isArray(data.notes) || !data.notes.length ||
+      !Array.isArray(data.sections) || !data.sections.length || !Array.isArray(data.beats) || !data.beats.length) {
+    throw new Error('Song study requires notes, sections and a beat grid');
+  }
+  function orderedTime(time: unknown, previous: number, label: string) {
+    if (typeof time !== 'number' || !Number.isFinite(time) || time < 0 || time <= previous) {
+      throw new Error('Song study ' + label + ' times must be non-negative and increasing');
+    }
+    return time;
+  }
+  let last = -1;
+  const beats = data.beats.map(time => (last = orderedTime(time, last, 'beat')));
+  last = -1;
+  const sections = data.sections.map(section => {
+    if (!isRecord(section) || typeof section.cue !== 'string' || !section.cue.trim() || section.cue.length > 32) {
+      throw new Error('Song study cues must have 1–32 characters');
+    }
+    last = orderedTime(section.time, last, 'section');
+    return { time: last, cue: section.cue };
+  });
+  last = -1;
+  const notes = data.notes.map((note, index) => {
+    if (!isRecord(note) || typeof note.string !== 'number' || !Number.isInteger(note.string) ||
+        note.string < 1 || note.string > 6 || typeof note.fret !== 'number' || !Number.isInteger(note.fret) ||
+        note.fret < 0 || note.fret > 24 || typeof note.duration !== 'number' ||
+        !Number.isFinite(note.duration) || note.duration <= 0 || typeof note.target !== 'boolean') {
+      throw new Error('Invalid song study note at position ' + (index + 1));
+    }
+    last = orderedTime(note.time, last, 'note');
+    return { time: last, string: note.string, fret: note.fret, duration: note.duration, target: note.target };
+  });
+  return { beats, sections, notes };
+}
+
 // Legacy files can be bare arrays or carry metadata alongside the chords.
 export function validateChordData(input: unknown): ChartResult {
   const data = Array.isArray(input) ? { chords: input } : input;
@@ -69,7 +104,14 @@ export function validateChordData(input: unknown): ChartResult {
   const metadata = readMetadata(data.metadata ?? data, errors);
   if (errors.length) return { isValid: false, errors };
   chords.sort((a, b) => a.time - b.time);
-  const chart = Object.keys(metadata).length ? { chords, metadata } : { chords };
+  const chart: ChordData = Object.keys(metadata).length ? { chords, metadata } : { chords };
+  if (data.study !== undefined) {
+    try {
+      chart.study = readStudy(data.study);
+    } catch (error) {
+      return { isValid: false, errors: [error instanceof Error ? error.message : 'Invalid song study'] };
+    }
+  }
   return { isValid: true, chart, errors: [] };
 }
 

@@ -1,0 +1,31 @@
+import type { Chord, SongStudy } from '../types/data';
+import { chordsAt, firstAfter } from './timeline';
+import { standardTuning } from './fretboard';
+import type { PracticeNote } from './practiceNavigator';
+
+const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+
+export function studyLine(study: SongStudy): PracticeNote[] {
+  return study.notes.map(note => {
+    const string = 6 - note.string;
+    const midi = standardTuning[string].midi + note.fret;
+    return { string, midi, pitch: midi % 12, fret: note.fret, time: note.time,
+      target: note.target, sustain: note.duration, chord: names[midi % 12] };
+  });
+}
+
+export function studyCue(study: SongStudy, chords: readonly Chord[], notes: readonly PracticeNote[], time: number) {
+  const index = firstAfter(notes, time) - 1;
+  const active = notes[index];
+  const end = active ? active.time + (active.sustain ?? 0) : -Infinity;
+  const sounding = time < end || end + 0.06 >= (notes[index + 1]?.time ?? Infinity);
+  const harmony = chordsAt(chords, time);
+  return {
+    note: sounding ? active : notes[index + 1],
+    sounding,
+    following: notes[index + 1],
+    section: study.sections[Math.max(0, firstAfter(study.sections, time) - 1)].cue,
+    current: harmony.current?.name,
+    next: harmony.next?.name,
+  };
+}

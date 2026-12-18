@@ -51,7 +51,7 @@ export const ChordMakerProvider = ({ children, initialState = INITIAL_APP_STATE 
       ...prev, videoUrl, sourceFile, songId, songSaves: undefined, latestAnalysis: undefined, practiceLoop: undefined, playbackRate: undefined, beats: undefined,
       seekRequest: undefined, editorState: INITIAL_APP_STATE.editorState,
       duration: 0, isPlaying: false, videoDimensions: null,
-      ...(prev.sourceFile && sourceFile ? { chords: [], metadata: null, chartSource: undefined } : {}),
+      ...(prev.sourceFile && sourceFile ? { chords: [], metadata: null, study: undefined, chartSource: undefined } : {}),
     }));
   }, []);
   const openSavedSong = useCallback((videoUrl: string, song: SavedSong) => {
@@ -68,6 +68,7 @@ export const ChordMakerProvider = ({ children, initialState = INITIAL_APP_STATE 
       practiceLoop: song.practiceLoop,
       playbackRate: song.playbackRate,
       beats: song.beats,
+      study: chart?.study,
       chords: chart?.chords ?? [],
       metadata: chart?.metadata ?? null,
       activeTab: chart?.chords.length ? 'editor' : 'playback',
@@ -114,11 +115,12 @@ export const ChordMakerProvider = ({ children, initialState = INITIAL_APP_STATE 
       // The active chart belongs to the user after an import or correction,
       // even when persistence failed or is still pending.
       const correction = prev.chartSource === 'correction' || prev.chartSource === 'import'
-        ? { chords: prev.chords, metadata: prev.metadata ?? undefined }
+        ? { chords: prev.chords, metadata: prev.metadata ?? undefined, study: prev.study }
         : undefined;
       const chart = preferredSongChart({ analysis, correction }) ?? analysis;
       return {
         ...prev,
+        study: chart.study,
         chords: chart.chords,
         metadata: chart.metadata ?? null,
         chartSource: correction ? prev.chartSource : 'analysis',
@@ -133,16 +135,16 @@ export const ChordMakerProvider = ({ children, initialState = INITIAL_APP_STATE 
   const applyEditorSave = (chart: ChordData) => {
     const { chords, metadata = null } = chart;
     saveChange('chart', {
-      chords, metadata, chartSource: 'correction',
+      chords, metadata, study: chart.study, chartSource: 'correction',
       editorState: { editingChords: chords, editingMetadata: metadata, isDirty: false },
     }, songId && sourceFile
       ? () => saveSongChart(songId, sourceFile, 'correction', chart)
       : undefined);
   };
 
-  const importChart = useCallback(({ chords, metadata }: ChordData) => setState(prev => ({
+  const importChart = useCallback(({ chords, metadata, study }: ChordData) => setState(prev => ({
     ...prev,
-    chords,
+    chords, study,
     metadata: metadata ?? null,
     chartSource: 'import',
     songSaves: { ...prev.songSaves, chart: undefined },

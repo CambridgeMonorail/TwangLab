@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "TwangLab chord chart",
-  "description": "An array of timed chords or an object containing chords and optional song details. The importer ignores unknown fields.",
+  "description": "An array of timed chords or an object containing chords and optional song details and a written Navigator study. The app ignores unknown fields, including offline render settings.",
   "oneOf": [
     { "$ref": "#/definitions/chords" },
     {
@@ -9,6 +9,10 @@
       "required": ["chords"],
       "properties": {
         "chords": { "$ref": "#/definitions/chords" },
+        "study": { "$ref": "#/definitions/study" },
+        "performance": {
+          "description": "Optional offline export information. The CLI reads performance.guidePercent (0–100) unless --guide overrides it. The app ignores this field and does not preserve it on chart export."
+        },
         "metadata": {
           "anyOf": [
             { "$ref": "#/definitions/metadata" },
@@ -22,6 +26,38 @@
     }
   ],
   "definitions": {
+    "seconds": { "type": "number", "minimum": 0 },
+    "study": {
+      "description": "Single guitar part in recording seconds. Each list must be in strictly increasing time order.",
+      "type": "object",
+      "required": ["beats", "sections", "notes"],
+      "properties": {
+        "beats": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/seconds" } },
+        "sections": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["time", "cue"],
+            "properties": {
+              "time": { "$ref": "#/definitions/seconds" },
+              "cue": { "description": "Jump label and teaching prompt. Stays visible until the next section.", "type": "string", "maxLength": 32, "pattern": "\\S" }
+            }
+          }
+        },
+        "notes": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["time", "string", "fret", "duration", "target"],
+            "properties": {
+              "time": { "$ref": "#/definitions/seconds" },
+              "string": { "type": "integer", "minimum": 1, "maximum": 6, "description": "Standard tuning, 1 high E through 6 low E." },
+              "fret": { "type": "integer", "minimum": 0, "maximum": 24 },
+              "duration": { "type": "number", "exclusiveMinimum": 0 },
+              "target": { "type": "boolean", "description": "True marks a gold landing in the written tab. The chord symbol independently determines the fretboard tones." }
+            }
+          }
+        }
+      }
+    },
     "chords": {
       "type": "array",
       "description": "Start times must be unique. The importer checks for different chords at the same time and sorts the chart by time.",

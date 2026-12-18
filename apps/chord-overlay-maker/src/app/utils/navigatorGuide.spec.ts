@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { pickupSpectrum } from './electricGuitar';
+import { buildTurnaround } from './turnaround';
+import type { PracticeNote } from './practiceNavigator';
 import { startNavigatorGuide } from './navigatorGuide';
 
-function setup(loop?: { start: number; end: number; enabled: boolean }) {
+function setup(loop?: { start: number; end: number; enabled: boolean }, phrase?: PracticeNote[]) {
   vi.useFakeTimers();
   const media = Object.assign(new EventTarget(), {
     currentTime: 1,
@@ -14,24 +17,34 @@ function setup(loop?: { start: number; end: number; enabled: boolean }) {
   });
   const emit = (event: string) => media.dispatchEvent(new Event(event));
   const envelope = {
-    gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() },
-    connect: vi.fn(),
-    disconnect: vi.fn(),
+    gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+    Q: { value: 0 },
+    frequency: { setValueAtTime: vi.fn(), setTargetAtTime: vi.fn() },
+    connect: vi.fn().mockReturnThis(),
+    disconnect: vi.fn().mockReturnThis(),
   };
   const createOscillator = vi.fn(() => ({
-    frequency: { value: 0 },
+    setPeriodicWave: vi.fn(),
+    detune: { setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() },
+    frequency: { value: 0, setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
     start: vi.fn(),
     stop: vi.fn(),
     connect: vi.fn(() => envelope),
-    disconnect: vi.fn(),
+    disconnect: vi.fn().mockReturnThis(),
   }));
-  const audio = { currentTime: 10, state: 'running', createOscillator, createGain: () => envelope };
+  const audio = {
+    currentTime: 10, state: 'running', outputLatency: 0, baseLatency: 0, sampleRate: 44100, createOscillator,
+    createGain: () => envelope, createWaveShaper: () => envelope,
+    createBiquadFilter: () => envelope, createConvolver: () => envelope,
+    createBuffer: () => ({ getChannelData: () => new Float32Array(1) }),
+    createPeriodicWave: vi.fn(),
+  };
   const output = { context: audio };
   const notes = [1, 2, 2.06, 3].map(time => ({
     time, midi: 69, fret: 5, pitch: 9, string: 5, target: true,
   }));
   const dispose = startNavigatorGuide(
-    media as unknown as HTMLMediaElement, output as unknown as GainNode, notes, loop,
+    media as unknown as HTMLMediaElement, output as unknown as GainNode, phrase ?? notes, loop,
   );
   return { media, emit, audio, createOscillator, dispose };
 }
@@ -57,6 +70,7 @@ describe('Navigator guide playback', () => {
     media.paused = false;
     emit('playing');
     const first = createOscillator.mock.results[0].value;
+    expect(first.setPeriodicWave).toHaveBeenCalledTimes(1);
     expect(first.frequency.value).toBe(440);
     expect(first.start).toHaveBeenCalledWith(10);
 
@@ -102,8 +116,54 @@ describe('Navigator guide playback', () => {
     media.currentTime = 1;
     media.seeking = false;
     emit('seeked');
+    emit('playing');
     expect(createOscillator).toHaveBeenCalledTimes(3);
     dispose();
     expect(createOscillator.mock.results[2].value.disconnect).toHaveBeenCalled();
   });
+});
+
+it.each(['Slide', 'Bend'] as const)('plays %s with a single attack and a two-semitone rise', variation => {
+  const chart = [{ name: 'Am7', time: 0 }, { name: 'E7', time: 4 }, { name: 'Am', time: 8 }];
+  const phrase = buildTurnaround(chart, 12, [], variation);
+  if (!phrase) throw new Error('Expected a playable turnaround');
+  const motion = phrase.notes.find(n => n.motion);
+  if (!motion?.sustain) throw new Error('Expected a sustained motion');
+  expect([motion.string, motion.fret, motion.motion?.to, motion.time]).toEqual(
+    variation === 'Slide' ? [3, 5, 7, 1] : [3, 7, 9, 1.5]);
+  const { media, emit, createOscillator, dispose } = setup(phrase.loop, phrase.notes);
+  media.currentTime = motion.time;
+  media.playbackRate = 0.75;
+  media.paused = false;
+  emit('playing');
+  const voice = createOscillator.mock.results[0].value;
+  expect(voice.frequency.exponentialRampToValueAtTime.mock.calls[0][0])
+    .toBeCloseTo(variation === 'Slide' ? 293.665 : 329.628);
+  expect(voice.stop.mock.calls[0][0]).toBeCloseTo(10 + motion.sustain / 0.75);
+  media.currentTime = motion.time + motion.sustain * 0.6;
+  vi.advanceTimersByTime(100);
+  expect(createOscillator).toHaveBeenCalledTimes(1);
+  dispose();
+});
+
+it('models a string with upper harmonics that change with fret and pick position', () => {
+  const a = pickupSpectrum(7, 2, 0);
+  expect(a[0]).toBe(0);
+  expect(a[1]).toBeGreaterThan(0);
+  expect(Math.abs(a[2])).toBeGreaterThan(0.01);
+  expect(a).not.toEqual(pickupSpectrum(7, 2, 1));
+  expect(a).not.toEqual(pickupSpectrum(5, 2, 0));
+});
+
+it('schedules ahead by device latency in wall time at half speed', () => {
+  const { media, emit, audio, createOscillator, dispose } = setup();
+  audio.baseLatency = 0.01;
+  audio.outputLatency = 0.04;
+  media.currentTime = 0.94;
+  media.playbackRate = 0.5;
+  media.paused = false;
+  emit('playing');
+  const voice = createOscillator.mock.results[0].value;
+  expect(voice.start.mock.calls[0][0]).toBeCloseTo(10.07);
+  dispose();
 });
