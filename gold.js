@@ -59,8 +59,8 @@ function show(isE) {
   get("am").setAttribute("aria-pressed", !isE);
   get("e").setAttribute("aria-pressed", isE);
   get("caption").innerHTML = isE
-    ? "<b>E7 · E, G♯, B, D</b><br>That same D is now the seventh. Let it ring."
-    : "<b>Am7 · A, C, E, G</b><br>The white ring marks D. Try it between C and E.";
+    ? "<b>E7 · E, G♯, B, D</b><br>Now D belongs to the chord. Try ending your phrase here."
+    : "<b>Am7 · A, C, E, G</b><br>D sits between C and E. Use it to move from one to the other.";
 }
 let context, timer;
 function stop() {
