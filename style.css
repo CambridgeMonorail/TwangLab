@@ -414,3 +414,17 @@ time {
     min-height: 200px;
   }
 }
+#goal {
+  color: white;
+  font-size: 19px;
+}
+.practice {
+  border-left: 3px solid var(--gold);
+  padding-left: 16px;
+}
+.practice strong {
+  display: block;
+  color: var(--ice);
+  margin-bottom: 4px;
+  font-size: 14px;
+}

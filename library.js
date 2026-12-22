@@ -19,6 +19,7 @@ function selectVideo() {
     "?playsinline=1&start=" +
     start;
   document.querySelector("#current").textContent = title;
+  document.querySelector("#goal").textContent = selected.dataset.goal;
   document.querySelector("#tip").textContent = selected.dataset.tip;
   document.querySelector("#watch").href =
     "https://www.youtube.com/watch?v=" +
