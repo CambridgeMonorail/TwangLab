@@ -39,14 +39,20 @@ nav {
   border-bottom: 1px solid var(--line);
 }
 nav a,
+footer a,
+.row > a,
+.demo > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+nav a,
 footer a {
   text-decoration: none;
   font-weight: 650;
 }
 .brand {
-  display: flex;
   gap: 8px;
-  align-items: center;
   color: white;
   font-size: 25px;
   letter-spacing: -1px;
@@ -226,6 +232,8 @@ footer {
   padding: 0 0 35px;
 }
 #screen {
+  /* Keep the mobile minimum height from widening the player via its aspect ratio. */
+  width: 100%;
   background: #020611;
   aspect-ratio: 16/9;
   display: grid;
@@ -311,7 +319,7 @@ time {
     gap: 8px;
   }
   nav {
-    padding: 14px 0;
+    padding: 9px 0;
   }
   nav a {
     font-size: 14px;

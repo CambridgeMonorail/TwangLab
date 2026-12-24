@@ -1,0 +1,19 @@
+name: Lesson layout
+
+on:
+  pull_request:
+    branches: [gh-pages]
+
+permissions:
+  contents: read
+
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: npm install --prefix .github --no-save --ignore-scripts @playwright/test@1.61.1
+      - run: .github/node_modules/.bin/playwright install --with-deps chromium webkit
+      - run: .github/node_modules/.bin/playwright test .github/lesson-layout.spec.js --reporter=list
