@@ -52,3 +52,23 @@ for (const engine of [chromium, webkit]) {
     }
   });
 }
+
+test("Leave Four Open links rhythm practice to the slow solo", async ({ page }) => {
+  await page.route("https://**", (route) => route.fulfill({ body: "" }));
+  await page.goto(pathToFileURL("lessons/leave-four-open/index.html").href);
+  const tip = page.locator("#tip");
+  await expect(tip).toContainText("strum down on one");
+  await expect(page.locator(".queue [data-id]")).toHaveCount(5);
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.getByRole("link", { name: /Jump to the solo at 75%/ }).click();
+    await expect(page.locator("#screen iframe")).toHaveAttribute(
+      "src", /MjjSE-QgpR0\?playsinline=1&start=130$/
+    );
+    await expect(tip).toContainText("open A string");
+    await expect(tip).toBeInViewport({ ratio: 1 });
+    await page.getByRole("link", { name: /1\. Play the chords/ }).click();
+    await expect(tip).toContainText("strum down on one");
+    await expect(tip).toBeInViewport({ ratio: 1 });
+  }
+});
