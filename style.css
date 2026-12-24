@@ -436,3 +436,22 @@ time {
   margin-bottom: 4px;
   font-size: 14px;
 }
+
+.solo-jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+}
+.play-along {
+  scroll-margin-top: 12px;
+}
+.play-along .practice {
+  margin: 0 0 16px;
+}
+.queue .extras {
+  margin-top: 28px;
+}
+.self-check h2 {
+  font-size: 26px;
+}

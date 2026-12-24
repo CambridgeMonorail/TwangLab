@@ -27,7 +27,10 @@ function selectVideo() {
     (start ? "&t=" + start + "s" : "");
   const player = document.querySelector("#screen");
   player.replaceChildren(frame);
-  if (match) player.scrollIntoView({ block: "nearest" });
+  if (match) {
+    const exercise = player.closest(".play-along") || player;
+    exercise.scrollIntoView({ block: "nearest" });
+  }
 }
 window.addEventListener("hashchange", selectVideo);
 selectVideo();
