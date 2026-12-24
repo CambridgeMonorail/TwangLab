@@ -1,0 +1,29 @@
+name: Pages issue status
+
+on:
+  pull_request_target:
+    branches: [gh-pages]
+    types: [opened, reopened, edited, ready_for_review, converted_to_draft, closed]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  sync:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Use trusted main only. Never run code or shell expressions from the PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+          sparse-checkout: scripts/pages_issue_status.py
+          sparse-checkout-cone-mode: false
+      - name: Sync referenced issues with the board
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/pages_issue_status.py
