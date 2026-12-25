@@ -8,7 +8,7 @@
       name="description"
       content="If your solos sound like scale practice, try leaving the fourth beat open. You’ll hear the next chord coming and have time to choose a note that fits it."
     />
-    <link rel="stylesheet" href="../../style.css?v=4" />
+    <link rel="stylesheet" href="../../style.css?v=5" />
   </head>
   <body>
     <nav>
@@ -40,14 +40,16 @@
             </p>
             <div id="screen"></div>
           </div>
-          <div class="row">
-            <h2 id="current" aria-live="polite"></h2>
+          <h2 id="current" aria-live="polite" aria-atomic="true"></h2>
+          <p id="notice" role="status"></p>
+          <div class="row playback">
+            <button id="replay" type="button" hidden>Replay</button>
             <a
               id="watch"
               href="https://www.youtube.com/watch?v=rOe4VNKsExQ"
               target="_blank"
               rel="noopener"
-              >Watch on YouTube ↗</a
+              >Playback trouble? Watch on YouTube ↗</a
             >
           </div>
           <p id="goal"></p>
@@ -104,6 +106,6 @@
         >Next · Half a Step From Home →</a
       >
     </footer>
-    <script src="../../library.js?v=3"></script>
+    <script src="../../library.js?v=4"></script>
   </body>
 </html>

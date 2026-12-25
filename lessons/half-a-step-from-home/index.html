@@ -8,7 +8,7 @@
       name="description"
       content="When the singer stretches out the word “home”, where can your guitar come in? Learn to hear the gap, answer the voice and get back to the groove before the next line."
     />
-    <link rel="stylesheet" href="../../style.css?v=3" />
+    <link rel="stylesheet" href="../../style.css?v=5" />
   </head>
   <body>
     <nav>
@@ -35,14 +35,16 @@
       <div class="player">
         <div>
           <div id="screen"></div>
-          <div class="row">
-            <h2 id="current" aria-live="polite"></h2>
+          <h2 id="current" aria-live="polite" aria-atomic="true"></h2>
+          <p id="notice" role="status"></p>
+          <div class="row playback">
+            <button id="replay" type="button" hidden>Replay</button>
             <a
               id="watch"
               href="https://www.youtube.com/watch?v=hWiTpye-k0Y"
               target="_blank"
               rel="noopener"
-              >Watch on YouTube ↗</a
+              >Playback trouble? Watch on YouTube ↗</a
             >
           </div>
           <p id="goal"></p>
@@ -92,6 +94,6 @@
       <a href="../../index.html#lessons">← Lesson library</a
       ><a href="../start-here/index.html">Next · Start here →</a>
     </footer>
-    <script src="../../library.js?v=2"></script>
+    <script src="../../library.js?v=4"></script>
   </body>
 </html>

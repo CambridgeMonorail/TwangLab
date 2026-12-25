@@ -62,7 +62,7 @@ function show(isE) {
     ? "<b>E7 · E, G♯, B, D</b><br>Now D belongs to the chord. Try ending your phrase here."
     : "<b>Am7 · A, C, E, G</b><br>D sits between C and E. Use it to move from one to the other.";
 }
-let context, timer;
+let context = null, timer;
 function stop() {
   clearTimeout(timer);
   if (context) context.close();
@@ -77,13 +77,29 @@ get("e").onclick = () => {
   stop();
   show(true);
 };
-get("hear").onclick = () => {
+get("hear").onclick = async () => {
   if (context) {
     stop();
     return;
   }
-  const ctx = (context = new AudioContext());
-  ctx.resume();
+  const help = get("sound-help");
+  help.textContent = "";
+  let ctx = null;
+  function unavailable() {
+    if (context !== ctx) return;
+    stop();
+    help.textContent = "No sound? Select Am7 and E7 in turn to see how D changes on the fretboard.";
+  }
+  try {
+    ctx = context = new AudioContext();
+    timer = setTimeout(unavailable, 3000);
+    await ctx.resume();
+    if (context !== ctx) return;
+    clearTimeout(timer);
+    if (ctx.state !== "running") return unavailable();
+  } catch {
+    return unavailable();
+  }
   show(false);
   function note(midi, delay, duration, level) {
     const o = ctx.createOscillator(),

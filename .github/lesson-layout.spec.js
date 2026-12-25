@@ -53,7 +53,9 @@ for (const engine of [chromium, webkit]) {
   });
 }
 
-test("Leave Four Open links rhythm practice to the slow solo", async ({ page }) => {
+test("Leave Four Open links rhythm practice to the slow solo", async ({
+  page,
+}) => {
   await page.route("https://**", (route) => route.fulfill({ body: "" }));
   await page.goto(pathToFileURL("lessons/leave-four-open/index.html").href);
   const tip = page.locator("#tip");
@@ -63,7 +65,8 @@ test("Leave Four Open links rhythm practice to the slow solo", async ({ page }) 
     await page.setViewportSize({ width, height: 720 });
     await page.getByRole("link", { name: /Jump to the solo at 75%/ }).click();
     await expect(page.locator("#screen iframe")).toHaveAttribute(
-      "src", /MjjSE-QgpR0\?playsinline=1&start=130$/
+      "src",
+      /MjjSE-QgpR0\?playsinline=1&start=130$/
     );
     await expect(tip).toContainText("open A string");
     await expect(tip).toBeInViewport({ ratio: 1 });
@@ -71,4 +74,106 @@ test("Leave Four Open links rhythm practice to the slow solo", async ({ page }) 
     await expect(tip).toContainText("strum down on one");
     await expect(tip).toBeInViewport({ ratio: 1 });
   }
+});
+
+for (const engine of [chromium, webkit]) {
+  test(
+    engine.name() + " restores chapters and replays with a blocked embed",
+    async () => {
+      const browser = await engine.launch();
+      try {
+        const page = await browser.newPage({
+          hasTouch: true,
+          viewport: { width: 320, height: 760 },
+        });
+        await page.route("https://**", (route) => route.abort());
+        const url = pathToFileURL("lessons/leave-four-open/index.html").href;
+        const full = page.locator('.queue [href="#MjjSE-QgpR0"]');
+        const cue = page.locator(".queue .cue");
+        const current = page.locator('.queue [aria-current="true"]');
+        const frame = page.locator("#screen iframe");
+        const title = page.locator('#current[aria-live="polite"]');
+        async function checkGuide() {
+          await expect(current).toHaveAttribute("href", "#MjjSE-QgpR0-130");
+          await expect(title).toHaveText("75% guide · starts at 2:10");
+          await expect(frame).toHaveAttribute("src", /start=130$/);
+          await expect(page.locator("#watch")).toHaveAttribute(
+            "href",
+            "https://www.youtube.com/watch?v=MjjSE-QgpR0&t=130s"
+          );
+        }
+        await page.goto(url + "#MjjSE-QgpR0-130");
+        await checkGuide();
+        await expect(full).toContainText("10:21 total");
+        await expect(cue).toContainText("Jump to 2:10");
+        await full.tap();
+        await expect(current).toHaveAttribute("href", "#MjjSE-QgpR0");
+        await expect(frame).toHaveAttribute("src", /start=0$/);
+        await expect(title).toContainText("Play the solo with TAB");
+        await page.goBack();
+        await checkGuide();
+        for (const target of [
+          cue,
+          page.getByRole("button", { name: "Replay from 2:10" }),
+          page.locator(".solo-jump"),
+        ]) {
+          const old = await frame.elementHandle();
+          await target.tap();
+          await expect(page.getByRole("status")).toContainText(
+            "75% guide ready at 2:10"
+          );
+          expect(await old.evaluate((node) => node.isConnected)).toBe(false);
+          await checkGuide();
+        }
+        await page.goForward();
+        await expect(current).toHaveAttribute("href", "#MjjSE-QgpR0");
+        await page.goto(url + "#MjjSE-QgpR0-9999");
+        await expect(page.getByRole("status")).toContainText(
+          "chapter is unavailable"
+        );
+        await expect(frame).toHaveAttribute(
+          "src",
+          /MjjSE-QgpR0\?playsinline=1&start=0$/
+        );
+        await cue.tap();
+        await checkGuide();
+        await expect(page.getByRole("status")).toBeEmpty();
+      } finally {
+        await browser.close();
+      }
+    }
+  );
+}
+
+test("every chapter matches its displayed jump time", async ({ page }) => {
+  await page.route("https://**", (route) => route.fulfill({ body: "" }));
+  for (const lesson of lessons) {
+    await page.goto(pathToFileURL(`lessons/${lesson}/index.html`).href);
+    for (const link of await page.locator(".queue .cue").all()) {
+      const time = (await link.locator("time").innerText()).replace(
+        "Jump to ",
+        ""
+      );
+      const [minutes, seconds] = time.split(":").map(Number);
+      await link.click();
+      await expect(link).toHaveAttribute("aria-current", "true");
+      await expect(page.locator("#current")).toContainText("starts at " + time);
+      await expect(page.locator("iframe")).toHaveAttribute(
+        "src",
+        new RegExp("start=" + (minutes * 60 + seconds) + "$")
+      );
+    }
+  }
+});
+
+test("the fretboard still works without audio", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.AudioContext = undefined;
+  });
+  await page.route("https://**", (route) => route.abort());
+  await page.goto(pathToFileURL("index.html").href);
+  await page.locator("#hear").click();
+  await expect(page.locator("#sound-help")).toContainText("Select Am7 and E7");
+  await page.locator("#e").click();
+  await expect(page.locator("#caption")).toContainText("E7");
 });
