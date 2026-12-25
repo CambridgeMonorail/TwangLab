@@ -397,24 +397,32 @@ time {
 .queue a:hover {
   background: #253851;
 }
-.queue [aria-current="true"] {
+.queue a[aria-current="true"] {
   background: var(--gold);
   color: var(--bg);
 }
+.queue a[aria-current="true"] span:before,
 .queue [aria-current="true"] time {
   color: inherit;
 }
-#watch {
+.queue time {
+  white-space: nowrap;
+}
+#notice:empty {
+  margin: 0;
+}
+.playback {
+  margin: 12px 0;
+  gap: 4px 16px;
   font-size: 15px;
-  margin-top: 18px;
+}
+#replay {
+  min-height: 44px;
 }
 #lessons {
   scroll-margin-top: 12px;
 }
 @media (max-width: 600px) {
-  #watch {
-    margin-top: 0;
-  }
   .player > div {
     min-width: 0;
   }
