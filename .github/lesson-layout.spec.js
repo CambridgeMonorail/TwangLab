@@ -312,3 +312,72 @@ test("the library and nested lessons resolve the same gold pick icons", async ({
     }
   }
 });
+
+test("search, sharing and navigation agree with the sitemap without JavaScript", async ({
+  browser,
+}) => {
+  const { readFileSync } = require("node:fs");
+  const root = "https://cambridgemonorail.github.io/TwangLab/";
+  const urls = [
+    root,
+    ...lessons.map((slug) => root + "lessons/" + slug + "/index.html"),
+  ];
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.route("**/*", (route) => {
+    const url = route.request().url();
+    if (!url.startsWith(root)) return route.fulfill({ body: "" });
+    return route.fulfill({
+      path: url.slice(root.length).split("?")[0] || "index.html",
+    });
+  });
+  const sitemap = readFileSync("sitemap.xml", "utf8");
+  const listed = await page.evaluate((xml) => {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    return Array.from(
+      doc.querySelectorAll("urlset > url > loc"),
+      (el) => el.textContent
+    );
+  }, sitemap);
+  expect(listed.sort()).toEqual([...urls].sort());
+  const titles = new Set(),
+    summaries = new Set();
+  for (const url of urls) {
+    await page.goto(url);
+    const meta = (key) =>
+      page
+        .locator(`meta[name="${key}"], meta[property="${key}"]`)
+        .getAttribute("content", { timeout: 2000 });
+    const title = await page.title();
+    const summary = await meta("description");
+    expect(title).toContain("TwangLab");
+    expect(summary).toBeTruthy();
+    titles.add(title);
+    summaries.add(summary);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      url
+    );
+    expect(await meta("og:url")).toBe(url);
+    expect(await meta("twitter:card")).toBe("summary_large_image");
+    const image = await meta("og:image");
+    expect(image.startsWith(root + "share/")).toBe(true);
+    const bytes = readFileSync(image.slice(root.length));
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
+      1200, 630,
+    ]);
+    for (const prefix of ["twitter", "og"]) {
+      expect(await meta(prefix + ":title")).toBe(title);
+      expect(await meta(prefix + ":description")).toBe(summary);
+      expect(await meta(prefix + ":image")).toBe(image);
+      expect(await meta(prefix + ":image:alt")).toBeTruthy();
+    }
+    const internal = await page
+      .locator("a[href]")
+      .evaluateAll((links) => links.map((link) => link.href.split("#")[0]));
+    for (const href of internal.filter((href) => href.startsWith(root)))
+      expect(urls).toContain(href);
+  }
+  expect(titles.size).toBe(urls.length);
+  expect(summaries.size).toBe(urls.length);
+  await page.close();
+});
