@@ -199,3 +199,78 @@ test("lesson pages are discoverable from the rendered home page", async ({ page 
     expect(directives, url).not.toMatch(/\b(noindex|none)\b/i);
   }
 });
+
+// Keep the original bookmarks independent of the current chapter list so
+// removing a shared link cannot silently remove its regression coverage.
+test("published chapters survive a redirect from the project path to a site root", async ({
+  page,
+}) => {
+  const oldBase = "https://cambridgemonorail.github.io/TwangLab/";
+
+  const bookmarks = {
+    "start-here": ["obu9Q2pWNSA-40", "obu9Q2pWNSA-61", "obu9Q2pWNSA-87"],
+    "half-a-step-from-home": [
+      "hWiTpye-k0Y-89",
+      "mNaE9L2lYLg-76",
+      "Did9u6vkCxE-55",
+      "Did9u6vkCxE-393",
+    ],
+    "leave-four-open": ["MjjSE-QgpR0-130"],
+  };
+
+  // Playwright only intercepts the first request in a redirect chain.
+  // Serve the real HTML on loopback and intercept subsequent asset requests.
+  const { createServer } = require("node:http");
+  const { readFileSync } = require("node:fs");
+  const pages = new Map(
+    Object.keys(bookmarks).map((lesson) => {
+      const file = `lessons/${lesson}/index.html`;
+      return ["/" + file, readFileSync(file)];
+    })
+  );
+  const server = createServer((req, res) => {
+    const html = pages.get(req.url);
+    res.writeHead(html ? 200 : 404, { "Content-Type": "text/html" });
+    res.end(html);
+  });
+  await new Promise((resolve, reject) =>
+    server.once("error", reject).listen(0, "127.0.0.1", resolve)
+  );
+  try {
+    const newBase = `http://127.0.0.1:${server.address().port}/`;
+    await page.route("**/*", (route) => {
+      const url = route.request().url();
+      if (url.startsWith(oldBase)) {
+        return route.fulfill({
+          status: 301,
+          headers: { location: newBase + url.slice(oldBase.length) },
+        });
+      }
+      if (url.startsWith(newBase)) {
+        const file = new URL(url).pathname.slice(1);
+        if (["library.js", "style.css"].includes(file))
+          return route.fulfill({ path: file });
+      }
+      return route.fulfill({ body: "" });
+    });
+
+    for (const [lesson, cues] of Object.entries(bookmarks)) {
+      for (const cue of cues) {
+        const path = `lessons/${lesson}/index.html#${cue}`;
+        await page.goto(oldBase + path);
+        await expect(page).toHaveURL(newBase + path);
+        await expect(
+          page.locator('.queue [aria-current="true"]')
+        ).toHaveAttribute("href", "#" + cue);
+        await expect(page.locator("#watch")).toHaveAttribute(
+          "href",
+          `https://www.youtube.com/watch?v=${cue.slice(0, 11)}&t=${cue.slice(
+            12
+          )}s`
+        );
+      }
+    }
+  } finally {
+    server.close();
+  }
+});
