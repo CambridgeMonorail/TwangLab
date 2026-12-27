@@ -13,11 +13,11 @@ const pages = [
   },
   {
     slug: "start-here",
-    title: "Hear chord changes with one guitar note | Start here",
+    title: "Hear guitar chord changes | One Note, Two Chords",
     description:
       "Play D over Am7 and E7. Hear how the same note changes with the chord, find it on the fretboard and use it to end a guitar phrase.",
-    label: "Start here",
-    lines: ["One note.", "Two chords."],
+    label: "One Note, Two Chords",
+    lines: ["Hear chord", "changes."],
   },
   {
     slug: "leave-four-open",
@@ -25,7 +25,7 @@ const pages = [
     description:
       "Leave beat four open to hear the next chord coming. Practise an A minor blues solo with scrolling guitar tab at 75% speed, then play with the band.",
     label: "Leave Four Open",
-    lines: ["A minor blues.", "Play a solo."],
+    lines: ["Solo over", "A minor blues."],
   },
   {
     slug: "half-a-step-from-home",
@@ -33,7 +33,7 @@ const pages = [
     description:
       "Hear the gap between vocal lines, answer the singer with a guitar lick and return to the rhythm part. Practise with the band at two speeds.",
     label: "Half a Step From Home",
-    lines: ["Play around", "the vocal."],
+    lines: ["Answer", "the singer."],
   },
 ];
 
@@ -51,7 +51,9 @@ function publish(page) {
   const title = escape(page.title + " | TwangLab");
   const description = escape(page.description);
   const image = base + "share/" + page.slug + ".png";
-  const alt = escape(page.label + " — " + page.lines.join(" "));
+  const alt = escape(
+    `TwangLab · ${page.label} — ${page.lines.join(" ")} Gold pick with a play symbol and a fretboard with gold and mint notes.`
+  );
   const head = `    <title>${title}</title>
     <meta name="description" content="${description}" />
     <link rel="canonical" href="${url(page)}" />
@@ -144,6 +146,17 @@ async function renderCards() {
             .join("")}
         </g>
       </svg>`);
+      // Reserve the right side for the fretboard, even for future lesson names.
+      const fits = await tab.evaluate(() => {
+        const range = document.createRange();
+        for (const element of document.querySelectorAll("p, h1")) {
+          range.selectNodeContents(element);
+          const bounds = range.getBoundingClientRect();
+          if (bounds.right > 770 || bounds.bottom > 570) return false;
+        }
+        return true;
+      });
+      if (!fits) throw Error("Shorten the card copy for " + page.slug);
       await tab.screenshot({ path: "share/" + page.slug + ".png" });
     }
   } finally {
