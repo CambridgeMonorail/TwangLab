@@ -339,6 +339,7 @@ test("search, sharing and navigation agree with the sitemap without JavaScript",
     );
   }, sitemap);
   expect(listed.sort()).toEqual([...urls].sort());
+  const cards = new Map();
   const titles = new Set(),
     summaries = new Set();
   for (const url of urls) {
@@ -360,16 +361,69 @@ test("search, sharing and navigation agree with the sitemap without JavaScript",
     expect(await meta("og:url")).toBe(url);
     expect(await meta("twitter:card")).toBe("summary_large_image");
     const image = await meta("og:image");
-    expect(image.startsWith(root + "share/")).toBe(true);
+    const slug = url === root ? "library" : url.split("/").at(-2);
+    expect(image).toBe(root + "share/" + slug + ".png");
+    const alt = await meta("og:image:alt");
+    expect(alt).toContain("TwangLab");
+    if (url !== root) {
+      const name = await page
+        .locator(slug === "start-here" ? ".queue [data-id] span" : "h1")
+        .first()
+        .innerText();
+      expect(title).toContain(name);
+      expect(alt).toContain(name);
+    }
+    expect(await meta("og:image:type")).toBe("image/png");
+    expect(await meta("og:image:width")).toBe("1200");
+    expect(await meta("og:image:height")).toBe("630");
     const bytes = readFileSync(image.slice(root.length));
     expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
       1200, 630,
     ]);
+    for (const [other, card] of cards) {
+      expect(bytes.equals(card.bytes), slug + " reuses " + other).toBe(false);
+      expect(alt).not.toBe(card.alt);
+    }
+    cards.set(slug, { bytes, alt });
+
+    // Check the published pixels too. Renaming a developer image would
+    // otherwise satisfy URL and dimension checks alone.
+    const palette = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const pixel = (x, y) => [...ctx.getImageData(x, y, 1, 1).data];
+      const label = ctx.getImageData(70, 219, 700, 45).data;
+      const mint = label.some(
+        (v, i) =>
+          i % 4 === 0 &&
+          v === 121 &&
+          label[i + 1] === 228 &&
+          label[i + 2] === 214
+      );
+      return {
+        background: pixel(0, 0),
+        pick: pixel(100, 83),
+        play: pixel(100, 96),
+        mint,
+      };
+    }, image);
+    expect(palette).toEqual({
+      background: [10, 18, 34, 255],
+      pick: [255, 202, 66, 255],
+      play: [10, 18, 34, 255],
+      mint: true,
+    });
     for (const prefix of ["twitter", "og"]) {
       expect(await meta(prefix + ":title")).toBe(title);
       expect(await meta(prefix + ":description")).toBe(summary);
       expect(await meta(prefix + ":image")).toBe(image);
-      expect(await meta(prefix + ":image:alt")).toBeTruthy();
+      expect(await meta(prefix + ":image:alt")).toBe(alt);
     }
     const internal = await page
       .locator("a[href]")
