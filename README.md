@@ -1,9 +1,11 @@
+# TwangLab
+
+[Try a lesson](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html) · [Developer setup](#-quick-start)
+
 > [!WARNING]
 > **TwangLab is an early prototype under active development.** Expect bugs, breaking changes and rough edges during setup.
 >
 > You can play recordings and import JSON chord charts locally. Automatic chord analysis is currently tested on a Mac connected to a GX10 workstation over SSH. Other setups may need extra work. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
-
-# TwangLab
 
 **Open-source guitar practice and play-along video tools, featuring automatic chord analysis, interactive fretboard navigation and guided improvisation.**
 
