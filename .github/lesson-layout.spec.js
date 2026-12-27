@@ -274,3 +274,41 @@ test("published chapters survive a redirect from the project path to a site root
     server.close();
   }
 });
+
+test("the library and nested lessons resolve the same gold pick icons", async ({ page }) => {
+  const base = new URL("https://example.test/TwangLab/");
+  const icons = [
+    ["icon", "favicon.ico", 48],
+    ["icon", "favicon-32x32.png", 32],
+    ["icon", "favicon-192x192.png", 192],
+    ["icon", "favicon.svg", 44],
+    ["apple-touch-icon", "apple-touch-icon.png", 180],
+  ];
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (!url.href.startsWith(base.href)) return route.fulfill({ body: "" });
+    return route.fulfill({ path: url.pathname.slice(base.pathname.length) });
+  });
+  for (const path of ["index.html", ...lessons.map((slug) => `lessons/${slug}/index.html`)]) {
+    await page.goto(new URL(path, base).href);
+    for (const [rel, name, size] of icons) {
+      const link = page.locator(`link[rel="${rel}"][href$="${name}"]`);
+      await expect(link).toHaveJSProperty("href", new URL(name, base).href);
+      const result = await link.evaluate(async ({ href }) => {
+        const image = new Image();
+        // Playwright skips requests ending in /favicon.ico during interception.
+        image.src = href + "?decode";
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(image, 0, 0);
+        const pixel = (x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data);
+        const w = image.naturalWidth;
+        return [w, image.naturalHeight, pixel(w * 0.5, w * 0.2), pixel(w * 0.5, w * 0.43)];
+      });
+      expect(result, path + " " + name).toEqual([
+        size, size, [255, 202, 66, 255], [10, 18, 34, 255],
+      ]);
+    }
+  }
+});
