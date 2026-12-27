@@ -23,3 +23,21 @@ Keep the wordmark and tagline on Setup. During playback and practice, leave the 
 - Use UK English, including “practise” as a verb and “practice” as a noun.
 
 The [README](../README.md) shows the current interface. The shared [styles](../libs/ui/src/styles/global.css) define colours and type.
+
+## GitHub repository card
+
+The [repository preview](repository-card.png) introduces the software. Its
+fretboard shows A minor pentatonic at frets 5–8 with the roots in gold.
+Lesson links use their own cards from the `gh-pages` branch.
+
+Edit [the card template](repository-card.html) and render from the repository
+root with Chromium installed for Playwright.
+
+```sh
+pnpm exec playwright screenshot --browser chromium --viewport-size "1280,640" "file://$PWD/docs/repository-card.html" docs/repository-card.png
+```
+
+Check the pick, copy and note labels at half size. Upload the PNG under
+**Settings → General → Social preview**. Committing the file alone does
+not update GitHub’s preview. Check the public repository’s `og:image` and
+`twitter:image` without posting a link.
