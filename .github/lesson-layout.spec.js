@@ -177,3 +177,25 @@ test("the fretboard still works without audio", async ({ page }) => {
   await page.locator("#e").click();
   await expect(page.locator("#caption")).toContainText("E7");
 });
+
+test("lesson pages are discoverable from the rendered home page", async ({ page }) => {
+  await page.route("https://**", (route) => route.fulfill({ body: "" }));
+  const home = pathToFileURL("index.html").href;
+  await page.goto(home);
+  const links = await page.locator("a[href]").evaluateAll((anchors) =>
+    anchors.map((anchor) => anchor.href)
+  );
+  const pages = lessons.map((lesson) =>
+    new URL(`lessons/${lesson}/index.html`, home).href
+  );
+  for (const url of pages) expect(links).toContain(url);
+  for (const url of [home, ...pages]) {
+    await page.goto(url);
+    await expect(page).toHaveTitle(/\S/);
+    await expect(page.locator("h1")).toBeVisible();
+    const directives = await page
+      .locator('meta[name="robots" i], meta[name="googlebot" i]')
+      .evaluateAll((tags) => tags.map((tag) => tag.content).join(","));
+    expect(directives, url).not.toMatch(/\b(noindex|none)\b/i);
+  }
+});
