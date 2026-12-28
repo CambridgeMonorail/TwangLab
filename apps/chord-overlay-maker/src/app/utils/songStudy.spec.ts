@@ -90,7 +90,7 @@ describe('Leave Four Open', () => {
   });
 
   it('rejects malformed or disordered study data', () => {
-    for (const change of [{ beats: [] }, { beats: [2, 1] }, { sections: [] },
+    for (const change of [{ beats: null }, { beats: [2, 1] }, { sections: [] },
       { notes: [{ ...study.notes[0], string: 0 }] }, { notes: [{ ...study.notes[0], duration: 0 }] }]) {
       expect(() => decodeChart({ ...chart, study: { ...study, ...change } })).toThrow(/song study/i);
     }

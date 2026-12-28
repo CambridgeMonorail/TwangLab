@@ -89,7 +89,7 @@ export function HelpView() {
             <p><strong>Key</strong> accepts short names such as Bbm or full names such as F# minor. Capitalisation is optional.</p>
             <p><strong>Genre</strong> accepts free text up to 50 characters.</p>
             <h3 className="font-semibold text-foreground">Optional song study</h3>
-            <p>Put <code>study</code> beside <code>chords</code>. Supply three nonempty lists in increasing recording time. Use <code>beats</code> for beat times in seconds, <code>sections</code> for timed cues and <code>notes</code> for the written line. Each note needs time, duration, string, fret and a true or false target flag.</p>
+            <p>Put <code>study</code> beside <code>chords</code>. Supply lists in increasing recording time. Notes and sections must be nonempty. For unmetered playing, use <code>beats: []</code>. Use <code>beats</code> for beat times in seconds, <code>sections</code> for timed cues and <code>notes</code> for the written line. Each note needs time, duration, string, fret and a true or false target flag.</p>
             <p><strong>Export JSON</strong> keeps the study. <strong>Save render chart</strong> also includes the guide level for offline export. Loading that file in Setup leaves the guide controls unchanged.</p>
             <h3 className="font-semibold text-foreground">JSON Schema Validation</h3>
             <p>Check either format with <code className="break-all">docs/chord-data-schema.json</code> in a Draft 7 validator. Setup also checks for different chords starting at the same time.</p>

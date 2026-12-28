@@ -4,7 +4,7 @@ import { buildTurnaround } from './turnaround';
 import type { PracticeNote } from './practiceNavigator';
 import { startNavigatorGuide } from './navigatorGuide';
 
-function setup(loop?: { start: number; end: number; enabled: boolean }, phrase?: PracticeNote[], outputLatency = 0, baseLatency = 0) {
+function setup(loop?: { start: number; end: number; enabled: boolean }, phrase?: PracticeNote[], outputLatency = 0, baseLatency = 0, study = false) {
   vi.useFakeTimers();
   const media = Object.assign(new EventTarget(), {
     currentTime: 1,
@@ -44,7 +44,7 @@ function setup(loop?: { start: number; end: number; enabled: boolean }, phrase?:
     time, midi: 69, fret: 5, pitch: 9, string: 5, target: true,
   }));
   const dispose = startNavigatorGuide(
-    media as unknown as HTMLMediaElement, output as unknown as GainNode, phrase ?? notes, loop,
+    media as unknown as HTMLMediaElement, output as unknown as GainNode, phrase ?? notes, loop, study,
   );
   return { media, emit, audio, createOscillator, dispose };
 }
@@ -52,6 +52,38 @@ function setup(loop?: { start: number; end: number; enabled: boolean }, phrase?:
 afterEach(() => vi.useRealTimers());
 
 describe('Navigator guide playback', () => {
+  it.each([0, 59, 60, 61])('seeks inside a study sustain and across a %i ms gap', gap => {
+    const first = { time: 0, midi: 69, fret: 5, pitch: 9, string: 5, target: true, sustain: 4 };
+    const second = { ...first, time: 4 + gap / 1000, sustain: 1 };
+    const { media, emit, createOscillator, dispose } = setup(undefined, [first, second], 0, 0, true);
+    media.paused = false;
+    media.currentTime = 3;
+    media.playbackRate = 0.5;
+    emit('seeked');
+    expect(createOscillator.mock.results[0].value.stop).toHaveBeenCalledWith(12);
+    media.playbackRate = 1;
+    emit('ratechange');
+    expect(createOscillator.mock.results[1].value.stop).toHaveBeenCalledWith(11);
+    emit('seeking');
+    media.currentTime = 4;
+    emit('seeked');
+    expect(createOscillator).toHaveBeenCalledTimes(3);
+    const next = createOscillator.mock.results[2].value;
+    expect(next.start.mock.calls[0][0]).toBeCloseTo(10 + gap / 1000, 6);
+    expect(next.stop.mock.calls[0][0]).toBeCloseTo(11 + gap / 1000, 6);
+    dispose();
+  });
+
+  it('resumes a sustain crossing loop entry and clips it at the loop end', () => {
+    const note = { time: 0, midi: 69, fret: 5, pitch: 9, string: 5, target: true, sustain: 4 };
+    const loop = { start: 1, end: 2, enabled: true };
+    const { media, emit, createOscillator, dispose } = setup(loop, [note], 0, 0, true);
+    media.paused = false;
+    emit('playing');
+    expect(createOscillator.mock.results[0].value.stop).toHaveBeenCalledWith(11);
+    dispose();
+  });
+
   it('uses the prepared device delay without querying the driver on playback ticks', () => {
     const { media, emit, audio, createOscillator, dispose } = setup();
     const latency = vi.fn(() => 0.04);

@@ -122,8 +122,8 @@ export function PracticeNavigator({
 
   useLayoutEffect(() => {
     if (!guideOutput || !media || answering) return;
-    return startNavigatorGuide(media, guideOutput, notes, loop);
-  }, [guideOutput, loop, media, notes, answering]);
+    return startNavigatorGuide(media, guideOutput, notes, loop, !!study);
+  }, [guideOutput, loop, media, notes, answering, study]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

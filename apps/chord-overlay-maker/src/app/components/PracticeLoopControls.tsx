@@ -54,7 +54,7 @@ export function PracticeLoopControls() {
           </Button>
         )}
         {hasRange && !beats?.length && (
-          <span className="text-sm text-muted-foreground">Analyse again to get beat markers.</span>
+          <span className="text-sm text-muted-foreground">{state.study ? 'Unmetered study. Set loop points by ear.' : 'Analyse again to get beat markers.'}</span>
         )}
         {loop && (
           <Button type="button" variant="ghost" onClick={() => setPracticeLoop()}>

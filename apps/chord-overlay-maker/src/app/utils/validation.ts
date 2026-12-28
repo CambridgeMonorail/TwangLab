@@ -38,8 +38,8 @@ function readMetadata(value: unknown, errors: string[]): SongMetadata {
 
 function readStudy(data: unknown): SongStudy {
   if (!isRecord(data) || !Array.isArray(data.notes) || !data.notes.length ||
-      !Array.isArray(data.sections) || !data.sections.length || !Array.isArray(data.beats) || !data.beats.length) {
-    throw new Error('Song study requires notes, sections and a beat grid');
+      !Array.isArray(data.sections) || !data.sections.length || !Array.isArray(data.beats)) {
+    throw new Error('Song study requires notes, sections and a beats array');
   }
   function orderedTime(time: unknown, previous: number, label: string) {
     if (typeof time !== 'number' || !Number.isFinite(time) || time < 0 || time <= previous) {
