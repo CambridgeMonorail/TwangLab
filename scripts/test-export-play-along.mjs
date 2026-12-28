@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -83,8 +83,8 @@ test('export a new study and protect existing takes', (t) => {
   }
 });
 
-// Inject a competing writer at the filesystem boundary, after the CLI's preflight.
-test('recovers from a sidecar collision and allows a retry', (t) => {
+// Inject chart publication failures at the filesystem boundary, after the CLI's preflight.
+test('recovers from sidecar publication failures and allows a retry', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'twanglab-recovery-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const audio = join(dir, 'backing.wav');
@@ -99,16 +99,20 @@ test('recovers from a sidecar collision and allows a retry', (t) => {
   }));
   execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000', '-t', '3', audio]);
   const args = [cli, '--audio', audio, '--chart', chart, '--output', output];
-  const collision = join(dir, 'collision.mjs');
-  writeFileSync(collision, `
+  const hook = join(dir, 'failure.mjs');
+  writeFileSync(hook, `
     import fs from 'node:fs';
     import { syncBuiltinESMExports } from 'node:module';
     const link = fs.linkSync;
     fs.linkSync = (source, dest) => {
       if (dest.endsWith('take.json')) {
+        const movie = dest.slice(0, -5) + '.mp4';
+        if (!fs.statSync(movie).size) throw new Error('Expected a published movie');
+        if (process.env.CHART_FAILURE === 'disk-full') {
+          throw Object.assign(new Error('ENOSPC: simulated full disk'), { code: 'ENOSPC' });
+        }
         fs.writeFileSync(dest, 'other chart', { flag: 'wx' });
-        if (process.env.REPLACE_MOVIE === '1') {
-          const movie = dest.slice(0, -5) + '.mp4';
+        if (process.env.CHART_FAILURE === 'replace-movie') {
           fs.unlinkSync(movie);
           fs.writeFileSync(movie, 'other movie', { flag: 'wx' });
         }
@@ -117,21 +121,27 @@ test('recovers from a sidecar collision and allows a retry', (t) => {
     };
     syncBuiltinESMExports();
   `);
-  function collide(replaceMovie) {
-    const failed = spawnSync(process.execPath, ['--import', collision, ...args], {
-      encoding: 'utf8', env: { ...process.env, REPLACE_MOVIE: replaceMovie ? '1' : '0' },
+  function failPublication(scenario, expectedError) {
+    const failed = spawnSync(process.execPath, ['--import', hook, ...args], {
+      encoding: 'utf8', env: { ...process.env, CHART_FAILURE: scenario },
     });
     assert.equal(failed.status, 1, failed.stderr);
-    assert.match(failed.stderr, /EEXIST/);
-    assert.equal(readFileSync(sidecar, 'utf8'), 'other chart');
+    assert.match(failed.stderr, expectedError);
+    assert.deepEqual(readdirSync(dir).filter(name => name.startsWith('.twanglab-')), []);
   }
-  collide(true);
+  failPublication('replace-movie', /EEXIST/);
+  assert.equal(readFileSync(sidecar, 'utf8'), 'other chart');
   assert.equal(readFileSync(output, 'utf8'), 'other movie');
   rmSync(output);
   rmSync(sidecar);
-  collide(false);
+  failPublication('chart-collision', /EEXIST/);
+  assert.equal(readFileSync(sidecar, 'utf8'), 'other chart');
   assert.equal(existsSync(output), false, 'left a movie without its chart');
   rmSync(sidecar);
+
+  failPublication('disk-full', /ENOSPC: simulated full disk/);
+  assert.equal(existsSync(output), false);
+  assert.equal(existsSync(sidecar), false);
   execFileSync(process.execPath, args);
   assert.ok(existsSync(output));
   assert.deepEqual(JSON.parse(readFileSync(sidecar, 'utf8')).study.notes, notes.slice(0, 1));
