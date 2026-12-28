@@ -286,6 +286,33 @@ pnpm test:e2e
 pnpm graph
 ```
 
+### Required synthetic checks
+
+CI runs these checks on every PR, even when Nx finds no affected projects. After installing the [export prerequisites](docs/export-play-along.md#prepare-once) and Python 3.12, run both from the repository root.
+
+- `node scripts/required-export.mjs` renders a synthetic backing, revises the saved chart and probes the practice MP4. It checks that muting removes the 440 Hz guide while preserving the 80 Hz backing. It also tests recovery after failed exports.
+- `python3 -B scripts/required_analysis.py` runs the analysis suite, including recognition edits and pitch evidence from synthetic PCM. It uses only the Python standard library.
+
+Both commands fail on skips or missing required suites. The export runner also rejects TODOs. Update the required names in the corresponding runner when renaming a mandatory check.
+
+### Separate local benchmarks
+
+Fresh inference on original recordings requires local media and model weights. Keep recordings outside the checkout. These comparisons are separate from CI.
+
+- [D minor excerpt and A minor blues](docs/benchmarks/README.md#compare-a-candidate)
+- [Full recordings of Initial Reaction, Talking Out Loud and the D minor backing track](docs/benchmarks/README.md#full-recording-comparison-on-15-december-2026)
+- [GuitarSet acoustic recordings](docs/benchmarks/guitarset.md)
+
+Scoring the saved predictions with `pnpm benchmark:chords` or `pnpm benchmark:chords --guitarset` needs no recordings.
+
+For an optional playback check, stop any existing preview on port 4300. Set
+`CHORD_TEST_MEDIA` and `CHORD_TEST_CHART` to absolute paths for a recording
+and its JSON chart, then run `pnpm test:e2e recording.spec.ts --project=chromium`.
+Use a browser with the right codec for the recording. Keep recordings outside
+the checkout. The test opens localhost and disables traces and video capture.
+
+### Playback profiling and dependency checks
+
 See the [Leave Four Open landscape playback profile](docs/leave-four-open.md#landscape-playback-profile) to measure Navigator redraw intervals and React rendering at two practice speeds. The [Navigator maintainability review](docs/navigator-maintainability-review.md#status) links each finding to its fix and verification.
 
 Playwright is pinned to 1.61.1 for the development Mac. With 1.66.0, the
@@ -296,12 +323,6 @@ Run `pnpm audit --prod` for production dependencies and `pnpm audit` for
 the whole workspace. When updating Nx, recheck the version-specific
 overrides in `package.json`. Remove them once Nx resolves patched versions
 on its own.
-
-For an optional playback check, stop any existing preview on port 4300. Set
-`CHORD_TEST_MEDIA` and `CHORD_TEST_CHART` to absolute paths for a recording
-and its JSON chart, then run `pnpm test:e2e recording.spec.ts --project=chromium`.
-Use a browser with the right codec for the recording. Keep recordings outside
-the checkout. The test opens localhost and disables traces and video capture.
 
 ### Continuous integration
 
