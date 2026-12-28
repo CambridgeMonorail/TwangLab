@@ -4,7 +4,7 @@ import { navigatorHarmony, paintHarmony, studyKey, studyPositions } from './navi
 import { decodeChart } from './validation';
 import { electricGuitar } from './electricGuitar';
 import { navigatorPlayheadX } from './practiceNavigator';
-import { studyCue, studyLine } from './songStudy';
+import { studyCue, studyLine, studyRelease } from './songStudy';
 import { createTabPainter, studyScrollSeconds } from './tabPainter';
 
 export function prepareStudy(input: unknown, duration: number) {
@@ -111,7 +111,7 @@ export function createRenderer(input: unknown, duration: number, fallbackTitle: 
   async function guide(offset: number, length: number, rate: number, gain: number) {
     const start = offset / rate,
       end = (offset + length) / rate;
-    const first = notes.find((n) => n.time + (n.sustain ?? 0) + 0.4 > start);
+    const first = notes.find((n) => studyRelease(n) + 0.4 > start);
     const origin = first ? Math.min(offset, Math.floor(first.time * rate)) : offset;
     const context = new OfflineAudioContext(2, offset - origin + length, rate);
     const volume = context.createGain();
@@ -120,9 +120,9 @@ export function createRenderer(input: unknown, duration: number, fallbackTitle: 
     const guitar = electricGuitar(volume);
     for (const [i, n] of notes.entries()) {
       if (n.time >= end) break;
-      if (n.time + (n.sustain ?? 0) + 0.4 <= start) continue;
+      if (studyRelease(n) + 0.4 <= start) continue;
       const at = n.time - origin / rate;
-      guitar.play(n, i, at, at + (n.sustain ?? 0));
+      guitar.play(n, i, at, studyRelease(n) - origin / rate);
     }
     const pcm = await context.startRendering();
     guitar.dispose();

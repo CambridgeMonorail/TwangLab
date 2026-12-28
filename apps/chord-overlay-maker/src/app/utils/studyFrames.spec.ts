@@ -1,0 +1,74 @@
+import { afterEach, vi } from 'vitest';
+import { watchMediaFrames } from './mediaFrames';
+import { createRenderer } from './offlineStudy';
+import { navigatorPlayheadX } from './practiceNavigator';
+import { studyCue, studyLine } from './songStudy';
+import { createTabPainter, studyScrollSeconds } from './tabPainter';
+
+// Compare drawing commands in tab-local coordinates, before video compression.
+function capture() {
+  const marks: unknown[] = [];
+  const prompts: string[] = [];
+  const noop = () => undefined;
+  const context = {
+    fillStyle: '',
+    beginPath: noop, moveTo: noop, lineTo: noop, stroke: noop, fill: noop,
+    rect: noop, roundRect: noop, clip: noop, translate: noop, save: noop, restore: noop,
+    measureText: () => ({ width: 20 }),
+    clearRect() { marks.length = 0; },
+    strokeRect(...args: number[]) { marks.push(['outline', ...args]); },
+    fillRect(...args: number[]) {
+      // The export composites the stage background behind the live transparent tab.
+      if (this.fillStyle !== '#101929') marks.push([this.fillStyle, ...args]);
+    },
+    fillText(text: string, ...args: number[]) {
+      if (/^(Now|Next) · String/.test(text)) prompts.push(text);
+      marks.push([text, ...args]);
+    },
+  };
+  return { context: context as unknown as CanvasRenderingContext2D, marks, prompts };
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+it.each([0, 59, 60, 61])('matches live tab and prompts across a %i ms rest', gap => {
+  const chords = [{ name: 'Am', time: 0 }];
+  const attack = 4 + gap / 1000;
+  for (const beats of [[], [0, 1, 2, 3, 4]]) {
+    const study = {
+      beats, sections: [{ time: 0, cue: 'Hold' }],
+      notes: [
+        { time: 0, duration: 4, string: 2, fret: 5, target: true },
+        { time: attack, duration: 1, string: 1, fret: 4, target: false },
+      ],
+    };
+    const notes = studyLine(study);
+    const live = capture();
+    const draw = createTabPainter(live.context, notes, beats, true, true);
+    const movie = capture();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(movie.context);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,');
+    const renderer = createRenderer({ chords, study }, 6, 'Test');
+    const media = document.createElement('audio');
+    const stop = watchMediaFrames(media, time => {
+      draw(time, 1766, 501, navigatorPlayheadX(1920) - 77, 1766 / studyScrollSeconds);
+    });
+    for (const rate of [0.5, 0.75, 1]) {
+      media.playbackRate = rate;
+      // Seek backwards into the off-screen sustain, then play through the release.
+      for (const time of [attack, 3, 3 + rate, 3.999, 4, attack - 0.001, attack, 5.1]) {
+        media.currentTime = time;
+        media.dispatchEvent(new Event('seeked'));
+        movie.prompts.length = 0;
+        renderer.frame(time);
+        expect(movie.marks).toEqual(live.marks);
+        const { note, sounding } = studyCue(study, chords, notes, time);
+        expect(sounding).toBe(time < 4 || (time >= attack && time < attack + 1));
+        expect(movie.prompts).toEqual(note
+          ? [`${sounding ? 'Now' : 'Next'} · String ${6 - note.string} · Fret ${note.fret}`]
+          : []);
+      }
+    }
+    stop();
+  }
+});

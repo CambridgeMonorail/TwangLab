@@ -1,3 +1,4 @@
+import { studyRelease } from './songStudy';
 import { electricGuitar } from './electricGuitar';
 import type { PracticeNote } from './practiceNavigator';
 import type { PracticeLoop } from '../types/state';
@@ -21,6 +22,7 @@ export function startNavigatorGuide(
   output: GainNode,
   notes: readonly PracticeNote[],
   loop?: PracticeLoop,
+  study = false,
 ) {
   const audio = output.context;
   // Firefox can block on outputLatency during media startup. Sample the device
@@ -59,15 +61,18 @@ export function startNavigatorGuide(
     for (; nextNote < notes.length; nextNote++) {
       const note = notes[nextNote];
       if (loopEnd !== undefined && note.time >= loopEnd) break;
-      if (loopEnd !== undefined && loop && note.time < loop.start) continue;
+      if (loopEnd !== undefined && loop && note.time < loop.start &&
+          !(study && mediaTime >= loop.start && studyRelease(note) > loop.start)) continue;
       const delay = (note.time - mediaTime) / rate;
       if (delay > lookahead + latency) break;
-      if (delay < -tolerance(note, loop)) continue;
+      if (!study && delay < -tolerance(note, loop)) continue;
 
       const start = Math.max(audioTime, audibleTime + delay);
       const duration = note.sustain !== undefined ? note.sustain / rate : 0.16;
-      const end = Math.min(start + duration, audibleTime + ((loopEnd ?? Infinity) - mediaTime) / rate);
-      if (end <= start) break;
+      // A late start or seek must not shift a written release into the next rest.
+      const release = study ? audibleTime + (studyRelease(note) - mediaTime) / rate : start + duration;
+      const end = Math.min(release, audibleTime + ((loopEnd ?? Infinity) - mediaTime) / rate);
+      if (end <= start) continue;
       const { voice, disconnect } = guitar.play(note, nextNote, start, end);
       voices.set(voice, disconnect);
       voice.onended = () => {
@@ -80,7 +85,9 @@ export function startNavigatorGuide(
   const restart = () => {
     stop();
     if (media.paused || media.seeking || media.ended || media.readyState < 3) return;
-    nextNote = notes.findIndex(note => note.time >= media.currentTime - tolerance(note, loop) * media.playbackRate);
+    nextNote = notes.findIndex(note => study
+      ? studyRelease(note) > media.currentTime
+      : note.time >= media.currentTime - tolerance(note, loop) * media.playbackRate);
     if (nextNote === -1) return;
     schedule();
     timer = setInterval(schedule, 25);
