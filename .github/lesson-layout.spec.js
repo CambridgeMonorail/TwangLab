@@ -435,3 +435,73 @@ test("search, sharing and navigation agree with the sitemap without JavaScript",
   expect(summaries.size).toBe(urls.length);
   await page.close();
 });
+
+test("broken links offer working recovery paths at any depth without JavaScript", async ({
+  browser,
+}) => {
+  const root = "https://cambridgemonorail.github.io/TwangLab/";
+  const repo = "https://github.com/CambridgeMonorail/TwangLab";
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  const files = new Set([
+    "style.css",
+    "index.html",
+    "favicon.svg",
+    "apple-touch-icon.png",
+    ...lessons.map((slug) => `lessons/${slug}/index.html`),
+  ]);
+  // Simulate Pages returning 404.html without changing the address bar.
+  await page.route("**/*", (route) => {
+    const url = route.request().url();
+    if (!url.startsWith(root)) return route.abort();
+    const file = url.slice(root.length).split("?")[0] || "index.html";
+    if (files.has(file)) return route.fulfill({ path: file });
+    return route.fulfill({ status: 404, path: "404.html" });
+  });
+  const project = page.getByRole("link", { name: /TwangLab on GitHub/ });
+  for (const path of [
+    "lessons/retired/index.html#old",
+    "a/b/c/missing/",
+    "assets/missing.png",
+    "lessons/start-here/missing.css",
+  ]) {
+    const response = await page.goto(root + path);
+    expect(response.status()).toBe(404);
+    await expect(page).toHaveURL(root + path);
+    await expect(
+      page.getByRole("heading", { name: "Page not found" })
+    ).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex"
+    );
+    await expect(project).toHaveAttribute("href", repo);
+    await expect(
+      page.getByRole("link", { name: /Report a broken link/ })
+    ).toHaveAttribute("href", repo + "/issues");
+    const library = page.getByRole("link", {
+      name: /Browse the lesson library/,
+    });
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(10, 18, 34)"
+    );
+    await expect(library).toHaveJSProperty("href", root + "#lessons");
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 740 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth)
+      ).toBe(width);
+    }
+    await library.click();
+    await expect(page).toHaveURL(root + "#lessons");
+    await expect(page.locator("#lessons")).toBeVisible();
+  }
+  for (const path of [
+    "",
+    ...lessons.map((slug) => `lessons/${slug}/index.html`),
+  ]) {
+    await page.goto(root + path);
+    await expect(project).toHaveAttribute("href", repo);
+  }
+  await page.close();
+});
