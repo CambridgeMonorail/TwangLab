@@ -42,10 +42,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: pnpm exec playwright install --with-deps
-      - name: Test play-along export and recovery
-        run: |
-          sudo apt-get install -y --no-install-recommends ffmpeg
-          node --test scripts/test-export-play-along.mjs
+      - name: Install FFmpeg and ffprobe
+        run: sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Required offline export, chart revision, practice movie and spectral checks
+        run: node scripts/required-export.mjs
+      - name: Required analysis, recognition edits and synthetic pitch evidence
+        run: python3 -B scripts/required_analysis.py
       - name: Provide a playback clock for headless Firefox audio tests
         run: |
           sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
@@ -59,5 +61,4 @@ jobs:
       # Nx Affected runs only tasks affected by the changes in this PR/commit. Learn more: https://nx.dev/ci/features/affected
       # When you enable task distribution, run the e2e-ci task instead of e2e
       - run: pnpm typecheck
-      - run: pnpm test:analysis
       - run: pnpm exec nx affected -t lint test build e2e

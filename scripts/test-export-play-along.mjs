@@ -5,11 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { ffmpeg } from './video-tools.mjs';
+import { ffmpeg, ffprobe } from './video-tools.mjs';
 
 const cli = fileURLToPath(new URL('./export-play-along.mjs', import.meta.url));
 
-test('export a new study and protect existing takes', (t) => {
+test('offline export, chart revision, practice movie and guide spectrum', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'twanglab-test-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const audio = join(dir, 'test backing.wav');
@@ -49,10 +49,24 @@ test('export a new study and protect existing takes', (t) => {
   assert.equal(saved.performance.samples, 307776);
   fail(/Already exists/, '--output', output);
   const muted = join(dir, 'muted.mp4');
+  // Revise the exported chart, keeping the first take intact.
+  const revision = structuredClone(saved);
+  revision.study.sections[0].cue = 'Practise without guide';
+  writeFileSync(chart, JSON.stringify(revision));
   execFileSync(process.execPath, [...args, '--output', muted, '--guide', '0', '--preview']);
-  assert.equal(JSON.parse(readFileSync(join(dir, 'muted.json'), 'utf8')).performance.guidePercent, 0);
+  const practice = JSON.parse(readFileSync(join(dir, 'muted.json'), 'utf8'));
+  assert.deepEqual(practice.study, revision.study);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'test.json'), 'utf8')), saved);
+  assert.equal(practice.performance.guidePercent, 0);
+  assert.equal(practice.performance.preview, true);
+  assert.equal(practice.performance.file, 'muted.mp4');
+  const { streams } = JSON.parse(execFileSync(ffprobe, [
+    '-v', 'error', '-show_streams', '-of', 'json', muted,
+  ]));
+  assert.deepEqual(streams.map(stream => stream.codec_name), ['h264', 'aac']);
+  assert.equal(Number(streams[0].nb_frames), saved.performance.frames);
   // Compare the 440 Hz component before and after the six-second guide block boundary.
-  function amplitude(file, time) {
+  function amplitude(file, time, frequency) {
     const pcm = execFileSync(ffmpeg, [
       '-v',
       'error',
@@ -71,15 +85,16 @@ test('export a new study and protect existing takes', (t) => {
     let x = 0,
       y = 0;
     for (let i = 0; i < 4800; i++) {
-      const phase = (2 * Math.PI * 440 * i) / 48000;
+      const phase = (2 * Math.PI * frequency * i) / 48000;
       x += pcm.readFloatLE(i * 4) * Math.cos(phase);
       y += pcm.readFloatLE(i * 4) * Math.sin(phase);
     }
     return Math.hypot(x, y) / 4800;
   }
   for (const time of [5.88, 6.02]) {
-    assert.ok(amplitude(output, time) > 0.001);
-    assert.ok(amplitude(muted, time) < 0.001);
+    assert.ok(amplitude(output, time, 440) > 0.001);
+    assert.ok(amplitude(muted, time, 80) > 0.001, 'practice backing is silent');
+    assert.ok(amplitude(muted, time, 440) < 0.001);
   }
 });
 
