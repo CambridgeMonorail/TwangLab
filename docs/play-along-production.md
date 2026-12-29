@@ -1,5 +1,7 @@
 # Building a TwangLab guitar play-along
 
+[Back to documentation](README.md)
+
 Start here when planning a lesson, debugging Navigator timing or preparing a performance for TwangLabStudio. This guide records what we learnt from [Leave Four Open](leave-four-open.md), reviewed 18 December 2026. Its [chart](fixtures/leave-four-open.json) is a working pattern for a teacher-written part.
 
 ## Choose one thing the guitarist can hear

@@ -1,5 +1,7 @@
 # Chord recognition benchmark
 
+[Back to documentation](../README.md)
+
 Run `pnpm benchmark:chords` from the repository root to score the [saved GX10 predictions](gx10.json).
 This reads JSON locally and requires Python 3.12 or later. The same report is available
 with `python3 -B scripts/score_chords.py`. No audio, tunnel or model is needed for scoring.

@@ -1,6 +1,6 @@
 # TwangLab
 
-[Try a video lesson without installing anything](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html) · [Developer setup](#-quick-start)
+[Try a video lesson without installing anything](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html) · [Documentation](docs/README.md) · [Developer setup](#-quick-start)
 
 **Do I need an analysis service?** Only if you want TwangLab to detect chords from a recording. Lessons, playback, practice with a chart and MP4 export work without a GX10 or dedicated GPU. [Check what you need](#prerequisites).
 

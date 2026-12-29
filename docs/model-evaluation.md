@@ -1,5 +1,7 @@
 # Chord model evaluation
 
+[Back to documentation](README.md)
+
 See the [repeatable chord benchmark](benchmarks/README.md) for saved GX10 scores, reference limitations and candidate comparisons.
 
 ## Backing-track smoke test

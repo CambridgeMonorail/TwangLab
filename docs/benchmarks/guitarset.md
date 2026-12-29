@@ -1,5 +1,7 @@
 # GuitarSet acoustic guitar benchmark
 
+[Back to documentation](../README.md)
+
 Run `pnpm benchmark:chords --guitarset` to compare the [saved GX10 predictions](guitarset-gx10.json)
 with the [instructed chords](guitarset-references.json) offline. Keep this report
 separate from the [ten development cases](README.md). The same [metrics](README.md#reading-the-metrics)

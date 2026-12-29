@@ -1,5 +1,7 @@
 # Export a Navigator song study for TwangLabStudio
 
+[Back to documentation](README.md)
+
 Use this for a complete, teacher-written guitar part with synchronised tab. For a chord-only video, an improvised Navigator route or a slowed practice loop, use the [recording view](../README.md#record-a-play-along). See the [production guide](play-along-production.md) for lesson design and the [pilot checks](leave-four-open.md#what-the-render-checks-proved) for a worked example.
 
 If you have only chord timings, [write a study](navigator-song-study.md) first. For tablet practice, play the finished MP4 directly. The map, cues and mix are embedded. The [matching JSON](navigator-song-study.md#which-json-should-i-keep) is useful for a later edit.
