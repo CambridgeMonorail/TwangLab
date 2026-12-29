@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](../docs/archive.md) · [Chart editing](../docs/charts.md)
+
 # TASK-009: Update Chord Data Format Guide documentation to reflect removal of text file input and focus on JSON format only
 
 ## Details

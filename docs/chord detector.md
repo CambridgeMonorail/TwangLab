@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Local analysis](local-analysis.md)
+
 # MP4 Chord‑Detection Extension for the Editor
 
 ## Purpose

@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](../docs/archive.md) · [Playback and rendering](../docs/development.md#playback-and-rendering)
+
 # TASK-003: Add Margins to the Chord Bar
 
 ## Details

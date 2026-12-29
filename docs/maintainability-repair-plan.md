@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Issue workflow](../AGENTS.md#github-issue-workflow)
+
 # Production readiness repair plan
 
 Follow-up to the [maintainability review](deep-maintainability-review.md). Work in dependency order.

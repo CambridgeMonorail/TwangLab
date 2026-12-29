@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Local analysis](local-analysis.md)
+
 Below is a **context-preserving, file-by-file roadmap** that your developer can follow.
 Every external reference the dev will need is flagged **`#fetch <URL>`** so they know where to pull docs, binaries, or sample code.
 

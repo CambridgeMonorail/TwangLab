@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Product direction](roadmap.md)
+
 # Navigator incremental roadmap
 
 These design notes preserve the original exercise sequence. See [Up next](https://github.com/orgs/CambridgeMonorail/projects/1/views/2) for current delivery order.

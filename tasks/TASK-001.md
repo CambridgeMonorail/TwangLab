@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](../docs/archive.md) · [Recording flow](../docs/architecture.md)
+
 # TASK-001: Project Structure and Type Definitions
 
 ## Details

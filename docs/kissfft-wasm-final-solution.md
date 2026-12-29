@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Local analysis](local-analysis.md)
+
 # KissFFT-WASM Implementation - Final Solution
 
 **Date**: December 12, 2024  

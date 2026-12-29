@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Recognition benchmarks](benchmarks/README.md)
+
 # 🚀 HOW TO START: Incremental Pipeline Improvement
 
 ## ✅ Quick Start Guide (Do This Now)

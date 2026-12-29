@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](../archive.md) · [GuitarSet benchmark](guitarset.md)
+
 # Funk beat alignment investigation
 
 The six GX10 runs reproduced the [saved chords](guitarset-gx10.json) at

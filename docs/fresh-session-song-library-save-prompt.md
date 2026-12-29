@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Song library](practice.md#reopen-a-saved-song)
+
 # Fresh-session prompt for Song library save reliability
 
 Paste the prompt below into a fresh Codex session in the chord-overlay-maker workspace on `codex/song-library-save-feedback`.

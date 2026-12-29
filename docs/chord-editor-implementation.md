@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Chart editing](charts.md)
+
 # Chord Editor Implementation Guide
 
 ## Overview

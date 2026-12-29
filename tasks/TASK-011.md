@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](../docs/archive.md) · [Playback and rendering](../docs/development.md#playback-and-rendering)
+
 # TASK-011: Implement introductory title display in top left corner of screen with song metadata - First line: 'Key backing track - BPM bpm', Second line: 'Song Name - Band Name'
 
 ## Details

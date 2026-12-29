@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Lesson production](play-along-production.md)
+
 # TwangLab play-along video scripts
 
 These are draft scripts. The finished *Leave Four Open* lesson used two listening examples before the count-in. See the [production review](play-along-production.md) and [actual edit timings](leave-four-open.md#video-handoff) before reusing these ideas.
