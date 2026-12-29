@@ -13,6 +13,14 @@ After [installing dependencies](quick-start.md#start-the-local-app), choose chec
 
 To measure recognition accuracy, [score the saved predictions](benchmarks/README.md). A score measures agreement with reference annotations. It cannot tell you whether the player works.
 
+## Check documentation
+
+Run `pnpm check:docs` from the repository root after installing dependencies. Stage new files first so the checker sees the same paths as CI. The command runs regression tests and scans all tracked Markdown on every PR, including links from unchanged files into a renamed guide.
+
+- Check the named source file and target in each error. Match filename case exactly. For a moved heading, update the link or keep a named HTML anchor at the replacement section.
+- Put package commands in inline code or fenced examples. The checker compares `pnpm serve` and `pnpm run serve` style invocations with the root [scripts](../package.json). It reads examples without executing them.
+- The scan stays offline. It checks local Markdown links, images and heading fragments. [Public site checks](https://github.com/CambridgeMonorail/TwangLab/issues/41) are separate.
+
 ## Required synthetic checks
 
 The application CI workflow runs these checks on PRs targeting `main`, even when Nx finds no affected projects. After installing the [export prerequisites](export-play-along.md#prepare-once) and Python 3.12, run both from the repository root.
