@@ -1,7 +1,17 @@
-# Chord Data Conversion
+# Chord data conversion
 
-## Original Format (CSV)
-The original file `Talking Out Loud (Stomp & Holler Mix).wav-chord_csv.csv` contained data in the format:
+With Node.js 24, run the converter from the repository root. Supply your own
+local CSV and choose a new output file outside the repository. The converter
+will refuse to overwrite an existing file.
+
+```sh
+node scripts/convert-chords.ts "$HOME/practice.csv" "$HOME/practice.json"
+```
+
+## Original format (CSV)
+
+Use one chord label and timestamp in seconds per row, without a header.
+
 ```
 B:min,0.046439909
 D:maj,4.0402720830000005
@@ -9,7 +19,7 @@ G:maj,10.54185934
 ```
 
 ## Converted Format (JSON)
-The converted file `talking-out-loud-chords.json` now contains data in the required format:
+The converter writes an array of timed chords.
 ```json
 [
   {
@@ -46,8 +56,3 @@ interface Chord {
   time: number; // Time in seconds when the chord should be displayed
 }
 ```
-
-## Statistics
-- **Total chords converted**: 127
-- **Duration**: Approximately 3.2 minutes (193.56 seconds)
-- **Chord progression**: Primarily B minor, D major, G major, and A major
