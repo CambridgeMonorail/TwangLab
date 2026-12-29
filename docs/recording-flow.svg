@@ -36,7 +36,9 @@
     <rect x="472" y="74" width="268" height="224" rx="10"/>
     <rect x="472" y="358" width="268" height="228" rx="10"/>
   </g>
-  <path class="flow" d="M408 112H470M472 260H410M408 548H470"/>
+  <path class="flow" d="M408 112H470"/>
+  <path class="flow" d="M472 260H410"/>
+  <path class="flow" d="M408 548H470"/>
   <text x="606" y="117">Full file + filename</text>
   <text class="zone" x="606" y="160">OPTIONAL SERVICE</text>
   <text class="label" x="606" y="191">Chord analysis</text>
