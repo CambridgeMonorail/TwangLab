@@ -19,6 +19,8 @@ Leave the terminal running and open the address Vite prints, usually [localhost:
 
 If the terminal warns that no cached ProjectGraph is available, stop the server with Ctrl+C, run `pnpm exec nx show projects` once and restart `pnpm serve`.
 
+![Setup with the recording chooser on the left, optional chord chart upload on the right and empty Song library below](screenshots/launch.png)
+
 ## Repeat one change
 
 1. Choose your recording under **Song File**. Leave **Chord Data** empty, select **Open playback** and press play.
