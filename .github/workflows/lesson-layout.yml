@@ -14,6 +14,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Report GitHub Pages storage estimate
+        run: |
+          source_bytes() {
+            git ls-tree -rl "$1" | awk '{sum += $4} END {printf "%.0f", sum}'
+          }
+          bytes=$(source_bytes HEAD)
+          base=$(source_bytes HEAD^1)
+          echo "Tracked Pages source including CI files uses $bytes bytes (change $((bytes - base)) bytes). Published site limit is 1 GB." >> "$GITHUB_STEP_SUMMARY"
       - run: npm install --prefix .github --no-save --ignore-scripts @playwright/test@1.61.1
       - run: .github/node_modules/.bin/playwright install --with-deps chromium webkit
       - run: .github/node_modules/.bin/playwright test .github/lesson-layout.spec.js --reporter=list

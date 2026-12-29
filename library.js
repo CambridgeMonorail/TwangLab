@@ -2,6 +2,13 @@ const videos = [...document.querySelectorAll(".queue [data-id]")];
 const links = [...document.querySelectorAll(".queue a")];
 const replay = document.querySelector("#replay");
 const notice = document.querySelector("#notice");
+// Keep direct YouTube destinations in the HTML for readers without scripts.
+// Enhance them into the existing shareable in-page bookmarks.
+for (const link of document.querySelectorAll(".queue a, .solo-jump")) {
+  const params = new URL(link.href).searchParams;
+  const start = params.get("t");
+  link.href = "#" + params.get("v") + (start ? "-" + parseInt(start, 10) : "");
+}
 for (const link of links) {
   const time = link.querySelector("time");
   if (link.dataset.id) time.append(" total");
