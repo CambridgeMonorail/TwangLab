@@ -6,8 +6,6 @@
 
 [Start the app](quick-start.md). In **Setup**, choose **Song File** and select **Open playback** to practise by ear. To follow chord changes, load a chart before opening playback.
 
-![TwangLab on first launch with the Setup tab selected, recording and chord chart uploads, and an empty song library](screenshots/launch.png)
-
 ## Practise a passage with A/B looping
 
 1. Open a recording in **Playback**. You can loop audio or video without a chart. For beat snapping, load a song study with beat markers or [analyse the recording](#automatic-chord-analysis).
@@ -42,7 +40,7 @@ Selecting **Analyse chords** sends the recording to the configured analysis serv
 2. Select **Analyse chords** and wait for the workstation. The app opens the **Editor** with the resulting chart.
 3. Correct chord labels or timestamps, then use **Save Changes** to keep the edited chart. **Export JSON** creates a portable copy.
 
-![Chord Editor showing the Dm change at 15 seconds, neighbouring chords and song settings for After Hours in A minor](screenshots/editor.png)
+[Review and save the chart in Editor](charts.md#review-and-save-a-chart).
 
 Open an analysed song again from **Song library** in Setup. The library keeps the recording and charts in browser storage for this app address. To update the predictions, reopen the saved song, return to Setup, and select **Analyse again**. The Editor keeps your saved chart and shows the fresh predictions under **Latest analysis**.
 

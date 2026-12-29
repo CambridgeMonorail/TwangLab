@@ -54,4 +54,6 @@ Use the [TwangLab JSON Schema](chord-data-schema.json) to check either format in
 
 In **Chords**, select a chord’s seek button to jump to its first appearance. In **Editor**, use **Seek** on a timeline card to check a particular change. You can switch to Playback and return to Editor without losing the current song’s draft.
 
+![Leave Four Open in Chord Editor with the Fmaj7 timeline card selected at 0:17.016, its Seek button, song settings and Export JSON](screenshots/editor.png)
+
 Importing a JSON file alone does not save it to the library. After editing a chord or song detail, select **Save Changes** and wait for confirmation. If saving fails, use **Retry Save** or **Export JSON**. The exported file contains the chart and song details. Keep the recording separately.

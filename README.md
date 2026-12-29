@@ -6,11 +6,11 @@
 - **[Run the app locally](#installation)** — Play and loop a song with just the recording. Add a chord chart to see where to put your fingers as the chords change.
 - **[Make a lesson](docs/recording.md)** — Write a guitar part in a chart, practise it in the local app and export a video with timed tab and coaching cues.
 
+![TwangLab playing Leave Four Open at 0:17 with Fmaj7 highlighted in gold, Am7 and E7 ahead, a fretboard, scrolling Navigator tab and playback controls](docs/screenshots/playback.png)
+
 **Need a chart?** [Import one](docs/charts.md#import-a-chord-chart) or use the optional [analysis service](docs/local-analysis.md) to detect chords from your recording. You can practise with an existing chart and export lessons without a GX10 or a dedicated GPU.
 
 [Documentation](docs/README.md) · [Hardware requirements](#prerequisites) · [Developer setup](#-quick-start) · [Roadmap](#roadmap) · [Contribute](docs/development.md#contributing) · [Licence](LICENSE)
-
-![TwangLab showing Dm, the upcoming E7 and scrolling Navigator tab](docs/screenshots/playback.png)
 
 > [!NOTE]
 > TwangLab is an open-source prototype. These instructions run the development version from `main`. Expect bugs and breaking changes. [Track the first prerelease](https://github.com/CambridgeMonorail/TwangLab/issues/44).
