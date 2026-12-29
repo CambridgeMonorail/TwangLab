@@ -3,7 +3,7 @@
 **Practise guitar with your own recordings.** Loop a tricky change, follow the chords and play along with scrolling guitar tab.
 
 - **[Watch a free lesson](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html)** — Hear how one note sounds over two chords. No installation required.
-- **[Run the app locally](#installation)** — Play and loop a song with just the recording. Add a chord chart to see where to put your fingers as the chords change.
+- **[Run the app locally](#installation)** — Start with the [ten-second demo](docs/quick-start.md#try-the-demo) or loop your own recording. Add a chart to see the chords change.
 - **[Make a lesson](docs/recording.md)** — Write a guitar part in a chart, practise it in the local app and export a video with timed tab and coaching cues.
 
 ![TwangLab playing Leave Four Open at 0:17 with Fmaj7 highlighted in gold, Am7 and E7 ahead, a fretboard, scrolling Navigator tab and playback controls](docs/screenshots/playback.png)
@@ -59,7 +59,7 @@ pnpm serve
 
 [Check your tool versions](docs/development.md#before-installing) if installation fails.
 
-Open the URL Vite prints (usually [localhost:4200](http://localhost:4200)). In **Setup**, choose **Song File**, optionally load a JSON chart under **Chord Data**, then select **Open playback** and press play.
+Open the URL Vite prints (usually [localhost:4200](http://localhost:4200)). In **Setup**, select **Play demo** or choose **Song File**, optionally load a JSON chart under **Chord Data**, then select **Open playback** and press play.
 
 Saved songs belong to this browser and app address. Changing browsers or ports opens a different library. Keep your recordings and export your charts.
 

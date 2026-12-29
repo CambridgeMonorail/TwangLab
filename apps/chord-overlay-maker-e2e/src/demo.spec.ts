@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test';
+
+test('first launch plays a local loop with synchronised chords and tab', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const start = page.getByRole('button', { name: 'Play demo' });
+  await expect(start).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const requests: string[] = [];
+  await page.route(/^https?:/, route => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  await start.click();
+  const demo = page.getByRole('dialog', { name: 'Four changes · A minor' });
+  const audio = demo.locator('audio');
+  const tab = demo.getByTestId('navigator-tab');
+  await expect(demo.getByRole('button', { name: 'Loop', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => audio.evaluate(el => el.currentTime)).toBeGreaterThan(0);
+  await demo.getByRole('button', { name: 'Pause' }).click();
+  await expect(tab).toHaveAccessibleName(/Generated tablature.*string/);
+  await audio.evaluate(el => { el.currentTime = 0; });
+  await expect(demo.getByRole('img', { name: /^Am .*→ C / })).toBeVisible();
+  const initial = await tab.getAttribute('aria-label');
+  await audio.evaluate(el => { el.currentTime = 3; });
+  await expect(demo.getByRole('img', { name: /^C .*→ Dm / })).toBeVisible();
+  await expect(tab).not.toHaveAttribute('aria-label', initial ?? '');
+  await audio.evaluate(el => { el.currentTime = el.duration - 0.3; });
+  await demo.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(() => audio.evaluate(el => !el.paused && el.currentTime < 2)).toBe(true);
+  await expect(demo.getByRole('img', { name: /^Am .*→ C / })).toBeVisible();
+  const player = await audio.evaluateHandle(el => el);
+  await demo.getByRole('button', { name: 'Exit demo' }).click();
+  await expect.poll(() => player.evaluate(el => el.paused)).toBe(true);
+  await player.dispose();
+  await expect(audio).toHaveCount(0);
+  await expect(start).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Setup' })).toHaveAttribute('aria-selected', 'true');
+  expect(requests).toEqual([]);
+});

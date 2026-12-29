@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Watch a lesson without installing](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html)
 
-Bring a short recording you can play in your browser. An MP3 or WAV with a clear chord change works well. You can start with just the recording. Leave **Analyse chords** alone for this exercise.
+Start with a generated guitar loop or bring a short recording you can play in your browser. Neither route requires an account or an analysis service.
 
 ## Start the local app
 
@@ -19,7 +19,15 @@ Leave the terminal running and open the address Vite prints, usually [localhost:
 
 If the terminal warns that no cached ProjectGraph is available, stop the server with Ctrl+C, run `pnpm exec nx show projects` once and restart `pnpm serve`.
 
-![Setup with the recording chooser on the left, optional chord chart upload on the right and empty Song library below](screenshots/launch.png)
+![Setup with Play demo above the recording chooser on the left, optional chord chart upload on the right and empty Song library below](screenshots/launch.png)
+
+## Try the demo
+
+In **Setup**, select **Play demo**. TwangLab generates ten seconds of audio in your browser. Once Setup has loaded, the demo needs no network connection.
+
+1. Listen for the change from Am to C. Watch the gold chord targets cross the white line in the scrolling tab.
+2. Let the four bars repeat. Choose **75%** under **Speed** and try playing along. Turn off **Loop** to stop at the end.
+3. Select **Exit demo** or press Escape to return to Setup. Your own recording, edits and saved songs stay separate. Each demo starts fresh.
 
 ## Repeat one change
 

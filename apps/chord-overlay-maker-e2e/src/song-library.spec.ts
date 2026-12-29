@@ -1018,3 +1018,28 @@ test('Navigator keeps the Leave Four Open tab prominent through the E7 shift', a
     expect((box?.y ?? height) + (box?.height ?? height)).toBeLessThanOrEqual(height);
   }
 });
+
+test('demo changes leave the selected recording and saved speed intact', async ({ libraryPage: page }) => {
+  await page.goto('/');
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name: 'Personal.wav', mimeType: 'audio/wav', buffer: wav,
+  });
+  await page.getByRole('button', { name: 'Open playback' }).click();
+  const speed = page.getByRole('combobox', { name: 'Speed' });
+  await speed.selectOption('0.9');
+  await expect(page.getByText('Speed: Saved to Song library.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Setup' }).click();
+  await page.getByRole('button', { name: 'Play demo' }).click();
+  await speed.selectOption('0.75');
+  await page.getByRole('button', { name: 'Clear loop' }).click();
+  await expect(page.getByText('Loop: Changed for this session only.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await expect(speed).toHaveValue('0.9');
+  await page.reload();
+  const songs = page.getByRole('region', { name: 'Song library' });
+  await expect(songs.getByRole('button')).toHaveCount(1);
+  await songs.getByRole('button', { name: 'Open Personal.wav' }).click();
+  await expect(speed).toHaveValue('0.9');
+});
