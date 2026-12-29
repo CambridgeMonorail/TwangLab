@@ -4,10 +4,12 @@
 
 ## Practise guitar
 
+- [Set up the local app and play your first loop in five minutes](quick-start.md)
+- [Reopen a song from your library](practice.md#reopen-a-saved-song)
 - [Play a recording and loop a difficult passage](practice.md#practise-a-passage-with-ab-looping)
-- [Import a chord chart](practice.md#import-a-chord-chart) or [edit and save it](practice.md#review-and-save-a-chart)
-- [Follow scrolling tab with Navigator](practice.md#practise-with-navigator)
-- [Practise by ear](practice.md#play-by-ear) or [take turns with the guide](practice.md#take-turns-over-the-same-chords)
+- [Import a chord chart](charts.md#import-a-chord-chart) or [edit and save it](charts.md#review-and-save-a-chart)
+- [Follow scrolling tab with Navigator](navigator.md#practise-with-navigator)
+- [Practise by ear](navigator.md#play-by-ear) or [take turns with the guide](navigator.md#take-turns-over-the-same-chords)
 
 ## Create a lesson
 
@@ -20,8 +22,8 @@
 ## Develop TwangLab
 
 - [Explore the project structure](development.md#-project-structure)
-- [Install and run the app](../README.md#installation)
-- [Find the project commands](development.md#available-scripts) and [run the required checks](development.md#required-synthetic-checks)
+- [Install and run the app](quick-start.md#start-the-local-app) or [configure ports, analysis and debugging](configuration.md)
+- [Find the project commands](development.md#available-scripts) and [choose tests for your change](testing.md)
 - [Trace playback and rendering](development.md#playback-and-rendering)
 - [Contribute a change](development.md#contributing)
 

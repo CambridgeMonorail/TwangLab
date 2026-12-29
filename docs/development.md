@@ -6,14 +6,14 @@
 
 Use [Node.js 24](../.nvmrc) and the [project’s pnpm version](../package.json). If you use nvm, run `nvm install` in the checkout. Check `pnpm --version` against `packageManager` in `package.json`. If needed, install the pinned version with `npm install --global pnpm@12.29.0`.
 
-[Continue with installation](../README.md#installation)
+[Start the app](quick-start.md) · [Configure local services](configuration.md) · [Test a change](testing.md)
 
 ## Contributing
 
 For the [public lesson site](https://cambridgemonorail.github.io/TwangLab/), branch from and target `gh-pages`. For the app and its documentation, use the following workflow.
 
 1. Fork the repository and create a feature branch from `main`.
-2. Make your changes and run `pnpm validate`. For playback or interface changes, also run the [browser tests](#available-scripts).
+2. Make your changes and run `pnpm validate`. For playback or interface changes, also run the [browser tests](testing.md).
 3. Keep recordings, media fixtures and generated audio or video outside the repository. For benchmark changes, include reproducible notes, timestamp annotations or derived chord JSON.
 4. Commit your changes, including `pnpm-lock.yaml` if dependencies changed. Push to your fork and open a pull request against `main`.
 
@@ -31,53 +31,24 @@ For the [public lesson site](https://cambridgemonorail.github.io/TwangLab/), bra
 
 ### Available Scripts
 
-```bash
-# Development server
-pnpm serve
+Run these from the repository root after installation. See [package.json](../package.json) for all scripts and Nx variants.
 
-# Build for production
-pnpm build
-
-# Run the web app and utility tests
-pnpm test
-
-# Run the Python analysis tests
-pnpm test:analysis
-
-# Lint source folders, then run the broader Nx lint targets
-pnpm lint
-pnpm lint:all
-
-# Type check
-pnpm typecheck
-
-# Check the app, shared utilities and analysis service, then build
-pnpm validate
-
-# Check the full dependency tree for advisories, then review available updates
-pnpm audit
-pnpm outdated
-
-# Score saved chord predictions offline (see docs/benchmarks/README.md)
-pnpm benchmark:chords
-pnpm benchmark:chords --guitarset
-
-# Run browser tests separately
-pnpm exec playwright install
-pnpm test:e2e
-
-# Generate dependency graph
-pnpm graph
-```
+| Task | Command |
+| --- | --- |
+| Start the player | `pnpm serve` |
+| Build the app | `pnpm build` |
+| Lint source or all Nx projects | `pnpm lint` or `pnpm lint:all` |
+| Check TypeScript | `pnpm typecheck` |
+| Run unit or analysis tests | `pnpm test` or `pnpm test:analysis` |
+| Run local checks and build | `pnpm validate` |
+| Install browsers and run browser tests | `pnpm exec playwright install` then `pnpm test:e2e` |
+| Review dependencies | `pnpm audit` and `pnpm outdated` |
+| Inspect the workspace graph | `pnpm graph` |
+| Render a lesson | [Export command and flags](export-play-along.md) |
 
 ### Required synthetic checks
 
-The application CI workflow runs these checks on PRs targeting `main`, even when Nx finds no affected projects. After installing the [export prerequisites](export-play-along.md#prepare-once) and Python 3.12, run both from the repository root.
-
-- `node scripts/required-export.mjs` renders a synthetic backing, revises the saved chart and probes the practice MP4. It checks that muting removes the 440 Hz guide while preserving the 80 Hz backing. It also tests recovery after failed exports.
-- `python3 -B scripts/required_analysis.py` runs the analysis suite, including recognition edits and pitch evidence from synthetic PCM. It uses only the Python standard library.
-
-Both commands fail on skips or missing required suites. The export runner also rejects TODOs. Update the required names in the corresponding runner when renaming a mandatory check.
+[Run the mandatory export and analysis checks](testing.md#required-synthetic-checks).
 
 ### Separate local benchmarks
 
@@ -89,32 +60,15 @@ Fresh inference on original recordings requires local media and model weights. K
 
 Scoring the saved predictions with `pnpm benchmark:chords` or `pnpm benchmark:chords --guitarset` needs no recordings.
 
-For an optional playback check, stop any existing preview on port 4300. Set
-`CHORD_TEST_MEDIA` and `CHORD_TEST_CHART` to absolute paths for a recording
-and its JSON chart, then run `pnpm test:e2e recording.spec.ts --project=chromium`.
-Use a browser with the right codec for the recording. Keep recordings outside
-the checkout. The test opens localhost and disables traces and video capture.
+[Check playback with your own recording](testing.md#check-a-local-recording).
 
 ### Playback profiling and dependency checks
 
-See the [Leave Four Open landscape playback profile](leave-four-open.md#landscape-playback-profile) to measure Navigator redraw intervals and React rendering at two practice speeds. The [Navigator maintainability review](navigator-maintainability-review.md#status) links each finding to its fix and verification.
-
-Use the [pinned Playwright version](../package.json) on the development Mac. With 1.66.0, the
-WebKit build available on macOS 14 rejects `PushAPIEnabled` before a page
-opens. Verify all three browsers when upgrading.
-
-Run `pnpm audit --prod` for production dependencies and `pnpm audit` for
-the whole workspace. When updating Nx, recheck the version-specific
-overrides in `package.json`. Remove them once Nx resolves patched versions
-on its own.
+[Measure playback and check dependencies](testing.md#playback-profiling-and-dependency-checks).
 
 ### Continuous integration
 
-[GitHub Actions](../.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. The lesson site has [separate checks on `gh-pages`](https://github.com/CambridgeMonorail/TwangLab/blob/gh-pages/.github/workflows/lesson-layout.yml).
-
-The application workflow installs from the frozen lockfile and checks application and development dependencies for moderate or higher advisories. It then runs TypeScript and Python checks and asks Nx to lint, test, build and run browser tests for affected projects. `pnpm validate` runs local checks and a build. Run the registry audit and Playwright separately.
-
-Review [workspace settings](../pnpm-workspace.yaml) when upgrading dependencies. Keep the release age check enabled, review new install scripts individually and remove security overrides once upstream packages resolve patched versions on their own. After updating the lockfile, verify a frozen install, run `pnpm audit` and `pnpm validate`, and exercise affected tools such as Storybook or the video exporter.
+[See what GitHub Actions runs](testing.md#continuous-integration).
 
 ### Playback and rendering
 

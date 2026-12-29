@@ -16,7 +16,7 @@ Playback now offers Picked, Offbeat, Slide and Bend with continuous tab and opti
 
 Drill pentatonic runs and chord triads through short melodic guitar phrases. Keep tab and the optional guide on every pass. Let players repeat a picked lick, vary its rhythm, slide into a note or try a bend with conventional tab. Reserve call and response for advanced practice. Verify a clean 16:9 TwangLab play-along for external recording. [Implementation brief](fresh-session-navigator-play-along-prompt.md)
 
-Position selection, guide tone, Whole neck, offbeat pickups, some third targeting and motif variation, key suggestions and reduced-guidance turns are already available. See the [current workflow](practice.md#practise-with-navigator). The original plan below records design intent and partial slices, not the current implementation checklist.
+Position selection, guide tone, Whole neck, offbeat pickups, some third targeting and motif variation, key suggestions and reduced-guidance turns are already available. See the [current workflow](navigator.md#practise-with-navigator). The original plan below records design intent and partial slices, not the current implementation checklist.
 
 ## Original starting point
 

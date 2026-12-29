@@ -6,7 +6,7 @@
 - **[Run the app locally](#installation)** — Play and loop a song with just the recording. Add a chord chart to see where to put your fingers as the chords change.
 - **[Make a lesson](docs/recording.md)** — Write a guitar part in a chart, practise it in the local app and export a video with timed tab and coaching cues.
 
-**Need a chart?** [Import one](docs/practice.md#import-a-chord-chart) or use the optional [analysis service](docs/local-analysis.md) to detect chords from your recording. You can practise with an existing chart and export lessons without a GX10 or a dedicated GPU.
+**Need a chart?** [Import one](docs/charts.md#import-a-chord-chart) or use the optional [analysis service](docs/local-analysis.md) to detect chords from your recording. You can practise with an existing chart and export lessons without a GX10 or a dedicated GPU.
 
 [Documentation](docs/README.md) · [Hardware requirements](#prerequisites) · [Developer setup](#-quick-start) · [Roadmap](#roadmap) · [Contribute](docs/development.md#contributing) · [Licence](LICENSE)
 
@@ -20,10 +20,10 @@
 Try this on a chord change you find difficult.
 
 1. <a name="practise-a-passage-with-ab-looping"></a>[Loop a few bars](docs/practice.md#practise-a-passage-with-ab-looping) at 75% speed. Follow the current chord in gold and look ahead to the next shape.
-2. <a name="practise-with-navigator"></a>[Turn on Navigator](docs/practice.md#practise-with-navigator) to follow a phrase across the fretboard. Try roots first, then triads. Explore CAGED shapes, inversions and pentatonic scales as you move up the neck.
-3. <a name="play-by-ear"></a><a name="take-turns-over-the-same-chords"></a>[Listen to the guide](docs/practice.md#play-by-ear), then [take turns](docs/practice.md#take-turns-over-the-same-chords) playing the phrase. Change the last note each time. Which one sounds settled when the chord changes?
+2. <a name="practise-with-navigator"></a>[Turn on Navigator](docs/navigator.md#practise-with-navigator) to follow a phrase across the fretboard. Try roots first, then triads. Explore CAGED shapes, inversions and pentatonic scales as you move up the neck.
+3. <a name="play-by-ear"></a><a name="take-turns-over-the-same-chords"></a>[Listen to the guide](docs/navigator.md#play-by-ear), then [take turns](docs/navigator.md#take-turns-over-the-same-chords) playing the phrase. Change the last note each time. Which one sounds settled when the chord changes?
 
-<a name="play-the-a-minor-turnaround"></a>For a worked exercise, try the [A minor turnaround](docs/practice.md#play-the-a-minor-turnaround).
+<a name="play-the-a-minor-turnaround"></a>For a worked exercise, try the [A minor turnaround](docs/navigator.md#play-the-a-minor-turnaround).
 
 ## 🚀 Quick Start
 
@@ -33,8 +33,8 @@ Try this on a chord change you find difficult.
 | --- | --- | --- |
 | [Watch a lesson](https://cambridgemonorail.github.io/TwangLab/) | A browser, internet access and YouTube playback | No |
 | [Play or loop a recording](docs/practice.md#practise-a-passage-with-ab-looping) | The local app and a browser that can play your file | No |
-| [Import a chart](docs/practice.md#import-a-chord-chart) | The local app, your recording and matching JSON | No |
-| [Practise with Navigator](docs/practice.md#practise-with-navigator) | The local app, your recording and a chord chart or written study | No |
+| [Import a chart](docs/charts.md#import-a-chord-chart) | The local app, your recording and matching JSON | No |
+| [Practise with Navigator](docs/navigator.md#practise-with-navigator) | The local app, your recording and a chord chart or written study | No |
 | [Export an MP4](docs/export-play-along.md#prepare-once) | A backing track, written study and local export tools | No |
 | [Detect chords automatically](docs/practice.md#automatic-chord-analysis) | The local app and a configured analysis service | Yes |
 
@@ -48,7 +48,7 @@ Try this on a chord change you find difficult.
 
 ### Installation
 
-With Node.js and pnpm installed, run these commands in a terminal.
+Follow the [five-minute guide to your first loop](docs/quick-start.md) or run these commands with Node.js and pnpm installed.
 
 ```bash
 git clone https://github.com/CambridgeMonorail/TwangLab.git
@@ -66,16 +66,16 @@ Saved songs belong to this browser and app address. Changing browsers or ports o
 ## Work with charts and lessons
 
 - <a name="automatic-chord-analysis"></a>[Detect chords automatically](docs/practice.md#automatic-chord-analysis) and correct the predictions in the editor.
-- <a name="import-a-chord-chart"></a><a name="review-and-save-a-chart"></a>[Import a JSON chart](docs/practice.md#import-a-chord-chart) and [save your edits](docs/practice.md#review-and-save-a-chart) to the song library.
+- <a name="import-a-chord-chart"></a><a name="review-and-save-a-chart"></a>[Import a JSON chart](docs/charts.md#import-a-chord-chart) and [save your edits](docs/charts.md#review-and-save-a-chart) to the [song library](docs/practice.md#reopen-a-saved-song).
 - <a name="create-a-navigator-lesson"></a>[Create a Navigator lesson](docs/recording.md#create-a-navigator-lesson) with written tab and timed prompts.
 - <a name="record-a-play-along"></a>[Record a live play-along](docs/recording.md#record-a-play-along) in the 16:9 presentation view or [export a written study to MP4](docs/export-play-along.md).
 
 ## 🛠️ Development
 
 - <a name="-project-structure"></a><a name="playback-and-rendering"></a>[Explore the project structure](docs/development.md#-project-structure) and [trace playback and rendering](docs/development.md#playback-and-rendering).
-- <a name="available-scripts"></a><a name="continuous-integration"></a>[Find commands](docs/development.md#available-scripts) and [see what CI runs](docs/development.md#continuous-integration).
-- <a name="required-synthetic-checks"></a><a name="separate-local-benchmarks"></a>[Run synthetic checks](docs/development.md#required-synthetic-checks) or [compare local benchmarks](docs/development.md#separate-local-benchmarks).
-- <a name="playback-profiling-and-dependency-checks"></a>[Profile playback and check dependencies](docs/development.md#playback-profiling-and-dependency-checks).
+- <a name="available-scripts"></a><a name="continuous-integration"></a>[Find commands](docs/development.md#available-scripts) and [see what CI runs](docs/testing.md#continuous-integration).
+- <a name="required-synthetic-checks"></a><a name="separate-local-benchmarks"></a>[Run synthetic checks](docs/testing.md#required-synthetic-checks) or [compare local benchmarks](docs/development.md#separate-local-benchmarks).
+- <a name="playback-profiling-and-dependency-checks"></a>[Profile playback and check dependencies](docs/testing.md#playback-profiling-and-dependency-checks).
 
 ## Roadmap
 
