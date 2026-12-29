@@ -167,7 +167,7 @@ Revisit when we start distributing chord JSON to people who may only have the pu
 
 - [x] Add a standard-tuning practice fretboard above the chord strip in Playback, with CAGED, triad and pentatonic views. Highlight current and upcoming chord tones, including tones outside the selected scale. [Landscape verification](ui-review.md#landscape-practice-fretboard)
 - [x] Add deterministic root, triad and connecting exercises in the scrolling Navigator practice tab. The tab follows the recording clock and stays within the exercise position. [Navigator verification](ui-review.md#navigator-practice-tab)
-- [x] Shipped position selection, Whole neck, guide tone, offbeat pickups and call and response. [Current practice controls](practice.md#practise-with-navigator)
+- [x] Shipped position selection, Whole neck, guide tone, offbeat pickups and call and response. [Current practice controls](navigator.md#practise-with-navigator)
 - [x] Bring the running exercise into the tutorial recording view and teach one short musical idea at a time. [Incremental roadmap](navigator-incremental-roadmap.md) · [Full Navigator 2.0 brief](navigator-2-brief.md)
 
 ## Progress log
