@@ -6,7 +6,7 @@
 
 Use [Node.js 24](../.nvmrc) and the [project’s pnpm version](../package.json). If you use nvm, run `nvm install` in the checkout. Check `pnpm --version` against `packageManager` in `package.json`. If needed, install the pinned version with `npm install --global pnpm@12.29.0`.
 
-[Start the app](quick-start.md) · [Configure local services](configuration.md) · [Test a change](testing.md)
+[Architecture and recording flow](architecture.md) · [Start the app](quick-start.md) · [Configure local services](configuration.md) · [Test a change](testing.md)
 
 ## Contributing
 
