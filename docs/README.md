@@ -21,6 +21,7 @@
 
 ## Develop TwangLab
 
+- [See the architecture and follow a recording through TwangLab](architecture.md)
 - [Explore the project structure](development.md#-project-structure)
 - [Install and run the app](quick-start.md#start-the-local-app) or [configure ports, analysis and debugging](configuration.md)
 - [Find the project commands](development.md#available-scripts) and [choose tests for your change](testing.md)

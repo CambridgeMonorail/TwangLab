@@ -72,6 +72,7 @@ Saved songs belong to this browser and app address. Changing browsers or ports o
 
 ## 🛠️ Development
 
+- [See the architecture and follow a recording through TwangLab](docs/architecture.md)
 - <a name="-project-structure"></a><a name="playback-and-rendering"></a>[Explore the project structure](docs/development.md#-project-structure) and [trace playback and rendering](docs/development.md#playback-and-rendering).
 - <a name="available-scripts"></a><a name="continuous-integration"></a>[Find commands](docs/development.md#available-scripts) and [see what CI runs](docs/testing.md#continuous-integration).
 - <a name="required-synthetic-checks"></a><a name="separate-local-benchmarks"></a>[Run synthetic checks](docs/testing.md#required-synthetic-checks) or [compare local benchmarks](docs/development.md#separate-local-benchmarks).
