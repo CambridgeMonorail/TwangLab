@@ -1,11 +1,11 @@
 # TwangLab
 
-[Try a lesson](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html) · [Developer setup](#-quick-start)
+[Try a video lesson without installing anything](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html) · [Developer setup](#-quick-start)
 
 > [!WARNING]
-> **TwangLab is an early prototype under active development.** Expect bugs, breaking changes and rough edges during setup.
+> **TwangLab is an early prototype under active development.** The setup below runs the development version from `main`. Expect bugs and breaking changes. Track the [first tagged prerelease](https://github.com/CambridgeMonorail/TwangLab/issues/44).
 >
-> You can play recordings and import JSON chord charts locally. Automatic chord analysis is currently tested on a Mac connected to a GX10 workstation over SSH. Other setups may need extra work. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
+> Playback and JSON chart import run locally without an analysis service. Automatic chord analysis sends the recording to a configured service. The tested setup connects a Mac to a GX10 workstation over SSH. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
 
 **Open-source guitar practice and play-along video tools, featuring automatic chord analysis, interactive fretboard navigation and guided improvisation.**
 
@@ -25,13 +25,6 @@ Choose a recording and optionally load a chord chart. Reopen saved songs from **
 
 Follow the current chord in gold while the recording plays. Turn on the practice fretboard to see where the next chord lands. Enable Navigator to scroll a practice phrase in time with the song. [See the chord editor](#automatic-chord-analysis).
 
-<!-- Badge versions follow the root importer in pnpm-lock.yaml and packageManager in package.json. -->
-![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-blue)
-![React](https://img.shields.io/badge/React-19.0.0-blue)
-![Nx](https://img.shields.io/badge/Nx-22.7.12-purple)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.3-teal)
-![pnpm](https://img.shields.io/badge/pnpm-12.29.0-orange)
-
 ## 🎯 Features
 
 - **Play along** with local audio or video. Follow the current chord in gold and see the next change coming.
@@ -46,7 +39,7 @@ Follow the current chord in gold while the recording plays. Turn on the practice
 
 ### Prerequisites
 
-Use Node.js 24 ([.nvmrc](.nvmrc)) and pnpm 12.29.0 ([package.json](package.json)). For local playback and JSON import, you only need the web app and a browser that supports your recording’s codecs. The Python tests and [automatic analysis](#automatic-chord-analysis) use Python 3.12.
+Use Node.js 24 as specified in [`.nvmrc`](.nvmrc) and the pnpm version in the [`packageManager` field](package.json). For local playback and JSON import, you only need the web app and a browser that supports your recording’s codecs. The Python tests and [automatic analysis](#automatic-chord-analysis) use Python 3.12.
 
 ### Installation
 
@@ -59,7 +52,7 @@ Use Node.js 24 ([.nvmrc](.nvmrc)) and pnpm 12.29.0 ([package.json](package.json)
 
 2. **Install dependencies**
 
-   If you use nvm, run `nvm use` in the checkout first. Check `pnpm --version` against the pin in `package.json`. If needed, install the pinned version with `npm install --global pnpm@12.29.0` for your active Node installation. The first install after upgrading from pnpm 9 may recreate `node_modules`.
+   If you use nvm, run `nvm install` in the checkout. Check `pnpm --version` against `packageManager` in `package.json`. If needed, install the pinned version with `npm install --global pnpm@12.29.0`.
 
    ```bash
    pnpm install --frozen-lockfile
@@ -95,9 +88,9 @@ The Vite development and preview servers forward `/api/chord-analysis` to `http:
 
 ## Practise a passage with A/B looping
 
-1. Open a recording in **Playback**. You can loop audio or video without a chart. For beat snapping, [analyse the recording](#automatic-chord-analysis) first.
+1. Open a recording in **Playback**. You can loop audio or video without a chart. For beat snapping, load a song study with beat markers or [analyse the recording](#automatic-chord-analysis).
 2. Seek to the start of the passage and select **Set A**. Seek to the end and select **Set B**.
-3. Select **Snap to beats** to move A and B to the nearest usable pair of detected beats. If the song has no beat markers, return to **Setup** and choose **Analyse chords** or **Analyse again**.
+3. Select **Snap to beats** to move A and B to the nearest usable pair of beats. A written study takes precedence over detected beats. For an unmetered study (`"beats": []`), set the loop points by ear.
 4. Turn on **Loop**, then play. Playback returns to A when it reaches B.
 
 Use **Speed** to practise at 50%, 75% or 90%, or return to 100%. The player uses the browser’s pitch correction, and the chord overlay follows the recording’s playback clock at every speed.
@@ -106,7 +99,7 @@ The library saves the markers, loop on/off setting, and playback speed with the 
 
 ## Practise with Navigator
 
-For a full-song lesson, load the [Leave Four Open chart](docs/fixtures/leave-four-open.json) with the matching 3:55 MP3. Choose **Play song study** in Playback to follow the written part. [Lesson notes and loop points](docs/leave-four-open.md) cover pentatonic runs, triads and position changes.
+For a full-song lesson, [watch Leave Four Open](https://cambridgemonorail.github.io/TwangLab/lessons/leave-four-open/index.html). If you have the matching 3:55 MP3, load it with the [Leave Four Open chart](docs/fixtures/leave-four-open.json) in the local app. The repository includes the chart only. Choose **Play song study** in Playback to follow the written part. [Lesson notes and loop points](docs/leave-four-open.md) cover pentatonic runs, triads and position changes.
 
 1. Open a recording with a chord chart and switch to **Playback**.
 2. Select **Show practice fretboard**, then enable **Show Navigator practice tab**.
@@ -288,7 +281,7 @@ pnpm graph
 
 ### Required synthetic checks
 
-CI runs these checks on every PR, even when Nx finds no affected projects. After installing the [export prerequisites](docs/export-play-along.md#prepare-once) and Python 3.12, run both from the repository root.
+The application CI workflow runs these checks on PRs targeting `main`, even when Nx finds no affected projects. After installing the [export prerequisites](docs/export-play-along.md#prepare-once) and Python 3.12, run both from the repository root.
 
 - `node scripts/required-export.mjs` renders a synthetic backing, revises the saved chart and probes the practice MP4. It checks that muting removes the 440 Hz guide while preserving the 80 Hz backing. It also tests recovery after failed exports.
 - `python3 -B scripts/required_analysis.py` runs the analysis suite, including recognition edits and pitch evidence from synthetic PCM. It uses only the Python standard library.
@@ -315,7 +308,7 @@ the checkout. The test opens localhost and disables traces and video capture.
 
 See the [Leave Four Open landscape playback profile](docs/leave-four-open.md#landscape-playback-profile) to measure Navigator redraw intervals and React rendering at two practice speeds. The [Navigator maintainability review](docs/navigator-maintainability-review.md#status) links each finding to its fix and verification.
 
-Playwright is pinned to 1.61.1 for the development Mac. With 1.66.0, the
+Use the [pinned Playwright version](package.json) on the development Mac. With 1.66.0, the
 WebKit build available on macOS 14 rejects `PushAPIEnabled` before a page
 opens. Verify all three browsers when upgrading.
 
@@ -326,7 +319,9 @@ on its own.
 
 ### Continuous integration
 
-[GitHub Actions](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. It installs from the frozen lockfile and checks application and development dependencies for moderate or higher advisories. It then runs TypeScript and Python checks and asks Nx to lint, test, build and run browser tests for affected projects. `pnpm validate` runs local checks and a build. Run the registry audit and Playwright separately.
+[GitHub Actions](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. The lesson site has [separate checks on `gh-pages`](https://github.com/CambridgeMonorail/TwangLab/blob/gh-pages/.github/workflows/lesson-layout.yml).
+
+The application workflow installs from the frozen lockfile and checks application and development dependencies for moderate or higher advisories. It then runs TypeScript and Python checks and asks Nx to lint, test, build and run browser tests for affected projects. `pnpm validate` runs local checks and a build. Run the registry audit and Playwright separately.
 
 Review [workspace settings](pnpm-workspace.yaml) when upgrading dependencies. Keep the release age check enabled, review new install scripts individually and remove security overrides once upstream packages resolve patched versions on their own. After updating the lockfile, verify a frozen install, run `pnpm audit` and `pnpm validate`, and exercise affected tools such as Storybook or the video exporter.
 
@@ -338,9 +333,11 @@ The [chord overlay](apps/chord-overlay-maker/src/app/components/ChordOverlay.tsx
 
 ## Roadmap
 
-TwangLab is under active development. See the [project roadmap](docs/roadmap.md) for current priorities and planned features, and the [project specification](PROJECT_SPEC.md) for the broader product vision.
+See the [open milestones](https://github.com/CambridgeMonorail/TwangLab/milestones) for current priorities, the [project roadmap](docs/roadmap.md) for planned features and the [project specification](PROJECT_SPEC.md) for the broader product vision.
 
 ## 🤝 Contributing
+
+For the [public lesson site](https://cambridgemonorail.github.io/TwangLab/), branch from and target `gh-pages`. For the app and its documentation, use the following workflow.
 
 1. Fork the repository and create a feature branch from `main`.
 2. Make your changes and run `pnpm validate`. For playback or interface changes, also run the [browser tests](#available-scripts).
@@ -358,7 +355,7 @@ TwangLab owes a lot to the musicians, researchers and open-source maintainers wh
 
 ## 📝 License
 
-Copyright © 2025 CambridgeMonorail.
+Copyright © 2025–2026 CambridgeMonorail.
 
 TwangLab is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). You’re welcome to build on TwangLab, sell copies and charge for services.
 
