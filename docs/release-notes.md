@@ -21,6 +21,7 @@ These highlights describe changes merged into the app or deployed separately to 
 
 ### Getting started
 
+- Select **Play demo** in Setup to [try a ten-second loop](quick-start.md#try-the-demo) with chords and scrolling tab before loading a recording ([#113](https://github.com/CambridgeMonorail/TwangLab/issues/113)).
 - The repository has a dedicated sharing card and clearer discovery information ([#34](https://github.com/CambridgeMonorail/TwangLab/issues/34), [#35](https://github.com/CambridgeMonorail/TwangLab/issues/35)).
 - The [README](../README.md) explains hardware needs by task. The [guide index](README.md) leads to a first practice loop, lesson creation and developer setup ([#105](https://github.com/CambridgeMonorail/TwangLab/issues/105), [#106](https://github.com/CambridgeMonorail/TwangLab/issues/106), [#107](https://github.com/CambridgeMonorail/TwangLab/issues/107), [#108](https://github.com/CambridgeMonorail/TwangLab/issues/108), [#109](https://github.com/CambridgeMonorail/TwangLab/issues/109)).
 - The old sample folder was removed. The [CSV converter](chord-conversion-notes.md) now requires input and output paths and refuses to overwrite an existing file ([PR #124](https://github.com/CambridgeMonorail/TwangLab/pull/124)).

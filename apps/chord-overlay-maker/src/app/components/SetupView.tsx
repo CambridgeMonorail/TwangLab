@@ -1,3 +1,4 @@
+import { PracticeDemo } from './PracticeDemo';
 import { FC, ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
 import { Button } from '@chord-overlay-maker/ui';
@@ -197,6 +198,8 @@ export const SetupView: FC = () => {
           Upload a song to play it. Add a chord chart to follow the chords in sync.
         </p>
       </div>
+
+      <PracticeDemo />
 
       {(savedSongs.length > 0 || libraryError) && songLibrary}
 

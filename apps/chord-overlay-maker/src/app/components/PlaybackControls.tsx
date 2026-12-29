@@ -7,13 +7,14 @@ import { PracticeSaveStatus } from './PracticeSaveStatus';
 
 export type PlaybackControlsProps = {
   className?: string;
+  allowDiagrams?: boolean;
 };
 
 /**
  * PlaybackControls component provides user interface controls for video playback,
  * including play/pause, seek bar, time display, and volume control.
  */
-export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) => {
+export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '', allowDiagrams = true }) => {
   const { state, clock, setIsPlaying, seekTo, setVolume, setShowDiagrams, setPlaybackRate } = useChordMaker();
   const currentTime = usePlaybackTime(clock);
 
@@ -190,7 +191,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '' }) 
         )}
 
         {/* Chord controls - show when chords are available */}
-        {state.chords.length > 0 && (
+        {allowDiagrams && state.chords.length > 0 && (
           <>
             {/* Add spacing if video controls are also shown */}
             {state.videoUrl && <div className="h-8" style={{ borderLeft: '1px solid rgba(251, 191, 36, 0.3)' }} />}
