@@ -2,7 +2,7 @@
 
 The [full Navigator 2.0 brief](navigator-2-brief.md) preserves the original suggestions, examples, reference libraries and acceptance criteria. This roadmap orders them into changes that can be used and evaluated as soon as they land. Each row is a separate delivery candidate. The existing modes provide a baseline throughout.
 
-For current lesson production, [write a song study](navigator-song-study.md), [check the example](leave-four-open.md#tablet-play-along) and [export the performance](export-play-along.md). For generated exercises, use [Present Navigator](../README.md#record-a-play-along) with an external recorder. Judge the exercise over a complete backing track: introduce a recognisable idea, vary it as sections repeat, develop the rhythm or register where it serves the music, and finish with a clear resolution. A full-track listening pass should establish whether a mode stays interesting beyond its first loop.
+For current lesson production, [write a song study](navigator-song-study.md), [check the example](leave-four-open.md#tablet-play-along) and [export the performance](export-play-along.md). For generated exercises, use [Present Navigator](recording.md#record-a-play-along) with an external recorder. Judge the exercise over a complete backing track: introduce a recognisable idea, vary it as sections repeat, develop the rhythm or register where it serves the music, and finish with a clear resolution. A full-track listening pass should establish whether a mode stays interesting beyond its first loop.
 
 **Whole neck** is available for generated exercises. The following design notes describe the original plan. Let the player choose a starting position, then move through playable low, middle and upper positions as musical ideas develop. Start with a route through adjacent positions. Use repeated choruses or section changes as opportunities to revisit an idea in another register, stay with a phrase that needs room, or return to a familiar position for the ending. Give the player advance notice and enough time to shift. Evaluate the mode over a roughly six-minute backing track, listening for development across repeated sections and playing through each shift at the intended speed.
 
@@ -16,7 +16,7 @@ Playback now offers Picked, Offbeat, Slide and Bend with continuous tab and opti
 
 Drill pentatonic runs and chord triads through short melodic guitar phrases. Keep tab and the optional guide on every pass. Let players repeat a picked lick, vary its rhythm, slide into a note or try a bend with conventional tab. Reserve call and response for advanced practice. Verify a clean 16:9 TwangLab play-along for external recording. [Implementation brief](fresh-session-navigator-play-along-prompt.md)
 
-Position selection, guide tone, Whole neck, offbeat pickups, some third targeting and motif variation, key suggestions and reduced-guidance turns are already available. See the [current workflow](../README.md#practise-with-navigator). The original plan below records design intent and partial slices, not the current implementation checklist.
+Position selection, guide tone, Whole neck, offbeat pickups, some third targeting and motif variation, key suggestions and reduced-guidance turns are already available. See the [current workflow](practice.md#practise-with-navigator). The original plan below records design intent and partial slices, not the current implementation checklist.
 
 ## Original starting point
 

@@ -167,7 +167,7 @@ Revisit when we start distributing chord JSON to people who may only have the pu
 
 - [x] Add a standard-tuning practice fretboard above the chord strip in Playback, with CAGED, triad and pentatonic views. Highlight current and upcoming chord tones, including tones outside the selected scale. [Landscape verification](ui-review.md#landscape-practice-fretboard)
 - [x] Add deterministic root, triad and connecting exercises in the scrolling Navigator practice tab. The tab follows the recording clock and stays within the exercise position. [Navigator verification](ui-review.md#navigator-practice-tab)
-- [x] Shipped position selection, Whole neck, guide tone, offbeat pickups and call and response. [Current practice controls](../README.md#practise-with-navigator)
+- [x] Shipped position selection, Whole neck, guide tone, offbeat pickups and call and response. [Current practice controls](practice.md#practise-with-navigator)
 - [x] Bring the running exercise into the tutorial recording view and teach one short musical idea at a time. [Incremental roadmap](navigator-incremental-roadmap.md) · [Full Navigator 2.0 brief](navigator-2-brief.md)
 
 ## Progress log
@@ -198,7 +198,7 @@ Revisit when we start distributing chord JSON to people who may only have the pu
 | 13 Dec 2026 | User reviewed the GELLER comparison passage | The chordotomy chart for 3:00–3:45 looked fine to the user. No corrections were reported. |
 | 13 Dec 2026 | Direct MP4 analysis verified with GELLER | 194 returned events. Original video sought to 3:00 with the overlay visible. Library save confirmed. |
 | 13 Dec 2026 | Verified reopened GELLER playback in the integrated browser | Made per-frame overlay debug logging opt-in. The reopened video advanced from 3:00 to 3:06 with the chord overlay visible. |
-| 13 Dec 2026 | GELLER practice loop saved and verified | A 3:00 and B 3:45 with looping enabled survived reopening. Playback wrapped to A with the overlay visible. [README](../README.md#practise-a-passage-with-ab-looping) updated. |
+| 13 Dec 2026 | GELLER practice loop saved and verified | A 3:00 and B 3:45 with looping enabled survived reopening. Playback wrapped to A with the overlay visible. [README](practice.md#practise-a-passage-with-ab-looping) updated. |
 | 13 Dec 2026 | GELLER slow practice verified | The saved 75% rate and enabled 3:00–3:45 loop survived reopening. Playback wrapped to 3:00 with the overlay visible. README updated. |
 | 13 Dec 2026 | GELLER beat-aligned loop verified | GX10 reanalysis supplied the beat times. In the integrated browser, 3:00–3:45 snapped to 2:59.978–3:45.001. After reloading and reopening GELLER, both markers, looping, and 75% speed persisted. The video returned to 179.978 s with the overlay visible and the playhead at 180.0 s. |
 | 14 Dec 2026 | Dm backing-track MP3 playback verified | The 9:01 MP3 was analysed on the GX10. At 75%, seeking to 0:06 and 0:10 highlighted B♭ and F respectively. A nominal 0:01.300–0:17.400 loop snapped to 0:01.184–0:17.554 and returned to Dm. After a reload and reopening from Song library, both markers, the enabled loop, and 75% speed were restored, and playback wrapped again. |
