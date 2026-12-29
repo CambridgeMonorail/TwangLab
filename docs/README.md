@@ -26,6 +26,7 @@
 - [Find the project commands](development.md#available-scripts) and [choose tests for your change](testing.md)
 - [Trace playback and rendering](development.md#playback-and-rendering)
 - [Contribute a change](development.md#contributing)
+- [Find current priorities](https://github.com/orgs/CambridgeMonorail/projects/1/views/2), [maintain the roadmap](roadmap.md#maintaining-the-plan) or [read the release notes](release-notes.md)
 
 ## Analyse a recording
 

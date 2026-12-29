@@ -79,7 +79,7 @@ Saved songs belong to this browser and app address. Changing browsers or ports o
 
 ## Roadmap
 
-See the [open milestones](https://github.com/CambridgeMonorail/TwangLab/milestones) for current priorities, the [project roadmap](docs/roadmap.md) for planned features and the [project specification](PROJECT_SPEC.md) for the broader product vision.
+See [Up next on the project board](https://github.com/orgs/CambridgeMonorail/projects/1/views/2) for delivery order and [open milestones](https://github.com/CambridgeMonorail/TwangLab/milestones) for related work. Read the [roadmap](docs/roadmap.md) for product direction, the [specification](PROJECT_SPEC.md) for scope and the [release notes](docs/release-notes.md) for changes.
 
 ## 🤝 Contributing
 

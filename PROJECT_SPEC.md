@@ -1308,6 +1308,8 @@ Use deterministic mock playback clocks for automated testing.
 
 # Implementation roadmap
 
+These phases describe the original product plan. See the [roadmap](docs/roadmap.md) for product direction and [Up next](https://github.com/orgs/CambridgeMonorail/projects/1/views/2) for delivery order.
+
 ## 29. Phase 0: Discovery and technical evaluation
 
 Deliverables:
