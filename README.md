@@ -2,10 +2,10 @@
 
 [Try a video lesson without installing anything](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html) · [Developer setup](#-quick-start)
 
+**Do I need an analysis service?** Only if you want TwangLab to detect chords from a recording. Lessons, playback, practice with a chart and MP4 export work without a GX10 or dedicated GPU. [Check what you need](#prerequisites).
+
 > [!WARNING]
 > **TwangLab is an early prototype under active development.** The setup below runs the development version from `main`. Expect bugs and breaking changes. Track the [first tagged prerelease](https://github.com/CambridgeMonorail/TwangLab/issues/44).
->
-> Playback and JSON chart import run locally without an analysis service. Automatic chord analysis sends the recording to a configured service. The tested setup connects a Mac to a GX10 workstation over SSH. [Current setup](docs/local-analysis.md) · [Roadmap](docs/roadmap.md)
 
 **Open-source guitar practice and play-along video tools, featuring automatic chord analysis, interactive fretboard navigation and guided improvisation.**
 
@@ -39,7 +39,22 @@ Follow the current chord in gold while the recording plays. Turn on the practice
 
 ### Prerequisites
 
-Use Node.js 24 as specified in [`.nvmrc`](.nvmrc) and the pnpm version in the [`packageManager` field](package.json). For local playback and JSON import, you only need the web app and a browser that supports your recording’s codecs. The Python tests and [automatic analysis](#automatic-chord-analysis) use Python 3.12.
+| Task | What to use | Analysis service |
+| --- | --- | --- |
+| [Watch a lesson](https://cambridgemonorail.github.io/TwangLab/) | A browser, internet access and YouTube playback | No |
+| [Play or loop a recording](#practise-a-passage-with-ab-looping) | The local app and a browser that can play your file | No |
+| [Import a chart](#import-a-chord-chart) | The local app, your recording and matching JSON | No |
+| [Practise with Navigator](#practise-with-navigator) | The local app, your recording and a chord chart or written study | No |
+| [Export an MP4](docs/export-play-along.md#prepare-once) | A backing track, written study and local export tools | No |
+| [Detect chords automatically](#automatic-chord-analysis) | The local app and a configured analysis service | Yes |
+
+**Local app.** Follow the [installation steps](#installation) with Node.js 24 ([`.nvmrc`](.nvmrc)) and the [pinned pnpm version](package.json). Python 3.12 is used for the analysis service and Python tests.
+
+**Local export.** Install the project dependencies, Playwright Chromium, FFmpeg with libx264 and ffprobe. The exporter runs without the app server.
+
+**Tested analysis setup.** Selecting **Analyse chords** sends your recording to the configured service. Our [setup guide](docs/local-analysis.md) connects a Mac over SSH to a GX10 running CPU PyTorch on Linux ARM64.
+
+**Planned work.** Track [service readiness checks](https://github.com/CambridgeMonorail/TwangLab/issues/46), [single-computer CPU setup](https://github.com/CambridgeMonorail/TwangLab/issues/62), [NVIDIA acceleration testing](https://github.com/CambridgeMonorail/TwangLab/issues/63) and the [hosted pilot](https://github.com/CambridgeMonorail/TwangLab/issues/82).
 
 ### Installation
 
