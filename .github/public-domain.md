@@ -5,6 +5,21 @@ GitHub Pages for now. Use this base for [search and sharing work](https://github
 It has enforced HTTPS, a verified [Search Console property](google-visibility.md)
 and no additional domain fee. Preserve the capital letters and trailing slash.
 
+## Before publishing a lesson or other content
+
+We publish from `gh-pages` on GitHub Pages. At the December 2026 review,
+the site files totalled about 0.4 MB before CI files. Check the storage
+estimate in each Lesson layout run and include proposed assets in the budget.
+The estimate sums tracked files on this branch including CI files. It excludes
+Git history and externally hosted media.
+
+[GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+include a 1 GB published site and a soft 100 GB monthly bandwidth limit.
+Keep audio, exported movies and source recordings outside Git and Pages.
+Embed hosted videos, optimise new images and estimate transfer at expected
+traffic before adding large downloads. Recheck these limits before changing
+how lessons are delivered.
+
 ## Options checked on 27 December 2026
 
 | Candidate | Registry result | Annual renewal in USD | Brand fit |

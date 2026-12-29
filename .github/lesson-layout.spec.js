@@ -505,3 +505,176 @@ test("broken links offer working recovery paths at any depth without JavaScript"
   }
   await page.close();
 });
+
+const library = pathToFileURL("index.html").href;
+const lessonUrls = lessons.map((slug) => new URL(`lessons/${slug}/index.html`, library).href);
+const pages = [library, ...lessonUrls];
+
+test("library and lessons reflow with and without scripts, including 200% zoom", async ({ browser }) => {
+  for (const javaScriptEnabled of [true, false]) {
+    const page = await browser.newPage({ javaScriptEnabled });
+    await page.route("https://**", (route) => route.abort());
+    for (const url of pages) {
+      await page.goto(url);
+      // A 1280px desktop at 200% browser zoom has a 640 CSS pixel viewport.
+      for (const width of [320, 360, 390, 844, 640, 1280]) {
+        await page.setViewportSize({ width, height: width === 844 ? 390 : 800 });
+        // Also magnify the document itself at desktop width to catch clipped controls.
+        for (const zoom of width === 1280 ? [1, 2] : [1]) {
+          await page.evaluate((scale) => { document.documentElement.style.zoom = scale; }, zoom);
+          const overflow = await page.evaluate(() => {
+            const outside = [...document.querySelectorAll("a, button, iframe, h1, img")]
+              .filter((el) => {
+                const box = el.getBoundingClientRect();
+                return box.width && (box.left < -1 || box.right > innerWidth + 1);
+              });
+            return {
+              extra: document.documentElement.scrollWidth - innerWidth,
+              clipped: outside.map((el) => el.outerHTML.slice(0, 100)),
+            };
+          });
+          expect(overflow, `${url} at ${width}px, zoom=${zoom}, JS=${javaScriptEnabled}`).toEqual({
+            extra: 0, clipped: [],
+          });
+        }
+      }
+    }
+    await page.close();
+  }
+});
+
+test("keyboard users can reach and select every video and chapter", async ({ page }) => {
+  await page.route("https://**", (route) => route.abort());
+  for (const url of lessonUrls) {
+    await page.goto(url);
+    const links = await page.locator(".queue a").all();
+    expect(links.length).toBeGreaterThan(0);
+    // Start just before the queue, outside the third-party iframe.
+    await page.locator("#watch").focus();
+    for (const link of links) {
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.locator('.queue [aria-current="true"]')).toHaveCount(1);
+      await expect(link).toHaveAttribute("aria-current", "true");
+      const hash = await link.getAttribute("href");
+      const [, id, start] = hash.match(/^#([\w-]{11})(?:-(\d+))?$/);
+      await expect(page.locator("#screen iframe")).toHaveAttribute(
+        "src", `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&start=${start || 0}`
+      );
+      await expect(page.locator("#watch")).toHaveAttribute(
+        "href", `https://www.youtube.com/watch?v=${id}${start ? "&t=" + start + "s" : ""}`
+      );
+    }
+  }
+});
+
+test("source links, thumbnails and no-script destinations match the lesson catalogue", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.route("https://**", (route) => route.abort());
+  const targets = new Map();
+  const videos = new Map();
+  const external = new Set([
+    "https://github.com/CambridgeMonorail/TwangLab",
+    "https://www.youtube.com/@TwangLab",
+    "https://www.youtube.com/@TwangLab/videos",
+  ]);
+  const links = [];
+  for (const url of pages) {
+    await page.goto(url);
+    const ids = await page.locator("[id]").evaluateAll((nodes) => nodes.map((node) => node.id));
+    const fragments = new Set(ids);
+    targets.set(url, fragments);
+    links.push(...await page.locator("a").evaluateAll((nodes) => nodes.map((a) => a.href)));
+    if (url === library) {
+      await expect(page.locator("#lessons")).toBeVisible();
+      await expect(page.locator("#hear")).toBeHidden();
+      continue;
+    }
+    await expect(page.locator("#screen")).toBeHidden();
+    const idsOnPage = new Set();
+    videos.set(url, idsOnPage);
+    for (const link of await page.locator(".queue a").all()) {
+      await expect(link).toBeVisible();
+      const href = await link.getAttribute("href");
+      expect(href).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}(&t=\d+s)?$/);
+      external.add(href);
+      const params = new URL(href).searchParams;
+      const id = params.get("v");
+      const time = params.get("t");
+      if (time) {
+        expect(idsOnPage.has(id), href).toBe(true);
+        const [m, s] = (await link.locator("time").innerText()).split(":").map(Number);
+        expect(time).toBe((60 * m + s) + "s");
+      } else {
+        await expect(link).toHaveAttribute("data-id", id);
+        idsOnPage.add(id);
+      }
+      const fragment = id + (time ? "-" + parseInt(time, 10) : "");
+      expect(fragments.has(fragment), fragment).toBe(false);
+      fragments.add(fragment);
+    }
+    expect(idsOnPage.size, url).toBeGreaterThan(0);
+  }
+  for (const href of links) {
+    if (external.has(href)) continue;
+    const dest = new URL(href);
+    const hash = dest.hash.slice(1);
+    dest.hash = "";
+    if (dest.pathname.endsWith("/")) dest.pathname += "index.html";
+    expect(targets.has(dest.href), href).toBe(true);
+    if (hash) expect(targets.get(dest.href).has(hash), href).toBe(true);
+  }
+  await page.goto(library);
+  const cards = await page.locator(".shelf a").all();
+  expect(cards).toHaveLength(lessonUrls.length);
+  for (const card of cards) {
+    const href = await card.evaluate((a) => a.href);
+    const ids = videos.get(href);
+    expect(ids, href).toBeDefined();
+    await expect(card.locator("small")).toHaveText(new RegExp("^" + ids.size + " videos?$"));
+    await expect(card.locator("img")).toHaveCount(1);
+    const src = await card.locator("img").getAttribute("src");
+    expect([...ids].map((id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`)).toContain(src);
+    videos.delete(href);
+  }
+  await page.close();
+});
+
+// Probe only fixed public hosts. Never navigate to URLs supplied by a PR or
+// fetch video streams. Retry transient failures, then report the exact URL.
+test("published videos and shelf thumbnails are available", async ({ page, request }) => {
+  test.setTimeout(120000);
+  await page.route("https://**", (route) => route.abort());
+  const ids = new Set();
+  for (const url of lessonUrls) {
+    await page.goto(url);
+    for (const id of await page.locator(".queue [data-id]").evaluateAll(
+      (links) => links.map((link) => link.dataset.id)
+    )) {
+      expect(id).toMatch(/^[\w-]{11}$/);
+      ids.add(id);
+    }
+  }
+  expect(ids.size).toBeGreaterThan(0);
+  for (const id of ids) {
+    const video = encodeURIComponent("https://www.youtube.com/watch?v=" + id);
+    const url = "https://www.youtube.com/oembed?url=" + video + "&format=json";
+    await expect(async () => {
+      const response = await request.get(url, { timeout: 5000, maxRedirects: 0 });
+      expect(response.status(), url).toBe(200);
+      expect(await response.json()).toMatchObject({ type: "video", title: expect.any(String) });
+    }).toPass({ timeout: 15000, intervals: [1000, 3000] });
+  }
+  await page.goto(library);
+  for (const img of await page.locator(".shelf img").all()) {
+    const src = await img.getAttribute("src");
+    expect(src).toMatch(/^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/hqdefault\.jpg$/);
+    await expect(async () => {
+      const response = await request.get(src, { timeout: 5000, maxRedirects: 0 });
+      expect(response.status(), src).toBe(200);
+      expect(response.headers()["content-type"]).toMatch(/^image\//);
+      expect((await response.body()).length).toBeGreaterThan(0);
+    }).toPass({ timeout: 15000, intervals: [1000, 3000] });
+  }
+});
