@@ -1,5 +1,7 @@
 # Navigator incremental roadmap
 
+These design notes preserve the original exercise sequence. See [Up next](https://github.com/orgs/CambridgeMonorail/projects/1/views/2) for current delivery order.
+
 The [full Navigator 2.0 brief](navigator-2-brief.md) preserves the original suggestions, examples, reference libraries and acceptance criteria. This roadmap orders them into changes that can be used and evaluated as soon as they land. Each row is a separate delivery candidate. The existing modes provide a baseline throughout.
 
 For current lesson production, [write a song study](navigator-song-study.md), [check the example](leave-four-open.md#tablet-play-along) and [export the performance](export-play-along.md). For generated exercises, use [Present Navigator](recording.md#record-a-play-along) with an external recorder. Judge the exercise over a complete backing track: introduce a recognisable idea, vary it as sections repeat, develop the rhythm or register where it serves the music, and finish with a clear resolution. A full-track listening pass should establish whether a mode stays interesting beyond its first loop.
