@@ -57,7 +57,7 @@ pnpm install --frozen-lockfile
 pnpm serve
 ```
 
-[Check your tool versions](docs/development.md#before-installing) if installation fails.
+[Troubleshoot installation, playback or missing songs](docs/troubleshooting.md).
 
 Open the URL Vite prints (usually [localhost:4200](http://localhost:4200)). In **Setup**, select **Play demo** or choose **Song File**, optionally load a JSON chart under **Chord Data**, then select **Open playback** and press play.
 

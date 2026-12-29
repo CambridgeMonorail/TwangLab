@@ -1,6 +1,6 @@
 # Your first loop in five minutes
 
-[Documentation](README.md) · [Watch a lesson without installing](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html)
+[Documentation](README.md) · [Troubleshooting](troubleshooting.md) · [Watch a lesson without installing](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html)
 
 Start with a generated guitar loop or bring a short recording you can play in your browser. Neither route requires an account or an analysis service.
 

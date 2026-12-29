@@ -5,6 +5,7 @@
 ## Practise guitar
 
 - [Set up the local app and play your first loop in five minutes](quick-start.md)
+- [Troubleshoot installation, playback, saved songs, analysis or export](troubleshooting.md)
 - [Reopen a song from your library](practice.md#reopen-a-saved-song)
 - [Play a recording and loop a difficult passage](practice.md#practise-a-passage-with-ab-looping)
 - [Import a chord chart](charts.md#import-a-chord-chart) or [edit and save it](charts.md#review-and-save-a-chart)
