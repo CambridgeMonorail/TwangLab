@@ -73,7 +73,7 @@ The legacy browser detector has been removed. The GX10 has run both neural candi
 - [x] Reviewed the application and the unmerged detector branch at `1c83e31`.
 - [ ] Verify the current playback and manual chord workflow in a running build. The application’s 34 Vitest tests and production build passed after removal. Chromium playback and seeking passed with the first benchmark excerpt and its imported chord chart. The TypeScript project build reports errors in the existing chord-fingering lookup and chart UI, which block clean declaration output.
 
-The main application is a React and TypeScript app in an Nx/pnpm workspace, built with Vite. The checked-in workflow uses local video and timestamped chord JSON. It has an HTML video player, a playback-driven Canvas overlay, chord editing and JSON import/export. The bundled [sample chord JSON](../Sample%20Video/talking-out-loud-chords.json) is a starting fixture for regression checks. No YouTube player integration was found in the application source.
+The main application is a React and TypeScript app in an Nx/pnpm workspace, built with Vite. The checked-in workflow uses local video and timestamped chord JSON. It has an HTML video player, a playback-driven Canvas overlay, chord editing and JSON import/export. No YouTube player integration was found in the application source.
 
 Before removal, the browser detector ran from video setup when a video had no companion chord JSON. The pipeline included Web Audio decoding, worker-based analysis and KissFFT/WASM experiments. The owner reports that automatic analysis is unusable, and the [checked-in test report](../test%20results/chord-detection-test-1751908753590.md) records low accuracy.
 

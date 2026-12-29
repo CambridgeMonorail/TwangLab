@@ -6,7 +6,7 @@
 
 1. **Run Baseline Test**
    - Navigate to the **Test** tab in the app
-   - Upload `Sample Video/c major 100bpm.mp4`
+   - Upload your local copy of `c major 100bpm.mp4`
    - Click "Run Baseline Test"
    - Observe the stage-by-stage results
 

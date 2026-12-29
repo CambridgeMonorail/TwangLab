@@ -6,14 +6,14 @@ This document outlines the process of transforming chord names from an input fil
 
 The process begins with a JSON file containing the song's metadata and a timeline of chords. Each chord object includes the chord's name and its timestamp in the song.
 
-**Example:** `docs/talking-out-loud-chords.json`
+The following example uses timestamps in seconds.
 
 ```json
 {
   "metadata": {
-    "songName": "Talking Our Loud",
-    "bandName": "Something Like Grace",
-    "key": "Bb major",
+    "songName": "Practice Loop",
+    "bandName": "Example Band",
+    "key": "D major",
     "bpm": 106,
     "genre": "Folk Rock"
   },
@@ -25,8 +25,7 @@ The process begins with a JSON file containing the song's metadata and a timelin
     {
       "name": "G",
       "time": 10.0
-    },
-    // ... more chords
+    }
   ]
 }
 ```
