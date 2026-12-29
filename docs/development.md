@@ -35,6 +35,7 @@ Run these from the repository root after installation. See [package.json](../pac
 
 | Task | Command |
 | --- | --- |
+| Check [Markdown links and commands](testing.md#check-documentation) | `pnpm check:docs` |
 | Start the player | `pnpm serve` |
 | Build the app | `pnpm build` |
 | Lint source or all Nx projects | `pnpm lint` or `pnpm lint:all` |
