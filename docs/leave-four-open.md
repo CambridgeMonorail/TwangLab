@@ -1,5 +1,7 @@
 # Leave Four Open
 
+[Back to documentation](README.md)
+
 [Play-along production guide](play-along-production.md) · [Draft lead and chord scripts](play-along-video-scripts.md) · [Video handoff](#video-handoff)
 
 Use the [lesson chart](fixtures/leave-four-open.json) with `Leave Four Open - No Guitar.mp3` (234.8135 seconds). In Setup, choose the local MP3 as the song and the JSON as chord data. In Playback, select **Play song study**, choose a phrase under **Jump to**, then press play. Use A/B to repeat a passage. Keep the scrolling tab on every pass and unmute the guide at **55%** to reproduce the tested balance. **Present Navigator** gives a clean recording view.

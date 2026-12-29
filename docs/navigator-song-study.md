@@ -1,5 +1,7 @@
 # Write a Navigator song study
 
+[Back to documentation](README.md)
+
 A song study is a guitar part you write against a specific recording. Every player gets the same notes, fingerings, rests and teaching cues. Use [generated exercises](../README.md#practise-with-navigator) to explore a chord chart first. For a repeatable lesson or an offline MP4, write the part in JSON.
 
 [Plan the music](play-along-production.md) · [Full example](fixtures/leave-four-open.json) · [Play the example](leave-four-open.md) · [Export an MP4](export-play-along.md)

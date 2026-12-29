@@ -1,5 +1,7 @@
 # TwangLab branding
 
+[Back to documentation](README.md)
+
 Use **TwangLab** as one word, with a capital T and L. Use the same spelling in the app, documentation, browser title and social previews.
 
 ## Project description
