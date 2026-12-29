@@ -27,6 +27,8 @@ The [GX10 setup](local-analysis.md) is a tested route. Make [ordinary hardware](
 
 ## Historical evidence
 
+Use the [archive index](archive.md#archive) to check the status of an older plan, prompt or technical report.
+
 The December 2026 [research archive](roadmap-2026-12.md) preserves early plans, measurements and test conditions. The original milestone names and proposed checks describe that period. Use the linked issues for subsequent decisions.
 
 - **Playback and analysis.** The [practice guide](practice.md) and [chart guide](charts.md) cover the working local workflow. The [benchmark reports](benchmarks/README.md) extend the initial detector comparison. Architecture documentation and project contracts have separate scopes in [#114](https://github.com/CambridgeMonorail/TwangLab/issues/114) and [#56](https://github.com/CambridgeMonorail/TwangLab/issues/56).

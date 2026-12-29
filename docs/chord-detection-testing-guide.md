@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Recognition benchmarks](benchmarks/README.md)
+
 # Chord Detection Testing & Debugging Guide
 
 This guide provides a comprehensive approach to testing and improving chord detection accuracy using the new testing framework.

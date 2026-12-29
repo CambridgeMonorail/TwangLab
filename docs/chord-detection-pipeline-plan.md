@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Recognition benchmarks](benchmarks/README.md)
+
 # Chord Detection Pipeline Test Rig - Implementation Plan
 
 ## Problem Analysis

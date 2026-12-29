@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Recognition benchmarks](benchmarks/README.md)
+
 # Incremental Improvement Strategy for Chord Detection Pipeline
 
 ## 🎯 Phase 2: Baseline Testing (Start Here)

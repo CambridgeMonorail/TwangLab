@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Navigator practice](navigator.md)
+
 The way a good guitarist combines triads and pentatonic scales is fundamentally different from simply switching between sets of available notes as each chord changes.
 
 They tend to think in terms of **destinations, connecting phrases and familiar areas of the fretboard**.

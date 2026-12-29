@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Navigator practice](navigator.md)
+
 # TwangLab · Play the phrase
 
 Paste everything below the divider into a new session in this checkout.

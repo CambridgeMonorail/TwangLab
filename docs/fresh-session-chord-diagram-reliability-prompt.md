@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Playback and rendering](development.md#playback-and-rendering)
+
 # Fresh-session prompt — reliable active chord diagrams
 
 Make the active chord’s guitar fingering diagram reliable in TwangLab Playback and the Editor preview. This is a prerequisite for the planned YouTube tutorial recording view, where the diagram is part of the lesson. Keep the implementation focused on the shared overlay.

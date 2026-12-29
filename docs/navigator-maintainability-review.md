@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Testing](testing.md)
+
 # Navigator maintainability review · 18 December 2026
 
 Reviewed [TwangLab at db1e164](https://github.com/CambridgeMonorail/TwangLab/tree/db1e1649528c123618f66ef869b42020f3488802), following the [earlier repair plan](maintainability-repair-plan.md). The focus was the 49 files changed by PR #23, the surrounding playback and storage code, and the lesson production workflow. This review excludes the unmerged GuitarSet work and the Python recognition engine.

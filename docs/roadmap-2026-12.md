@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Product direction](roadmap.md)
+
 # December 2026 research and delivery history
 
 [Product direction](roadmap.md) · [Current priorities](https://github.com/orgs/CambridgeMonorail/projects/1/views/2) · [Release notes](release-notes.md)

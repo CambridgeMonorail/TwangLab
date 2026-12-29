@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Playback and rendering](development.md#playback-and-rendering)
+
 # Chord Construction Pipeline
 
 This document outlines the process of transforming chord names from an input file into visual guitar chord diagrams rendered on the screen. The pipeline involves several key components that work together to parse, map, and render the chord shapes.

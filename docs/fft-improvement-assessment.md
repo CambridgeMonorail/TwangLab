@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Local analysis](local-analysis.md)
+
 # 🔍 FFT Improvement Proposal Assessment
 
 ## 📋 Executive Summary

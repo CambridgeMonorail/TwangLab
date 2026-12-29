@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Recognition benchmarks](benchmarks/README.md)
+
 # Chord Detection Pipeline Test Rig - Current Status & Next Steps
 
 ## Current Status ✅

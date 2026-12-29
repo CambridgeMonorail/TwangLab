@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Recording guide](recording.md)
+
 # Navigator play-along verification · 17 December 2026
 
 ## Reproduce the lesson

@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](../archive.md) · [GuitarSet benchmark](guitarset.md)
+
 # GuitarSet error investigation, 15 December 2026
 
 We compared the [30 predictions](guitarset.md) saved at `85b5f4f` with the performed chord

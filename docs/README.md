@@ -50,4 +50,8 @@ Already have a chart? You can import it without running an analysis service.
 - [Explore the GuitarSet acoustic guitar benchmark](benchmarks/guitarset.md)
 - [Review the model evaluation and platform findings](model-evaluation.md)
 
+## Archive
+
+[Find earlier plans, session prompts and technical reports](archive.md#archive) with links to the guidance that replaced them.
+
 [Back to TwangLab](../README.md)
