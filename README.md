@@ -50,7 +50,7 @@ Try this on a chord change you find difficult.
 
 ### Installation
 
-Follow the [five-minute guide to your first loop](docs/quick-start.md) or run these commands with Node.js and pnpm installed.
+Follow the [five-minute guide to your first loop](docs/quick-start.md) or [check the required Node.js and pnpm versions](docs/development.md#before-installing) before running these commands.
 
 ```bash
 git clone https://github.com/CambridgeMonorail/TwangLab.git
