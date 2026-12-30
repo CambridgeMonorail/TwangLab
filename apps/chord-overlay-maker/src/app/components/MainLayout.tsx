@@ -43,10 +43,10 @@ export const MainLayout: FC<MainLayoutProps> = ({ children, activeTab, onTabChan
             data-testid="app-header"
             className="mb-6 md:mb-8 text-center relative"
           >
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-2">
+            <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight text-brand-gold mb-2">
               {APP_NAME}
             </h1>
-            <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto leading-tight font-sans">
+            <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto leading-snug text-balance font-sans">
               {TAGLINE}
             </p>
           </header>

@@ -20,7 +20,9 @@ Keep the wordmark and tagline on Setup. During playback and practice, leave the 
 
 Use **Comfortaa Bold (700)** for the TwangLab wordmark, display headings, chord cards and statistics. Use the same weight for YouTube thumbnail headlines and intro titles. In the app, pair `font-display` with `font-bold`.
 
-Use **Inter** for instructions, controls, song titles and video overlays. Use regular or medium (400–500) for body text and captions, and semibold or bold (600–700) for chord labels and emphasis.
+Use the gold pick colour (`#FFCA42`) for the Setup wordmark and selected workspace tab. Keep headings light on the dark background and use dark text on gold controls.
+
+Use **Inter** for instructions, controls, filenames, notifications, song titles and video overlays. Use regular or medium (400–500) for body text and captions, and semibold or bold (600–700) for chord labels and emphasis.
 
 ### Self-hosted fonts
 

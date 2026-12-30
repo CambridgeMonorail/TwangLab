@@ -20,8 +20,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          success: "font-display font-semibold",
-          error: "font-display font-semibold border-2",
+          success: "font-sans font-semibold",
+          error: "font-sans font-semibold border-2",
         },
       }}
       {...props}

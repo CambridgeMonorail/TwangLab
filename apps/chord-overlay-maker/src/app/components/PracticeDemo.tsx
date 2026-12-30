@@ -42,7 +42,7 @@ export function PracticeDemo() {
     <>
       <div className="flex flex-wrap items-center gap-3">
         <button ref={trigger} type="button" aria-haspopup="dialog"
-          className="rounded-lg bg-amber-400 px-4 py-2.5 font-semibold text-slate-950 hover:bg-amber-300"
+          className="rounded-lg bg-brand-gold px-4 py-2.5 font-semibold text-slate-950 hover:bg-amber-300"
           onClick={() => {
             setDemo(createPracticeDemo());
             dialog.current?.showModal();

@@ -96,7 +96,7 @@ export function HelpView() {
           </Topic>
         </div>
         <aside className="space-y-3 text-muted-foreground" aria-labelledby="try-change">
-          <h3 id="try-change" className="font-display text-xl font-semibold text-foreground">Try a C to G change</h3>
+          <h3 id="try-change" className="font-display text-xl font-bold text-foreground">Try a C to G change</h3>
           <p>Play just two strings. Start on E, pass through D and C, then land on B as the G chord arrives.</p>
           <figure className="rounded-lg border border-border bg-background p-4">
             <pre className="text-center font-mono text-sm leading-6 text-foreground" aria-label="C chord, open high E, then B string frets 3 and 1. G chord, open B string.">
