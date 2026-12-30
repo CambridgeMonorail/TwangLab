@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Ajv from 'ajv';
+import { buildRenderChart } from './dataExport';
+import { prepareStudy } from './offlineStudy';
 import { validateChordData } from './validation';
 
 const schema = readFileSync(resolve(__dirname, '../../../../../docs/chord-data-schema.json'), 'utf8');
@@ -37,6 +39,24 @@ describe('published chord chart schema', () => {
   ])('rejects invalid chart %#', ({ chart }) => {
     expect(validateChordData(chart).isValid).toBe(false);
     expect(matchesSchema(chart)).toBe(false);
+  });
+
+  it('keeps the lesson guide and full example usable in Setup and offline export', () => {
+    const docs = resolve(__dirname, '../../../../../docs');
+    const guide = readFileSync(resolve(docs, 'navigator-song-study.md'), 'utf8');
+    const example = guide.split('```json')[1].split('```')[0];
+    const full = readFileSync(resolve(docs, 'fixtures/leave-four-open.json'), 'utf8');
+    for (const [source, duration] of [[example, 4], [full, 234.8135]] as const) {
+      const chart = JSON.parse(source);
+      expect(matchesSchema(chart)).toBe(true);
+      expect(validateChordData(chart).isValid).toBe(true);
+      const saved = buildRenderChart({ ...chart, guideMuted: false, guideVolume: 0.55 });
+      const renderChart = JSON.parse(JSON.stringify(saved));
+      expect(renderChart).toEqual({ ...JSON.parse(source), performance: { guidePercent: 55 } });
+      expect(prepareStudy(renderChart, duration)).toEqual(chart);
+      expect(matchesSchema(renderChart)).toBe(true);
+      expect(validateChordData(renderChart)).toEqual(validateChordData(chart));
+    }
   });
 
   it('leaves timestamp collisions between different chords to the importer', () => {

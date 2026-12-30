@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Playback and rendering](development.md#playback-and-rendering)
+
 # Fresh-session prompt for narrow playback readability
 
 Paste the prompt below into a fresh Codex session in the chord-overlay-maker workspace.

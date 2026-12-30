@@ -1,4 +1,12 @@
-import { firstAfter } from '../utils/timeline';
+import { NavigatorHarmony } from './NavigatorHarmony';
+import { navigatorHarmony, studyPositions, type NavigatorKey } from '../utils/navigatorHarmony';
+import { createTabPainter, studyScrollSeconds } from '../utils/tabPainter';
+import { studyCue, studyRelease } from '../utils/songStudy';
+import type { SongStudy } from '../types/data';
+import type { Turnaround } from '../utils/turnaround';
+import { createPlaybackClock, usePlaybackTime } from '../context/playbackClock';
+import { useChordMaker } from '../context/ChordMakerContext';
+import { chordsAt, firstAfter } from '../utils/timeline';
 import { loopWrapEvent } from '../utils/beatLoop';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -12,23 +20,38 @@ import type { PracticeLoop } from '../types/state';
 export type AnswerTab = 'off' | 'full' | 'targets' | 'ear';
 
 type PracticeNavigatorProps = {
+  study?: SongStudy;
+  navigatorKey?: NavigatorKey;
+  lesson?: Turnaround;
+  stage: boolean;
+  exercise: string;
+  title?: string;
   answerTab: AnswerTab;
   notes: readonly PracticeNote[];
   beats?: readonly number[];
   firstFret: number;
-  nextShift?: NavigatorPositionChange;
-  currentTime: number;
+  route?: readonly NavigatorPositionChange[];
   showFingerings: boolean;
   guideOutput?: GainNode;
   loop?: PracticeLoop;
 };
 
-const strings = ['e', 'B', 'G', 'D', 'A', 'E'];
+function lessonCue(lesson: Turnaround, time: number) {
+  if (time >= lesson.landing) return lesson.descend ? 'Pentatonic · G–E–C–A' : 'Let A ring.';
+  if (time >= lesson.dominant) return 'E major · E–G♯–B';
+  switch (lesson.variation) {
+    case 'Slide': return '5/7 · Slide C to D';
+    case 'Bend': return '7b9 · Bend D to E';
+    case 'Offbeat': return 'Rest on 1 · Enter on “and”';
+    case 'Picked': return 'A minor · A–C–D–E';
+  }
+}
 
 export function PracticeNavigator({
-  notes: line, answerTab, beats, firstFret, nextShift, currentTime, showFingerings, guideOutput, loop,
+  navigatorKey, stage, lesson, study, exercise, title, notes: line, answerTab, beats, firstFret: fixedStart, route, showFingerings, guideOutput, loop,
 }: PracticeNavigatorProps) {
   const { media, frame: videoFrame, setNavigatorPanel } = usePlaybackSurface();
+  const { clock, state: { chords } } = useChordMaker();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const alternating = answerTab !== 'off' && loop?.enabled;
   const [answering, setAnswering] = useState(false);
@@ -45,13 +68,62 @@ export function PracticeNavigator({
     if (answering && answerTab === 'targets') return line.filter(note => note.target);
     return line;
   }, [answering, answerTab, line]);
-  const upcoming = notes.find(note => note.time >= currentTime - 0.08);
+  // Study labels share the canvas clock. Only a boundary crossing needs
+  // a React update, and it stays local to Navigator.
+  const boundaries = useMemo(() => study ? [
+    ...study.sections.map(s => s.time), ...chords.map(c => c.time),
+    ...notes.flatMap(note => [note.time, studyRelease(note)]),
+  ].sort((a, b) => a - b) : [], [study, notes, chords]);
+  const [cueClock] = useState(createPlaybackClock);
+  const currentTime = usePlaybackTime(study ? cueClock : clock);
+  const shiftIndex = route ? firstAfter(route, currentTime) : 0;
+  const firstFret = route?.[shiftIndex - 1]?.firstFret ?? fixedStart;
+  const nextShift = route?.[shiftIndex];
+  useLayoutEffect(() => {
+    if (!media || !study) return;
+    // A busy or throttled compositor can skip a frame at the attack. Wake
+    // at the next boundary too, always checking the actual media position.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function sync() {
+      clearTimeout(timer);
+      if (!media) return;
+      const time = media.currentTime;
+      const next = firstAfter(boundaries, time);
+      cueClock.publish(boundaries[next - 1] ?? 0);
+      if (!media.paused && !media.seeking && !media.ended && media.playbackRate > 0 && next < boundaries.length) {
+        timer = setTimeout(sync, Math.max(8, (boundaries[next] - time) * 1000 / media.playbackRate));
+      }
+    }
+    const events = ['playing', 'pause', 'seeking', 'seeked', 'ratechange', 'ended'];
+    events.forEach(event => media.addEventListener(event, sync));
+    sync();
+    return () => {
+      clearTimeout(timer);
+      events.forEach(event => media.removeEventListener(event, sync));
+    };
+  }, [boundaries, cueClock, media, study]);
+  const cue = study && studyCue(study, chords, notes, currentTime);
+  const sounding = cue?.sounding;
+  const upcoming = cue ? cue.note : notes.find(note => note.time >= currentTime - 0.08);
+  const harmony = cue ? undefined : chordsAt(chords, currentTime);
+  const current = cue?.current ?? harmony?.current?.name;
+  const next = cue?.next ?? harmony?.next?.name;
+  const positions = useMemo(() => study ? studyPositions(notes) : undefined, [study, notes]);
+  const following = lesson && currentTime >= lesson.landing ? undefined : next;
+  const model = useMemo(() => navigatorHarmony(navigatorKey, current, following),
+    [navigatorKey, current, following]);
+  const index = firstAfter(notes, currentTime);
+  const last = notes[index - 1];
+  const active = cue ? (sounding ? upcoming : undefined)
+    : last && currentTime < last.time + (last.sustain ?? 0.45) ? last : undefined;
+  const target = notes[index]?.target ? notes[index] : undefined;
+  const start = positions?.get(upcoming ?? last) ?? firstFret;
   const showShift = nextShift !== undefined && nextShift.time - currentTime <= 4;
 
   useLayoutEffect(() => {
     if (!guideOutput || !media || answering) return;
-    return startNavigatorGuide(media, guideOutput, notes, loop);
-  }, [guideOutput, loop, media, notes, answering]);
+    return startNavigatorGuide(media, guideOutput, notes, loop, !!study);
+  }, [guideOutput, loop, media, notes, answering, study]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -61,92 +133,17 @@ export function PracticeNavigator({
     let height = 0;
     let playhead = 0;
     let speed = 0;
-    const nextByString: number[] = [];
-    const nextTimes = notes.map(() => Infinity);
-    for (let index = notes.length - 1; index >= 0; index--) {
-      const note = notes[index];
-      nextTimes[index] = nextByString[note.string] ?? Infinity;
-      nextByString[note.string] = note.time;
-    }
-
+    const drawTab = createTabPainter(context, notes, beats, stage, !!study, lesson);
     const paint = (time: number) => {
       if (!width || !height) return;
-      const leftEdge = 24;
-      const topString = height < 100 ? 19 : 23;
-      const rowSpacing = (height - topString - 9) / (strings.length - 1);
-      const fretSize = Math.min(15, Math.floor(rowSpacing - 1));
-      const fretFont = `700 ${fretSize}px system-ui, sans-serif`;
-      const xAt = (timestamp: number) => playhead + (timestamp - time) * speed;
-      const yAt = (row: number) => topString + row * rowSpacing;
-
-      context.clearRect(0, 0, width, height);
-      context.font = '600 11px system-ui, sans-serif';
-      context.textBaseline = 'middle';
-      context.textAlign = 'left';
-      context.fillStyle = '#dce4f1';
-      context.strokeStyle = '#56647a';
-      for (const [row, string] of strings.entries()) {
-        const y = yAt(row);
-        context.fillText(string, 6, y);
-        context.beginPath();
-        context.moveTo(leftEdge, y);
-        context.lineTo(width, y);
-        context.stroke();
+      if (study) {
+        const boundary = firstAfter(boundaries, time);
+        cueClock.publish(boundaries[boundary - 1] ?? 0);
       }
-
-      const gridTop = topString - 6;
-      const gridHeight = height - gridTop - 2;
-      context.fillStyle = '#64748b55';
-      const leftTime = time + (leftEdge - playhead) / speed;
-      const grid = beats ?? [];
-      for (let i = Math.max(0, firstAfter(grid, leftTime) - 1); i < grid.length; i++) {
-        const x = xAt(grid[i]);
-        if (x > width) break;
-        if (x >= leftEdge && x <= width) context.fillRect(x, gridTop, 1, gridHeight);
-      }
-      context.fillStyle = '#f8fafc';
-      context.fillRect(Math.round(playhead) - 1, gridTop, 2, gridHeight);
-      context.beginPath();
-      context.moveTo(playhead - 5, gridTop - 6);
-      context.lineTo(playhead + 5, gridTop - 6);
-      context.lineTo(playhead, gridTop + 1);
-      context.fill();
-
-      const previousTimes = strings.map(() => -Infinity);
-      let chordRight = leftEdge;
-      for (let index = firstAfter(notes, leftTime); index < notes.length; index++) {
-        const note = notes[index];
-        const x = Math.round(xAt(note.time));
-        if (x < leftEdge + 12) continue;
-        if (x > width - 12) break;
-        const row = strings.length - 1 - note.string;
-        const y = yAt(row);
-        if (note.chord && x >= chordRight) {
-          context.font = '600 11px system-ui, sans-serif';
-          context.textAlign = 'left';
-          context.fillStyle = '#dce4f1';
-          const labelWidth = context.measureText(note.chord).width;
-          if (x + 3 + labelWidth < width) {
-            context.fillText(note.chord, x + 3, 6);
-            chordRight = x + labelWidth + 7;
-          }
-        }
-
-        const gap = Math.min(note.time - previousTimes[row], nextTimes[index] - note.time) * speed;
-        previousTimes[row] = note.time;
-        const chipWidth = Math.max(10, Math.min(24, Math.floor(gap) - 2));
-        const chipHeight = rowSpacing - 1;
-        const end = Math.min(note.time + 0.45, (notes[index + 1]?.time ?? Infinity) - 0.035);
-        const tail = Math.max(x + chipWidth / 2, Math.min(width, xAt(end)));
-        context.fillStyle = note.target ? '#fbbf24' : '#94a3b8';
-        context.fillRect(x, y, tail - x, 1);
-        context.fillStyle = note.target ? '#fbbf24' : '#263754';
-        context.fillRect(x - chipWidth / 2, y - chipHeight / 2, chipWidth, chipHeight);
-        context.fillStyle = note.target ? '#151816' : '#ffffff';
-        context.font = fretFont;
-        context.textAlign = 'center';
-        context.fillText(String(note.fret), x, y, chipWidth - 2);
-      }
+      // Update the chord cue on the same frame as the tab crossing.
+      if (lesson && (lesson.dominant > clock.read() && time >= lesson.dominant ||
+        lesson.landing > clock.read() && time >= lesson.landing)) clock.publish(time);
+      drawTab(time, width, height, playhead, speed);
     };
 
     const resize = () => {
@@ -154,7 +151,7 @@ export function PracticeNavigator({
       height = canvas.clientHeight;
       const offset = canvas.getBoundingClientRect().left - videoFrame.getBoundingClientRect().left;
       playhead = navigatorPlayheadX(videoFrame.clientWidth) - offset;
-      speed = navigatorScrollSpeed(videoFrame.clientWidth);
+      speed = lesson || study ? width / studyScrollSeconds : navigatorScrollSpeed(videoFrame.clientWidth);
       const ratio = window.devicePixelRatio || 1;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
@@ -171,11 +168,29 @@ export function PracticeNavigator({
       stop();
       observer.disconnect();
     };
-  }, [beats, media, videoFrame, notes]);
+  }, [clock, cueClock, boundaries, stage, lesson, study, beats, media, videoFrame, notes]);
 
   return (
     <section ref={setNavigatorPanel} className={`practice-navigator${showFingerings ? ' practice-navigator-with-fingerings' : ''}`} aria-label="Navigator practice tab">
-      <div className="practice-navigator-heading">
+      {stage ? <>
+        <header>
+          <b>TwangLab</b>
+          <span>{exercise}</span>
+          <span className="stage-scale">{model.caption}</span>
+          {title && <span data-testid="song-metadata-overlay">{title}</span>}
+        </header>
+        <div className="stage-canvas">
+          <NavigatorHarmony model={model} start={start} active={active} target={target} />
+        </div>
+        <div className="stage-cue">
+          {!study && <strong role="status">{lesson ? lesson.variation : answering ? 'Your turn' : alternating ? 'Listen' : 'Play along'}</strong>}
+          <span>{cue ? cue.section : lesson
+            ? lessonCue(lesson, currentTime)
+            : showShift ? `Next · Frets ${nextShift.firstFret}–${nextShift.firstFret + 4}` : `Frets ${firstFret}–${firstFret + 4}`}</span>
+          {lesson && <span className="stage-position">High E · 7 → 5 · A on {lesson.destination}</span>}
+          {!lesson && upcoming && <span className="stage-position">{study && (sounding ? 'Now · ' : 'Next · ')}String {6 - upcoming.string} · Fret {upcoming.fret}</span>}
+        </div>
+      </> : <div className="practice-navigator-heading">
         {alternating
           ? <strong role="status" className="practice-turn">{answering ? 'Your turn' : 'Call'}</strong>
           : <strong>Navigator</strong>}
@@ -185,11 +200,13 @@ export function PracticeNavigator({
         <span className="practice-navigator-shift" role="status">
           {showShift && <>Next · Frets {nextShift.firstFret}–{nextShift.firstFret + navigatorPositionWidth - 1}</>}
         </span>
+      </div>}
+      <div className={stage ? 'stage-canvas' : undefined}>
+        <canvas ref={canvasRef} className="practice-navigator-tab" data-testid="navigator-tab" role="img"
+          aria-label={upcoming
+            ? `${study ? 'Arranged' : 'Generated'} tablature. ${sounding ? 'Playing' : 'Upcoming'} ${upcoming.target ? 'chord target' : 'connecting note'} on string ${6 - upcoming.string}, fret ${upcoming.fret}.`
+            : study ? 'Arranged tablature. No upcoming notes.' : 'Generated tablature. No upcoming notes.'} />
       </div>
-      <canvas ref={canvasRef} className="practice-navigator-tab" data-testid="navigator-tab" role="img"
-        aria-label={upcoming
-          ? `Generated tablature. Upcoming ${upcoming.target ? 'chord target' : 'connecting note'} on string ${6 - upcoming.string}, fret ${upcoming.fret}.`
-          : 'Generated tablature. No upcoming notes.'} />
     </section>
   );
 }

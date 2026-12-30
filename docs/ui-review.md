@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Issue workflow](../AGENTS.md#github-issue-workflow)
+
 # TwangLab interface review
 
 14 December 2026
@@ -99,4 +101,4 @@ Questions skipped: the brief sets the implementation priorities and asks for one
 | Unverified | Physical touch and screen-reader workflows. | Test recording selection, seeking, A/B markers, active chord information, draft edits and export focus on a physical phone and with a screen reader. Prioritise any task blocker found. |
 | Unverified | Storage quota failure when saving media, edits or practice settings. | Use a disposable browser profile with constrained storage. Verify recovery feedback and confirm an existing saved chart can still reopen after a failed write. |
 
-See the [roadmap](roadmap.md#later-work) for the order of work.
+See [Up next](https://github.com/orgs/CambridgeMonorail/projects/1/views/2) for the order of work.

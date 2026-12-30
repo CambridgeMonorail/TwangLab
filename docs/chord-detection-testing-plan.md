@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Recognition benchmarks](benchmarks/README.md)
+
 # Chord Detection BPM Integration - Summary & Test Plan
 
 ## Implementation Summary
@@ -52,7 +54,7 @@ Successfully implemented **BPM-aware chord detection** to solve the excessive ch
 
 #### Test Case 2: Chord Count Reduction
 
-**Input**: 4-minute song (sample video provided)
+**Input**: 4-minute song supplied locally by the tester
 **Expected**: 50-200 chord changes (vs. 6000+ previously)
 **Success Criteria**: 90%+ reduction in chord count, musically meaningful results
 

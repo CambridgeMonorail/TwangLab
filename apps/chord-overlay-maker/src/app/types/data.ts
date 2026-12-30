@@ -15,6 +15,14 @@ export interface SongMetadata {
 
 // ChordData interface represents the complete data structure that can be loaded
 export interface ChordData {
+  study?: SongStudy;
   metadata?: SongMetadata; // Optional metadata about the song
   chords: Chord[]; // Array of chord timing data
+}
+
+// Author-facing tab uses conventional string numbering (1 = high E).
+export interface SongStudy {
+  beats: number[];
+  sections: { time: number; cue: string }[];
+  notes: { time: number; string: number; fret: number; duration: number; target: boolean }[];
 }

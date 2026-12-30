@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Playback and rendering](development.md#playback-and-rendering)
+
 # SVGuitar Position Parameter Fix for High-Fret Chord Crashes
 
 ## Final Root Cause Analysis

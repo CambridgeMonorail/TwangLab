@@ -1,4 +1,4 @@
-import { FC, useCallback, useMemo } from 'react';
+import { FC, type ReactNode, useCallback, useMemo } from 'react';
 import { useChordMaker } from '../../context/ChordMakerContext';
 import { SongMetadata } from '../../types/data';
 import { 
@@ -12,7 +12,7 @@ import {
   SelectContent, 
   SelectItem 
 } from '@chord-overlay-maker/ui';
-import { MUSICAL_KEYS, MUSIC_GENRES, BPM_CONSTRAINTS, STRING_CONSTRAINTS, findKeyByDisplayName, isValidKey } from '../../constants/metadata';
+import { MUSICAL_KEYS, MUSIC_GENRES, STRING_CONSTRAINTS, findKeyByDisplayName, isValidKey } from '../../constants/metadata';
 import { suggestKey } from '../../utils/keySuggestion';
 
 /**
@@ -20,7 +20,7 @@ import { suggestKey } from '../../utils/keySuggestion';
  * Updates are applied immediately to the editing state and mark the editor as dirty.
  * Uses single source of truth for metadata constraints and provides validation feedback.
  */
-export const MetadataEditor: FC = () => {
+export const MetadataEditor: FC<{ tempoField: ReactNode }> = ({ tempoField }) => {
   const { state, setEditingMetadata } = useChordMaker();
   const { editingMetadata, editingChords } = state.editorState;
   const key = editingMetadata?.key;
@@ -31,25 +31,13 @@ export const MetadataEditor: FC = () => {
     setEditingMetadata(newMetadata);
   }, [editingMetadata, setEditingMetadata]);
 
-  const handleInputChange = useCallback((field: keyof SongMetadata) => (
+  const handleInputChange = (field: 'songName' | 'bandName') => (
     event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const value = event.target.value;
-    if (field === 'bpm') {
-      const bpmValue = parseInt(value, 10);
-      if (!isNaN(bpmValue) && bpmValue >= BPM_CONSTRAINTS.min && bpmValue <= BPM_CONSTRAINTS.max) {
-        updateMetadata({ [field]: bpmValue });
-      } else if (value === '') {
-        updateMetadata({ [field]: undefined });
-      }
-    } else {
-      updateMetadata({ [field]: value || undefined });
-    }
-  }, [updateMetadata]);
+  ) => updateMetadata({ [field]: event.target.value || undefined });
 
-  const handleSelectChange = useCallback((field: keyof SongMetadata) => (value: string) => {
+  const handleSelectChange = (field: 'key' | 'genre') => (value: string) => {
     updateMetadata({ [field]: value });
-  }, [updateMetadata]);
+  };
 
   // Get the normalized key value for the Select component
   const getKeyValue = () => {
@@ -136,24 +124,7 @@ export const MetadataEditor: FC = () => {
           )}
         </div>
 
-        {/* BPM */}
-        <div className="space-y-2">
-          <Label htmlFor="bpm">BPM (Beats Per Minute)</Label>
-          <Input
-            id="bpm"
-            type="number"
-            placeholder={`Enter BPM (${BPM_CONSTRAINTS.min}-${BPM_CONSTRAINTS.max})`}
-            value={editingMetadata?.bpm || ''}
-            onChange={handleInputChange('bpm')}
-            min={BPM_CONSTRAINTS.min}
-            max={BPM_CONSTRAINTS.max}
-          />
-          {editingMetadata?.bpm && (editingMetadata.bpm < BPM_CONSTRAINTS.min || editingMetadata.bpm > BPM_CONSTRAINTS.max) && (
-            <p className="text-xs text-destructive">
-              BPM must be between {BPM_CONSTRAINTS.min} and {BPM_CONSTRAINTS.max}
-            </p>
-          )}
-        </div>
+        {tempoField}
 
         {/* Genre */}
         <div className="space-y-2">

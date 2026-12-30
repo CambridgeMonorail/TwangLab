@@ -1,8 +1,12 @@
 import { FC, useRef, useEffect, useCallback } from 'react';
+import { watchMediaFrames } from '../utils/mediaFrames';
 import { loopWrapEvent } from '../utils/beatLoop';
 import { useChordMaker } from '../context/ChordMakerContext';
 
+import type { PracticeLoop } from '../types/state';
+
 export type VideoPlayerProps = {
+  loopOverride?: PracticeLoop;
   className?: string;
   onMediaChange: (element: HTMLMediaElement | null) => void;
 };
@@ -11,7 +15,7 @@ export type VideoPlayerProps = {
  * VideoPlayer component handles video playback and synchronizes with the application state.
  * It uses a native HTML5 video element with React hooks for lifecycle management.
  */
-export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChange }) => {
+export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', loopOverride, onMediaChange }) => {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const metadataHandled = useRef(false);
   const attachMedia = useCallback((element: HTMLMediaElement | null) => {
@@ -30,10 +34,11 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
   const isAudio = !!state.sourceFile && (state.sourceFile.type.startsWith('audio/') ||
     /\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(state.sourceFile.name));
 
-  const loopRef = useRef(state.practiceLoop);
+  const loop = loopOverride ?? state.practiceLoop;
+  const loopRef = useRef(loop);
   useEffect(() => {
-    loopRef.current = state.practiceLoop;
-  }, [state.practiceLoop]);
+    loopRef.current = loop;
+  }, [loop]);
 
   // Effect to handle video URL changes and attach event listeners
   useEffect(() => {
@@ -128,6 +133,16 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
       alert(`Media loading failed. Error: ${videoElement.error?.message || 'Unknown error'}. Please try a different audio or video file.`);
     };
 
+    // Native timeupdate can trail the end by a quarter second. Check the
+    // boundary on presentation frames too, using the same wrap event.
+    const stopFrames = watchMediaFrames(video, time => {
+      const loop = activeLoop();
+      if (loop && !video.paused && !video.seeking && time >= loop.end) {
+        restartLoop(loop.start);
+        clock.publish(loop.start);
+      }
+    });
+
     // Attach event listeners
     video.addEventListener('loadedmetadata', handleLoadedMetadata);
     video.addEventListener('resize', updateDimensions);
@@ -140,6 +155,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', onMediaChang
     
     // Cleanup function
     return () => {
+      stopFrames();
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
       video.removeEventListener('resize', updateDimensions);
       video.removeEventListener('timeupdate', handleTimeUpdate);

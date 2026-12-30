@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Local analysis](local-analysis.md)
+
 # WASM Loading Issue - Current Status & Next Steps
 
 ## Status Summary

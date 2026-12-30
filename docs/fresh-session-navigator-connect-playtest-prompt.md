@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Navigator practice](navigator.md)
+
 # Fresh-session prompt — Play-test the Connect exercise
 
 Work in the TwangLab repository. The next task is to play-test the revised Navigator Connect exercise against a real recording and decide whether its rhythm needs one more small adjustment.

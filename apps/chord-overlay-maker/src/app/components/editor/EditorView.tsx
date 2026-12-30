@@ -1,5 +1,6 @@
 import { FC, useEffect, useState, useCallback, useRef } from 'react';
 import { useChordMaker } from '../../context/ChordMakerContext';
+import { useTempoField } from './useTempoField';
 import { EditorLayout } from './EditorLayout';
 import { 
   Button, 
@@ -23,7 +24,7 @@ import { Download, Save, AlertCircle } from 'lucide-react';
  * This component initializes the editor state when mounted and provides the complete editing experience.
  */
 export const EditorView: FC = () => {
-  const { initializeEditor, state, applyEditorSave } = useChordMaker();
+  const { initializeEditor, state, applyEditorSave, setEditingMetadata } = useChordMaker();
   
   const exportButton = useRef<HTMLButtonElement>(null);
   const [showExportDialog, setShowExportDialog] = useState(false);
@@ -39,7 +40,7 @@ export const EditorView: FC = () => {
     const { editingChords, editingMetadata } = state.editorState;
     
     // Validate data
-    const validation = validateChordData({ chords: editingChords, metadata: editingMetadata });
+    const validation = validateChordData({ chords: editingChords, metadata: editingMetadata, study: state.study });
     setValidationErrors(validation.errors);
     
     if (!validation.isValid) {
@@ -51,7 +52,7 @@ export const EditorView: FC = () => {
     const jsonData = JSON.stringify(validation.chart, null, 2);
     setExportPreview(jsonData);
     setShowExportDialog(true);
-  }, [state.editorState]);
+  }, [state.editorState, state.study]);
 
   const handleDownload = useCallback(() => {
     const { editingMetadata } = state.editorState;
@@ -65,7 +66,7 @@ export const EditorView: FC = () => {
 
   const handleSave = () => {
     const { editingChords, editingMetadata } = state.editorState;
-    const validation = validateChordData({ chords: editingChords, metadata: editingMetadata });
+    const validation = validateChordData({ chords: editingChords, metadata: editingMetadata, study: state.study });
     if (!validation.isValid) {
       toast.error('Could not save the chart', { description: validation.errors[0] });
       return;
@@ -82,7 +83,9 @@ export const EditorView: FC = () => {
     session: 'Applied for this session only. Export JSON to keep the chart.',
   };
 
-  const isDirty = state.editorState.isDirty;
+  const metadata = state.editorState.editingMetadata;
+  const tempo = useTempoField(metadata?.bpm, bpm => setEditingMetadata({ ...metadata, bpm }));
+  const isDirty = state.editorState.isDirty || tempo.changed;
 
   return (
     <div className="h-full flex flex-col">
@@ -98,7 +101,7 @@ export const EditorView: FC = () => {
             )}
             <Button 
               onClick={handleSave}
-              disabled={(!isDirty && saveStatus !== 'failed') || saveStatus === 'saving'}
+              disabled={tempo.invalid || (!isDirty && saveStatus !== 'failed') || saveStatus === 'saving'}
               className="gap-2"
             >
               <Save className="h-4 w-4" />
@@ -106,6 +109,7 @@ export const EditorView: FC = () => {
             </Button>
             <Button 
               onClick={handleExport}
+              disabled={tempo.invalid}
               ref={exportButton}
               variant="outline"
               className="gap-2"
@@ -137,7 +141,7 @@ export const EditorView: FC = () => {
 
       {/* Main editor content */}
       <div className="flex-1 min-h-0">
-        <EditorLayout />
+        <EditorLayout tempoField={tempo.field} />
       </div>
 
       {/* Export Dialog */}

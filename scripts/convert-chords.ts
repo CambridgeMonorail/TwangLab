@@ -1,5 +1,4 @@
 import * as fs from 'fs';
-import * as path from 'path';
 
 // Interface matching the application's expected format
 interface Chord {
@@ -54,7 +53,7 @@ function convertChordCsvToJson(inputPath: string, outputPath: string): void {
     
     // Write the JSON file
     const jsonContent = JSON.stringify(chords, null, 2);
-    fs.writeFileSync(outputPath, jsonContent, 'utf-8');
+    fs.writeFileSync(outputPath, jsonContent, { encoding: 'utf-8', flag: 'wx' });
     
     console.log(`✅ Successfully converted ${chords.length} chords`);
     console.log(`📁 Input: ${inputPath}`);
@@ -66,12 +65,14 @@ function convertChordCsvToJson(inputPath: string, outputPath: string): void {
     
   } catch (error) {
     console.error('❌ Error converting file:', error);
+    process.exitCode = 1;
   }
 }
 
-// File paths
-const inputFile = path.join(__dirname, '../docs/Talking Out Loud (Stomp & Holler Mix).wav-chord_csv.csv');
-const outputFile = path.join(__dirname, '../docs/talking-out-loud-chords.json');
-
-// Convert the file
-convertChordCsvToJson(inputFile, outputFile);
+const [inputFile, outputFile] = process.argv.slice(2);
+if (!inputFile || !outputFile) {
+  console.error('Usage: node scripts/convert-chords.ts <input.csv> <output.json>');
+  process.exitCode = 1;
+} else {
+  convertChordCsvToJson(inputFile, outputFile);
+}

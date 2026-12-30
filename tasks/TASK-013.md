@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](../docs/archive.md) · [Recording flow](../docs/architecture.md)
+
 # TASK-013: Improve screen layout and UX with tabbed interface or routing - separate upload controls from playback view to maximize screen real estate during song playback
 
 ## Details

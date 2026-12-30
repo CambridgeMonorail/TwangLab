@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Product direction](roadmap.md)
+
 # Building TwangLab: A Comprehensive Guide to a React, Nx, Tailwind CSS, and Canvas Web Application
 
 ## Introduction: Vision & Overview

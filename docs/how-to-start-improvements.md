@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Recognition benchmarks](benchmarks/README.md)
+
 # 🚀 HOW TO START: Incremental Pipeline Improvement
 
 ## ✅ Quick Start Guide (Do This Now)
@@ -9,7 +11,7 @@ pnpm run serve
 
 # 2. Open browser to localhost:4200 (or shown URL)
 # 3. Navigate to "Test" tab
-# 4. Upload "Sample Video/c major 100bpm.mp4"
+# 4. Upload your local copy of "c major 100bpm.mp4"
 # 5. Click "Run Baseline Test"
 ```
 

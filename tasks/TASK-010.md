@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](../docs/archive.md) · [Chart editing](../docs/charts.md)
+
 # TASK-010: Enhance JSON input format to optionally include metadata fields: song name, band name, key, and BPM
 
 ## Details

@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Local analysis](local-analysis.md)
+
 # Chord Detector Implementation Tasks
 
 ## Overview
@@ -70,7 +72,7 @@ Implementing automatic chord detection feature for MP4 files without companion J
 - [ ] **TASK-CD-034**: Write unit tests for audio processing utilities
 - [ ] **TASK-CD-035**: Write integration tests for file loading logic
 - [ ] **TASK-CD-036**: Add E2E tests for complete workflow
-- [ ] **TASK-CD-037**: Test with sample video files
+- [ ] **TASK-CD-037**: Test with local video files
 
 ### Phase 10: Performance & Polish
 

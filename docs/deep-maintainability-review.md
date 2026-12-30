@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Testing](testing.md)
+
 # Deep maintainability review · 15 December 2026
 
 For the subsequent fixes and verification, see the [repair plan and follow-up review](maintainability-repair-plan.md).

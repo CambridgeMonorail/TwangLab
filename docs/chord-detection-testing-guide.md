@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Recognition benchmarks](benchmarks/README.md)
+
 # Chord Detection Testing & Debugging Guide
 
 This guide provides a comprehensive approach to testing and improving chord detection accuracy using the new testing framework.
@@ -14,6 +16,8 @@ We've implemented a robust testing system with the following components:
 - **Test Progressions**: Predefined expected results for known test files
 
 ### 2. Test File: `c major 100bpm.mp4`
+
+Supply your own local copy of this recording for accuracy checks. It is excluded from Git. Use Debug mode for other recordings.
 
 This controlled test file contains:
 
@@ -52,7 +56,7 @@ Expected sequence:
 **Steps:**
 
 1. Select "Accuracy Test" mode
-2. Upload `c major 100bpm.mp4` from Sample Video folder
+2. Upload your local copy of `c major 100bpm.mp4`
 3. Review results:
    - Overall accuracy percentage
    - Timing accuracy

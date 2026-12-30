@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>TwangLab repository social preview</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        --navy: #0a1222;
+        --gold: #ffca42;
+        --mint: #79e4d6;
+        margin: 0;
+        width: 1280px;
+        height: 640px;
+        overflow: hidden;
+        background: var(--navy);
+        color: #fff;
+        font-family: Arial, sans-serif;
+        display: flex;
+        align-items: center;
+      }
+      main { width: 710px; padding-left: 72px; }
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 48px -10px;
+        font-size: 102px;
+        letter-spacing: -4px;
+      }
+      p { margin: 0; font-size: 55px; line-height: 1.1; letter-spacing: -1.8px; font-weight: bold; }
+      strong { color: var(--gold); }
+      small { display: block; font-size: 31px; margin-top: 36px; color: var(--mint); }
+      /* Standard tuning, high E at the top. The A roots are gold. */
+      figure {
+        width: 536px;
+        margin: -46px 0 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: 46px repeat(6, 76px);
+        align-items: center;
+        justify-items: center;
+        background:
+          linear-gradient(90deg, #0a1222 0%, transparent 10% 90%, #0a1222 100%),
+          repeating-linear-gradient(90deg, transparent 0 132px, #30435e 132px 134px) 0 46px / 100% 456px no-repeat,
+          repeating-linear-gradient(transparent 0 37px, #607595 37px 40px, transparent 40px 76px) 0 46px / 100% 456px no-repeat;
+      }
+      b { color: #a3b7cd; font-size: 27px; }
+      i {
+        font: bold 36px/64px Arial, sans-serif;
+        text-align: center;
+        width: 64px;
+        background: var(--mint);
+        color: var(--navy);
+        border-radius: 50%;
+      }
+      .root { background: var(--gold); }
+      .fret5 { grid-column: 1; }
+      .fret7 { grid-column: 3; }
+      .fret8 { grid-column: 4; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1><img src="../apps/chord-overlay-maker/public/favicon.svg" width="116" height="116" alt="" />TwangLab</h1>
+      <p>Guitar practice and<br /><strong>play-along video tools</strong></p>
+      <small>Find chords in your recordings.</small>
+    </main>
+    <figure aria-label="A minor pentatonic on frets five to eight">
+      <b>5</b><b>6</b><b>7</b><b>8</b>
+      <i class="fret5 root">A</i><i class="fret8">C</i>
+      <i class="fret5">E</i><i class="fret8">G</i>
+      <i class="fret5">C</i><i class="fret7">D</i>
+      <i class="fret5">G</i><i class="fret7 root">A</i>
+      <i class="fret5">D</i><i class="fret7">E</i>
+      <i class="fret5 root">A</i><i class="fret8">C</i>
+    </figure>
+  </body>
+</html>

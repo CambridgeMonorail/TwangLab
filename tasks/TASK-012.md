@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](../docs/archive.md) · [Chart editing](../docs/charts.md)
+
 # TASK-012: Update TypeScript type definitions to support new optional metadata fields in chord data structure
 
 ## Details

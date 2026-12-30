@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Navigator practice](navigator.md)
+
 I'd give Codex the following as a focused development brief. The emphasis is on improving the existing Navigator rather than replacing it, and on making musicality a measurable part of the generation process rather than simply adding more notes or random variation.
 
 # Navigator 2.0: From Chord-Tone Navigation to Musical Improvisation

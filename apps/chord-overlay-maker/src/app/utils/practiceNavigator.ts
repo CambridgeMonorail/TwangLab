@@ -21,7 +21,7 @@ export const navigatorRegisters = [
 export const navigatorPositionWidth = 5;
 
 type Position = { string: number; fret: number; midi: number; pitch: number };
-export type PracticeNote = Position & { time: number; target: boolean; chord?: string };
+export type PracticeNote = Position & { time: number; target: boolean; chord?: string; sustain?: number; motion?: { kind: '/' | 'b'; to: number } };
 
 type PracticeOptions = {
   chart: readonly Chord[];

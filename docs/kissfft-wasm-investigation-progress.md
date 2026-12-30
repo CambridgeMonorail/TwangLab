@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Local analysis](local-analysis.md)
+
 # KissFFT WASM Investigation Progress
 
 ## Current Status: WASM Loading Fails in Worker Context

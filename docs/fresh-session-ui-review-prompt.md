@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Issue workflow](../AGENTS.md#github-issue-workflow)
+
 # Codex prompt for the TwangLab design review
 
 Paste the text below into a fresh Codex session opened in the chord-overlay-maker workspace.

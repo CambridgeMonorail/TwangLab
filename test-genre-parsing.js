@@ -1,8 +1,8 @@
 // Quick test to verify genre parsing
 const testMetadata = {
-  "songName": "Talking Our Loud",
-  "bandName": "Something Like Grace", 
-  "key": "Bb major",
+  "songName": "Practice Loop",
+  "bandName": "Example Band",
+  "key": "D major",
   "bpm": 106,
   "genre": "folk rock"
 };

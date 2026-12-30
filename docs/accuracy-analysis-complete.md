@@ -1,3 +1,5 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Recognition benchmarks](benchmarks/README.md)
+
 # 🎯 Stage-by-Stage Accuracy Analysis System - COMPLETE
 
 ## What We Built

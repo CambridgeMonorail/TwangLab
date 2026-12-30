@@ -1,8 +1,10 @@
+> **Historical · Reviewed 29 December 2026** · [Archive](archive.md) · [Chart editing](charts.md)
+
 # Chord Editor Implementation Guide
 
 ## Overview
 
-This document provides a detailed implementation breakdown for the **Song Editor** feature described in [song-editor.md](./song-editor.md). The implementation will create a new editor view that allows users to edit chord data and song metadata, then export the results as a JSON file.
+This document provides a detailed implementation breakdown for the **Song Editor** feature. For current instructions, see [Review and save a chart](charts.md#review-and-save-a-chart). The implementation will create a new editor view that allows users to edit chord data and song metadata, then export the results as a JSON file.
 
 ## Architecture Overview
 

@@ -1,3 +1,5 @@
+> **Superseded · Reviewed 29 December 2026** · [Archive](archive.md) · [Recognition benchmarks](benchmarks/README.md)
+
 # Incremental Improvement Strategy for Chord Detection Pipeline
 
 ## 🎯 Phase 2: Baseline Testing (Start Here)
@@ -6,7 +8,7 @@
 
 1. **Run Baseline Test**
    - Navigate to the **Test** tab in the app
-   - Upload `Sample Video/c major 100bpm.mp4`
+   - Upload your local copy of `c major 100bpm.mp4`
    - Click "Run Baseline Test"
    - Observe the stage-by-stage results
 
