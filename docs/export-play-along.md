@@ -6,6 +6,8 @@ Use this for a complete, teacher-written guitar or bass part with synchronised t
 
 If you have only chord timings, [write a study](navigator-song-study.md) first. For tablet practice, play the finished MP4 directly. The map, cues and mix are embedded. The [matching JSON](navigator-song-study.md#which-json-should-i-keep) is useful for a later edit.
 
+For [bass practice](bass-production.md#check-the-handoff), export both passes against a bass-free backing. Muting the guide only silences the synthesised part. Check the white outline around low E and verify that the player-only mix leaves room for the instrument.
+
 ## Prepare once
 
 From the repository root, install the project dependencies with `pnpm install` and the local rendering browser with `pnpm exec playwright install chromium`. Install FFmpeg with libx264 and ffprobe (on macOS with Homebrew, `brew install ffmpeg`). Check `ffmpeg -version` and `ffprobe -version`. If installed elsewhere, set `FFMPEG` and `FFPROBE` to absolute executable paths. The command also looks in `~/.local/share/twanglab/video-tools/bin` after checking the system path. Keep these tools updated and use trusted local recordings. The renderer runs locally without the app server, microphone, screen recorder or Studio.

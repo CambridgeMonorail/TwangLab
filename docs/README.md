@@ -2,7 +2,7 @@
 
 [Back to TwangLab](../README.md) · [Watch a free lesson](https://cambridgemonorail.github.io/TwangLab/) · [Check what you need](../README.md#prerequisites)
 
-## Practise guitar
+## Practise guitar or bass
 
 [Follow the walkthrough from practice loop to video lesson](walkthrough.md)
 
@@ -11,12 +11,14 @@
 - [Reopen a song from your library](practice.md#reopen-a-saved-song)
 - [Play a recording and loop a difficult passage](practice.md#practise-a-passage-with-ab-looping)
 - [Import a chord chart](charts.md#import-a-chord-chart) or [edit and save it](charts.md#review-and-save-a-chart)
+- [Practise four-string bass with Bass Crossing](bass-crossing.md)
 - [Follow scrolling tab with Navigator](navigator.md#practise-with-navigator)
 - [Practise by ear](navigator.md#play-by-ear) or [take turns with the guide](navigator.md#take-turns-over-the-same-chords)
 
 ## Create a lesson
 
 - [Turn a written part into a Navigator lesson](recording.md#create-a-navigator-lesson)
+- [Build a bass play-along from stems or MIDI](bass-production.md)
 - [Plan a play-along from backing track to finished lesson](play-along-production.md)
 - [Write your first two bars of tab](navigator-song-study.md#try-two-bars)
 - [See how Leave Four Open was made](leave-four-open.md)
