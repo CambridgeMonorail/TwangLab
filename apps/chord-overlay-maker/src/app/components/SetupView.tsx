@@ -1,3 +1,4 @@
+import { BassMidi } from './BassMidi';
 import { useChartReplacement } from './useChartReplacement';
 import { PracticeDemo } from './PracticeDemo';
 import { FC, ChangeEvent, useEffect, useRef, useState } from 'react';
@@ -325,6 +326,7 @@ export const SetupView: FC = () => {
         </div>
       </div>
 
+      {state.sourceFile && state.videoUrl && <BassMidi key={state.videoUrl} recording={state.sourceFile} url={state.videoUrl}/>}
       {/* Start Playing Button with new branding */}
       {state.videoUrl && (
         <div className="text-center pt-6 border-t border-border">

@@ -4,7 +4,7 @@
 
 A useful first lesson gives a bassist one job. For example, hold the groove through a chord change, then repeat it with the bass removed. Start with two bars. Expand to a full song when the player can hear the entrance and follow the return.
 
-**What works today.** Navigator plays a written four-string part with synchronised tab, fretboard, guide and A/B looping. It exports a performance video with a matching chart. Prepare the mix and inspect MIDI in your audio editor. The app currently needs a recording and a [written study](navigator-song-study.md).
+**What works today.** Navigator plays a written four-string part with synchronised tab, fretboard, guide and A/B looping. It exports a performance video with a matching chart. Prepare the mix in your audio editor. [Align MIDI in Setup](#align-bass-midi) before choosing frets. Playback and export still need a recording and a [written study](navigator-song-study.md).
 
 ## Choose the best source
 
@@ -18,6 +18,16 @@ Use music you own or have permission to adapt and distribute. Record the exact t
 | Full mix only | Start with a short, clearly labelled arrangement or request aligned parts. | A muted guide leaves the original recorded bass audible. |
 
 For example, the [Leave Four Open mix notes](leave-four-open.md) list the bass separately. Start from the aligned stems. The guitar lesson removed the guitar, so copying its backing would leave the bassist competing with the recorded bass.
+
+## Align bass MIDI
+
+1. Choose the reference recording in **Setup**. Open **Align bass MIDI** and select a local .mid or .midi file. Choose one track and channel. Use format 0 or 1 with PPQ timing, up to 2 MiB, 256 tracks and 100,000 events. Channel 10 is skipped as percussion. For audition, use browser-decodable audio up to 128 MiB. Try WAV if decoding fails.
+2. Listen at **Early**, **Middle** and **Late**. These sample the first, middle and last notes when available. Use **Hear** on individual rows for a clearer attack. Toggle **Include MIDI guide** to compare with the recording alone. Each preview starts up to one second before the attack and continues up to three seconds after it.
+3. Enter the matching attack times from your recording in seconds. If the MIDI attack is at 0.250 and the recorded attack at 0.375, enter an offset of 0.125. A negative offset moves the guide earlier. **Reset timing** restores the source clock. A spread over 50 ms between the measured gaps flags possible drift. Check the take and tempo changes before adjusting individual notes.
+4. Compare the octave with the solo bass by ear. An entire part at E2 or higher may be written an octave up. This heuristic can miss mistakes and flag genuine high lines. Check overlaps, notes outside MIDI 28–67, clipped pickups, slides, bends and pedal holds. Timing follows note-on and note-off events. Controller changes and expressive techniques need ear review.
+5. **Save bass draft** before switching parts, recordings or tabs. Keep the original MIDI alongside it outside Git. The JSON records the source track and channel (one-based), sounding MIDI pitch, original and adjusted attack seconds, duration, warnings and measured anchors. No notes are quantised, folded or approved. Pass the draft to the fingering step separately. To realign, reopen the original MIDI and reapply the saved offset.
+
+**Entry comparison.** In a local Chromium automation check with a known 125 ms offset, importing and selecting the three-note [test phrase](../apps/chord-overlay-maker-e2e/src/bass-midi.spec.ts) and typing the offset took 0.49 s. Typing three equivalent pitch, attack and duration rows into a blank text area took 3.92 s. Both used 90 ms per keystroke and produced attacks at 0.375, 0.875 and 1.375 s. This single run excludes finding files, listening and correcting by ear. It measures input overhead only.
 
 ## Prepare one phrase
 
@@ -51,4 +61,4 @@ Pair each MP4 with its own JSON. Record take ID, instrument, chart revision, act
 
 ## Planned tools
 
-Track [MIDI import and alignment](https://github.com/CambridgeMonorail/TwangLab/issues/148), [fingering suggestions](https://github.com/CambridgeMonorail/TwangLab/issues/149), [stem controls](https://github.com/CambridgeMonorail/TwangLab/issues/60) and [manual editing](https://github.com/CambridgeMonorail/TwangLab/issues/145). Record time to the first playable loop and corrections needed. Use that baseline to assess [stem transcription](https://github.com/CambridgeMonorail/TwangLab/issues/77) and [batch export](https://github.com/CambridgeMonorail/TwangLab/issues/70).
+Track [fingering suggestions](https://github.com/CambridgeMonorail/TwangLab/issues/149), [stem controls](https://github.com/CambridgeMonorail/TwangLab/issues/60) and [manual editing](https://github.com/CambridgeMonorail/TwangLab/issues/145). Record time to the first playable loop and corrections needed. Use that baseline to assess [stem transcription](https://github.com/CambridgeMonorail/TwangLab/issues/77) and [batch export](https://github.com/CambridgeMonorail/TwangLab/issues/70).
