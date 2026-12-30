@@ -46,7 +46,8 @@ describe('published chord chart schema', () => {
     const guide = readFileSync(resolve(docs, 'navigator-song-study.md'), 'utf8');
     const example = guide.split('```json')[1].split('```')[0];
     const full = readFileSync(resolve(docs, 'fixtures/leave-four-open.json'), 'utf8');
-    for (const [source, duration] of [[example, 4], [full, 234.8135]] as const) {
+    const bass = readFileSync(resolve(docs, 'fixtures/bass-crossing.json'), 'utf8');
+    for (const [source, duration] of [[example, 4], [full, 234.8135], [bass, 4]] as const) {
       const chart = JSON.parse(source);
       expect(matchesSchema(chart)).toBe(true);
       expect(validateChordData(chart).isValid).toBe(true);
@@ -58,6 +59,17 @@ describe('published chord chart schema', () => {
       expect(validateChordData(renderChart)).toEqual(validateChordData(chart));
     }
   });
+
+  it.each([['bass', 4, true], ['bass', 5, false], ['guitar', 6, true], [undefined, 6, true], ['other', 1, false]])(
+    'checks %s string %s in both schema and importer', (instrument, string, accepted) => {
+      const chart = { chords, study: {
+        instrument, beats: [], sections: [{ time: 0, cue: 'Open' }],
+        notes: [{ time: 0, string, fret: 0, duration: 1, target: true }],
+      } };
+      expect(matchesSchema(chart)).toBe(accepted);
+      expect(validateChordData(chart).isValid).toBe(accepted);
+    },
+  );
 
   it('leaves timestamp collisions between different chords to the importer', () => {
     const chart = [{ name: 'Dm', time: 1 }, { name: 'C', time: 1 }];

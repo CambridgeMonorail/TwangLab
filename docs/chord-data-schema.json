@@ -34,7 +34,13 @@
       "if": { "required": ["instrument"], "properties": { "instrument": { "const": "bass" } } },
       "then": {
         "properties": {
-          "notes": { "items": { "properties": { "string": { "maximum": 4 } } } }
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "string": { "type": "integer", "maximum": 4 } }
+            }
+          }
         }
       },
       "properties": {
