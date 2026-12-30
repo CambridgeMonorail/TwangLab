@@ -33,6 +33,33 @@ function amplitude(file, time, frequency) {
   return Math.hypot(x, y) / 4800;
 }
 
+// Sample the top edges of the first fretboard ring and scrolling tab box.
+// At 1080p the fixed playhead alone crosses only two columns in the tab strip.
+function checkHighlights(file, frame, instrument, expected) {
+  const pixels = execFileSync(ffmpeg, [
+    '-v', 'error', '-i', file, '-vf', `select=eq(n\\,${frame})`, '-frames:v', '1',
+    '-pix_fmt', 'gray', '-f', 'rawvideo', '-',
+  ], { maxBuffer: 1920 * 1080 + 1024 });
+  assert.equal(pixels.length, 1920 * 1080);
+  function whiteColumns(x, y, width) {
+    let count = 0;
+    for (let i = x; i < x + width; i++) {
+      for (let j = y - 4; j <= y + 4; j++) {
+        if (pixels[j * 1920 + i] > 230) {
+          count++;
+          break;
+        }
+      }
+    }
+    return count;
+  }
+  const bass = instrument === 'bass';
+  const ring = whiteColumns(1138, bass ? 378 : 138, 30);
+  const outline = whiteColumns(160, bass ? 941 : 576, 320);
+  assert.equal(ring > 15, expected, `${file} frame ${frame}, ring columns ${ring}`);
+  assert.equal(outline > 35, expected, `${file} frame ${frame}, tab columns ${outline}`);
+}
+
 const cli = fileURLToPath(new URL('./export-play-along.mjs', import.meta.url));
 
 test('offline export, chart revision, practice movie and guide spectrum', (t) => {
@@ -91,6 +118,11 @@ test('offline export, chart revision, practice movie and guide spectrum', (t) =>
   ]));
   assert.deepEqual(streams.map(stream => stream.codec_name), ['h264', 'aac']);
   assert.equal(Number(streams[0].nb_frames), saved.performance.frames);
+  // First frame after the 5.85s attack, hold, then the rest after 6.35s.
+  for (const frame of [176, 183, 191]) {
+    checkHighlights(output, frame, 'guitar', frame < 191);
+    checkHighlights(muted, frame, 'guitar', false);
+  }
   // Compare the 440 Hz component before and after the six-second guide block boundary.
   for (const time of [5.88, 6.02]) {
     assert.ok(amplitude(output, time, 440) > 0.001);
@@ -166,12 +198,26 @@ test('recovers from sidecar publication failures and allows a retry', (t) => {
 test('exports four-string bass at sounding pitch with timed rests', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'twanglab-bass-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const audio = join(dir, 'silence.wav');
-  const chart = fileURLToPath(new URL('../docs/fixtures/bass-crossing.json', import.meta.url));
+  const audio = join(dir, 'backing.wav');
+  const chart = join(dir, 'study.json');
+  const fixture = JSON.parse(readFileSync(new URL('../docs/fixtures/bass-crossing.json', import.meta.url)));
+  writeFileSync(chart, JSON.stringify({ ...fixture, performance: { guidePercent: 0 } }));
+  const muted = join(dir, 'practice.mp4');
   const output = join(dir, 'bass.mp4');
-  execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '4', audio]);
-  execFileSync(process.execPath, [cli, '--audio', audio, '--chart', chart, '--output', output, '--preview']);
+  execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=880:sample_rate=48000:duration=4', audio]);
+  const args = [cli, '--audio', audio, '--chart', chart, '--preview'];
+  execFileSync(process.execPath, [...args, '--output', muted]);
+  execFileSync(process.execPath, [...args, '--output', output, '--guide', '55']);
   const saved = JSON.parse(readFileSync(join(dir, 'bass.json'), 'utf8'));
+  assert.equal(saved.performance.guidePercent, 55);
+  assert.equal(JSON.parse(readFileSync(join(dir, 'practice.json'), 'utf8')).performance.guidePercent, 0);
+  assert.ok(amplitude(muted, 0.1, 880) > 0.001, 'missing backing');
+  assert.ok(amplitude(muted, 0.1, 41.2) < 0.001, 'unexpected low E1');
+  // Open E releases exactly on frame 12, followed by a three-frame gap.
+  for (const frame of [0, 6, 12, 14]) {
+    checkHighlights(output, frame, 'bass', frame < 12);
+    checkHighlights(muted, frame, 'bass', false);
+  }
   assert.deepEqual(saved.study, JSON.parse(readFileSync(chart, 'utf8')).study);
   assert.equal(saved.performance.frames, 120);
   assert.ok(amplitude(output, 0.1, 41.2) > 0.001, 'expected low E1');

@@ -22,7 +22,7 @@ export function prepareStudy(input: unknown, duration: number) {
   return { study, chords, metadata };
 }
 
-export function createRenderer(input: unknown, duration: number, fallbackTitle: string) {
+export function createRenderer(input: unknown, duration: number, fallbackTitle: string, guideEnabled = true) {
   const chart = prepareStudy(input, duration);
   const { study, chords, metadata } = chart;
   const notes = studyLine(study);
@@ -75,7 +75,7 @@ export function createRenderer(input: unknown, duration: number, fallbackTitle: 
     const model = navigatorHarmony(key, cue.current, cue.next, study.instrument);
     const note = cue.note;
     label('TwangLab', 46, 39, true, gold, false, 228);
-    label(model.title, 46, 37, false, blue, false, 222, left + 244);
+    label(guideEnabled ? model.title : 'Your turn', 46, 37, !guideEnabled, guideEnabled ? blue : gold, false, 222, left + 244);
     label(model.caption, 46, 37, false, blue, false, 530, left + 488);
     label(title, 46, 35, false, blue, true, width - 1040);
     g.fillStyle = '#44536b';
@@ -84,11 +84,12 @@ export function createRenderer(input: unknown, duration: number, fallbackTitle: 
     g.translate(left, 92);
     const target = cue.following;
     paintHarmony(g, model, positions.get(note ?? notes[notes.length - 1]) ?? 0,
-      cue.sounding ? note : undefined, target?.target ? target : undefined);
+      guideEnabled && cue.sounding ? note : undefined, target?.target ? target : undefined);
     g.restore();
     label(cue.section, 471, 45, true, white, false, 1080);
+    const action = guideEnabled ? 'Now' : 'Play';
     if (note) label(
-      `${cue.sounding ? 'Now' : 'Next'} · String ${model.tuning.length - note.string} · Fret ${note.fret}`,
+      `${cue.sounding ? action : 'Next'} · String ${model.tuning.length - note.string} · Fret ${note.fret}`,
       471, 39, false, blue, true, 665
     );
 
@@ -97,7 +98,7 @@ export function createRenderer(input: unknown, duration: number, fallbackTitle: 
     g.beginPath();
     g.rect(0, 0, width, height);
     g.clip();
-    paint(time, width, height, playhead, width / studyScrollSeconds);
+    paint(time, width, height, playhead, width / studyScrollSeconds, guideEnabled);
     // The live canvas clears to transparent above the navy stage.
     g.globalCompositeOperation = 'destination-over';
     g.fillStyle = '#101929';

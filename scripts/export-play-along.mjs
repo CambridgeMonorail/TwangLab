@@ -72,7 +72,7 @@ function options() {
   return { audio, title, output, sidecar, chart, gain, preview: !!values.preview };
 }
 
-async function renderer(page, chart, duration, title) {
+async function renderer(page, chart, duration, title, guideEnabled) {
   const bundle = await build({
     configFile: false,
     publicDir: false,
@@ -90,8 +90,8 @@ async function renderer(page, chart, duration, title) {
   // filesystem access from page scripts, UI automation or playback clock.
   await page.addScriptTag({ content: bundle[0].output[0].code });
   return page.evaluateHandle(
-    ([data, seconds, fallback]) => window.TwangLabExport.createRenderer(data, seconds, fallback),
-    [chart, duration, title]
+    ([data, seconds, fallback, enabled]) => window.TwangLabExport.createRenderer(data, seconds, fallback, enabled),
+    [chart, duration, title, guideEnabled]
   );
 }
 
@@ -270,7 +270,7 @@ async function run() {
     const frames = Math.ceil((samples * fps) / rate);
     browser = await chromium.launch();
     const page = await browser.newPage({ offline: true });
-    const study = await renderer(page, chart, total / rate, title);
+    const study = await renderer(page, chart, total / rate, title, gain > 0);
     const data = await study.evaluate((r) => r.chart);
     console.log('Rendering', frames, 'frames at 30 fps. Guide', Math.round(gain * 10000) / 100 + '%.');
     const volume = await mix(study, backing, mixed, gain, samples);

@@ -26,7 +26,7 @@ export function createTabPainter(
     nextByString[note.string] = note.time;
   }
 
-  return (time: number, width: number, height: number, playhead: number, speed: number) => {
+  return (time: number, width: number, height: number, playhead: number, speed: number, showSounding = true) => {
     const unit = stage ? width / 540 : 1;
     const leftEdge = 24 * unit;
     const topString = stage ? 28 * unit : height < 100 ? 19 : 23;
@@ -94,12 +94,14 @@ export function createTabPainter(
     for (let index = first; index < visible.length; index++) {
       const note = visible[index];
       const x = Math.round(xAt(note.time));
-      const ringing = note === playing;
+      const ringing = showSounding && note === playing;
+      const tailColor = ringing ? '#f8fafc' : note.target ? '#fbbf24' : '#94a3b8';
+      const tailHeight = ringing ? 2 * unit : unit;
       if (x < leftEdge + 12 * unit) {
-        if (ringing) {
-          context.fillStyle = '#f8fafc';
+        if (note === playing) {
+          context.fillStyle = tailColor;
           context.fillRect(leftEdge, yAt(strings.length - 1 - note.string),
-            Math.min(width, xAt(studyRelease(note))) - leftEdge, 2 * unit);
+            Math.min(width, xAt(studyRelease(note))) - leftEdge, tailHeight);
         }
         continue;
       }
@@ -123,8 +125,8 @@ export function createTabPainter(
       const end = study ? studyRelease(note)
         : Math.min(note.time + (note.sustain ?? 0.45), (visible[index + 1]?.time ?? Infinity) - 0.035);
       const tail = Math.max(x + chipWidth / 2, Math.min(width, xAt(end)));
-      context.fillStyle = ringing ? '#f8fafc' : note.target ? '#fbbf24' : '#94a3b8';
-      context.fillRect(x, y, tail - x, ringing ? 2 * unit : unit);
+      context.fillStyle = tailColor;
+      context.fillRect(x, y, tail - x, tailHeight);
       context.fillStyle = note.target ? '#fbbf24' : '#263754';
       context.fillRect(x - chipWidth / 2, y - chipHeight / 2, chipWidth, chipHeight);
       if (ringing) {

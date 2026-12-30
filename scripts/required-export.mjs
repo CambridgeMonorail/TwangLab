@@ -3,6 +3,7 @@ import { run } from 'node:test';
 import { spec } from 'node:test/reporters';
 
 const required = new Set([
+  'exports four-string bass at sounding pitch with timed rests',
   'offline export, chart revision, practice movie and guide spectrum',
   'recovers from sidecar publication failures and allows a retry',
 ]);
