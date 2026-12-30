@@ -1,3 +1,4 @@
+import { BassFingering, SavedBassDraft } from './BassFingering';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@chord-overlay-maker/ui';
 import { midiByteLimit, readBassMidi, type MidiPart } from '../utils/bassMidi';
@@ -28,7 +29,8 @@ export function BassMidi({ recording, url }: Recording) {
     }
   }
 
-  return <details className="border-t border-border pt-4" onToggle={event => setOpen(event.currentTarget.open)}>
+  return <>
+  <details className="border-t border-border pt-4" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary className="cursor-pointer text-brand-gold text-lg font-bold">Align bass MIDI</summary>
     <div className="space-y-4 pt-3 text-sm">
       <p>Compare a bass part with this recording locally. Save your draft before leaving Setup or switching tracks.</p>
@@ -51,7 +53,9 @@ export function BassMidi({ recording, url }: Recording) {
       {source && selection && <Review open={open} key={selection} part={source.parts[Number(selection)]}
         midi={source.file} recording={recording} url={url}/>}
     </div>
-  </details>;
+  </details>
+  <SavedBassDraft url={url}/>
+  </>;
 }
 
 function Review({ open, part, midi, recording, url }: Recording & { open: boolean; part: MidiPart; midi: string }) {
@@ -164,6 +168,7 @@ function Review({ open, part, midi, recording, url }: Recording & { open: boolea
       <Button variant="outline" disabled={(page + 1) * size >= draft.notes.length} onClick={() => setPage(page + 1)}>Next</Button>
     </div>}
     <Button variant="twang" disabled={!valid || invalidAnchor} onClick={save}>Save bass draft</Button>
-    <p>Unreviewed pitches for fingering. This draft stays separate from your playback chart.</p>
+    <p>The draft stays separate from your chart. Review positions below or reopen the saved draft later.</p>
+    {valid && Number.isFinite(length) && <BassFingering notes={draft.notes} duration={length}/>}
   </div>;
 }
