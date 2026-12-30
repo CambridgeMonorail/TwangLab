@@ -2,8 +2,8 @@ import type { Turnaround } from './turnaround';
 import type { PracticeNote } from './practiceNavigator';
 import { studyPlayback, studyRelease } from './songStudy';
 import { firstAfter } from './timeline';
-
-const strings = ['e', 'B', 'G', 'D', 'A', 'E'];
+import type { SongStudy } from '../types/data';
+import { studyInstrument, tabLabels } from './instruments';
 
 export const studyScrollSeconds = 4.2;
 
@@ -11,8 +11,9 @@ export const studyScrollSeconds = 4.2;
 // supply their own time and viewport to the same canvas painter.
 export function createTabPainter(
   context: CanvasRenderingContext2D, notes: readonly PracticeNote[],
-  beats: readonly number[] | undefined, stage: boolean, study: boolean, lesson?: Turnaround,
+  beats: readonly number[] | undefined, stage: boolean, study?: SongStudy, lesson?: Turnaround,
 ) {
+  const strings = tabLabels(studyInstrument(study?.instrument).tuning);
   // Carry the next entrance into view during the ringing final note.
   const period = lesson ? lesson.loop.end - lesson.loop.start : 0;
   const visible = lesson ? [...notes, ...notes.map(n => ({ ...n, time: n.time + period }))] : notes;
@@ -31,6 +32,8 @@ export function createTabPainter(
     const topString = stage ? 28 * unit : height < 100 ? 19 : 23;
     const rowSpacing = (height - topString - 9 * unit) / (strings.length - 1);
     const fretSize = Math.min(15 * unit, Math.floor(rowSpacing - unit));
+    // Four rows have more breathing room. Keep the marker close to the numeral.
+    const chipHeight = study?.instrument === 'bass' ? Math.min(rowSpacing - 1, 22 * unit) : rowSpacing - 1;
     const fretFont = `700 ${fretSize}px system-ui, sans-serif`;
     const xAt = (timestamp: number) => playhead + (timestamp - time) * speed;
     const yAt = (row: number) => topString + row * rowSpacing;
@@ -113,7 +116,6 @@ export function createTabPainter(
       const gap = Math.min(note.time - previousTimes[row], nextTimes[index] - note.time) * speed;
       previousTimes[row] = note.time;
       const chipWidth = note.motion ? 32 * unit : Math.max(10, Math.min(24 * unit, Math.floor(gap) - 2));
-      const chipHeight = rowSpacing - 1;
       const end = study ? studyRelease(note)
         : Math.min(note.time + (note.sustain ?? 0.45), (visible[index + 1]?.time ?? Infinity) - 0.035);
       const tail = Math.max(x + chipWidth / 2, Math.min(width, xAt(end)));

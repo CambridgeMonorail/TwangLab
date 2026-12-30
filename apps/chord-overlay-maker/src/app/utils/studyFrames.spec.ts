@@ -44,7 +44,7 @@ it.each([0, 59, 60, 61])('matches live tab and prompts across a %i ms rest', gap
     };
     const notes = studyLine(study);
     const live = capture();
-    const draw = createTabPainter(live.context, notes, beats, true, true);
+    const draw = createTabPainter(live.context, notes, beats, true, study);
     const movie = capture();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(movie.context);
     vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,');
@@ -71,4 +71,25 @@ it.each([0, 59, 60, 61])('matches live tab and prompts across a %i ms rest', gap
     }
     stop();
   }
+});
+
+it('shows G D A E in order with the low E attack on the bottom line in preview and video', () => {
+  const study = {
+    instrument: 'bass' as const, beats: [], sections: [{ time: 0, cue: 'Cross' }],
+    notes: [{ time: 0, duration: 1, string: 4, fret: 0, target: true }],
+  };
+  const live = capture();
+  const draw = createTabPainter(live.context, studyLine(study), [], true, study);
+  draw(0, 1766, 501, navigatorPlayheadX(1920) - 77, 1766 / studyScrollSeconds);
+  const movie = capture();
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(movie.context);
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,');
+  createRenderer({ chords: [{ name: 'Em', time: 0 }], study }, 2, 'Test').frame(0);
+  expect(movie.marks).toEqual(live.marks);
+  expect(movie.prompts).toEqual(['Now · String 4 · Fret 0']);
+  const unit = 1766 / 540;
+  expect(live.marks).toContainEqual(['#fbbf24', expect.any(Number), expect.any(Number), 24 * unit, 22 * unit]);
+  const labels = live.marks.filter((m): m is unknown[] => Array.isArray(m) && m[1] === 6 * unit && m.length === 3);
+  expect(labels.map(m => m[0])).toEqual(['G', 'D', 'A', 'E']);
+  expect(live.marks).toContainEqual(['0', expect.any(Number), labels[3][2], expect.any(Number)]);
 });

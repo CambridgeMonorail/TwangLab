@@ -26,7 +26,7 @@ const rate = 48000,
   fps = 30,
   bytesPerSample = 8; // stereo float32
 const help = `pnpm export:play-along --audio <backing> --chart <study.json> [--output <new.mp4>]
-  --guide <0-100>  Electric guitar level, defaults to saved level or 55. Use 0 for backing alone.
+  --guide <0-100>  Guide tone level, defaults to saved level or 55. Use 0 for backing alone.
   --preview        Render just the first 12 seconds for review.
 Default output is next to the backing file. Keep media outside the repository.
 Requires Playwright Chromium and FFmpeg with libx264 and ffprobe (or FFMPEG and FFPROBE).`;

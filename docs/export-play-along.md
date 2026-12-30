@@ -2,7 +2,7 @@
 
 [Back to documentation](README.md)
 
-Use this for a complete, teacher-written guitar part with synchronised tab. For a chord-only video, an improvised Navigator route or a slowed practice loop, use the [recording view](recording.md#record-a-play-along). See the [production guide](play-along-production.md) for lesson design and the [pilot checks](leave-four-open.md#what-the-render-checks-proved) for a worked example.
+Use this for a complete, teacher-written guitar or bass part with synchronised tab. For a chord-only video, an improvised Navigator route or a slowed practice loop, use the [recording view](recording.md#record-a-play-along). See the [production guide](play-along-production.md) for lesson design and the [pilot checks](leave-four-open.md#what-the-render-checks-proved) for a worked example.
 
 If you have only chord timings, [write a study](navigator-song-study.md) first. For tablet practice, play the finished MP4 directly. The map, cues and mix are embedded. The [matching JSON](navigator-song-study.md#which-json-should-i-keep) is useful for a later edit.
 
@@ -30,7 +30,7 @@ pnpm export:play-along --audio "$backing" --chart "$chart" \
 ```
 
 - Without `--output`, the command names the files beside the backing. Preview and full exports have different names. Pick a fresh name for each take. Neither the MP4 nor its matching JSON may already exist.
-- Use `--guide 55` to override the saved level or `--guide 0` for backing alone. Charts without a saved level default to 55%. The guitar uses the same picked-string model as Navigator. Browser playback volume and device latency compensation do not affect the file.
+- Use `--guide 55` to override the saved level or `--guide 0` for backing alone. Charts without a saved level default to 55%. The guide uses the same picked-string model as Navigator. Browser playback volume and device latency compensation do not affect the file.
 - The full render runs once at 100% from source time zero through the decoded ending. It ignores loop points, seek position and playback speed. It always shows the song title from metadata or the backing filename.
 - Keep inputs containing media and all output outside the checkout. Choose an existing local folder that supports hard links. Allow about 46 MB per minute for temporary PCM plus space for the movie. The renderer removes temporary files on normal completion or a handled failure.
 

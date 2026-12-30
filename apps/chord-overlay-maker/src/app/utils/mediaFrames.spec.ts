@@ -28,3 +28,33 @@ describe('media frame subscriptions', () => {
     expect(schedule).toHaveBeenCalledTimes(1);
   });
 });
+
+it('paints written attacks even when animation frames stall, rescheduling after a loop seek', () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('requestAnimationFrame', () => 1);
+  vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  const media = Object.assign(new EventTarget(), {
+    currentTime: 0, paused: false, seeking: false, ended: false, playbackRate: 1,
+  });
+  const paint = vi.fn();
+  const stop = watchMediaFrames(media as HTMLMediaElement, paint, [0, 0.5, 1]);
+  try {
+    media.currentTime = 0.5;
+    vi.advanceTimersByTime(500);
+    expect(paint).toHaveBeenLastCalledWith(0.5);
+    media.currentTime = 0;
+    media.playbackRate = 0.75;
+    media.dispatchEvent(new Event('seeked'));
+    vi.advanceTimersByTime(650);
+    expect(paint).toHaveBeenLastCalledWith(0);
+    media.currentTime = 0.5;
+    vi.advanceTimersByTime(17);
+    expect(paint).toHaveBeenLastCalledWith(0.5);
+    stop();
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    stop();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});

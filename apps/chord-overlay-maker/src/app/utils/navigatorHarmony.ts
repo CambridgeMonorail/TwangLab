@@ -1,6 +1,7 @@
 import { chordHarmony, fretPitch, noteNames, pentatonic, scaleFromKey, type ScaleQuality } from './fretboard';
 import { suggestKey } from './keySuggestion';
-import type { Chord } from '../types/data';
+import { studyInstrument, tabLabels } from './instruments';
+import type { Chord, SongStudy } from '../types/data';
 import type { PracticeNote } from './practiceNavigator';
 
 export type NavigatorKey = { tonic: number; quality: ScaleQuality };
@@ -35,7 +36,7 @@ function harmony(symbol?: string) {
   return { symbol, pitches: triad ?? [...tones.keys()].slice(0, 3), tones, triad };
 }
 
-export function navigatorHarmony(key: NavigatorKey | undefined, current?: string, next?: string) {
+export function navigatorHarmony(key: NavigatorKey | undefined, current?: string, next?: string, instrument?: SongStudy['instrument']) {
   const now = harmony(current);
   const later = harmony(next);
   const scale = key && pentatonic(key.tonic, key.quality);
@@ -53,7 +54,7 @@ export function navigatorHarmony(key: NavigatorKey | undefined, current?: string
   } else if (outside.length) hint = outside.map(name).join(' and ') + ' outside pentatonic';
   else if (shared.length === 1) hint = 'Shared note · ' + name(shared[0]);
   else if (scale) hint = [...scale.keys()].map(name).join('   ');
-  return { now, later, caption, hint, name, scale };
+  return { ...studyInstrument(instrument), now, later, caption, hint, name, scale };
 }
 
 export type Harmony = ReturnType<typeof navigatorHarmony>;
@@ -98,14 +99,15 @@ export function paintHarmony(g: CanvasRenderingContext2D, model: Harmony, start:
       g.fillRect(x, 54, 2, 264);
       if (col < 5) text(String(start + col), x + 76, 26, 35, blue, 120);
     }
-    for (let row = 0; row < 6; row++) {
-      const string = 5 - row;
-      const y = 66 + row * 48;
-      text('eBGDAE'[row], 957, y, 34, blue, 46);
+    const labels = tabLabels(model.tuning);
+    for (const [row, label] of labels.entries()) {
+      const string = labels.length - 1 - row;
+      const y = 66 + row * 240 / (labels.length - 1);
+      text(label, 957, y, 34, blue, 46);
       g.fillStyle = '#687d99';
       g.fillRect(1000, y, 762, 2 + row * .4);
       for (let col = 0; col < 5; col++) {
-        const fret = start + col, p = fretPitch(string, fret);
+        const fret = start + col, p = fretPitch(string, fret, model.tuning);
         const playing = active?.string === string && active.fret === fret;
         const preview = target?.string === string && target.fret === fret;
         const tone = now.pitches.includes(p);

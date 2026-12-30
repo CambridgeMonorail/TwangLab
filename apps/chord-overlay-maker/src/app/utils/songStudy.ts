@@ -1,14 +1,15 @@
 import type { Chord, SongStudy } from '../types/data';
 import { chordsAt, firstAfter } from './timeline';
-import { standardTuning } from './fretboard';
+import { studyInstrument } from './instruments';
 import type { PracticeNote } from './practiceNavigator';
 
 const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 
 export function studyLine(study: SongStudy): PracticeNote[] {
+  const { tuning } = studyInstrument(study.instrument);
   return study.notes.map(note => {
-    const string = 6 - note.string;
-    const midi = standardTuning[string].midi + note.fret;
+    const string = tuning.length - note.string;
+    const midi = tuning[string].midi + note.fret;
     return { string, midi, pitch: midi % 12, fret: note.fret, time: note.time,
       target: note.target, sustain: note.duration, chord: names[midi % 12] };
   });

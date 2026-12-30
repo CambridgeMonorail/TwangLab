@@ -1,3 +1,4 @@
+import { studyLine } from './songStudy';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pickupSpectrum } from './electricGuitar';
 import { buildTurnaround } from './turnaround';
@@ -226,5 +227,26 @@ it('schedules ahead by device latency in wall time at half speed', () => {
   emit('playing');
   const voice = createOscillator.mock.results[0].value;
   expect(voice.start.mock.calls[0][0]).toBeCloseTo(10.07);
+  dispose();
+});
+
+it.each([1, 0.75])('keeps bass pitch and scales release on loop re-entry at %fx', rate => {
+  const notes = studyLine({
+    instrument: 'bass', beats: [], sections: [{ time: 0, cue: 'E' }],
+    notes: [{ time: 0, string: 4, fret: 0, duration: 0.4, target: true }],
+  });
+  const { media, emit, createOscillator, dispose } = setup({ start: 0, end: 2, enabled: true }, notes, 0, 0, true);
+  media.paused = false;
+  media.currentTime = 0;
+  media.playbackRate = rate;
+  emit('playing');
+  emit('seeking');
+  emit('seeked');
+  expect(createOscillator).toHaveBeenCalledTimes(2);
+  for (const { value } of createOscillator.mock.results) {
+    expect(value.frequency.value).toBeCloseTo(41.203, 3);
+    expect(value.start).toHaveBeenCalledWith(10);
+    expect(value.stop).toHaveBeenCalledWith(10 + 0.4 / rate);
+  }
   dispose();
 });

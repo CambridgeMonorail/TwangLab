@@ -1,4 +1,5 @@
 import { BPM_CONSTRAINTS, isValidBPM, STRING_CONSTRAINTS } from '../constants/metadata';
+import { studyInstrument } from './instruments';
 import type { Chord, ChordData, SongMetadata, SongStudy } from '../types/data';
 
 type ChartResult =
@@ -41,6 +42,11 @@ function readStudy(data: unknown): SongStudy {
       !Array.isArray(data.sections) || !data.sections.length || !Array.isArray(data.beats)) {
     throw new Error('Song study requires notes, sections and a beats array');
   }
+  const { instrument } = data;
+  if (instrument !== undefined && instrument !== 'guitar' && instrument !== 'bass') {
+    throw new Error('Invalid study.instrument. Choose guitar or bass.');
+  }
+  const { tuning } = studyInstrument(instrument);
   function orderedTime(time: unknown, previous: number, label: string) {
     if (typeof time !== 'number' || !Number.isFinite(time) || time < 0 || time <= previous) {
       throw new Error('Song study ' + label + ' times must be non-negative and increasing');
@@ -60,7 +66,7 @@ function readStudy(data: unknown): SongStudy {
   last = -1;
   const notes = data.notes.map((note, index) => {
     if (!isRecord(note) || typeof note.string !== 'number' || !Number.isInteger(note.string) ||
-        note.string < 1 || note.string > 6 || typeof note.fret !== 'number' || !Number.isInteger(note.fret) ||
+        note.string < 1 || note.string > tuning.length || typeof note.fret !== 'number' || !Number.isInteger(note.fret) ||
         note.fret < 0 || note.fret > 24 || typeof note.duration !== 'number' ||
         !Number.isFinite(note.duration) || note.duration <= 0 || typeof note.target !== 'boolean') {
       throw new Error('Invalid song study note at position ' + (index + 1));
@@ -76,7 +82,7 @@ function readStudy(data: unknown): SongStudy {
       throw new Error(`Song study note ${i} at ${previous.time}s overlaps note ${i + 1} at ${next.time}s`);
     }
   }
-  return { beats, sections, notes };
+  return { ...(instrument && { instrument }), beats, sections, notes };
 }
 
 // Legacy files can be bare arrays or carry metadata alongside the chords.

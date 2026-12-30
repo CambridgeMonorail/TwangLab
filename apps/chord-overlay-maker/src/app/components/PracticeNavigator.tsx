@@ -79,29 +79,6 @@ export function PracticeNavigator({
   const shiftIndex = route ? firstAfter(route, currentTime) : 0;
   const firstFret = route?.[shiftIndex - 1]?.firstFret ?? fixedStart;
   const nextShift = route?.[shiftIndex];
-  useLayoutEffect(() => {
-    if (!media || !study) return;
-    // A busy or throttled compositor can skip a frame at the attack. Wake
-    // at the next boundary too, always checking the actual media position.
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    function sync() {
-      clearTimeout(timer);
-      if (!media) return;
-      const time = media.currentTime;
-      const next = firstAfter(boundaries, time);
-      cueClock.publish(boundaries[next - 1] ?? 0);
-      if (!media.paused && !media.seeking && !media.ended && media.playbackRate > 0 && next < boundaries.length) {
-        timer = setTimeout(sync, Math.max(8, (boundaries[next] - time) * 1000 / media.playbackRate));
-      }
-    }
-    const events = ['playing', 'pause', 'seeking', 'seeked', 'ratechange', 'ended'];
-    events.forEach(event => media.addEventListener(event, sync));
-    sync();
-    return () => {
-      clearTimeout(timer);
-      events.forEach(event => media.removeEventListener(event, sync));
-    };
-  }, [boundaries, cueClock, media, study]);
   const cue = study && studyCue(study, chords, notes, currentTime);
   const sounding = cue?.sounding;
   const upcoming = cue ? cue.note : notes.find(note => note.time >= currentTime - 0.08);
@@ -110,8 +87,8 @@ export function PracticeNavigator({
   const next = cue?.next ?? harmony?.next?.name;
   const positions = useMemo(() => study ? studyPositions(notes) : undefined, [study, notes]);
   const following = lesson && currentTime >= lesson.landing ? undefined : next;
-  const model = useMemo(() => navigatorHarmony(navigatorKey, current, following),
-    [navigatorKey, current, following]);
+  const model = useMemo(() => navigatorHarmony(navigatorKey, current, following, study?.instrument),
+    [navigatorKey, current, following, study?.instrument]);
   const index = firstAfter(notes, currentTime);
   const last = notes[index - 1];
   const active = cue ? (sounding ? upcoming : undefined)
@@ -133,13 +110,17 @@ export function PracticeNavigator({
     let height = 0;
     let playhead = 0;
     let speed = 0;
-    const drawTab = createTabPainter(context, notes, beats, stage, !!study, lesson);
+    const drawTab = createTabPainter(context, notes, beats, stage, study, lesson);
     const paint = (time: number) => {
-      if (!width || !height) return;
       if (study) {
+        // B is exclusive. Wait for the player's seek instead of briefly
+        // highlighting a note that the guide will never play.
+        if (!media.paused && loop?.enabled && loop.end !== undefined &&
+            loop.start < loop.end && loop.end <= media.duration && time >= loop.end) return;
         const boundary = firstAfter(boundaries, time);
         cueClock.publish(boundaries[boundary - 1] ?? 0);
       }
+      if (!width || !height) return;
       // Update the chord cue on the same frame as the tab crossing.
       if (lesson && (lesson.dominant > clock.read() && time >= lesson.dominant ||
         lesson.landing > clock.read() && time >= lesson.landing)) clock.publish(time);
@@ -163,19 +144,19 @@ export function PracticeNavigator({
     observer.observe(canvas);
     observer.observe(videoFrame);
     resize();
-    const stop = watchMediaFrames(media, paint);
+    const stop = watchMediaFrames(media, paint, boundaries);
     return () => {
       stop();
       observer.disconnect();
     };
-  }, [clock, cueClock, boundaries, stage, lesson, study, beats, media, videoFrame, notes]);
+  }, [clock, cueClock, boundaries, loop, stage, lesson, study, beats, media, videoFrame, notes]);
 
   return (
     <section ref={setNavigatorPanel} className={`practice-navigator${showFingerings ? ' practice-navigator-with-fingerings' : ''}`} aria-label="Navigator practice tab">
       {stage ? <>
         <header>
           <b>TwangLab</b>
-          <span>{exercise}</span>
+          <span>{study ? model.title : exercise}</span>
           <span className="stage-scale">{model.caption}</span>
           {title && <span data-testid="song-metadata-overlay">{title}</span>}
         </header>
@@ -188,7 +169,7 @@ export function PracticeNavigator({
             ? lessonCue(lesson, currentTime)
             : showShift ? `Next · Frets ${nextShift.firstFret}–${nextShift.firstFret + 4}` : `Frets ${firstFret}–${firstFret + 4}`}</span>
           {lesson && <span className="stage-position">High E · 7 → 5 · A on {lesson.destination}</span>}
-          {!lesson && upcoming && <span className="stage-position">{study && (sounding ? 'Now · ' : 'Next · ')}String {6 - upcoming.string} · Fret {upcoming.fret}</span>}
+          {!lesson && upcoming && <span className="stage-position">{study && (sounding ? 'Now · ' : 'Next · ')}String {model.tuning.length - upcoming.string} · Fret {upcoming.fret}</span>}
         </div>
       </> : <div className="practice-navigator-heading">
         {alternating
@@ -204,7 +185,7 @@ export function PracticeNavigator({
       <div className={stage ? 'stage-canvas' : undefined}>
         <canvas ref={canvasRef} className="practice-navigator-tab" data-testid="navigator-tab" role="img"
           aria-label={upcoming
-            ? `${study ? 'Arranged' : 'Generated'} tablature. ${sounding ? 'Playing' : 'Upcoming'} ${upcoming.target ? 'chord target' : 'connecting note'} on string ${6 - upcoming.string}, fret ${upcoming.fret}.`
+            ? `${study ? 'Arranged' : 'Generated'} tablature. ${sounding ? 'Playing' : 'Upcoming'} ${upcoming.target ? 'chord target' : 'connecting note'} on string ${model.tuning.length - upcoming.string}, fret ${upcoming.fret}.`
             : study ? 'Arranged tablature. No upcoming notes.' : 'Generated tablature. No upcoming notes.'} />
       </div>
     </section>
