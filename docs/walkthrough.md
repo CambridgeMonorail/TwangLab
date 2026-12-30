@@ -1,10 +1,10 @@
 # From a practice loop to a video lesson
 
-[Try the demo](quick-start.md#try-the-demo) · [Watch the first free lesson](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html) · [All guides](README.md)
+[Watch on YouTube](https://youtu.be/cd_BXeCAonA) · [Try the demo](quick-start.md#try-the-demo) · [Watch the first free lesson](https://cambridgemonorail.github.io/TwangLab/lessons/start-here/index.html) · [All guides](README.md)
 
 ## Text alternative
 
-The 40-second walkthrough uses on-screen captions and a plucked guitar sound. There is no speech.
+The 40-second walkthrough has on-screen instructions, English closed captions and a plucked guitar sound. There is no speech.
 
 | Time | What happens |
 | --- | --- |
