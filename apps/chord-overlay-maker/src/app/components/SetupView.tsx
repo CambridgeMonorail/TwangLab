@@ -1,3 +1,4 @@
+import { useChartReplacement } from './useChartReplacement';
 import { PracticeDemo } from './PracticeDemo';
 import { FC, ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useChordMaker } from '../context/ChordMakerContext';
@@ -9,6 +10,8 @@ import { requestAnalysis } from '../utils/requestAnalysis';
 
 export const SetupView: FC = () => {
   const { state, setVideoUrl, importChart, setActiveTab, openSavedSong, applyAnalysis } = useChordMaker();
+  const { requestReplacement, dialog } = useChartReplacement();
+  const libraryRead = useRef<AbortController | null>(null);
   const [savedSongs, setSavedSongs] = useState<SavedSong[]>([]);
   const [libraryError, setLibraryError] = useState('');
   const [chartError, setChartError] = useState('');
@@ -19,6 +22,7 @@ export const SetupView: FC = () => {
   const canAnalyse = /\.(mp4|mp3|wav|flac|ogg)$/i.test(state.sourceFile?.name ?? '');
 
   useEffect(() => () => {
+    libraryRead.current?.abort();
     analysisRequest.current?.abort();
     chartReader.current?.abort();
   }, []);
@@ -40,6 +44,7 @@ export const SetupView: FC = () => {
     chartReader.current?.abort();
     chartReader.current = null;
     setChartError('');
+    libraryRead.current?.abort();
     analysisRequest.current?.abort();
     analysisRequest.current = null;
     setIsAnalysing(false);
@@ -88,15 +93,40 @@ export const SetupView: FC = () => {
     }
   };
 
-  const reopenSong = (song: SavedSong) => {
+  const replaceMedia = (file: File, song?: SavedSong) => {
+    requestReplacement(() => {
+      try {
+        const url = URL.createObjectURL(file);
+        if (song) openSavedSong(url, song);
+        else setVideoUrl(url, file);
+        if (state.videoUrl?.startsWith('blob:')) URL.revokeObjectURL(state.videoUrl);
+      } catch {
+        setLibraryError('Could not open the recording. Please try again.');
+      }
+    });
+  };
+
+  const reopenSong = async (id: string) => {
     cancelPendingInput();
-    const url = URL.createObjectURL(song.media);
-    if (state.videoUrl?.startsWith('blob:')) URL.revokeObjectURL(state.videoUrl);
-    openSavedSong(url, song);
+    const read = new AbortController();
+    libraryRead.current = read;
+    try {
+      // The displayed list may predate a commit. Wait for queued writes and
+      // validate the fresh record before offering to discard anything.
+      const { songs, warnings } = await listSavedSongs();
+      if (read.signal.aborted) return;
+      setSavedSongs(songs);
+      const song = songs.find(entry => entry.id === id);
+      setLibraryError(song ? warnings.join(' ') : 'That recording is no longer available.');
+      if (song) replaceMedia(song.media, song);
+    } catch {
+      if (!read.signal.aborted) setLibraryError('Could not refresh the song library. Please try again.');
+    }
   };
 
   const handleVideoFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) {
       return;
     }
@@ -117,20 +147,14 @@ export const SetupView: FC = () => {
       alert(`Warning: The video format "${file.type}" may not be fully supported. MP4 files work best for compatibility.`);
     }
     
-    try {
-      const videoUrl = URL.createObjectURL(file);
-      if (state.sourceFile) cancelPendingInput();
-      if (state.videoUrl?.startsWith('blob:')) URL.revokeObjectURL(state.videoUrl);
-      setVideoUrl(videoUrl, file);
-      
-    } catch (error) {
-      console.error('❌ Error processing song file:', error);
-      alert('Failed to load song file. Please try a different file.');
-    }
+    if (state.sourceFile) cancelPendingInput();
+    else libraryRead.current?.abort();
+    replaceMedia(file);
   };
 
   const handleChordDataFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) {
       return;
     }
@@ -139,7 +163,6 @@ export const SetupView: FC = () => {
     const isJsonFile = /\.json$/i.test(file.name) || file.type === 'application/json';
     if (!isJsonFile) {
       setChartError('Choose audio under Song File. Chord Data accepts .json charts.');
-      event.target.value = '';
       return;
     }
     
@@ -147,6 +170,7 @@ export const SetupView: FC = () => {
     const reader = new FileReader();
     chartReader.current = reader;
     reader.onload = (e) => {
+      if (chartReader.current !== reader) return;
       const content = e.target?.result;
       if (typeof content !== 'string' || !content) {
         setChartError('Could not read the chord chart.');
@@ -154,13 +178,14 @@ export const SetupView: FC = () => {
       }
       try {
         const result = decodeChart(JSON.parse(content));
-        importChart(result);
+        requestReplacement(() => importChart(result));
       } catch (error) {
         console.error('Error parsing chord data:', error);
         setChartError(`Could not import the chord chart. ${error instanceof Error ? error.message : ''}`);
       }
     };
     reader.onerror = () => {
+      if (chartReader.current !== reader) return;
       setChartError('Could not read the chord chart.');
     };
     reader.readAsText(file);
@@ -176,7 +201,7 @@ export const SetupView: FC = () => {
         <ul className="flex flex-wrap gap-2">
           {savedSongs.map(song => (
             <li key={song.id} className="min-w-0 max-w-full">
-              <Button type="button" variant="outline" className="h-auto min-h-9 max-w-full whitespace-normal text-left break-all" onClick={() => reopenSong(song)}>
+              <Button type="button" variant="outline" className="h-auto min-h-9 max-w-full whitespace-normal text-left break-all" onClick={() => reopenSong(song.id)}>
                 Open {song.correction?.metadata?.songName || song.analysis?.metadata?.songName || song.media.name}
               </Button>
             </li>
@@ -199,6 +224,7 @@ export const SetupView: FC = () => {
         </p>
       </div>
 
+      {dialog}
       <PracticeDemo />
 
       {(savedSongs.length > 0 || libraryError) && songLibrary}
