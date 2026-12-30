@@ -4,6 +4,8 @@
 
 ## Practise guitar
 
+[Follow the walkthrough from practice loop to video lesson](walkthrough.md)
+
 - [Set up the local app and play your first loop in five minutes](quick-start.md)
 - [Troubleshoot installation, playback, saved songs, analysis or export](troubleshooting.md)
 - [Reopen a song from your library](practice.md#reopen-a-saved-song)
