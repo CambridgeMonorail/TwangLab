@@ -106,3 +106,38 @@ it('shows G D A E in order with the low E attack on the bottom line in preview a
   expect(labels.map(m => m[0])).toEqual(['G', 'D', 'A', 'E']);
   expect(live.marks).toContainEqual(['0', expect.any(Number), labels[3][2], expect.any(Number)]);
 });
+
+it.each(['guitar', 'bass'] as const)('keeps %s timing cues without sounding highlights on player turns', instrument => {
+  const study = {
+    instrument, beats: [0, 1, 2], sections: [{ time: 0, cue: 'Repeat' }],
+    notes: [0, 2].map(time => ({ time, duration: 1, string: 1, fret: 3, target: true })),
+  };
+  const movie = capture();
+  const text = vi.spyOn(movie.context, 'fillText');
+  const strokes: unknown[] = [];
+  vi.spyOn(movie.context, 'stroke').mockImplementation(() => { strokes.push(movie.context.strokeStyle); });
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(movie.context);
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,');
+  const chart = { chords: [{ name: 'Em', time: 0 }], study };
+  const muted = createRenderer(chart, 3, 'Repeat', false);
+  const guided = createRenderer(chart, 3, 'Repeat', true);
+  for (const time of [0, 0.25, 0.9, 1, 1.5, 2, 0]) {
+    const active = time < 1 || time === 2;
+    for (const renderer of [muted, guided]) {
+      text.mockClear();
+      strokes.length = movie.outlineEdges.length = 0;
+      renderer.frame(time);
+      const silent = renderer === muted;
+      const labels = text.mock.calls.map(call => call[0]);
+      expect(labels.includes('Your turn')).toBe(silent);
+      expect(labels).toContain((active ? silent ? 'Play' : 'Now' : 'Next') + ' · String 1 · Fret 3');
+      expect(strokes.includes('#f5f8ff')).toBe(active && !silent);
+      expect(movie.outlineEdges.length).toBe(active && !silent && time !== 0.9 ? 1 : 0);
+      // The written duration remains visible even after the number scrolls off.
+      if (active) expect(movie.marks).toContainEqual([
+        silent ? '#fbbf24' : '#f8fafc', expect.any(Number), expect.any(Number),
+        expect.any(Number), (silent ? 1 : 2) * (1766 / 540),
+      ]);
+    }
+  }
+});

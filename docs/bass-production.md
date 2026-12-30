@@ -43,7 +43,7 @@ Load the bass-free mix and study in **Setup**. Choose **Playback → Play song s
 | Guided | Band without bass | On | Hear one clear bass line in sync with the tab. |
 | Your turn | Band without bass | Off | The player supplies the part. Check the mix for residual bass. |
 
-**Check the picture when the guide is muted.** The export still follows written notes visually. For a silent player turn, use a separately checked timing-only view or hold the cut if the highlight suggests an audible guide. Track [guide-free export cues](https://github.com/CambridgeMonorail/TwangLab/issues/150).
+**Check the muted export.** Look for **Your turn** and a **Play** prompt on low E. The white playhead remains visible. The sounding ring and active tab outline should be absent. Compare with the [guided pass](export-play-along.md#check-the-guide-and-picture).
 
 [Save a separate render chart and export](export-play-along.md#export-each-song) for each practice pass. The offline command renders the full recording at source speed. Browser speed and loop settings do not create a slower movie. For a slower cut, prepare matching pitch-preserved audio and retime all events and durations together. Recheck the anchors.
 

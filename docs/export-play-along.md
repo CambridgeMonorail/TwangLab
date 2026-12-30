@@ -6,7 +6,7 @@ Use this for a complete, teacher-written guitar or bass part with synchronised t
 
 If you have only chord timings, [write a study](navigator-song-study.md) first. For tablet practice, play the finished MP4 directly. The map, cues and mix are embedded. The [matching JSON](navigator-song-study.md#which-json-should-i-keep) is useful for a later edit.
 
-For [bass practice](bass-production.md#check-the-handoff), export both passes against a bass-free backing. Muting the guide only silences the synthesised part. Check the white outline around low E and verify that the player-only mix leaves room for the instrument.
+For [bass practice](bass-production.md#check-the-handoff), export both passes against a bass-free backing. Muting the guide only silences the synthesised part. Check the white outline around low E on the guided pass and verify that the player-only mix leaves room for the instrument.
 
 ## Prepare once
 
@@ -35,6 +35,19 @@ pnpm export:play-along --audio "$backing" --chart "$chart" \
 - Use `--guide 55` to override the saved level or `--guide 0` for backing alone. Charts without a saved level default to 55%. The guide uses the same picked-string model as Navigator. Browser playback volume and device latency compensation do not affect the file.
 - The full render runs once at 100% from source time zero through the decoded ending. It ignores loop points, seek position and playback speed. It always shows the song title from metadata or the backing filename.
 - Keep inputs containing media and all output outside the checkout. Choose an existing local folder that supports hard links. Allow about 46 MB per minute for temporary PCM plus space for the movie. The renderer removes temporary files on normal completion or a handled failure.
+
+## Check the guide and picture
+
+The command uses the same guide level for sound and picture. An explicit `--guide` overrides the saved `performance.guidePercent`. Without either setting the level is 55%.
+
+| Effective level | What to look for in the MP4 |
+| --- | --- |
+| Above zero | **Now** identifies the sounding guide note. The white fretboard ring and tab outline follow the attack and hold, then clear on release. |
+| Zero | **Your turn** stays in the header. **Play** gives the written string and fret. Gold targets, duration lines, scrolling tab and the white playhead keep time without a sounding ring or active fret outline. |
+
+Both passes show **Next** during a rest when a note follows. Interactive practice still highlights the written part with the guide muted so you can follow it on screen. Check the exported MP4 and its own JSON before handoff. Older muted movies need a fresh export for the new cues.
+
+For a quick review, compare the same phrase with and without the guide. Listen for the backing in both. Check the first attack, a held note, the release and a rest. For a player-only pass, remove any competing recorded part from the backing separately.
 
 ## Hand off the pair
 
