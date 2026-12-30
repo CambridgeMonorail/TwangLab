@@ -28,8 +28,7 @@ test.beforeEach(async ({ libraryPage: page }) => {
 
 test('protects a draft across invalid input, media replacement and chart import', async ({ libraryPage: page }) => {
   const { chord, tab, chart, media, button } = controls(page);
-  await chord.selectText();
-  await chord.pressSequentially('E7');
+  await chord.fill('E7');
   await expect(chord).toHaveValue('E7');
   await tab('Setup');
   await chart('');
