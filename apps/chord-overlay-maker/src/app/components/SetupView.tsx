@@ -193,7 +193,7 @@ export const SetupView: FC = () => {
 
   const songLibrary = (
     <section aria-label="Song library" className="space-y-3">
-        <h3 className="text-xl font-display font-semibold">Song library</h3>
+        <h3 className="text-xl font-display font-bold">Song library</h3>
         {libraryError && <p role="status">{libraryError}</p>}
         {!libraryError && savedSongs.length === 0 && (
           <p className="text-sm text-muted-foreground">Analysed songs and saved edits appear here.</p>
@@ -213,7 +213,7 @@ export const SetupView: FC = () => {
   return (
     <div
       data-testid="file-inputs"
-      className="twang-panel rounded-2xl space-y-6 min-w-0"
+      className="twang-panel rounded-2xl space-y-6 min-w-0 max-sm:p-4"
     >
       <div>
         <h2 className="text-2xl font-display font-bold text-foreground mb-2">
@@ -233,12 +233,12 @@ export const SetupView: FC = () => {
         {/* Song File Input */}
         <div className="space-y-3 flex min-w-0 flex-col" data-testid="song-file-section">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-neon-magenta rounded-xl flex items-center justify-center shadow-lg">
-              <svg className="w-6 h-6 text-off-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="w-10 h-10 shrink-0 bg-brand-gold/10 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
             </div>
-            <label htmlFor="video-input" className="text-xl font-display font-semibold text-foreground">
+            <label htmlFor="video-input" className="text-xl font-display font-bold text-foreground">
               Song File (Audio/Video)
             </label>
           </div>
@@ -253,14 +253,14 @@ export const SetupView: FC = () => {
               aria-describedby="song-file-hint"
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
-            <div className="twang-upload-card rounded-xl flex-1 break-words">
+            <div className="twang-upload-card rounded-xl flex-1 break-words max-sm:p-4">
               <div>
                 <div className="mb-3">
-                  <svg className="mx-auto h-8 w-8 text-muted-foreground group-hover:text-neon-magenta transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="mx-auto h-8 w-8 text-muted-foreground group-hover:text-brand-gold transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                   </svg>
                 </div>
-                <p className="text-muted-foreground font-display font-medium mb-2 text-lg">
+                <p className="font-sans font-semibold text-foreground mb-2 text-base [overflow-wrap:anywhere]">
                   {state.videoUrl ? state.sourceFile?.name ?? 'Song file loaded' : 'Choose a recording'}
                 </p>
                 <p id="song-file-hint" className="text-sm text-muted-foreground">
@@ -283,12 +283,12 @@ export const SetupView: FC = () => {
         {/* Chord Data Input */}
         <div className="space-y-3 flex min-w-0 flex-col" data-testid="chord-data-section">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-neon-magenta rounded-xl flex items-center justify-center shadow-lg">
-              <svg className="w-6 h-6 text-off-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="w-10 h-10 shrink-0 bg-brand-gold/10 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
               </svg>
             </div>
-            <label htmlFor="chord-input" className="text-xl font-display font-semibold text-foreground">
+            <label htmlFor="chord-input" className="text-xl font-display font-bold text-foreground">
               Chord Data (Optional)
             </label>
           </div>
@@ -303,14 +303,14 @@ export const SetupView: FC = () => {
               aria-describedby={chartError ? "chord-file-hint chord-file-error" : "chord-file-hint"}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
-            <div className="twang-upload-card rounded-xl flex-1 break-words">
+            <div className="twang-upload-card rounded-xl flex-1 break-words max-sm:p-4">
               <div>
                 <div className="mb-3">
-                  <svg className="mx-auto h-8 w-8 text-muted-foreground group-hover:text-neon-magenta transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="mx-auto h-8 w-8 text-muted-foreground group-hover:text-brand-gold transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
                 </div>
-                <p className="text-muted-foreground font-display font-medium mb-2 text-lg">
+                <p className="font-sans font-semibold text-foreground mb-2 text-base [overflow-wrap:anywhere]">
                   {state.chords.length > 0 ? `${state.chords.length} chord${state.chords.length === 1 ? '' : 's'} loaded` : 'Upload a chord chart'}
                 </p>
                 <p id="chord-file-hint" className="text-sm text-muted-foreground">

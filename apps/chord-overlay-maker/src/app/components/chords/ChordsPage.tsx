@@ -68,7 +68,7 @@ export const ChordsPage: FC = () => {
 
       {/* Chord Grid */}
       <div className="space-y-4">
-        <h3 className="text-xl font-semibold text-foreground font-display">
+        <h3 className="text-xl font-bold text-foreground font-display">
           All chords
         </h3>
         <ChordGrid 

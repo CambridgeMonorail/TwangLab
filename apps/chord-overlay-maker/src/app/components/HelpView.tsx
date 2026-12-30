@@ -19,7 +19,7 @@ function Topic({ title, children }: { title: string; children: ReactNode }) {
 export function HelpView() {
   return (
     <article className="rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-7" aria-labelledby="help-title">
-      <h2 id="help-title" className="font-display text-2xl font-semibold">Help</h2>
+      <h2 id="help-title" className="font-display text-2xl font-bold">Help</h2>
       <p className="mt-2 max-w-prose text-muted-foreground">
         Pick a song you love and try one change at a time. You can follow the whole phrase, borrow a couple of notes or play your own answer.
       </p>
@@ -96,7 +96,7 @@ export function HelpView() {
           </Topic>
         </div>
         <aside className="space-y-3 text-muted-foreground" aria-labelledby="try-change">
-          <h3 id="try-change" className="font-display text-xl font-semibold text-foreground">Try a C to G change</h3>
+          <h3 id="try-change" className="font-display text-xl font-bold text-foreground">Try a C to G change</h3>
           <p>Play just two strings. Start on E, pass through D and C, then land on B as the G chord arrives.</p>
           <figure className="rounded-lg border border-border bg-background p-4">
             <pre className="text-center font-mono text-sm leading-6 text-foreground" aria-label="C chord, open high E, then B string frets 3 and 1. G chord, open B string.">
