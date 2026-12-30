@@ -9,7 +9,7 @@ Start with a move the player can hear. In [Leave Four Open](leave-four-open.md#f
 1. **Choose the backing.** Leave the lead part open for the player. Follow the [production guide](play-along-production.md) to prepare the music and check the beat grid and chord changes against the finished take.
 2. **Write the line.** Copy the [two-bar JSON example](navigator-song-study.md#try-two-bars) or adapt the [full study](fixtures/leave-four-open.json). Mark the triad landings with `target: true`, join them with pentatonic notes and give the player time to shift. Write a short cue for each move. Navigator derives the map and chord hints.
 3. **Play it through.** Load the recording and chart in **Setup**. Choose **Playback → Play song study → Jump to**. Loop the hardest change at 75% and 100%. Listen with the guide on and off. Check that the prompt changes when the hand comes back down.
-4. **Make a tablet copy.** [Export a play-along](#record-a-play-along) and open the MP4 full-screen in landscape. The video includes the mix and always shows the full fretboard layout. Keep the [generated files](navigator-song-study.md#which-json-should-i-keep) outside the repository.
+4. **Make a tablet copy.** [Export the full MP4](export-play-along.md#export-each-song) and open the MP4 full-screen in landscape. The video includes the mix and always shows the full fretboard layout. Keep the [generated files](navigator-song-study.md#which-json-should-i-keep) outside the repository.
 
 ## Record a play-along
 
