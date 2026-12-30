@@ -9,6 +9,7 @@ import { createTabPainter, studyScrollSeconds } from './tabPainter';
 function capture() {
   const marks: unknown[] = [];
   const prompts: string[] = [];
+  const outlineEdges: number[] = [];
   const noop = () => undefined;
   const context = {
     fillStyle: '',
@@ -16,7 +17,11 @@ function capture() {
     rect: noop, roundRect: noop, clip: noop, translate: noop, save: noop, restore: noop,
     measureText: () => ({ width: 20 }),
     clearRect() { marks.length = 0; },
-    strokeRect(...args: number[]) { marks.push(['outline', ...args]); },
+    lineWidth: 1,
+    strokeRect(x: number, y: number, width: number, height: number) {
+      marks.push(['outline', x, y, width, height]);
+      outlineEdges.push(y + height + this.lineWidth / 2);
+    },
     fillRect(...args: number[]) {
       // The export composites the stage background behind the live transparent tab.
       if (this.fillStyle !== '#101929') marks.push([this.fillStyle, ...args]);
@@ -26,7 +31,7 @@ function capture() {
       marks.push([text, ...args]);
     },
   };
-  return { context: context as unknown as CanvasRenderingContext2D, marks, prompts };
+  return { context: context as unknown as CanvasRenderingContext2D, marks, prompts, outlineEdges };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -89,6 +94,14 @@ it('shows G D A E in order with the low E attack on the bottom line in preview a
   expect(movie.prompts).toEqual(['Now · String 4 · Fret 0']);
   const unit = 1766 / 540;
   expect(live.marks).toContainEqual(['#fbbf24', expect.any(Number), expect.any(Number), 24 * unit, 22 * unit]);
+  // Include the outside half of the active note's stroke in the canvas bounds.
+  for (const [width, height] of [[1766, 501], [1031, 292], [330, 94]]) {
+    const preview = capture();
+    createTabPainter(preview.context, studyLine(study), [], true, study)(
+      0, width, height, width / 5, width / studyScrollSeconds);
+    expect(preview.outlineEdges).toHaveLength(1);
+    expect(preview.outlineEdges[0]).toBeLessThan(height);
+  }
   const labels = live.marks.filter((m): m is unknown[] => Array.isArray(m) && m[1] === 6 * unit && m.length === 3);
   expect(labels.map(m => m[0])).toEqual(['G', 'D', 'A', 'E']);
   expect(live.marks).toContainEqual(['0', expect.any(Number), labels[3][2], expect.any(Number)]);

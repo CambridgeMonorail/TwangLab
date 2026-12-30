@@ -30,10 +30,14 @@ export function createTabPainter(
     const unit = stage ? width / 540 : 1;
     const leftEdge = 24 * unit;
     const topString = stage ? 28 * unit : height < 100 ? 19 : 23;
-    const rowSpacing = (height - topString - 9 * unit) / (strings.length - 1);
+    // Leave room below low E for half a marker, its outline and a clear edge.
+    const bass = study?.instrument === 'bass';
+    const bassMarkerHeight = 22 * unit;
+    const bottomInset = bass ? bassMarkerHeight / 2 + 3 * unit : 9 * unit;
+    const rowSpacing = (height - topString - bottomInset) / (strings.length - 1);
     const fretSize = Math.min(15 * unit, Math.floor(rowSpacing - unit));
     // Four rows have more breathing room. Keep the marker close to the numeral.
-    const chipHeight = study?.instrument === 'bass' ? Math.min(rowSpacing - 1, 22 * unit) : rowSpacing - 1;
+    const chipHeight = bass ? Math.min(rowSpacing - 1, bassMarkerHeight) : rowSpacing - 1;
     const fretFont = `700 ${fretSize}px system-ui, sans-serif`;
     const xAt = (timestamp: number) => playhead + (timestamp - time) * speed;
     const yAt = (row: number) => topString + row * rowSpacing;
