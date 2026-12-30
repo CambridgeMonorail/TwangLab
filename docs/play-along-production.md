@@ -1,8 +1,12 @@
-# Building a TwangLab guitar play-along
+# Building a TwangLab guitar or bass play-along
 
 [Back to documentation](README.md)
 
 Start here when planning a lesson, debugging Navigator timing or preparing a performance for TwangLabStudio. This guide records what we learnt from [Leave Four Open](leave-four-open.md), reviewed 18 December 2026. Its [chart](fixtures/leave-four-open.json) is a working pattern for a teacher-written part.
+
+## Reuse a recording for bass
+
+Follow the [four-string production workflow](bass-production.md) to compare MIDI with the actual take, make a bass-free backing and prepare a guided pass and a player-only pass. Check the lower edge of the low E marker in both preview and video. Give the next editor a separate MP4 and matching JSON for each pass.
 
 ## Choose one thing the guitarist can hear
 

@@ -9,6 +9,8 @@ This original two-bar exercise uses all four strings. Download the [written char
 3. Follow the bottom line first. Play open E, second fret on A, open D and second fret on D. Release before the repeat. Try full speed.
 4. Turn off the loop. Land on open G at two seconds, then descend through D and B. Save the render chart for [offline export](export-play-along.md). The movie plays both bars at original speed.
 
+For a complete recording, follow the [bass production guide](bass-production.md).
+
 ## Review notes
 
 The pitch check follows E1, B1, D2, E2, G2, D2, B1. The first three notes outline Em7 and the return outlines G. The ascent stays within two frets. The MP4 test uses silence to isolate the guide and checks the low E, the gap before G and the G attack.
