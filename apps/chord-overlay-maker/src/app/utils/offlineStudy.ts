@@ -40,7 +40,7 @@ export function createRenderer(input: unknown, duration: number, fallbackTitle: 
     width = canvas.width - 2 * left,
     height = 501;
   const playhead = navigatorPlayheadX(canvas.width) - left;
-  const paint = createTabPainter(g, notes, study.beats, true, true);
+  const paint = createTabPainter(g, notes, study.beats, true, study);
   const gold = '#fbbf24',
     blue = '#c0ccdf',
     white = '#f5f8ff',
@@ -72,10 +72,10 @@ export function createRenderer(input: unknown, duration: number, fallbackTitle: 
     g.fillStyle = '#101929';
     g.fillRect(0, 0, canvas.width, canvas.height);
     const cue = studyCue(study, chords, notes, time);
-    const model = navigatorHarmony(key, cue.current, cue.next);
+    const model = navigatorHarmony(key, cue.current, cue.next, study.instrument);
     const note = cue.note;
     label('TwangLab', 46, 39, true, gold, false, 228);
-    label('Song study', 46, 37, false, blue, false, 222, left + 244);
+    label(model.title, 46, 37, false, blue, false, 222, left + 244);
     label(model.caption, 46, 37, false, blue, false, 530, left + 488);
     label(title, 46, 35, false, blue, true, width - 1040);
     g.fillStyle = '#44536b';
@@ -88,7 +88,7 @@ export function createRenderer(input: unknown, duration: number, fallbackTitle: 
     g.restore();
     label(cue.section, 471, 45, true, white, false, 1080);
     if (note) label(
-      `${cue.sounding ? 'Now' : 'Next'} · String ${6 - note.string} · Fret ${note.fret}`,
+      `${cue.sounding ? 'Now' : 'Next'} · String ${model.tuning.length - note.string} · Fret ${note.fret}`,
       471, 39, false, blue, true, 665
     );
 

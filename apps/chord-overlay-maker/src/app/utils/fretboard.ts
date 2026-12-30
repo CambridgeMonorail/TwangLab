@@ -1,9 +1,7 @@
 import { get as getChord } from '@tonaljs/chord';
 
-export const standardTuning = [
-  { name: 'E2', midi: 40 }, { name: 'A2', midi: 45 }, { name: 'D3', midi: 50 },
-  { name: 'G3', midi: 55 }, { name: 'B3', midi: 59 }, { name: 'E4', midi: 64 },
-];
+import { standardTuning } from './instruments';
+export { standardTuning } from './instruments';
 
 export const noteNames = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 const naturalPitches: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -66,8 +64,8 @@ export function chordHarmony(symbol?: string) {
   };
 }
 
-export function fretPitch(string: number, fret: number) {
-  return pitchClass(standardTuning[string].midi + fret);
+export function fretPitch(string: number, fret: number, tuning = standardTuning) {
+  return pitchClass(tuning[string].midi + fret);
 }
 
 const cagedShapes = {

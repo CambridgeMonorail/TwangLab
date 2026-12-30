@@ -20,8 +20,9 @@ export interface ChordData {
   chords: Chord[]; // Array of chord timing data
 }
 
-// Author-facing tab uses conventional string numbering (1 = high E).
+// Author-facing tab uses conventional string numbering (1 = highest string).
 export interface SongStudy {
+  instrument?: 'guitar' | 'bass';
   beats: number[];
   sections: { time: number; cue: string }[];
   notes: { time: number; string: number; fret: number; duration: number; target: boolean }[];

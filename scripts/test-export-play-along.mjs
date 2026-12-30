@@ -7,6 +7,32 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ffmpeg, ffprobe } from './video-tools.mjs';
 
+function amplitude(file, time, frequency) {
+  const pcm = execFileSync(ffmpeg, [
+    '-v',
+    'error',
+    '-i',
+    file,
+    '-ss',
+    String(time),
+    '-t',
+    '0.1',
+    '-ac',
+    '1',
+    '-f',
+    'f32le',
+    '-',
+  ]);
+  let x = 0,
+    y = 0;
+  for (let i = 0; i < 4800; i++) {
+    const phase = (2 * Math.PI * frequency * i) / 48000;
+    x += pcm.readFloatLE(i * 4) * Math.cos(phase);
+    y += pcm.readFloatLE(i * 4) * Math.sin(phase);
+  }
+  return Math.hypot(x, y) / 4800;
+}
+
 const cli = fileURLToPath(new URL('./export-play-along.mjs', import.meta.url));
 
 test('offline export, chart revision, practice movie and guide spectrum', (t) => {
@@ -66,31 +92,6 @@ test('offline export, chart revision, practice movie and guide spectrum', (t) =>
   assert.deepEqual(streams.map(stream => stream.codec_name), ['h264', 'aac']);
   assert.equal(Number(streams[0].nb_frames), saved.performance.frames);
   // Compare the 440 Hz component before and after the six-second guide block boundary.
-  function amplitude(file, time, frequency) {
-    const pcm = execFileSync(ffmpeg, [
-      '-v',
-      'error',
-      '-i',
-      file,
-      '-ss',
-      String(time),
-      '-t',
-      '0.1',
-      '-ac',
-      '1',
-      '-f',
-      'f32le',
-      '-',
-    ]);
-    let x = 0,
-      y = 0;
-    for (let i = 0; i < 4800; i++) {
-      const phase = (2 * Math.PI * frequency * i) / 48000;
-      x += pcm.readFloatLE(i * 4) * Math.cos(phase);
-      y += pcm.readFloatLE(i * 4) * Math.sin(phase);
-    }
-    return Math.hypot(x, y) / 4800;
-  }
   for (const time of [5.88, 6.02]) {
     assert.ok(amplitude(output, time, 440) > 0.001);
     assert.ok(amplitude(muted, time, 80) > 0.001, 'practice backing is silent');
@@ -160,4 +161,20 @@ test('recovers from sidecar publication failures and allows a retry', (t) => {
   execFileSync(process.execPath, args);
   assert.ok(existsSync(output));
   assert.deepEqual(JSON.parse(readFileSync(sidecar, 'utf8')).study.notes, notes.slice(0, 1));
+});
+
+test('exports four-string bass at sounding pitch with timed rests', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'twanglab-bass-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const audio = join(dir, 'silence.wav');
+  const chart = fileURLToPath(new URL('../docs/fixtures/bass-crossing.json', import.meta.url));
+  const output = join(dir, 'bass.mp4');
+  execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '4', audio]);
+  execFileSync(process.execPath, [cli, '--audio', audio, '--chart', chart, '--output', output, '--preview']);
+  const saved = JSON.parse(readFileSync(join(dir, 'bass.json'), 'utf8'));
+  assert.deepEqual(saved.study, JSON.parse(readFileSync(chart, 'utf8')).study);
+  assert.equal(saved.performance.frames, 120);
+  assert.ok(amplitude(output, 0.1, 41.2) > 0.001, 'expected low E1');
+  assert.ok(amplitude(output, 2.1, 98) > 0.001, 'expected G2');
+  assert.ok(amplitude(output, 2.1, 98) > 5 * amplitude(output, 1.88, 98), 'expected a gap before G');
 });

@@ -1021,3 +1021,49 @@ test('demo changes leave the selected recording and saved speed intact', async (
   await songs.getByRole('button', { name: 'Open Personal.wav' }).click();
   await expect(speed).toHaveValue('0.9');
 });
+
+test('imports, loops and saves the four-string bass study', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/');
+  const audio = Buffer.concat([wav, Buffer.alloc(32000)]);
+  audio.writeUInt32LE(audio.length - 8, 4);
+  audio.writeUInt32LE(audio.length - 44, 40);
+  await page.getByLabel('Song File (Audio/Video)').setInputFiles({
+    name: 'Crossing.wav', mimeType: 'audio/wav', buffer: audio,
+  });
+  const chart = resolve(__dirname, '../../../docs/fixtures/bass-crossing.json');
+  await page.getByLabel('Chord Data (Optional)').setInputFiles(chart);
+  await expect(page.getByText('2 chords loaded')).toBeVisible();
+  await page.getByRole('tab', { name: 'Playback' }).click();
+  await page.getByText('Play song study').click();
+  await expect(page.getByText('Bass study', { exact: true })).toBeVisible();
+  await page.getByLabel('Mute guide tone').uncheck();
+  const tab = page.getByTestId('navigator-tab');
+  await expect(tab).toHaveAccessibleName(/Playing chord target on string 4, fret 0/);
+  const player = page.getByTestId('audio-player');
+  await page.getByRole('button', { name: 'Set A', exact: true }).click();
+  await page.getByRole('combobox', { name: /Jump to/ }).selectOption({ label: 'Return from G' });
+  await expect(tab).toHaveAccessibleName(/Playing chord target on string 1, fret 0/);
+  await page.getByRole('button', { name: 'Set B', exact: true }).click();
+  await page.getByRole('button', { name: 'Loop', exact: true }).click();
+  for (const rate of [1, 0.75]) {
+    if (rate !== 1) await page.getByRole('combobox', { name: 'Speed' }).selectOption(String(rate));
+    await expect(player).toHaveJSProperty('playbackRate', rate);
+    await player.evaluate(async (el: HTMLAudioElement) => {
+      await new Promise<void>(done => {
+        el.addEventListener('seeked', () => done(), { once: true });
+        el.currentTime = 1.6;
+      });
+      el.dataset.loopedTo = '';
+      el.addEventListener('seeking', () => { el.dataset.loopedTo = String(el.currentTime); }, { once: true });
+    });
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect.poll(async () => Number(await player.getAttribute('data-looped-to') || Infinity)).toBeLessThan(0.15);
+    await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  }
+  await page.getByText('Offline video export').click();
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save render chart' }).click();
+  const saved = JSON.parse(await readFile(await (await pending).path(), 'utf8'));
+  expect(saved.study).toEqual(JSON.parse(await readFile(chart, 'utf8')).study);
+});

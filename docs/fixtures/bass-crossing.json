@@ -1,0 +1,18 @@
+{
+  "metadata": { "songName": "Bass Crossing", "key": "Em", "bpm": 120 },
+  "chords": [{ "name": "Em7", "time": 0 }, { "name": "G", "time": 2 }],
+  "study": {
+    "instrument": "bass",
+    "beats": [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5],
+    "sections": [{ "time": 0, "cue": "Climb from low E" }, { "time": 2, "cue": "Return from G" }],
+    "notes": [
+      { "time": 0, "string": 4, "fret": 0, "duration": 0.4, "target": true },
+      { "time": 0.5, "string": 3, "fret": 2, "duration": 0.4, "target": true },
+      { "time": 1, "string": 2, "fret": 0, "duration": 0.4, "target": true },
+      { "time": 1.5, "string": 2, "fret": 2, "duration": 0.35, "target": false },
+      { "time": 2, "string": 1, "fret": 0, "duration": 0.9, "target": true },
+      { "time": 3, "string": 2, "fret": 0, "duration": 0.4, "target": true },
+      { "time": 3.5, "string": 3, "fret": 2, "duration": 0.35, "target": true }
+    ]
+  }
+}

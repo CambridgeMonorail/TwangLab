@@ -2,7 +2,7 @@
 
 [Back to documentation](README.md)
 
-A song study is a guitar part you write against a specific recording. Every player gets the same notes, fingerings, rests and teaching cues. Use [generated exercises](navigator.md#practise-with-navigator) to explore a chord chart first. For a repeatable lesson or an offline MP4, write the part in JSON.
+A song study is a guitar or four-string bass part you write against a specific recording. Every player gets the same notes, fingerings, rests and teaching cues. Use [generated exercises](navigator.md#practise-with-navigator) to explore a chord chart first. For a repeatable lesson or an offline MP4, write the part in JSON.
 
 [Plan the music](play-along-production.md) · [Full example](fixtures/leave-four-open.json) · [Play the example](leave-four-open.md) · [Export an MP4](export-play-along.md)
 
@@ -47,9 +47,10 @@ Existing chord arrays and objects still work. For a bare array, put it under `ch
 | --- | --- |
 | `metadata.key` | Set the song key explicitly, e.g. `Am`. This anchors one pentatonic scale across the changes. Without a key, Navigator tries to infer one and falls back to chord tones if unsure. |
 | `chords` | Give each change a unique start in recording seconds and a chord name. Check the actual change by ear. Use `E7` for the dominant even if the part plays just E, G♯ and B. |
+| `study.instrument` | Omit for guitar or choose `"guitar"` or `"bass"`. Try [Bass Crossing](bass-crossing.md) for four-line tab and a sounding-pitch guide. |
 | `study.beats` | Measure actual beat times, including drift. These drive grid lines and loop snapping. A BPM value alone cannot supply them. |
 | `study.sections` | Each start time and nonblank cue of up to 32 characters creates a jump point and a prompt. The first cue also appears before its start. Each cue stays until the next one. Add a return cue after a shift. |
-| `study.notes` | Give each attack a start time, positive duration in seconds, integer string (1 high E through 6 low E), integer fret (0 open through 24) and boolean target. Use standard tuning, one note at a time. Leave gaps for rests. |
+| `study.notes` | Give each attack a start time, positive duration in seconds, integer string (guitar 1 high E through 6 low E, bass 1 G through 4 low E), integer fret (0 open through 24) and boolean target. Use standard tuning, one note at a time. Leave gaps for rests. |
 
 Keep all three arrays in strictly increasing time order. Notes and sections must be nonempty. For unmetered music, use `"beats": []` to omit grid lines and beat snapping. Use non-negative seconds from the start of the exact backing, including any silence. A section, beat, chord and note can share a timestamp. The [Draft 7 schema](chord-data-schema.json) checks structure. Import and offline export both check ordering, chord collisions and overlapping study notes. Write one note at a time. The next note can start exactly when the previous one ends. Any gap is a rest, even if it lasts only a few milliseconds. During a rest, **Next** previews the upcoming note. The white tab line and fretboard highlight last from the attack up to, but excluding, the written release. Seeking into a sustain restarts the guide tone for the remaining time. Playback speed changes how long that takes to hear. The export uses the original recording clock. Offline export also checks for notes extending past the end and events outside the recording. A beat may mark the exact end.
 

@@ -82,7 +82,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
             className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">
             {study ? 'Close song study' : 'Play song study'}
           </button>
-          <span>Follow the arranged guitar part. Gold notes are targets.</span>
+          <span>Follow the arranged {state.study.instrument ?? 'guitar'} part. Gold notes are targets.</span>
           {study && <label>Jump to
             <select className="ml-2 rounded border bg-background p-2" value=""
               onChange={event => seekTo(Number(event.target.value))}>
