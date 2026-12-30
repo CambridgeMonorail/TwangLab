@@ -25,6 +25,7 @@
 ## Develop TwangLab
 
 - [See the architecture and follow a recording through TwangLab](architecture.md)
+- [Review maintainability risks and suggested fixes (December 2026)](maintainability-2026-12-30.md)
 - [Review the decision to keep guides on GitHub](documentation-site.md)
 - [Explore the project structure](development.md#-project-structure)
 - [Install and run the app](quick-start.md#start-the-local-app) or [configure ports, analysis and debugging](configuration.md)
