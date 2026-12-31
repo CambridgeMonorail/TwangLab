@@ -14,6 +14,13 @@ test('builds a bass line without chords, recovers it and compares a corrected MI
   await expect(button('Add note')).toBeInViewport();
   await expect(page.getByTestId('video-container')).toBeHidden();
   await expect(page.getByText(/Add your first note below/)).toBeVisible();
+  await button('Set A').click();
+  await expect(button('Set B')).toBeDisabled();
+  await page.getByLabel('B (s)', { exact: true }).fill('0.5');
+  await button('Start loop at A').click();
+  await expect(button('Loop')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('A 0:00 · B 0:00.500')).toBeVisible();
+  await button('Clear loop').click();
   await button('Add note').click();
   await expect(page.getByTestId('video-container')).toBeVisible();
   const tab = page.getByTestId('navigator-tab');

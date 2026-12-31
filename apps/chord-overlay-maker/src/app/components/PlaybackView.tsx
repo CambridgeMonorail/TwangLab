@@ -154,7 +154,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
           <PracticeMixControls song={state.sourceFile} media={media} controls={controls} />
         </div>
       )}
-      {!presenting && !lesson && <PracticeLoopControls />}
+      {!presenting && !lesson && <PracticeLoopControls precise={!!preview} />}
       {!lesson && state.sourceFile && <div hidden={presenting} className="w-full">
         <BassTrackEditor editing={!!preview} onPreview={setPreview} />
       </div>}
