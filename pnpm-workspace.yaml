@@ -21,8 +21,8 @@ overrides:
   'storybook@9>@vitest/mocker': '4.1.12'
   # The old Rollup plugin relies on glob's removed default export.
   '@rollup/plugin-commonjs@25.0.8': '29.1.2'
-  'glob@10': '15.0.5'
-  'ws@8.23.1': '8.23.2'
+  'glob@10': '15.0.14'
+  'ws@>=8.0.0 <8.23.4': '8.23.4'
   'minimatch@>=7 <11.0.25': '11.0.25'
   'css-what@6': '8.1.0'
   'domutils@3': '4.1.2'
