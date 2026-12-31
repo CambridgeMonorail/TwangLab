@@ -4,6 +4,8 @@ Status as of 18 December 2026. [PROJECT_SPEC.md](../PROJECT_SPEC.md) defines the
 
 ## Musical Navigator play-alongs
 
+For future exploration, see [Game design ideas for guitar practice](game-design-for-practice.md). The note covers phrase retries, fretboard challenges and ways to hear progress over time.
+
 - [x] [Create written lessons](navigator-song-study.md) with shared triad hints, pentatonic fretboard and timed prompts in live presentation and offline video. [Tablet take and remaining playtest](leave-four-open.md#tablet-play-along)
 
 - [x] [Export full song studies offline](export-play-along.md) for TwangLabStudio with the saved guitar level, a matching chart and a short preview option.
