@@ -1,3 +1,5 @@
+import { BassStem } from './BassStem';
+import { readBassDraft, type PitchedNote } from '../utils/bassFingering';
 import { firstAfter } from '../utils/timeline';
 import { useEffect, useState } from 'react';
 import { Button } from '@chord-overlay-maker/ui';
@@ -52,7 +54,7 @@ export function BassTrackEditor({ editing, onPreview }: Props) {
     setError(e instanceof Error ? e.message : 'Check the selected file.');
   }
 
-  function open(saved?: string, draft?: unknown) {
+  function open(saved?: string, draft?: PitchedNote[]) {
     try {
       const data = saved ? JSON.parse(saved) : startTrack(base, duration, draft);
       const next = { original: checkTrack(data.original, duration), current: checkTrack(data.current, duration) };
@@ -71,7 +73,7 @@ export function BassTrackEditor({ editing, onPreview }: Props) {
     setLoading(true);
     try {
       if (input.size > 16 * 1024 * 1024) throw Error('Choose a draft up to 16 MiB.');
-      open(undefined, JSON.parse(await input.text()));
+      open(undefined, readBassDraft(JSON.parse(await input.text())));
     } catch (e) { showError(e); }
     finally { setLoading(false); }
   }
@@ -128,6 +130,8 @@ export function BassTrackEditor({ editing, onPreview }: Props) {
             e.target.value = '';
           }}/>
       </label>
+      {file && <BassStem recording={file} duration={duration} disabled={loading}
+        onReview={notes => open(undefined, notes)} />}
       {recovery && <p>Starting another version replaces this tab’s recovery copy on the first edit. Save any previous work first.</p>}
     </div>}
     {editing && view && current && revision && <>

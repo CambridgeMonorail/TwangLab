@@ -68,7 +68,7 @@ export function renderMix(band: Track, part: Track) {
   return { preview, backing, gain };
 }
 
-async function decode(file: File): Promise<Track> {
+export async function decodeWave(file: File): Promise<Track> {
   const bytes = await file.arrayBuffer();
   const header = new DataView(bytes);
   // Read the source rate before decoding so the browser never resamples to
@@ -100,13 +100,13 @@ export async function prepareMix(song: File, part: File, extras: File[], signal:
     throw Error('Use at most 16 WAV files totalling 384 MiB or less.');
   }
   if (new Set(files.map(f => f.name)).size !== files.length) throw Error('Choose each stem only once. Use distinct filenames.');
-  const band = await decode(song);
+  const band = await decodeWave(song);
   for (const extra of extras) {
     signal.throwIfAborted();
-    addBacking(band, await decode(extra));
+    addBacking(band, await decodeWave(extra));
   }
   signal.throwIfAborted();
-  const solo = await decode(part);
+  const solo = await decodeWave(part);
   signal.throwIfAborted();
   return renderMix(band, solo);
 }

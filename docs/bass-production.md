@@ -13,11 +13,28 @@ Use music you own or have permission to adapt and distribute. Record the exact t
 | What you have | First step | What to check |
 | --- | --- | --- |
 | Bass stem and MIDI | Solo the stem and compare the MIDI in a piano roll. | A writing reference may differ from the recorded take. Check octaves, pickups and the last release. |
-| Bass stem only | Loop a short phrase and write down its attacks, releases and pitches by ear. | Listen for ghost notes, slides and bleed. Flag uncertain notes. |
+| Bass stem only | [Transcribe the isolated bass](#transcribe-an-isolated-bass) and check it against the take. | Listen for ghost notes, slides and bleed. Flag uncertain notes. |
 | MIDI only | Match the notes to the actual recording and check the tempo map. | Confirm a usable backing without bass exists before offering a player-only pass. |
 | Full mix only | Start with a short, clearly labelled arrangement or request aligned parts. | A muted guide leaves the original recorded bass audible. |
 
 For example, the [Leave Four Open mix notes](leave-four-open.md) list the bass separately. Start from the aligned stems. The guitar lesson removed the guitar, so copying its backing would leave the bassist competing with the recorded bass.
+
+## Transcribe an isolated bass
+
+1. Load the recording in Setup. In Playback, open **Bass track → Transcribe isolated bass**. If editing a part, download your revision and close the editor first.
+2. Select a cleared mono or stereo PCM WAV and choose **Analyse bass WAV**. Align recording zero, count-in and fade before importing. Lengths must match within 50 ms. Equal lengths cannot detect an offset. If the recording itself is the isolated part, choose **Use recording as bass stem**.
+3. Check the suggested count. Time buttons jump just before uncertain sounds on the loaded recording. Press Play and listen for repeated attacks, octave errors, slides, muted notes and long releases. Some errors will have no marker.
+4. Choose **Review bass suggestions**. [Edit the part](#edit-a-bass-track) with the same position suggestions as aligned MIDI. Changing a string and fret fixes that position. Use **Preview original** to compare the initial draft. Mark gold targets yourself, then approve and save a separate revision.
+
+Analysis runs locally in a browser worker. No GPU, upload or analysis service is needed. Use one sounding line, 8–96 kHz, up to 24 million frames and 192 MiB. The detector averages stereo channels, measures periodicity about every 10 ms and requires five stable frames. Phase cancellation, bleed, quiet notes, long slides and repeated plucks without a clear gap can cause misses or extra notes. It expects sounding MIDI 28–67 and cannot separate a full mix. Prefer aligned MIDI when it accurately follows the take.
+
+### Technical reference check
+
+Use the original [Bass Crossing](bass-crossing.md) exercise. Isolate its exported guide by rendering the reviewed chart over four seconds of silence at 55% guide level. Decode the exported audio to a 48 kHz stereo PCM WAV outside Git. Compare in order with the [seven written notes](fixtures/bass-crossing.json), counting unmatched attacks beyond 50 ms as misses or extras and comparing pitch and release separately.
+
+All seven attacks matched at the displayed millisecond precision with no extra notes or octave errors. Releases were late by 10, 10, 30, 30, 10, 30 and 0 ms respectively (mean absolute error 17 ms). A scripted Chromium run took 1.70 seconds (0.028 minutes) to apply six known duration corrections. The saved revision matched all reference times and positions. Gold targets are editorial choices and were excluded. This measures automated entry overhead on a rendered guide.
+
+The [signal tests](../apps/chord-overlay-maker/src/app/utils/bassStem.spec.ts) check two separated low E attacks, silence, a slide and an unpitched muted attack at three sample rates. The slide and muted attack require ear review. The [player comparison](https://github.com/CambridgeMonorail/TwangLab/issues/81) will measure real playing and correction time on the same take across manual, stem and available MIDI paths.
 
 ## Edit a bass track
 

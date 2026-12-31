@@ -1,5 +1,5 @@
 import type { ChordData, SongStudy } from '../types/data';
-import { bassChart, readBassDraft, suggestBass } from './bassFingering';
+import { bassChart, type PitchedNote, suggestBass } from './bassFingering';
 import { decodeChart } from './validation';
 
 export type TrackNote = SongStudy['notes'][number];
@@ -15,10 +15,9 @@ export function checkTrack(study: SongStudy, duration: number): SongStudy {
   return study;
 }
 
-export function startTrack(base: ChordData, duration: number, draft?: unknown): BassRevision {
+export function startTrack(base: ChordData, duration: number, notes?: PitchedNote[]): BassRevision {
   let study = base.study;
-  if (draft !== undefined) {
-    const notes = readBassDraft(draft);
+  if (notes) {
     study = bassChart(notes, suggestBass(notes, new Map(), duration), new Set(), base).study;
   }
   const original = checkTrack(study?.instrument === 'bass' ? study : {
