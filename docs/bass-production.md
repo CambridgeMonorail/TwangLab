@@ -4,7 +4,7 @@
 
 A useful first lesson gives a bassist one job. For example, hold the groove through a chord change, then repeat it with the bass removed. Start with two bars. Expand to a full song when the player can hear the entrance and follow the return.
 
-**What works today.** Navigator plays a written four-string part with synchronised tab, fretboard, guide and A/B looping. It exports a performance video with a matching chart. [Build a practice mix](#build-a-practice-mix) from aligned WAVs in Playback. [Align MIDI in Setup](#align-bass-midi) before choosing frets. Playback and export still need a recording and a [written study](navigator-song-study.md).
+**What works today.** Navigator plays a written four-string part with synchronised tab, fretboard, guide and A/B looping. It exports a performance video with a matching chart. [Build a practice mix](#build-a-practice-mix) from aligned WAVs in Playback. [Align MIDI in Setup](#align-bass-midi) before choosing frets. You can also [write the part by ear](#edit-a-bass-track) directly in Playback.
 
 ## Choose the best source
 
@@ -18,6 +18,15 @@ Use music you own or have permission to adapt and distribute. Record the exact t
 | Full mix only | Start with a short, clearly labelled arrangement or request aligned parts. | A muted guide leaves the original recorded bass audible. |
 
 For example, the [Leave Four Open mix notes](leave-four-open.md) list the bass separately. Start from the aligned stems. The guitar lesson removed the guitar, so copying its backing would leave the bassist competing with the recorded bass.
+
+## Edit a bass track
+
+1. Load a recording in Setup. For an existing [written study](navigator-song-study.md), load it under Chord Data too. In Playback, set A and B around a short phrase and enable Loop.
+2. Choose **Build bass track**, **Edit loaded bass track** or **Or open aligned MIDI draft**. The last option suggests positions for a saved draft from the next section. Check technique warnings in Setup before editing.
+3. Choose a string, fret (0–24), start and length in seconds. **Use playhead** copies the current position. **Add note** advances the start to the release. Increase it for a rest. Choose any note to seek, update or delete it. Each string choice is fixed. **Repeat A–B once** copies the entire phrase into an empty interval after B. Turn off Loop to hear both passes.
+4. Clear **Mute guide tone** above and play at 75%. With supplied stems choose **Backing only** first. Compare an imported line with **Preview original**, then **Return to edits**. Check the last release before the loop wraps.
+5. Approve the positions and **Save bass revision** to download a separate chart. Without chords the chart uses N.C. Reopen it in Setup with the same recording. Use **Play song study** and **Save render chart** for [offline export](export-play-along.md).
+6. **Resume bass edits** recovers the last applied change for the same recording in this browser tab. Unsubmitted fields are temporary. Download before switching versions or closing the tab.
 
 ## Align bass MIDI
 
@@ -83,4 +92,4 @@ Pair each MP4 with its own JSON. Record take ID, instrument, chart revision, act
 
 ## Planned tools
 
-Track [manual editing](https://github.com/CambridgeMonorail/TwangLab/issues/145). Record time to the first playable loop and corrections needed. Use that baseline to assess [stem transcription](https://github.com/CambridgeMonorail/TwangLab/issues/77) and [batch export](https://github.com/CambridgeMonorail/TwangLab/issues/70).
+For the [manual editing trial](https://github.com/CambridgeMonorail/TwangLab/issues/145), start timing with the recording loaded. Record time to the first playable loop and corrections needed. Use that baseline to assess [stem transcription](https://github.com/CambridgeMonorail/TwangLab/issues/77) and [batch export](https://github.com/CambridgeMonorail/TwangLab/issues/70).
