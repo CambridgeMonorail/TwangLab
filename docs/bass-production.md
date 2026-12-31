@@ -105,6 +105,12 @@ The preview combines each side of a stereo pair to mono so both parts share one 
 
 **Repeatable check.** The [browser test](../apps/chord-overlay-maker-e2e/src/practice-mix.spec.ts) pairs Bass Crossing with generated 400 Hz and 800 Hz backing signals and a 55 Hz part. It checks all 32,000 stereo frames against the expected backing including the fade. In a separate Chromium measurement after looping at 75%, the part RMS was 0.126, 0.032 and 0 across the three levels. Backing RMS stayed between 0.182 and 0.184. These synthetic signals test routing and timing. Listen to each real take for spill.
 
+## If the tab skips during playback
+
+A steady offset and a jump need different checks. Use **Tab timing** when the notes consistently arrive early or late. If the tab freezes and jumps while the music continues, keep the offset unchanged. Navigator automatically lowers the live tab resolution on high-density displays after repeated slow frames. It uses the same audio clock and leaves exported video unchanged.
+
+If frames still stall in an embedded browser, save any edits first. Open the same TwangLab address directly in a desktop browser such as Chrome. Load the same recording and study in Setup, choose **Playback → Play song study**, then check speed, guide mute and tab timing. Browser profiles have separate local storage. For a fixed-speed play-through, use the [offline video](export-play-along.md) in a local player.
+
 ## Check the handoff
 
 Load the bass-free mix and study in **Setup**. Choose **Playback → Play song study**. Clear **Mute guide tone** and set a comfortable level. Set A at the entrance and B at the next phrase. At 75% and 100%, check the first attack, two loop returns and a rest. Confirm the white outline clears on release and fits below low E at phone size.

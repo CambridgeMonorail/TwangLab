@@ -42,6 +42,7 @@ type PracticeFretboardProps = {
 export function PracticeFretboard({ recordedPart, enabled, children, presenting, lesson, study, showTitle, onPresent, tabButton }: PracticeFretboardProps) {
   const { state, clock } = useChordMaker();
   const timing = useTabTiming();
+  const [stalledStudy, setStalledStudy] = useState<typeof study>();
   const arranged = !!(lesson || study);
   const [open, setOpen] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -195,7 +196,7 @@ export function PracticeFretboard({ recordedPart, enabled, children, presenting,
       </div>
       </>}
       {navigatorVisible && (
-        <PracticeNavigator tabLeadMs={study ? timing.leadMs : 0} navigatorKey={navigatorKey} notes={practiceNotes} study={study} beats={study?.beats ?? lesson?.beats ?? state.beats} firstFret={lesson ? 5 : fixedStart}
+        <PracticeNavigator onStall={setStalledStudy} tabLeadMs={study ? timing.leadMs : 0} navigatorKey={navigatorKey} notes={practiceNotes} study={study} beats={study?.beats ?? lesson?.beats ?? state.beats} firstFret={lesson ? 5 : fixedStart}
           lesson={lesson} stage={stage} route={route}
           title={stage && showTitle ? state.metadata?.songName || state.sourceFile?.name.replace(/\.[^.]+$/, '') : undefined}
           exercise={study ? 'Song study' : lesson ? 'A minor turnaround' : { connect: 'Connect chords', roots: 'Follow roots', triads: 'Follow triads' }[navigatorMode]}
@@ -332,6 +333,9 @@ export function PracticeFretboard({ recordedPart, enabled, children, presenting,
               Present Navigator
             </button>
             {study && <TabTiming {...timing} />}
+            {study && stalledStudy === study && (
+              <span role="status">Tab skipping? Try opening TwangLab in a standalone browser or play the exported video. Tab timing only adjusts a steady offset.</span>
+            )}
             {guided && quiet && <strong role="status">{recordedPart ? 'Choose Backing only to use the guide.' : 'Guide silent. Unmute and raise Guide volume to hear the guide.'}</strong>}
             {arranged && <span>Play along on every repeat. Space plays or pauses. Esc returns.</span>}
           </div>

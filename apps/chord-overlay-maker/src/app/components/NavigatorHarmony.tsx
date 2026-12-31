@@ -10,15 +10,22 @@ export function NavigatorHarmony({ model, start, active, target }: {
     const canvas = ref.current;
     const g = canvas?.getContext('2d');
     if (!canvas || !g) return;
-    const draw = () => {
+    const draw = (force: boolean) => {
       const ratio = window.devicePixelRatio || 1;
-      canvas.width = Math.round(canvas.clientWidth * ratio);
-      canvas.height = Math.round(canvas.clientHeight * ratio);
+      const cssWidth = canvas.clientWidth;
+      const width = Math.round(cssWidth * ratio);
+      const height = Math.round(canvas.clientHeight * ratio);
+      // ResizeObserver also delivers an initial notification on every new cue.
+      if (width !== canvas.width || height !== canvas.height) {
+        canvas.width = width;
+        canvas.height = height;
+      } else if (!force) return;
+      else g.clearRect(0, 0, 1766, 330);
       g.setTransform(canvas.width / 1766, 0, 0, canvas.height / 330, 0, 0);
-      paintHarmony(g, model, start, active, target, canvas.clientWidth < 650);
+      paintHarmony(g, model, start, active, target, cssWidth < 650);
     };
-    draw();
-    const observer = new ResizeObserver(draw);
+    draw(true);
+    const observer = new ResizeObserver(() => draw(false));
     observer.observe(canvas);
     return () => observer.disconnect();
   }, [model, start, active, target]);
