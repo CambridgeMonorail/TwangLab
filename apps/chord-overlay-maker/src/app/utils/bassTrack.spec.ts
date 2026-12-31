@@ -25,8 +25,7 @@ it('rejects invalid edits without modifying earlier versions', () => {
 });
 
 it('keeps aligned suggestions separate from edits through reopening and rendering', () => {
-  const { original } = startTrack({ chords }, 4, { kind: 'bass-midi-draft',
-    notes: [{ pitch: 33, time: 1, duration: 0.25 }] });
+  const { original } = startTrack({ chords }, 4, [{ pitch: 33, time: 1, duration: 0.25 }]);
   const study = reviseTrack(original, 4, original.notes[0], note);
   expect(original.notes[0].time).toBe(1);
   const saved = JSON.parse(JSON.stringify({ chords, study }));
