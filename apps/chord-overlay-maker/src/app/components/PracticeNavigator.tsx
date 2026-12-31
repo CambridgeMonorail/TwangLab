@@ -21,6 +21,7 @@ export type AnswerTab = 'off' | 'full' | 'targets' | 'ear';
 
 type PracticeNavigatorProps = {
   study?: SongStudy;
+  tabLeadMs?: number;
   navigatorKey?: NavigatorKey;
   lesson?: Turnaround;
   stage: boolean;
@@ -48,7 +49,7 @@ function lessonCue(lesson: Turnaround, time: number) {
 }
 
 export function PracticeNavigator({
-  navigatorKey, stage, lesson, study, exercise, title, notes: line, answerTab, beats, firstFret: fixedStart, route, showFingerings, guideOutput, loop,
+  navigatorKey, stage, lesson, study, tabLeadMs = 0, exercise, title, notes: line, answerTab, beats, firstFret: fixedStart, route, showFingerings, guideOutput, loop,
 }: PracticeNavigatorProps) {
   const { media, frame: videoFrame, setNavigatorPanel } = usePlaybackSurface();
   const { clock, state: { chords } } = useChordMaker();
@@ -117,6 +118,10 @@ export function PracticeNavigator({
         // highlighting a note that the guide will never play.
         if (!media.paused && loop?.enabled && loop.end !== undefined &&
             loop.start < loop.end && loop.end <= media.duration && time >= loop.end) return;
+        // A delayed display must not show the preceding phrase on loop return.
+        if (tabLeadMs < 0 && !media.paused && loop?.enabled && media.currentTime >= loop.start) {
+          time = Math.max(loop.start, time);
+        }
         const boundary = firstAfter(boundaries, time);
         cueClock.publish(boundaries[boundary - 1] ?? 0);
       }
@@ -144,12 +149,12 @@ export function PracticeNavigator({
     observer.observe(canvas);
     observer.observe(videoFrame);
     resize();
-    const stop = watchMediaFrames(media, paint, boundaries);
+    const stop = watchMediaFrames(media, paint, boundaries, tabLeadMs);
     return () => {
       stop();
       observer.disconnect();
     };
-  }, [clock, cueClock, boundaries, loop, stage, lesson, study, beats, media, videoFrame, notes]);
+  }, [clock, cueClock, boundaries, tabLeadMs, loop, stage, lesson, study, beats, media, videoFrame, notes]);
 
   return (
     <section ref={setNavigatorPanel} className={`practice-navigator${showFingerings ? ' practice-navigator-with-fingerings' : ''}`} aria-label="Navigator practice tab">
