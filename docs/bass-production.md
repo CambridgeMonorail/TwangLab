@@ -6,6 +6,20 @@ A useful first lesson gives a bassist one job. For example, hold the groove thro
 
 **What works today.** Navigator plays a written four-string part with synchronised tab, fretboard, guide and A/B looping. It exports a performance video with a matching chart. [Build a practice mix](#build-a-practice-mix) from aligned WAVs in Playback. [Align MIDI in Setup](#align-bass-midi) before choosing frets. You can also [write the part by ear](#edit-a-bass-track) directly in Playback.
 
+## Catalogue readiness
+
+The [first catalogue audit](https://github.com/CambridgeMonorail/TwangLab/issues/173) counted six original songs across the published and scheduled guitar lessons. Count each recording once, even when several lessons use it.
+
+| Starting point | Songs | Next step |
+| --- | ---: | --- |
+| Matching local bass audio and MIDI | 3 | Start a practice draft from the approved take. |
+| Multiple separations of the same take | 2 | Compare the parts for bleed and missing attacks. Choose one set before mixing. |
+| Parts verified in backup only | 1 | Recover the complete stem set to a new folder before mixing. |
+
+All six had a bass recording, bass MIDI and a guitar part available locally or in backup. Two rehearsal recordings differed in length from the lesson takes. Check the beginning, middle and ending against the approved performance before reusing a chart. A timing match still needs a player to check the notes.
+
+For the [first full-song pilot](https://github.com/CambridgeMonorail/TwangLab/issues/174), give the bassist a backing with the guitar restored, a reviewed chart and a choice of guided or independent practice. Ask where the fingering interrupts the groove, whether the count-in and loop returns feel natural and whether the band leaves room to play. Hand the approved practice materials and timing notes to TwangLab Studio for YouTube production.
+
 ## Choose the best source
 
 Use music you own or have permission to adapt and distribute. Record the exact take, revision, permissions and available assets with the production project. Keep recordings, stems, MIDI, render charts and movies outside Git. Separate a reviewed lesson chart from source drafts and exported copies.
