@@ -9,8 +9,13 @@ test('builds a bass line without chords, recovers it and compares a corrected MI
   const playback = page.getByRole('tab', { name: 'Playback' });
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await playback.click();
+  await page.setViewportSize({ width: 1006, height: 861 });
   await button('Build bass track').click();
+  await expect(button('Add note')).toBeInViewport();
+  await expect(page.getByTestId('video-container')).toBeHidden();
+  await expect(page.getByText(/Add your first note below/)).toBeVisible();
   await button('Add note').click();
+  await expect(page.getByTestId('video-container')).toBeVisible();
   const tab = page.getByTestId('navigator-tab');
   await expect(tab).toHaveAccessibleName(/string 4, fret 0/);
   await page.getByLabel('Mute guide tone').uncheck();

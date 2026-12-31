@@ -29,6 +29,8 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
   const available = useMemo(() => buildTurnaround(state.chords, state.duration, state.beats, variation),
     [state.chords, state.duration, state.beats, variation]);
   const lesson = learning ? available : undefined;
+  // Preserve the media element and clock without reserving an empty video stage.
+  const audioOnly = media?.tagName === 'AUDIO' && !presenting && !study && !state.chords.length;
   const recordingFrame = useRef<HTMLDivElement>(null);
   const tabButton = useRef<HTMLButtonElement>(null);
   const entryButton = useRef<HTMLButtonElement>(null);
@@ -137,7 +139,11 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
               onKeyDown={presenting ? handleRecordingKey : undefined}
               className={presenting ? 'fixed inset-0 z-50 !m-0 grid place-items-center bg-black outline-none' : 'w-full'}
             >
-              <VideoContainer mix={controls.mix} studyVisible={!!study} loopOverride={lesson?.loop} onMediaChange={setMedia} presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
+              {audioOnly && <div className="rounded-lg border border-border bg-card px-4 py-3">
+                <p className="truncate font-semibold">{state.sourceFile?.name}</p>
+                {preview && <p className="text-sm text-brand-gold">Add your first note below to see four-line bass tab here.</p>}
+              </div>}
+              <VideoContainer className={audioOnly ? 'hidden' : undefined} mix={controls.mix} studyVisible={!!study} loopOverride={lesson?.loop} onMediaChange={setMedia} presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
             </div>
             {!presenting && <PlaybackControls className={overlay ? 'practice-landscape-transport' : undefined} />}
           </>
