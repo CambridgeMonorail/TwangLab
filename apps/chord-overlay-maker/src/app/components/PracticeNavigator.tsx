@@ -22,6 +22,7 @@ export type AnswerTab = 'off' | 'full' | 'targets' | 'ear';
 type PracticeNavigatorProps = {
   study?: SongStudy;
   tabLeadMs?: number;
+  onStall?: (study: SongStudy) => void;
   navigatorKey?: NavigatorKey;
   lesson?: Turnaround;
   stage: boolean;
@@ -49,7 +50,7 @@ function lessonCue(lesson: Turnaround, time: number) {
 }
 
 export function PracticeNavigator({
-  navigatorKey, stage, lesson, study, tabLeadMs = 0, exercise, title, notes: line, answerTab, beats, firstFret: fixedStart, route, showFingerings, guideOutput, loop,
+  navigatorKey, stage, lesson, study, tabLeadMs = 0, onStall, exercise, title, notes: line, answerTab, beats, firstFret: fixedStart, route, showFingerings, guideOutput, loop,
 }: PracticeNavigatorProps) {
   const { media, frame: videoFrame, setNavigatorPanel } = usePlaybackSurface();
   const { clock, state: { chords } } = useChordMaker();
@@ -132,29 +133,39 @@ export function PracticeNavigator({
       drawTab(time, width, height, playhead, speed);
     };
 
-    const resize = () => {
+    let reduced = false;
+    const resize = (redraw = true) => {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       const offset = canvas.getBoundingClientRect().left - videoFrame.getBoundingClientRect().left;
       playhead = navigatorPlayheadX(videoFrame.clientWidth) - offset;
       speed = lesson || study ? width / studyScrollSeconds : navigatorScrollSpeed(videoFrame.clientWidth);
-      const ratio = window.devicePixelRatio || 1;
+      const ratio = reduced ? 1 : window.devicePixelRatio || 1;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      paint(media.currentTime);
+      if (redraw) {
+        const lead = media.paused || media.ended ? 0 : tabLeadMs * media.playbackRate / 1000;
+        paint(Math.max(0, media.currentTime + lead));
+      }
     };
 
-    const observer = new ResizeObserver(resize);
+    const observer = new ResizeObserver(() => resize());
     observer.observe(canvas);
     observer.observe(videoFrame);
-    resize();
-    const stop = watchMediaFrames(media, paint, boundaries, tabLeadMs);
+    resize(false);
+    const stop = watchMediaFrames(media, paint, boundaries, tabLeadMs, study ? level => {
+      if (level === 'stalled') onStall?.(study);
+      else if (window.devicePixelRatio > 1) {
+        reduced = true;
+        resize(false);
+      }
+    } : undefined);
     return () => {
       stop();
       observer.disconnect();
     };
-  }, [clock, cueClock, boundaries, tabLeadMs, loop, stage, lesson, study, beats, media, videoFrame, notes]);
+  }, [clock, cueClock, boundaries, tabLeadMs, onStall, loop, stage, lesson, study, beats, media, videoFrame, notes]);
 
   return (
     <section ref={setNavigatorPanel} className={`practice-navigator${showFingerings ? ' practice-navigator-with-fingerings' : ''}`} aria-label="Navigator practice tab">
