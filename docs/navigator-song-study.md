@@ -6,6 +6,12 @@ A song study is a guitar or four-string bass part you write against a specific r
 
 [Plan the music](play-along-production.md) · [Full example](fixtures/leave-four-open.json) · [Play the example](leave-four-open.md) · [Export an MP4](export-play-along.md)
 
+## Adjust tab timing
+
+In **Playback → Play song study**, find **Tab timing** beside **Present Navigator**. If you hear the attack before the highlight, choose **20 ms earlier** and increase the lead until they line up. If the highlight arrives first, choose **later**. Choose **Original** to reset.
+
+This browser remembers the setting across guitar and bass studies when local storage is available. The adjustment stays in real milliseconds at every speed and applies during playback, including presentation mode. Pause to inspect the original chart time. Audio, guide notes, loop points and exported files keep their written timing.
+
 ## Try two bars
 
 This example assumes a backing with Am7 at zero and E7 at two seconds, in 4/4 at 120 BPM. Save the block as a JSON file. Pair it with a matching recording of at least four seconds in **Setup → Song File → Chord Data**. Select **Playback → Play song study**. Use **Jump to** to revisit a cue.

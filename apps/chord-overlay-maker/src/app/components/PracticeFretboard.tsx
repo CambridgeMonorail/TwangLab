@@ -1,3 +1,4 @@
+import { TabTiming, useTabTiming } from './TabTiming';
 import { useNavigatorGuide } from './useNavigatorGuide';
 import { studyKey } from '../utils/navigatorHarmony';
 import { studyLine } from '../utils/songStudy';
@@ -40,6 +41,7 @@ type PracticeFretboardProps = {
 
 export function PracticeFretboard({ recordedPart, enabled, children, presenting, lesson, study, showTitle, onPresent, tabButton }: PracticeFretboardProps) {
   const { state, clock } = useChordMaker();
+  const timing = useTabTiming();
   const arranged = !!(lesson || study);
   const [open, setOpen] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -193,7 +195,7 @@ export function PracticeFretboard({ recordedPart, enabled, children, presenting,
       </div>
       </>}
       {navigatorVisible && (
-        <PracticeNavigator navigatorKey={navigatorKey} notes={practiceNotes} study={study} beats={study?.beats ?? lesson?.beats ?? state.beats} firstFret={lesson ? 5 : fixedStart}
+        <PracticeNavigator tabLeadMs={study ? timing.leadMs : 0} navigatorKey={navigatorKey} notes={practiceNotes} study={study} beats={study?.beats ?? lesson?.beats ?? state.beats} firstFret={lesson ? 5 : fixedStart}
           lesson={lesson} stage={stage} route={route}
           title={stage && showTitle ? state.metadata?.songName || state.sourceFile?.name.replace(/\.[^.]+$/, '') : undefined}
           exercise={study ? 'Song study' : lesson ? 'A minor turnaround' : { connect: 'Connect chords', roots: 'Follow roots', triads: 'Follow triads' }[navigatorMode]}
@@ -329,6 +331,7 @@ export function PracticeFretboard({ recordedPart, enabled, children, presenting,
               className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">
               Present Navigator
             </button>
+            {study && <TabTiming {...timing} />}
             {guided && quiet && <strong role="status">{recordedPart ? 'Choose Backing only to use the guide.' : 'Guide silent. Unmute and raise Guide volume to hear the guide.'}</strong>}
             {arranged && <span>Play along on every repeat. Space plays or pauses. Esc returns.</span>}
           </div>
