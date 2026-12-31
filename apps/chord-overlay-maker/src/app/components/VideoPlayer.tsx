@@ -1,3 +1,4 @@
+import { attachMix, type PracticeMix } from '../utils/practiceMix';
 import { FC, useRef, useEffect, useCallback } from 'react';
 import { watchMediaFrames } from '../utils/mediaFrames';
 import { loopWrapEvent } from '../utils/beatLoop';
@@ -6,6 +7,7 @@ import { useChordMaker } from '../context/ChordMakerContext';
 import type { PracticeLoop } from '../types/state';
 
 export type VideoPlayerProps = {
+  mix?: PracticeMix;
   loopOverride?: PracticeLoop;
   className?: string;
   onMediaChange: (element: HTMLMediaElement | null) => void;
@@ -15,7 +17,7 @@ export type VideoPlayerProps = {
  * VideoPlayer component handles video playback and synchronizes with the application state.
  * It uses a native HTML5 video element with React hooks for lifecycle management.
  */
-export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', loopOverride, onMediaChange }) => {
+export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', mix, loopOverride, onMediaChange }) => {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const metadataHandled = useRef(false);
   const attachMedia = useCallback((element: HTMLMediaElement | null) => {
@@ -47,7 +49,8 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', loopOverride
 
     // Local files must be seekable before the first play gesture.
     metadataHandled.current = false;
-    video.src = state.videoUrl;
+    if (mix) attachMix(mix, video);
+    video.src = mix?.url ?? state.videoUrl;
     video.load();
 
     const initialTime = clock.read();
@@ -165,7 +168,7 @@ export const VideoPlayer: FC<VideoPlayerProps> = ({ className = '', loopOverride
       video.removeEventListener('seeked', handleSeeked);
       video.removeEventListener('error', handleError);
     };
-  }, [state.videoUrl, setDuration, clock, setIsPlaying, setVideoDimensions]);
+  }, [mix, state.videoUrl, setDuration, clock, setIsPlaying, setVideoDimensions]);
 
   // Effect to control play/pause based on the isPlaying state
   useEffect(() => {

@@ -27,6 +27,7 @@ const fretMarkers = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
 const selectClass = 'rounded-md border border-input bg-background px-2 py-1.5 text-foreground';
 
 type PracticeFretboardProps = {
+  recordedPart?: boolean;
   presenting: boolean;
   study?: SongStudy;
   lesson?: Turnaround;
@@ -37,7 +38,7 @@ type PracticeFretboardProps = {
   children: (overlay: ReactNode, navigatorVisible: boolean) => ReactNode;
 };
 
-export function PracticeFretboard({ enabled, children, presenting, lesson, study, showTitle, onPresent, tabButton }: PracticeFretboardProps) {
+export function PracticeFretboard({ recordedPart, enabled, children, presenting, lesson, study, showTitle, onPresent, tabButton }: PracticeFretboardProps) {
   const { state, clock } = useChordMaker();
   const arranged = !!(lesson || study);
   const [open, setOpen] = useState(false);
@@ -57,7 +58,7 @@ export function PracticeFretboard({ enabled, children, presenting, lesson, study
   const [offbeats, setOffbeats] = useState(false);
   const [answerTab, setAnswerTab] = useState<AnswerTab>('off');
   const { guideMuted, guideVolume, guideError, guideOutput, changeGuideMute, changeGuideVolume } =
-    useNavigatorGuide(study ? 'study' : lesson ? 'lesson' : navigatorMode);
+    useNavigatorGuide(study ? 'study' : lesson ? 'lesson' : navigatorMode, recordedPart);
 
   useEffect(() => {
     if (open) overlayRef.current?.scrollIntoView({ block: 'start' });
@@ -328,14 +329,14 @@ export function PracticeFretboard({ enabled, children, presenting, lesson, study
               className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">
               Present Navigator
             </button>
-            {guided && quiet && <strong role="status">Guide silent. Unmute and raise Guide volume to hear the guide.</strong>}
+            {guided && quiet && <strong role="status">{recordedPart ? 'Choose Backing only to use the guide.' : 'Guide silent. Unmute and raise Guide volume to hear the guide.'}</strong>}
             {arranged && <span>Play along on every repeat. Space plays or pauses. Esc returns.</span>}
           </div>
         )}
         {navigatorVisible && guided && (
           <div className="flex flex-wrap items-center gap-3 text-sm" role="group" aria-label="Navigator guide tone">
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={guideMuted} onChange={event => changeGuideMute(event.target.checked)} />
+              <input type="checkbox" disabled={recordedPart} checked={guideMuted} onChange={event => changeGuideMute(event.target.checked)} />
               Mute guide tone
             </label>
             <label className="flex items-center gap-2">
@@ -362,7 +363,7 @@ export function PracticeFretboard({ enabled, children, presenting, lesson, study
               <p className="basis-full text-muted-foreground">
                 {state.practiceLoop?.enabled ? 'Alternate passes. The guide tone rests on your turn.'
                   : 'Set A and B, then turn on Loop to take turns with Navigator.'}
-                {guideMuted && ' Clear Mute guide tone to hear the guide.'}
+                {guideMuted && !recordedPart && ' Clear Mute guide tone to hear the guide.'}
               </p>
             )}
             </>}

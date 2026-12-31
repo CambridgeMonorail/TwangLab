@@ -1,3 +1,4 @@
+import { PracticeMixControls, usePracticeMix } from './PracticeMixControls';
 import { buildTurnaround, variations, type Variation } from '../utils/turnaround';
 import { useMemo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { VideoContainer } from './VideoContainer';
@@ -14,6 +15,7 @@ type PlaybackViewProps = {
 
 export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewProps) {
   const { state, clock, setActiveTab, setIsPlaying, seekTo } = useChordMaker();
+  const controls = usePracticeMix();
   const [showTitle, setShowTitle] = useState(true);
   const [media, setMedia] = useState<HTMLMediaElement | null>(null);
   const [withTab, setWithTab] = useState(false);
@@ -117,7 +119,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
             : 'Fifth position · Play A–C–D–E. Rest and shift to fret 9 for the E major triad. Resolve to A.'}</span>
         </div>
       )}
-      <PracticeFretboard enabled={(!presenting || withTab) && state.chords.length > 0}
+      <PracticeFretboard recordedPart={!!controls.mix && controls.level > 0} enabled={(!presenting || withTab) && state.chords.length > 0}
         presenting={presenting} study={study} lesson={lesson} showTitle={showTitle}
         onPresent={() => { setWithTab(true); onPresentingChange(true); }} tabButton={tabButton}>
         {(overlay, navigatorVisible) => (
@@ -132,12 +134,17 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
               onKeyDown={presenting ? handleRecordingKey : undefined}
               className={presenting ? 'fixed inset-0 z-50 !m-0 grid place-items-center bg-black outline-none' : 'w-full'}
             >
-              <VideoContainer studyVisible={!!study} loopOverride={lesson?.loop} onMediaChange={setMedia} presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
+              <VideoContainer mix={controls.mix} studyVisible={!!study} loopOverride={lesson?.loop} onMediaChange={setMedia} presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
             </div>
             {!presenting && <PlaybackControls className={overlay ? 'practice-landscape-transport' : undefined} />}
           </>
         )}
       </PracticeFretboard>
+      {state.sourceFile && media && /\.wav$/i.test(state.sourceFile.name) && (
+        <div hidden={presenting} className="w-full">
+          <PracticeMixControls song={state.sourceFile} media={media} controls={controls} />
+        </div>
+      )}
       {!presenting && (
         <>
           {!lesson && <PracticeLoopControls />}
