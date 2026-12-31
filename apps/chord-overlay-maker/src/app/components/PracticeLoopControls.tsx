@@ -12,8 +12,8 @@ function formatMarker(time: number) {
   return remainder ? `${seconds}.${String(remainder).padStart(3, '0')}` : seconds;
 }
 
-export function PracticeLoopControls() {
-  const { state, clock, setPracticeLoop } = useChordMaker();
+export function PracticeLoopControls({ precise = false }: { precise?: boolean }) {
+  const { state, clock, seekTo, setPracticeLoop } = useChordMaker();
   const currentTime = usePlaybackTime(clock);
   const { practiceLoop: loop, duration } = state;
 
@@ -29,7 +29,12 @@ export function PracticeLoopControls() {
   return (
     <section aria-labelledby="practice-loop" className="w-full space-y-3 rounded-lg border border-border bg-card p-4">
       <h3 id="practice-loop" className="font-semibold">Practice loop</h3>
-      <p className="text-sm text-muted-foreground">Seek to the start and set A. Seek to the end and set B, then turn on Loop.</p>
+      <p className="text-sm text-muted-foreground">{
+        !loop ? 'Set A at the start of the phrase.'
+          : !hasRange ? 'Move the playback slider past A to enable Set B, then turn on Loop.'
+          : loop.enabled ? 'Loop is on. Move past A to change B, or clear the loop to start again.'
+          : 'Both markers are set. Turn on Loop to repeat the phrase.'
+      }</p>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" disabled={!canSetA}
           onClick={() => setPracticeLoop({ start: currentTime, enabled: false })}>
@@ -62,6 +67,30 @@ export function PracticeLoopControls() {
           </Button>
         )}
       </div>
+      {precise && duration > 0 && (
+        <form key={String(loop?.start) + '-' + loop?.end} className="flex flex-wrap items-end gap-2 text-sm"
+          onSubmit={event => {
+            event.preventDefault();
+            const fields = new FormData(event.currentTarget);
+            const start = Number(fields.get('start'));
+            const end = Number(fields.get('end'));
+            if (end <= start) {
+              const input = event.currentTarget.querySelector<HTMLInputElement>('input[name=end]');
+              input?.setCustomValidity('B must be after A.');
+              input?.reportValidity();
+              return;
+            }
+            setPracticeLoop({ start, end, enabled: true });
+            seekTo(start);
+          }} onInput={event => event.currentTarget.querySelector<HTMLInputElement>('input[name=end]')?.setCustomValidity('')}>
+          <span className="py-2">Or type seconds</span>
+          <label>A (s) <input type="number" required name="start" min={0} max={duration} step="any"
+            defaultValue={loop?.start ?? 0} className="w-24 rounded-lg border border-border bg-background p-2" /></label>
+          <label>B (s) <input type="number" required name="end" min={0} max={duration} step="any"
+            defaultValue={loop?.end} className="w-24 rounded-lg border border-border bg-background p-2" /></label>
+          <Button type="submit" variant="outline">Start loop at A</Button>
+        </form>
+      )}
       <PracticeSaveStatus label="Loop" status={state.songSaves?.loop?.status}
         retry={() => setPracticeLoop(loop)} />
     </section>

@@ -17,6 +17,8 @@ export type PlaybackControlsProps = {
 export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '', allowDiagrams = true }) => {
   const { state, clock, setIsPlaying, seekTo, setVolume, setShowDiagrams, setPlaybackRate } = useChordMaker();
   const currentTime = usePlaybackTime(clock);
+  const loop = state.duration > 0 ? state.practiceLoop : undefined;
+  const position = (time: number) => Math.min(100, 100 * time / state.duration) + '%';
 
   /**
    * Handles play/pause button click
@@ -110,11 +112,20 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '', al
             </div>
 
             {/* Seek Bar */}
-            <div className="flex-1 px-2">
+            <div className="relative flex-1 px-2">
+              {loop && <div aria-hidden="true" className="pointer-events-none absolute inset-x-4 inset-y-0 text-xs font-bold text-brand-gold">
+                {loop.end !== undefined && <span data-testid="loop-range" className="absolute top-1/2 h-5 -translate-y-1/2 rounded-sm bg-brand-gold"
+                  style={{ left: position(loop.start), right: position(state.duration - loop.end), opacity: loop.enabled ? 0.35 : 0.15 }} />}
+                <span data-testid="loop-start" className="absolute -top-2 flex -translate-x-1/2 flex-col items-center leading-3"
+                  style={{ left: position(loop.start) }}>A<span className="h-2 w-0.5 bg-brand-gold" /></span>
+                {loop.end !== undefined && <span data-testid="loop-end" className="absolute -bottom-2 flex -translate-x-1/2 flex-col items-center leading-3"
+                  style={{ left: position(loop.end) }}><span className="h-2 w-0.5 bg-brand-gold" />B</span>}
+              </div>}
               <input
                 data-testid="seek-bar"
                 aria-label="Seek recording"
-                aria-valuetext={formatTime(currentTime)}
+                aria-valuetext={formatTime(currentTime) + (loop ? ' · A ' + loop.start + 's' +
+                  (loop.end === undefined ? '' : ' · B ' + loop.end + 's') : '')}
                 disabled={!state.duration}
                 type="range"
                 min="0"
@@ -122,7 +133,7 @@ export const PlaybackControls: FC<PlaybackControlsProps> = ({ className = '', al
                 step="0.1"
                 value={currentTime}
                 onChange={handleSeek}
-                className="w-full h-8 cursor-pointer accent-primary focus-visible:ring-2"
+                className="relative block w-full h-8 cursor-pointer accent-primary focus-visible:ring-2"
               />
             </div>
 

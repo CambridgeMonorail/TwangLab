@@ -1,3 +1,5 @@
+import { BassTrackEditor } from './BassTrackEditor';
+import type { SongStudy } from '../types/data';
 import { PracticeMixControls, usePracticeMix } from './PracticeMixControls';
 import { buildTurnaround, variations, type Variation } from '../utils/turnaround';
 import { useMemo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
@@ -20,12 +22,15 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
   const [media, setMedia] = useState<HTMLMediaElement | null>(null);
   const [withTab, setWithTab] = useState(false);
   const [studying, setStudying] = useState(false);
-  const study = studying ? state.study : undefined;
+  const [preview, setPreview] = useState<SongStudy>();
+  const study = preview ? (preview.notes.length ? preview : undefined) : studying ? state.study : undefined;
   const [learning, setLearning] = useState(false);
   const [variation, setVariation] = useState<Variation>('Picked');
   const available = useMemo(() => buildTurnaround(state.chords, state.duration, state.beats, variation),
     [state.chords, state.duration, state.beats, variation]);
   const lesson = learning ? available : undefined;
+  // Preserve the media element and clock without reserving an empty video stage.
+  const audioOnly = media?.tagName === 'AUDIO' && !presenting && !study && !state.chords.length;
   const recordingFrame = useRef<HTMLDivElement>(null);
   const tabButton = useRef<HTMLButtonElement>(null);
   const entryButton = useRef<HTMLButtonElement>(null);
@@ -78,7 +83,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
 
   return (
     <div className="flex flex-col items-center space-y-4">
-      {!presenting && state.study && !lesson && (
+      {!presenting && !preview && state.study && !lesson && (
         <div className="flex w-full flex-wrap items-center gap-3 text-sm">
           <button type="button" aria-pressed={!!study} onClick={() => setStudying(!study)}
             className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">
@@ -94,7 +99,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
           </label>}
         </div>
       )}
-      {!presenting && available && !study && (
+      {!presenting && !preview && available && !study && (
         <div className="flex w-full flex-wrap items-center gap-3 text-sm">
           <button type="button" className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
             onClick={() => {
@@ -119,7 +124,7 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
             : 'Fifth position · Play A–C–D–E. Rest and shift to fret 9 for the E major triad. Resolve to A.'}</span>
         </div>
       )}
-      <PracticeFretboard recordedPart={!!controls.mix && controls.level > 0} enabled={(!presenting || withTab) && state.chords.length > 0}
+      <PracticeFretboard recordedPart={!!controls.mix && controls.level > 0} enabled={(!presenting || withTab) && (!!study || state.chords.length > 0)}
         presenting={presenting} study={study} lesson={lesson} showTitle={showTitle}
         onPresent={() => { setWithTab(true); onPresentingChange(true); }} tabButton={tabButton}>
         {(overlay, navigatorVisible) => (
@@ -134,7 +139,11 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
               onKeyDown={presenting ? handleRecordingKey : undefined}
               className={presenting ? 'fixed inset-0 z-50 !m-0 grid place-items-center bg-black outline-none' : 'w-full'}
             >
-              <VideoContainer mix={controls.mix} studyVisible={!!study} loopOverride={lesson?.loop} onMediaChange={setMedia} presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
+              {audioOnly && <div className="rounded-lg border border-border bg-card px-4 py-3">
+                <p className="truncate font-semibold">{state.sourceFile?.name}</p>
+                {preview && <p className="text-sm text-brand-gold">Add your first note below to see four-line bass tab here.</p>}
+              </div>}
+              <VideoContainer className={audioOnly ? 'hidden' : undefined} mix={controls.mix} studyVisible={!!study} loopOverride={lesson?.loop} onMediaChange={setMedia} presenting={presenting} showTitle={showTitle} showInfo={false} topOverlay={overlay} navigatorVisible={navigatorVisible} />
             </div>
             {!presenting && <PlaybackControls className={overlay ? 'practice-landscape-transport' : undefined} />}
           </>
@@ -145,9 +154,12 @@ export function PlaybackView({ presenting, onPresentingChange }: PlaybackViewPro
           <PracticeMixControls song={state.sourceFile} media={media} controls={controls} />
         </div>
       )}
+      {!presenting && !lesson && <PracticeLoopControls precise={!!preview} />}
+      {!lesson && state.sourceFile && <div hidden={presenting} className="w-full">
+        <BassTrackEditor editing={!!preview} onPreview={setPreview} />
+      </div>}
       {!presenting && (
         <>
-          {!lesson && <PracticeLoopControls />}
           <div className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <InfoBox className="!mb-0" />
             <button type="button" onClick={() => setActiveTab('setup')}

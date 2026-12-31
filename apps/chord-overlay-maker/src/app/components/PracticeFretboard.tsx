@@ -121,7 +121,7 @@ export function PracticeFretboard({ recordedPart, enabled, children, presenting,
   const guided = arranged || navigatorMode === 'connect';
   const quiet = guideMuted || guideVolume === 0;
   const renderChart = navigatorVisible && study
-    ? buildRenderChart({ chords: state.chords, metadata: state.metadata, study, guideMuted, guideVolume })
+    ? buildRenderChart({ chords: state.chords.length ? state.chords : [{ name: 'N.C.', time: 0 }], metadata: state.metadata, study, guideMuted, guideVolume })
     : undefined;
   const overlay = enabled && (open || arranged) ? (
     <div ref={overlayRef} className={stage ? 'navigator-stage' : 'practice-neck-overlay'} id="practice-fretboard-overlay">
