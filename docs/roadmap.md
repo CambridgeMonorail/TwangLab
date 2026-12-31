@@ -8,6 +8,8 @@ TwangLab helps guitarists hear a change, practise it in time and share what they
 
 A player should be able to open their own recording, loop a difficult change and pick up where they left off. Keep playback and chart editing usable without a model service. Judge progress by whether a new player can [start a loop](https://github.com/CambridgeMonorail/TwangLab/issues/51) and [return to it](https://github.com/CambridgeMonorail/TwangLab/issues/50) without losing edits.
 
+For future exploration, see [Game design ideas for guitar practice](game-design-for-practice.md). The note covers phrase retries, fretboard challenges and ways to hear progress over time.
+
 ## Lessons that are easy to follow and share
 
 A written part should give the same musical cues in [Navigator](navigator.md), the [exported video](export-play-along.md) and future practice materials. Give creators a [portable lesson project](https://github.com/CambridgeMonorail/TwangLab/issues/55) and students a way to [play without installation](https://github.com/CambridgeMonorail/TwangLab/issues/47). Keep public lessons reachable on phones and check the remaining GitHub Pages storage before publishing more media.
