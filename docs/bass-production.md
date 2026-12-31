@@ -4,7 +4,7 @@
 
 A useful first lesson gives a bassist one job. For example, hold the groove through a chord change, then repeat it with the bass removed. Start with two bars. Expand to a full song when the player can hear the entrance and follow the return.
 
-**What works today.** Navigator plays a written four-string part with synchronised tab, fretboard, guide and A/B looping. It exports a performance video with a matching chart. Prepare the mix in your audio editor. [Align MIDI in Setup](#align-bass-midi) before choosing frets. Playback and export still need a recording and a [written study](navigator-song-study.md).
+**What works today.** Navigator plays a written four-string part with synchronised tab, fretboard, guide and A/B looping. It exports a performance video with a matching chart. [Build a practice mix](#build-a-practice-mix) from aligned WAVs in Playback. [Align MIDI in Setup](#align-bass-midi) before choosing frets. Playback and export still need a recording and a [written study](navigator-song-study.md).
 
 ## Choose the best source
 
@@ -50,6 +50,21 @@ For example, the [Leave Four Open mix notes](leave-four-open.md) list the bass s
 | 3 | 3 | A1 | 33 |
 | 4 | 4 | E1 | 28 |
 
+## Build a practice mix
+
+Start with aligned WAV files you have permission to use. Bounce each from recording zero through the final fade at the intended balance. Keep any count-in on just one backing track. Use the same sample rate and frame count for all files. Equal lengths alone cannot detect a late entrance.
+
+1. In **Setup**, choose the band without bass as the Song File. If the band is still in separate stems, choose one such as drums. Load the matching study if you have one.
+2. In **Playback → Practice mix**, choose the isolated bass under **Your part**. Add any remaining band stems under **Extra backing stems**. Leave out the full mix and any duplicate parts. Choose **Prepare practice mix**. For guitar or another instrument, put that instrument in the same part slot.
+3. Start a loop, slow to 75% and switch between **Demonstration** (full part), **Quieter part** (quarter amplitude) and **Backing only** (silent part). Listen through a repeat and return to 100%. The recorded part automatically mutes the guide. Choose Backing only and explicitly unmute the guide to hear the written part instead.
+4. Select **Save stereo backing** before leaving Playback. The 24-bit WAV keeps the source sample rate, length, stereo balance and fade. It excludes the part and guide regardless of preview level. **Return to original** restores the Song File. The preview and file selections last only for this Playback session.
+
+The preview combines each side of a stereo pair to mono so both parts share one playback clock. Check stereo width and phase on the saved file. A common gain reduction leaves sample headroom for the loudest combination. The displayed dB adjustment applies to the backing too. Rebalance individual stems in your audio editor. Use mono or stereo PCM WAVs at 8–96 kHz, up to 24 million frames per file, 16 files and 384 MiB total. The mixer runs locally. It cannot extract a part or remove bleed already printed into a backing stem.
+
+**Before handoff**, compare a clear early attack, a middle change and the last release against the reference. Check opening silence, count-in, duration, fade, residual bass, clipping and whether drums still sit comfortably under the chords. Keep the approved WAV outside Git alongside the take ID, recording version, stem list, level adjustment and reviewed chart for [multi-output export](https://github.com/CambridgeMonorail/TwangLab/issues/70). Use the same WAV for the guided and player-only versions.
+
+**Repeatable check.** The [browser test](../apps/chord-overlay-maker-e2e/src/practice-mix.spec.ts) pairs Bass Crossing with generated 400 Hz and 800 Hz backing signals and a 55 Hz part. It checks all 32,000 stereo frames against the expected backing including the fade. In a separate Chromium measurement after looping at 75%, the part RMS was 0.126, 0.032 and 0 across the three levels. Backing RMS stayed between 0.182 and 0.184. These synthetic signals test routing and timing. Listen to each real take for spill.
+
 ## Check the handoff
 
 Load the bass-free mix and study in **Setup**. Choose **Playback → Play song study**. Clear **Mute guide tone** and set a comfortable level. Set A at the entrance and B at the next phrase. At 75% and 100%, check the first attack, two loop returns and a rest. Confirm the white outline clears on release and fits below low E at phone size.
@@ -68,4 +83,4 @@ Pair each MP4 with its own JSON. Record take ID, instrument, chart revision, act
 
 ## Planned tools
 
-Track [stem controls](https://github.com/CambridgeMonorail/TwangLab/issues/60) and [manual editing](https://github.com/CambridgeMonorail/TwangLab/issues/145). Record time to the first playable loop and corrections needed. Use that baseline to assess [stem transcription](https://github.com/CambridgeMonorail/TwangLab/issues/77) and [batch export](https://github.com/CambridgeMonorail/TwangLab/issues/70).
+Track [manual editing](https://github.com/CambridgeMonorail/TwangLab/issues/145). Record time to the first playable loop and corrections needed. Use that baseline to assess [stem transcription](https://github.com/CambridgeMonorail/TwangLab/issues/77) and [batch export](https://github.com/CambridgeMonorail/TwangLab/issues/70).

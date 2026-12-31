@@ -1,3 +1,4 @@
+import type { PracticeMix } from '../utils/practiceMix';
 import { FC, useCallback, useState, type ReactNode } from 'react';
 import { PlaybackSurfaceContext } from './PlaybackSurface';
 import { VideoPlayer } from './VideoPlayer';
@@ -9,6 +10,7 @@ import { VignetteOverlay } from './VignetteOverlay';
 import type { PracticeLoop } from '../types/state';
 
 export type VideoContainerProps = {
+  mix?: PracticeMix;
   studyVisible?: boolean;
   loopOverride?: PracticeLoop;
   className?: string;
@@ -25,7 +27,7 @@ export type VideoContainerProps = {
  * to provide proper positioning and layering of the video and chord overlay.
  */
 export const VideoContainer: FC<VideoContainerProps> = ({
-  className = '', loopOverride, studyVisible, presenting = false, showTitle = true, showInfo = true,
+  className = '', mix, loopOverride, studyVisible, presenting = false, showTitle = true, showInfo = true,
   topOverlay, navigatorVisible = false, onMediaChange,
 }) => {
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
@@ -47,7 +49,7 @@ export const VideoContainer: FC<VideoContainerProps> = ({
       >
         {!topOverlay && (!presenting || showTitle) && <SongTitleDisplay titleOnly={presenting} />}
         <div className="absolute inset-0 w-full h-full">
-          <VideoPlayer loopOverride={loopOverride} onMediaChange={attachMedia} className={presenting || topOverlay ? '!h-full object-contain' : undefined} />
+          <VideoPlayer key={mix?.url ?? 'original'} mix={mix} loopOverride={loopOverride} onMediaChange={attachMedia} className={presenting || topOverlay ? '!h-full object-contain' : undefined} />
           {!stage && <ChordOverlay media={media} frame={frame} navigatorPanel={navigatorPanel}
             presenting={presenting} navigatorVisible={navigatorVisible} />}
           <VignetteOverlay />

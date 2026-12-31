@@ -6,7 +6,7 @@ Use this for a complete, teacher-written guitar or bass part with synchronised t
 
 If you have only chord timings, [write a study](navigator-song-study.md) first. For tablet practice, play the finished MP4 directly. The map, cues and mix are embedded. The [matching JSON](navigator-song-study.md#which-json-should-i-keep) is useful for a later edit.
 
-For [bass practice](bass-production.md#check-the-handoff), export both passes against a bass-free backing. Muting the guide only silences the synthesised part. Check the white outline around low E on the guided pass and verify that the player-only mix leaves room for the instrument.
+For [bass practice](bass-production.md#check-the-handoff), export both passes against the same [saved stereo backing](bass-production.md#build-a-practice-mix). Pass that WAV to `--audio`. The preview mix and its recorded part level are session settings and do not travel in the chart. Muting the guide only silences the synthesised part. Check the white outline around low E on the guided pass and verify that the player-only mix leaves room for the instrument.
 
 ## Prepare once
 

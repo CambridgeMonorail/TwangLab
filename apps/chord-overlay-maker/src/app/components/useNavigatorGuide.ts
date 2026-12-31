@@ -1,13 +1,21 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { NavigatorMode } from '../utils/practiceNavigator';
 
-export function useNavigatorGuide(mode: NavigatorMode | 'lesson' | 'study') {
+export function useNavigatorGuide(mode: NavigatorMode | 'lesson' | 'study', recordedPart = false) {
   const arranged = mode === 'lesson' || mode === 'study';
   const attempt = useRef(0);
   const guideAudio = useRef<{ context: AudioContext; output: GainNode }>(undefined);
   const [practiceGuide, setPracticeGuide] = useState({ muted: true, volume: 0.35 });
   const [lessonGuide, setLessonGuide] = useState<typeof practiceGuide>();
-  const { muted: guideMuted, volume: guideVolume } = arranged && lessonGuide ? lessonGuide : practiceGuide;
+  const { muted, volume: guideVolume } = arranged && lessonGuide ? lessonGuide : practiceGuide;
+  const guideMuted = recordedPart || muted;
+  // Returning to backing only must never bring a previously audible guide back.
+  useLayoutEffect(() => {
+    if (recordedPart) {
+      setPracticeGuide(current => current.muted ? current : { ...current, muted: true });
+      setLessonGuide(current => current && !current.muted ? { ...current, muted: true } : current);
+    }
+  }, [recordedPart]);
   const updateGuide = arranged ? setLessonGuide : setPracticeGuide;
   const setGuideMuted = (muted: boolean) => {
     if (arranged) setLessonGuide(current => ({ ...(current ?? practiceGuide), muted }));
@@ -60,7 +68,7 @@ export function useNavigatorGuide(mode: NavigatorMode | 'lesson' | 'study') {
   };
 
   const changeGuideVolume = (volume: number) => {
-    updateGuide({ muted: guideMuted, volume });
+    updateGuide({ muted, volume });
     if (guideAudio.current && !guideMuted) guideAudio.current.output.gain.value = volume;
   };
 
