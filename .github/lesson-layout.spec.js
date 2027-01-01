@@ -678,3 +678,72 @@ test("published videos and shelf thumbnails are available", async ({ page, reque
     }).toPass({ timeout: 15000, intervals: [1000, 3000] });
   }
 });
+
+// Render a text-only preview in memory. No pilot recording, chart, thumbnail
+// or private video identifier belongs on Pages.
+test("instrument discovery works by keyboard without scripts at both URL bases", async ({ browser }) => {
+  const { publicVersions, shelf } = require("./instruments.cjs");
+  const { renderPage } = require("./publish.cjs");
+  const pilot = {
+    song: "pilot", slug: "pilot", label: "You Don’t Need to Go Fast",
+    instrument: "guitar", visibility: "public", thumbnail: "fixture0001",
+    title: "You Don’t Need to Go Fast", lines: ["Count", "four"],
+    count: 1, description: "Practise the groove.", summary: "Hold the groove.",
+  };
+  const bass = { ...pilot, slug: "pilot-bass", instrument: "bass" };
+  const versions = publicVersions([
+    pilot, bass, { ...pilot, song: "solo", slug: "solo", label: "Solo" },
+    { ...bass, song: "solo", slug: "hidden", visibility: "unlisted" },
+    { ...bass, song: "review", slug: "review", visibility: "held" },
+  ]);
+  expect(versions.map((v) => v.slug)).toEqual(["pilot", "pilot-bass", "solo"]);
+  expect(() => publicVersions([pilot, pilot])).toThrow(/duplicate/);
+  const template = `<!doctype html><head>
+    <!-- Search and sharing -->
+    <!-- End search and sharing -->
+    <link rel="stylesheet" href="../../style.css"></head>
+    <main><div class="song"><!-- Instrument --><!-- End instrument --></div></main>`;
+  for (const prefix of ["/", "/TwangLab/"]) {
+    const page = await browser.newPage({ javaScriptEnabled: false });
+    const base = "https://preview.test" + prefix;
+    await page.route("**/*", async (route) => {
+      const url = route.request().url();
+      if (url === base + "style.css") return route.fulfill({ path: "style.css" });
+      if (url === base) return route.fulfill({ contentType: "text/html; charset=utf-8",
+        body: `<link rel="stylesheet" href="style.css"><main>${shelf(versions)}</main>` });
+      const version = versions.find((v) => url === base + "lessons/" + v.slug + "/index.html");
+      if (!version) return route.abort();
+      return route.fulfill({ contentType: "text/html; charset=utf-8", body: renderPage(version, versions, template) });
+    });
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(base);
+      const radio = (name) => page.getByRole("radio", { name });
+      await radio("All").focus();
+      await page.keyboard.press("ArrowRight");
+      await expect(page.getByRole("link")).toHaveCount(2);
+      await page.keyboard.press("ArrowRight");
+      await expect(radio("Bass")).toBeChecked();
+      await expect(page.getByRole("link")).toHaveCount(1);
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name: /Bass.*You Don’t Need to Go Fast/i })).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(base + "lessons/pilot-bass/index.html");
+      await expect(page).toHaveTitle(/^Bass · You Don’t/);
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /^Bass · /);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/pilot-bass\/index.html$/);
+      const guitar = page.getByRole("link", { name: "Switch to Guitar" });
+      await expect(guitar).toBeVisible();
+      expect((await guitar.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await guitar.press("Enter");
+      await expect(page).toHaveTitle(/^Guitar · /);
+      await page.getByRole("link", { name: "Switch to Bass" }).click();
+      await expect(page.locator('[aria-current="page"]')).toHaveText("Bass");
+      await page.goto(base + "lessons/solo/index.html");
+      await expect(page.getByRole("link")).toHaveCount(0);
+      await expect(page.locator(".instrument")).toHaveText("Guitar");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await page.close();
+  }
+});

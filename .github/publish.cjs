@@ -2,7 +2,7 @@
 // and Chromium installed as in lesson-layout.yml to refresh the PNGs).
 const fs = require("node:fs");
 const base = "https://cambridgemonorail.github.io/TwangLab/";
-const pages = [
+const entries = [
   {
     slug: "library",
     title: "Free rhythm and lead guitar play-alongs",
@@ -13,6 +13,12 @@ const pages = [
   },
   {
     slug: "start-here",
+    song: "start-here",
+    instrument: "guitar",
+    visibility: "public",
+    thumbnail: "obu9Q2pWNSA",
+    summary: "Find a note you can end a lick on, even when the chord underneath you changes.",
+    heading: "Start here",
     title: "Hear guitar chord changes | One Note, Two Chords",
     description:
       "Play D over Am7 and E7. Hear how the same note changes with the chord, find it on the fretboard and use it to end a guitar phrase.",
@@ -21,6 +27,11 @@ const pages = [
   },
   {
     slug: "leave-four-open",
+    song: "leave-four-open",
+    instrument: "guitar",
+    visibility: "public",
+    thumbnail: "MjjSE-QgpR0",
+    summary: "Turn a familiar scale into a blues solo that follows the band, even when you leave a beat empty.",
     title: "Solo over A minor blues | Leave Four Open",
     description:
       "Leave beat four open to hear the next chord coming. Practise an A minor blues solo with scrolling guitar tab at 75% speed, then play with the band.",
@@ -29,6 +40,11 @@ const pages = [
   },
   {
     slug: "half-a-step-from-home",
+    song: "half-a-step-from-home",
+    instrument: "guitar",
+    visibility: "public",
+    thumbnail: "Did9u6vkCxE",
+    summary: "Learn when to leave space for a singer and how to make a two-note reply sound like it belongs.",
     title: "Play guitar behind a singer | Half a Step From Home",
     description:
       "Hear the gap between vocal lines, answer the singer with a guitar lick and return to the rhythm part. Practise with the band at two speeds.",
@@ -37,19 +53,27 @@ const pages = [
   },
 ];
 
-const escape = (text) =>
-  text
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;");
+const { choices, escape, names, publicVersions, shelf } = require("./instruments.cjs");
+const versions = publicVersions(entries.slice(1));
+const pages = [entries[0], ...versions];
 const url = ({ slug }) =>
   base + (slug === "library" ? "" : `lessons/${slug}/index.html`);
 
-function publish(page) {
+function renderPage(page, versions, html) {
   const file = url(page).slice(base.length) || "index.html";
-  const html = fs.readFileSync(file, "utf8");
-  const title = escape(page.title + " | TwangLab");
-  const description = escape(page.description);
+  const library = page.slug === "library";
+  const slot = library
+    ? /<!-- Instrument shelf -->[\s\S]*?<!-- End instrument shelf -->/
+    : /<!-- Instrument -->[\s\S]*?<!-- End instrument -->/;
+  if (!slot.test(html)) throw Error("Missing instrument markers in " + file);
+  const content = library ? shelf(versions) : choices(page, versions);
+  const markerName = library ? "instrument shelf" : "instrument";
+  html = html.replace(slot, () =>
+    `<!-- Instrument${library ? " shelf" : ""} -->\n        ${content}\n        <!-- End ${markerName} -->`
+  );
+  const part = library ? "" : names[page.instrument] + " · ";
+  const title = escape(part + page.title + " | TwangLab");
+  const description = escape(part + page.description);
   const image = base + "share/" + page.slug + ".png";
   const alt = escape(
     `TwangLab · ${page.label} — ${page.lines.join(" ")} Gold pick with a play symbol and a fretboard with gold and mint notes.`
@@ -75,27 +99,39 @@ function publish(page) {
   const marker =
     /    <!-- Search and sharing -->[\s\S]*?    <!-- End search and sharing -->/;
   if (!marker.test(html)) throw Error("Missing metadata markers in " + file);
-  fs.writeFileSync(
-    file,
-    html.replace(
-      marker,
-      () =>
-        "    <!-- Search and sharing -->\n" +
-        head +
-        "\n    <!-- End search and sharing -->"
-    )
+  return html.replace(marker, () =>
+    "    <!-- Search and sharing -->\n" + head + "\n    <!-- End search and sharing -->"
   );
 }
 
-pages.forEach(publish);
-fs.writeFileSync(
-  "sitemap.xml",
-  `<?xml version="1.0" encoding="UTF-8"?>
+module.exports = { renderPage };
+
+function publish() {
+  const folders = fs.readdirSync("lessons", { withFileTypes: true });
+  for (const folder of folders) {
+    if (folder.isDirectory() && !versions.some((v) => v.slug === folder.name)) {
+      throw Error("Remove non-public lesson folders from Pages before publishing");
+    }
+  }
+  for (const version of versions) {
+    const html = fs.readFileSync(url(version).slice(base.length), "utf8");
+    const ids = [...html.matchAll(/data-id="([\w-]{11})"/g)].map((m) => m[1]);
+    if (!ids.includes(version.thumbnail)) throw Error("Thumbnail outside lesson " + version.slug);
+    version.count = ids.length;
+  }
+  for (const page of pages) {
+    const file = url(page).slice(base.length) || "index.html";
+    fs.writeFileSync(file, renderPage(page, versions, fs.readFileSync(file, "utf8")));
+  }
+  fs.writeFileSync(
+    "sitemap.xml",
+    `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map((page) => "  <url><loc>" + url(page) + "</loc></url>").join("\n")}
 </urlset>
 `
-);
+  );
+}
 
 async function renderCards() {
   const browser = await require("@playwright/test").chromium.launch();
@@ -163,4 +199,7 @@ async function renderCards() {
     await browser.close();
   }
 }
-if (process.argv.includes("--cards")) renderCards();
+if (require.main === module) {
+  publish();
+  if (process.argv.includes("--cards")) renderCards();
+}
