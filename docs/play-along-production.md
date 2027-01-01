@@ -89,6 +89,7 @@ Every lesson is a learning opportunity. Always write down useful discoveries as 
 
 ### Lesson notes
 
+- [Checking a bass draft for fast moves](bass-batch-01.md) compares quick fret changes with string skips. Try both hands before approving the part.
 - [You Don’t Need to Go Fast](you-dont-need-to-go-fast.md) shows how to account for an existing lead-in, remove doubled bass octaves and separate player display timing from recording alignment.
 - [Bass Crossing](bass-crossing.md) covers four-string tab. Check guide attacks against the moving highlight at both speeds, including the return to the first note.
 - [Leave Four Open](leave-four-open.md) covers removing a competing lead, [checking tablet shift cues](leave-four-open.md#tablet-play-along) and [measuring playback](leave-four-open.md#landscape-playback-profile). To [check a saved render chart](leave-four-open.md#render-chart-verification), choose a non-default guide level and omit `--guide` for the preview. Confirm the level in the JSON beside the MP4.
