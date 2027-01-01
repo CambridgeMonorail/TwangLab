@@ -65,7 +65,7 @@ export function renderMix(band: Track, part: Track) {
     return (track.left[i] + track.right[i]) * 0.5 * gain;
   });
   const backing = wave(frames, band.rate, 24, (i, ch) => (ch ? band.right : band.left)[i] * gain);
-  return { preview, backing, gain };
+  return { preview, backing, gain, duration: frames / band.rate };
 }
 
 export async function decodeWave(file: File): Promise<Track> {

@@ -48,7 +48,12 @@ export function SavedBassDraft({ url }: { url: string }) {
 const pageSize = 12;
 const strings = ['', 'G', 'D', 'A', 'E'];
 
-export function BassFingering({ notes, duration }: { notes: PitchedNote[]; duration: number }) {
+export type LessonSave = {
+  ready: boolean;
+  save: (chart: ReturnType<typeof bassChart>) => void;
+};
+
+export function BassFingering({ notes, duration, lesson }: { lesson?: LessonSave; notes: PitchedNote[]; duration: number }) {
   const { state } = useChordMaker();
   const [locks, setLocks] = useState(new Map<number, number>());
   const [targets, setTargets] = useState(new Set<number>());
@@ -79,6 +84,7 @@ export function BassFingering({ notes, duration }: { notes: PitchedNote[]; durat
     const chart = bassChart(notes, rows, targets, {
       chords: state.chords, metadata: state.metadata ?? undefined, study: state.study,
     });
+    if (lesson) return lesson.save(chart);
     const title = state.sourceFile?.name.replace(/\.[^.]+$/, '') || 'study';
     downloadFile(JSON.stringify(chart, null, 2), title + '.bass-chart.json');
   }
@@ -121,10 +127,12 @@ export function BassFingering({ notes, duration }: { notes: PitchedNote[]; durat
       <Button variant="outline" disabled={start + pageSize >= rows.length} onClick={() => setPage(page + 1)}>Next positions</Button>
     </div>}
     <p>{rows.length} notes · {locks.size} locked · {targets.size} gold · {rows.filter(r => r.checks.length).length} to check</p>
-    <p>{state.chords.length ? 'Uses the loaded chords and section cues.' : 'No chord chart loaded. The study will show N.C.'}
-      {' '}Save before switching tabs. Load the new chart under Chord Data, then choose Playback → Play song study.</p>
+    {!lesson && <p>{state.chords.length ? 'Uses the loaded chords and section cues.' : 'No chord chart loaded. The study will show N.C.'}
+      {' '}Save before switching tabs. Load the new chart under Chord Data, then choose Playback → Play song study.</p>}
     <label className="block"><input type="checkbox" checked={confirmed} onChange={e => setReviewed(e.target.checked ? { notes, chords: state.chords } : undefined)}/>
       {' '}I reviewed the positions, techniques and gold targets.</label>
-    <Button variant="twang" disabled={!confirmed} onClick={save}>Save bass chart</Button>
+    <Button variant="twang" disabled={!confirmed || (lesson && !lesson.ready)} onClick={save}>
+      {lesson ? 'Save separate bass lesson' : 'Save bass chart'}
+    </Button>
   </section>;
 }

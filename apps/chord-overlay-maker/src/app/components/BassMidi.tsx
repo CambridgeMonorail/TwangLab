@@ -1,4 +1,4 @@
-import { BassFingering, SavedBassDraft } from './BassFingering';
+import { BassFingering, SavedBassDraft, type LessonSave } from './BassFingering';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@chord-overlay-maker/ui';
 import { midiByteLimit, readBassMidi, type MidiPart } from '../utils/bassMidi';
@@ -6,9 +6,9 @@ import { alignPart } from '../utils/bassAlignment';
 import { BassAudition } from '../utils/bassAudition';
 
 const field = 'block w-full min-w-0 rounded-lg border border-border bg-background p-2 mt-1';
-type Recording = { recording: File; url: string };
+type Recording = { recording: File; url: string; lesson?: LessonSave };
 
-export function BassMidi({ recording, url }: Recording) {
+export function BassMidi({ recording, url, lesson }: Recording) {
   const [source, setSource] = useState<{ file: string; parts: MidiPart[] }>();
   const [error, setError] = useState('');
   const [selection, select] = useState('');
@@ -17,13 +17,15 @@ export function BassMidi({ recording, url }: Recording) {
 
   async function load(file: File) {
     const id = ++request.current;
-    setSource(undefined);
-    select('');
     setError('');
     try {
       if (file.size > midiByteLimit) throw Error('Choose a MIDI file up to 2 MiB.');
       const bytes = await file.arrayBuffer();
-      if (request.current === id) setSource({ file: file.name, parts: readBassMidi(new Uint8Array(bytes)) });
+      if (request.current === id) {
+        const parts = readBassMidi(new Uint8Array(bytes));
+        select('');
+        setSource({ file: file.name, parts });
+      }
     } catch (e) {
       if (request.current === id) setError(e instanceof Error ? e.message : 'Cannot read MIDI.');
     }
@@ -50,15 +52,15 @@ export function BassMidi({ recording, url }: Recording) {
           </option>)}
         </select>
       </label>}
-      {source && selection && <Review open={open} key={selection} part={source.parts[Number(selection)]}
+      {source && selection && <Review lesson={lesson} open={open} key={selection} part={source.parts[Number(selection)]}
         midi={source.file} recording={recording} url={url}/>}
     </div>
   </details>
-  <SavedBassDraft url={url}/>
+  {!lesson && <SavedBassDraft url={url}/>}
   </>;
 }
 
-function Review({ open, part, midi, recording, url }: Recording & { open: boolean; part: MidiPart; midi: string }) {
+function Review({ open, part, midi, recording, url, lesson }: Recording & { open: boolean; part: MidiPart; midi: string }) {
   const [offset, setOffset] = useState('0');
   const [heard, setHeard] = useState<string[]>([]);
   const [length, setLength] = useState(Infinity);
@@ -68,7 +70,11 @@ function Review({ open, part, midi, recording, url }: Recording & { open: boolea
   const [page, setPage] = useState(0);
   const [audio] = useState(() => new BassAudition());
   const token = useRef(0);
-  useEffect(() => () => { token.current++; audio.dispose(); }, [audio]);
+  useEffect(() => {
+    setHeard([]);
+    setPlaying(undefined);
+    return () => { token.current++; audio.dispose(); };
+  }, [audio, recording]);
   useEffect(() => {
     if (!open) {
       token.current++;
@@ -167,8 +173,11 @@ function Review({ open, part, midi, recording, url }: Recording & { open: boolea
       {page + 1} / {Math.ceil(draft.notes.length / size)}
       <Button variant="outline" disabled={(page + 1) * size >= draft.notes.length} onClick={() => setPage(page + 1)}>Next</Button>
     </div>}
-    <Button variant="twang" disabled={!valid || invalidAnchor} onClick={save}>Save bass draft</Button>
-    <p>The draft stays separate from your chart. Review positions below or reopen the saved draft later.</p>
-    {valid && Number.isFinite(length) && <BassFingering notes={draft.notes} duration={length}/>}
+    {!lesson && <>
+      <Button variant="twang" disabled={!valid || invalidAnchor} onClick={save}>Save bass draft</Button>
+      <p>The draft stays separate from your chart. Review positions below or reopen the saved draft later.</p>
+    </>}
+    {valid && Number.isFinite(length) && <BassFingering notes={draft.notes} duration={length}
+      lesson={lesson && { ...lesson, ready: lesson.ready && !invalidAnchor && !draft.drift }}/>}
   </div>;
 }
