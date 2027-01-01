@@ -13,7 +13,7 @@ const guitar = {
 };
 
 function library(page: Page) {
-  return page.evaluate(() => new Promise<{ id: string; correction: typeof guitar; bytes: string }[]>(resolve => {
+  return page.evaluate(() => new Promise<{ id: string; correction: unknown; bytes: string }[]>(resolve => {
     const request = indexedDB.open('twangerwang-library');
     request.onsuccess = () => {
       const db = request.result;
