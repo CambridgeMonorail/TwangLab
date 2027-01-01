@@ -23,6 +23,11 @@ jobs:
           bytes=$(source_bytes HEAD)
           base=$(source_bytes HEAD^1)
           echo "Tracked Pages source including CI files uses $bytes bytes (change $((bytes - base)) bytes). Published site limit is 1 GB." >> "$GITHUB_STEP_SUMMARY"
+          echo "Conservative remaining headroom is $((1000000000 - bytes)) bytes." >> "$GITHUB_STEP_SUMMARY"
+      - name: Check published instrument links and metadata
+        run: |
+          node .github/publish.cjs
+          git diff --exit-code -- index.html lessons sitemap.xml
       - run: npm install --prefix .github --no-save --ignore-scripts @playwright/test@1.61.1
       - run: .github/node_modules/.bin/playwright install --with-deps chromium webkit
       - run: .github/node_modules/.bin/playwright test .github/lesson-layout.spec.js --reporter=list

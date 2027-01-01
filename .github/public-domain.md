@@ -78,3 +78,22 @@ library, including duplicate IDs, quota failure and cancellation. Validate
 counts, media playback, edited charts and loops after a reload. Keep the old
 origin accessible for export and rollback until users have confirmed recovery.
 Never commit exports or silently upload a library.
+
+## Pair a public guitar and bass lesson
+
+Keep the original guitar slug and all its chapter fragments. Give the bass
+lesson its own folder and share image. In `.github/publish.cjs` use the same
+`song` key on both entries and a distinct `slug` for each. Set `instrument`
+to `guitar` or `bass`. Use a thumbnail ID from that version's public videos.
+Keep the instrument markers from an existing lesson template.
+
+Only add a version with `visibility: "public"` after release approval. Keep
+private drafts, unlisted IDs and held material out of the branch entirely.
+A hidden link cannot protect a file on Pages.
+
+Run `node .github/publish.cjs` to refresh the shelf, switch links, metadata
+and sitemap. Use `--cards` for new share images. Preview at mobile and
+desktop widths and check the storage estimate before merging. The first
+public bass release also needs updated library intro and share copy.
+The paired preview in `.github/lesson-layout.spec.js` uses text fixtures
+in memory and never opens a recording.

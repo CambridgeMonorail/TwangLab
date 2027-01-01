@@ -463,3 +463,60 @@ time {
 .self-check h2 {
   font-size: 26px;
 }
+
+.instrument {
+  display: inline-block;
+  margin-right: 0.65rem;
+  color: var(--gold);
+  font-size: 1rem;
+  font-weight: 750;
+}
+.versions,
+.instruments {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.instruments {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.instruments legend {
+  padding: 0 0 8px;
+}
+.versions a,
+.instruments label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
+.instruments input {
+  accent-color: var(--gold);
+  margin: 0;
+}
+.instruments label:has(:checked),
+.versions a:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.instruments label:focus-within {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.instruments:has([value="bass"]:checked) + .shelf [data-part="guitar"],
+.instruments:has([value="guitar"]:checked) + .shelf [data-part="bass"] {
+  display: none;
+}
+@supports not selector(:has(*)) {
+  .instruments {
+    display: none;
+  }
+}
