@@ -30,6 +30,23 @@ All six had a bass recording, bass MIDI and a guitar part available locally or i
 
 For the [first full-song pilot](https://github.com/CambridgeMonorail/TwangLab/issues/174), give the bassist a backing with the guitar restored, a reviewed chart and a choice of guided or independent practice. Ask where the fingering interrupts the groove, whether the count-in and loop returns feel natural and whether the band leaves room to play. Hand the approved practice materials and timing notes to TwangLab Studio for YouTube production.
 
+### Work through one take at a time
+
+The [rollout](https://github.com/CambridgeMonorail/TwangLab/issues/179) tracks practice readiness separately from release approval. At the [first batch](bass-batch-01.md), the six audited takes reconciled as follows.
+
+| Practice status | Takes | Next action |
+| --- | ---: | --- |
+| Player accepted | 1 | Preserve the approved revision. Studio can assess release separately. |
+| Waiting for a player | 2 | Check the revised second song first, then compare hand positions on the third. |
+| Blocked on recovery | 1 | Restore the full stem set from backup before mixing. |
+| Deferred for source selection | 2 | Compare alternate splits. Check the two MIDI versions on one take and the missing second MIDI on the other. |
+
+Keep one private checklist per take. Record the owner, source revision, effort estimate, measured setup and repair time, mix and chart checks, player verdict, final output checks, blockers and release decision. Check both hands on fast moves. A smaller fret range can increase string skips.
+
+Re-rank after the second player verdict. If recovery still blocks the next song, try the split with both MIDI files first. Search both repositories for an existing song task before scheduling another batch. Keep [batch export](https://github.com/CambridgeMonorail/TwangLab/issues/70) and [shared publishing](https://github.com/CambridgeMonorail/TwangLab/issues/71) separate.
+
+No bass release is approved in this batch. After explicit approval, Studio should check the [instrument routes](https://github.com/CambridgeMonorail/TwangLab/issues/178) in both directions, original guitar bookmarks, chapters and external video playback on phone and desktop. Record current Pages bytes and remaining headroom before release. Keep recordings and videos off Pages.
+
 ## Choose the best source
 
 Use music you own or have permission to adapt and distribute. Record the exact take, revision, permissions and available assets with the production project. Keep recordings, stems, MIDI, render charts and movies outside Git. Separate a reviewed lesson chart from source drafts and exported copies.
