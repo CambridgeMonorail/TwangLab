@@ -6,6 +6,16 @@ A useful first lesson gives a bassist one job. For example, hold the groove thro
 
 **What works today.** Navigator plays a written four-string part with synchronised tab, fretboard, guide and A/B looping. It exports a performance video with a matching chart. [Build a practice mix](#build-a-practice-mix) from aligned WAVs in Playback. [Align MIDI in Setup](#align-bass-midi) before choosing frets. You can also [write the part by ear](#edit-a-bass-track) directly in Playback.
 
+## Start a separate bass lesson
+
+In **Setup**, open the guitar recording and its song study. Select **Create bass lesson from guitar study**. The new lesson keeps the harmony, beat map, section starts, artist metadata and TwangLab gold styling. The guitar study stays open until you choose another song.
+
+1. Supply an isolated bass WAV and a fresh band WAV or individual backing stems **including guitar and excluding bass**. Align them to the same take first. Include the count-in once in the backing. Match sample rates and frame counts. The mix must be within 50 ms of the guitar recording. **Preview bass-free mix** and listen at the beginning, middle and fade. Length alone cannot identify a take or detect bleed.
+2. Open **Write bass cues**. Enter specific instructions at changes, then use **Fill blank cues** for a repeating groove. The previous guitar cues are for reference only.
+3. If you have a [stem comparison](https://github.com/CambridgeMonorail/TwangLab/issues/176), open **Compare stem findings**. The local report lists flags at original source times. Add the count-in when locating them in the lesson. Resolve pitch, octave or overlap problems in the MIDI before importing a replacement.
+4. Inside the lesson choose **Align bass MIDI**. [Audition the part](#align-bass-midi) against the isolated bass. Check short shifts with your hand at tempo, lock comfortable positions and choose fresh gold targets. Review playback timing separately.
+5. Select **Save separate bass lesson** before switching tabs. Open the new **Bass draft** from Saved songs, then choose **Playback → Edit loaded bass track**. The browser stores the bass-free WAV and chart locally. Keep the source stems, report and MIDI separately. Cancelling discards only the unfinished form.
+
 ## Catalogue readiness
 
 The [first catalogue audit](https://github.com/CambridgeMonorail/TwangLab/issues/173) counted six original songs across the published and scheduled guitar lessons. Count each recording once, even when several lessons use it.

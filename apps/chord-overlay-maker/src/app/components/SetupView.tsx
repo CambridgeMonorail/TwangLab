@@ -1,3 +1,4 @@
+import { BassLesson } from './BassLesson';
 import { BassMidi } from './BassMidi';
 import { useChartReplacement } from './useChartReplacement';
 import { PracticeDemo } from './PracticeDemo';
@@ -326,6 +327,9 @@ export const SetupView: FC = () => {
         </div>
       </div>
 
+      {state.sourceFile && state.videoUrl && state.study && state.study.instrument !== 'bass' &&
+        <BassLesson key={'lesson-' + state.videoUrl} study={state.study} url={state.videoUrl} source={state.sourceFile}
+          onSaved={song => setSavedSongs(current => [song, ...current])}/>}
       {state.sourceFile && state.videoUrl && <BassMidi key={state.videoUrl} recording={state.sourceFile} url={state.videoUrl}/>}
       {/* Start Playing Button with new branding */}
       {state.videoUrl && (
